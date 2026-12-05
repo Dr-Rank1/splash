@@ -97,5 +97,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('TROPHY CASE'), findsOneWidget);
     expect(find.text('One-Thumb Auto-Flow'), findsOneWidget);
+    expect(find.text('Tilt Phone to Aim'), findsOneWidget);
   });
 }

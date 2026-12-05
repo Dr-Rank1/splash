@@ -199,6 +199,17 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
+              title: const Text('Tilt Phone to Aim'),
+              subtitle:
+                  const Text('Use device tilt sensor to steer stream angle'),
+              value: progress.tiltToAim,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(tiltToAim: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
               title: const Text('Tap-to-Toggle Flow'),
               subtitle: const Text('Tap FLOW once to start/stop instead of holding'),
               value: progress.toggleFlowMode,

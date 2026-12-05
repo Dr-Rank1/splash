@@ -421,6 +421,7 @@ class PlayerProgress {
     required this.hapticsEnabled,
     required this.toggleFlowMode,
     required this.autoFlowOnAim,
+    required this.tiltToAim,
     required this.reducedMotion,
     required this.showTrajectoryHint,
     required this.selectedTheme,
@@ -445,6 +446,7 @@ class PlayerProgress {
       hapticsEnabled: true,
       toggleFlowMode: false,
       autoFlowOnAim: false,
+      tiltToAim: false,
       reducedMotion: false,
       showTrajectoryHint: false,
       selectedTheme: BathroomTheme.autoChapter,
@@ -463,6 +465,7 @@ class PlayerProgress {
   final bool hapticsEnabled;
   final bool toggleFlowMode;
   final bool autoFlowOnAim;
+  final bool tiltToAim;
   final bool reducedMotion;
   final bool showTrajectoryHint;
   final BathroomTheme selectedTheme;
@@ -488,6 +491,7 @@ class PlayerProgress {
     bool? hapticsEnabled,
     bool? toggleFlowMode,
     bool? autoFlowOnAim,
+    bool? tiltToAim,
     bool? reducedMotion,
     bool? showTrajectoryHint,
     BathroomTheme? selectedTheme,
@@ -505,6 +509,7 @@ class PlayerProgress {
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       toggleFlowMode: toggleFlowMode ?? this.toggleFlowMode,
       autoFlowOnAim: autoFlowOnAim ?? this.autoFlowOnAim,
+      tiltToAim: tiltToAim ?? this.tiltToAim,
       reducedMotion: reducedMotion ?? this.reducedMotion,
       showTrajectoryHint: showTrajectoryHint ?? this.showTrajectoryHint,
       selectedTheme: selectedTheme ?? this.selectedTheme,

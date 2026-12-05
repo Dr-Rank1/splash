@@ -59,6 +59,7 @@ class BathroomPainter extends CustomPainter {
     required this.showTrajectoryHint,
     required this.reducedMotion,
     this.isDraggingAim = false,
+    this.cameraShake = 0.0,
   });
 
   final PhysicsEngine engine;
@@ -67,6 +68,7 @@ class BathroomPainter extends CustomPainter {
   final bool showTrajectoryHint;
   final bool reducedMotion;
   final bool isDraggingAim;
+  final double cameraShake;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -94,8 +96,15 @@ class BathroomPainter extends CustomPainter {
       Paint()..color = edge.$3,
     );
 
+    final shakeX = (!reducedMotion && cameraShake > 0.05)
+        ? math.sin(ambientTime * 62.0) * cameraShake
+        : 0.0;
+    final shakeY = (!reducedMotion && cameraShake > 0.05)
+        ? math.cos(ambientTime * 48.0) * cameraShake * 0.7
+        : 0.0;
+
     canvas.save();
-    canvas.translate(worldRect.left, worldRect.top);
+    canvas.translate(worldRect.left + shakeX, worldRect.top + shakeY);
     canvas.scale(scale, scale);
 
     final minX = -worldRect.left / scale;
@@ -388,12 +397,44 @@ class BathroomPainter extends CustomPainter {
       }
     }
 
+    final bloomPaint = Paint()
+      ..color = AppColors.streamCore.withValues(alpha: 0.28);
     final outerDrop = Paint()..color = AppColors.streamEdge;
     final innerDrop = Paint()..color = AppColors.streamCore;
     for (final p in pts) {
-      final c = Offset(p.x, p.y);
-      canvas.drawCircle(c, p.radius, outerDrop);
-      canvas.drawCircle(c, p.radius * 0.55, innerDrop);
+      final speed = math.sqrt(p.vx * p.vx + p.vy * p.vy);
+      final stretch = (1.0 + (speed / 700.0) * 0.75).clamp(1.0, 1.85);
+      final angle = math.atan2(p.vy, p.vx);
+
+      canvas.save();
+      canvas.translate(p.x, p.y);
+      canvas.rotate(angle);
+      // Soft metaball-style fluid bloom + velocity-stretched liquid teardrop
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: p.radius * 2.5 * stretch,
+          height: p.radius * 2.3,
+        ),
+        bloomPaint,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: p.radius * 2.0 * stretch,
+          height: p.radius * 1.85,
+        ),
+        outerDrop,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: p.radius * 1.15 * stretch,
+          height: p.radius * 1.0,
+        ),
+        innerDrop,
+      );
+      canvas.restore();
     }
   }
 

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
@@ -56,7 +58,11 @@ class _GameScreenState extends State<GameScreen>
   LevelResult? _lastResult;
 
   double _surgeBannerSec = 0.0;
+  double _cameraShake = 0.0;
   bool _pouchOpen = false;
+  StreamSubscription<AccelerometerEvent>? _accelSub;
+  double _tiltBaseline = 0.0;
+  bool _hasTiltBaseline = false;
 
   bool _sandboxOpen = true;
   int _sandboxWorldIndex = 1;
@@ -85,6 +91,31 @@ class _GameScreenState extends State<GameScreen>
     _currentLevel = _buildLevel(widget.initialLevelIndex);
     _engine = PhysicsEngine(level: _currentLevel);
     _ticker = createTicker(_onTick)..start();
+    _initTiltControlIfEnabled();
+  }
+
+  void _initTiltControlIfEnabled() {
+    if (!_localProgress.tiltToAim) return;
+    try {
+      _accelSub = accelerometerEventStream().listen(
+        (event) {
+          if (_phase != GamePhase.playing || !mounted) return;
+          // In landscape, event.x reflects vertical tilt pitch on phones
+          if (!_hasTiltBaseline) {
+            _tiltBaseline = event.x;
+            _hasTiltBaseline = true;
+            return;
+          }
+          final delta = (event.x - _tiltBaseline).clamp(-4.5, 4.5);
+          if (delta.abs() > 0.25) {
+            _engine.setAim(angleDeg: _engine.aimAngleDeg + delta * 0.65);
+          }
+        },
+        onError: (_) {},
+      );
+    } catch (_) {
+      // Safe fallback on desktop/test environments without sensors
+    }
   }
 
   @override
@@ -103,6 +134,7 @@ class _GameScreenState extends State<GameScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _accelSub?.cancel();
     _ticker.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -149,6 +181,11 @@ class _GameScreenState extends State<GameScreen>
     if (_surgeBannerSec > 0) {
       _surgeBannerSec = math.max(0.0, _surgeBannerSec - dt);
     }
+    if (_cameraShake > 0.01) {
+      _cameraShake *= math.exp(-dt * 14.0);
+    } else {
+      _cameraShake = 0.0;
+    }
 
     if (_phase == GamePhase.playing) {
       _applyKeyboardAim(dt);
@@ -158,6 +195,11 @@ class _GameScreenState extends State<GameScreen>
         widget.soundService.handleEngineEvent(evt);
         if (evt == EngineEvent.physicsShifted) {
           _surgeBannerSec = 1.6;
+          _cameraShake = 4.0;
+        } else if (evt == EngineEvent.rimClink) {
+          _cameraShake = math.max(_cameraShake, 1.8);
+        } else if (evt == EngineEvent.attemptFailed) {
+          _cameraShake = 5.5;
         }
       }
       _engine.pendingEvents.clear();
@@ -504,6 +546,7 @@ class _GameScreenState extends State<GameScreen>
                       showTrajectoryHint: showSight,
                       reducedMotion: _localProgress.reducedMotion,
                       isDraggingAim: _draggingAim,
+                      cameraShake: _cameraShake,
                     ),
                     size: _canvasSize,
                   ),

@@ -26,6 +26,7 @@ void main() {
       },
       starsByLevel: {1: 3, 2: 2, 20: 3},
       autoFlowOnAim: true,
+      tiltToAim: true,
       selectedTheme: BathroomTheme.zenSpa,
     );
     await repo.save(updated);
@@ -37,10 +38,12 @@ void main() {
     expect(loaded.stockOf(SupplyKind.extraChance), 1);
     expect(loaded.totalStars, 8);
     expect(loaded.autoFlowOnAim, isTrue);
+    expect(loaded.tiltToAim, isTrue);
 
     final afterReset = await repo.resetStatsKeepSettings(loaded);
     expect(afterReset.highestUnlockedLevel, 1);
     expect(afterReset.coins, 30);
     expect(afterReset.autoFlowOnAim, isTrue);
+    expect(afterReset.tiltToAim, isTrue);
   });
 }

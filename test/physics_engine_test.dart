@@ -4,13 +4,13 @@ import 'package:midnight_splash/engine/physics_engine.dart';
 import 'package:midnight_splash/models/game_models.dart';
 
 void main() {
-  group('PhysicsEngine & 16-Level Catalog', () {
-    test('all 16 campaign levels have unique scenes, targets & valid physics', () {
-      expect(LevelCatalog.campaign.length, 16);
+  group('PhysicsEngine & 24-Level Catalog', () {
+    test('all 24 campaign levels have unique scenes, targets & valid physics', () {
+      expect(LevelCatalog.campaign.length, 24);
       final scenes = LevelCatalog.campaign.map((l) => l.scene).toSet();
       final targets = LevelCatalog.campaign.map((l) => l.targetKind).toSet();
-      expect(scenes.length, 16);
-      expect(targets.length, 16);
+      expect(scenes.length, 24);
+      expect(targets.length, 24);
       for (var i = 0; i < LevelCatalog.campaign.length; i++) {
         final lvl = LevelCatalog.campaign[i];
         expect(lvl.index, i + 1);
@@ -128,6 +128,26 @@ void main() {
       expect(engine.level.targetKind, TargetKind.oasis);
       expect(engine.level.deflectors.length, 2);
       expect(engine.activeDeflectors.length, 2);
+    });
+    test('supply boosts restore patience, tank, and halve spread/sway', () {
+      final engine = PhysicsEngine(level: LevelCatalog.forCampaignIndex(11));
+      final origSpread = engine.currentPhysics.spread;
+      final origGroggy = engine.currentPhysics.grogginess;
+
+      engine.patience = 0.25;
+      engine.bladder = 0.40;
+
+      expect(engine.applySupplyBoost(SupplyKind.extraTime), isTrue);
+      expect(engine.patience, closeTo(0.65, 0.01));
+
+      expect(engine.applySupplyBoost(SupplyKind.reserveTank), isTrue);
+      expect(engine.bladder, closeTo(0.70, 0.01));
+
+      expect(engine.applySupplyBoost(SupplyKind.steadyHand), isTrue);
+      expect(engine.currentPhysics.spread, closeTo(origSpread * 0.5, 0.001));
+      expect(engine.currentPhysics.grogginess, closeTo(origGroggy * 0.45, 0.001));
+      // Cannot stack Steady Aim twice in one round
+      expect(engine.applySupplyBoost(SupplyKind.steadyHand), isFalse);
     });
   });
 }

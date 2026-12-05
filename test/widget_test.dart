@@ -28,32 +28,45 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  testWidgets('Home -> Theme switch -> Campaign -> Level 1 streams cleanly',
+  testWidgets('Home -> Supply Bag purchase -> 24-Level Campaign -> Level 1',
       (tester) async {
     await pumpLandscapeApp(tester);
 
     expect(find.text('SPLASH!'), findsOneWidget);
-    expect(find.text('16-LEVEL CAMPAIGN'), findsOneWidget);
-    expect(find.text('Zen Spa'), findsOneWidget);
+    expect(find.text('24-LEVEL CAMPAIGN'), findsOneWidget);
+    expect(find.text('30 Coins'), findsOneWidget);
 
-    await tester.tap(find.text('Zen Spa'));
-    await tester.pump(const Duration(milliseconds: 50));
+    // Open Supply Bag and buy Extra Time (25 coins -> 5 coins left)
+    await tester.tap(find.text('30 Coins'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Supply Bag'), findsOneWidget);
+    await tester.tap(find.text('25 🪙').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('5 Coins'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
 
-    await tester.tap(find.text('16-LEVEL CAMPAIGN'));
+    // Open Campaign & switch chapters cleanly
+    await tester.tap(find.text('24-LEVEL CAMPAIGN'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Morning Bathroom'), findsOneWidget);
-    expect(find.text('Park Hedge Bush'), findsOneWidget);
+    expect(find.text('Ch.2 Coast & Craft'), findsOneWidget);
+    await tester.tap(find.text('Ch.2 Coast & Craft'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Job-Site Bucket'), findsOneWidget);
 
+    await tester.tap(find.text('Ch.1 Outdoors'));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Morning Bathroom'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('DENSITY'), findsOneWidget);
-    expect(find.text('THRUST'), findsOneWidget);
     expect(find.text('FLOW'), findsOneWidget);
-
     final flowFinder = find.text('FLOW');
     final gesture = await tester.startGesture(tester.getCenter(flowFinder));
     await tester.pump(const Duration(milliseconds: 120));
@@ -66,17 +79,16 @@ void main() {
     expect(find.text('FLOW'), findsOneWidget);
   });
 
-  testWidgets('Physics Lab and Settings & Stats render with zero overflow',
-      (tester) async {
+  testWidgets('Physics Lab and Settings & Stats render cleanly', (tester) async {
     await pumpLandscapeApp(tester);
 
     await tester.tap(find.text('PHYSICS LAB'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
+    expect(find.text('WORLD'), findsOneWidget);
     expect(find.text('SIGHT'), findsOneWidget);
-    expect(find.text('Density'), findsOneWidget);
-    await tester.tap(find.text('EXIT'));
+    await tester.tap(find.byTooltip('Exit Lab'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 

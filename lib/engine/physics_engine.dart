@@ -24,7 +24,7 @@ class WorldMetrics {
 }
 
 /// Deterministic 2D physics simulation supporting distinct stances, targets,
-/// bullseye combos, moving obstacles, and thematic splash feedback.
+/// bullseye combos, moving obstacles, and consumable supply boosts.
 class PhysicsEngine {
   PhysicsEngine({
     required LevelConfig level,
@@ -44,6 +44,7 @@ class PhysicsEngine {
   double aimForce = 0.56;
   bool isFlowing = false;
   bool lidOpen;
+  bool steadyBoostActive = false;
 
   double elapsedSec = 0.0;
   double _surgeTimer = 0.0;
@@ -92,7 +93,35 @@ class PhysicsEngine {
 
   double get flushAnimProgress => _flushAnimProgress;
 
-  /// Dynamic character foot position depending on level's `CharacterStance`!
+  /// Applies a consumable supply boost mid-round cleanly.
+  bool applySupplyBoost(SupplyKind kind) {
+    if (isWon || failReason != FailReason.none) return false;
+    switch (kind) {
+      case SupplyKind.extraTime:
+        patience = (patience + 0.40).clamp(0.0, 1.0);
+        _spawnCallout(WorldMetrics.characterX + 12, 230, '+40% TIME!', AppColors.mint);
+        pendingEvents.add(EngineEvent.lidFlipped);
+        return true;
+      case SupplyKind.reserveTank:
+        bladder = (bladder + 0.30).clamp(0.0, 1.0);
+        _spawnCallout(WorldMetrics.characterX + 12, 230, '+30% TANK!', AppColors.azure);
+        pendingEvents.add(EngineEvent.lidFlipped);
+        return true;
+      case SupplyKind.steadyHand:
+        if (steadyBoostActive) return false;
+        steadyBoostActive = true;
+        currentPhysics = currentPhysics.copyWith(
+          spread: (currentPhysics.spread * 0.5).clamp(0.02, 1.0),
+          grogginess: (currentPhysics.grogginess * 0.45).clamp(0.0, 1.0),
+        );
+        _spawnCallout(WorldMetrics.characterX + 12, 230, 'STEADY AIM!', AppColors.gold);
+        pendingEvents.add(EngineEvent.lidFlipped);
+        return true;
+      case SupplyKind.extraChance:
+        return false; // Handled at game-screen level for lives!
+    }
+  }
+
   Offset get characterFootPosition {
     const baseX = WorldMetrics.characterX;
     const baseY = WorldMetrics.floorY;
@@ -115,7 +144,6 @@ class PhysicsEngine {
     };
   }
 
-  /// Effective hip pivot adjusted for character stance (crouch, tiptoe, zero-G float).
   Offset get hipPivot {
     final foot = characterFootPosition;
     final legHeight = _level.stance == CharacterStance.crouching ? 54.0 : 88.0;
@@ -155,7 +183,7 @@ class PhysicsEngine {
 
   double get effectiveAngleDeg {
     final stanceSway = _level.stance == CharacterStance.balancing
-        ? math.sin(elapsedSec * 2.1) * 4.5
+        ? math.sin(elapsedSec * 2.1) * (steadyBoostActive ? 2.0 : 4.5)
         : 0.0;
     final sway =
         currentPhysics.grogginess * 10.5 * math.sin(elapsedSec * 2.5) +
@@ -205,6 +233,7 @@ class PhysicsEngine {
     _level = newLevel;
     currentPhysics = newLevel.physics;
     lidOpen = !newLevel.startsWithLidClosed;
+    steadyBoostActive = false;
     isFlowing = false;
     _wasFlowing = false;
     elapsedSec = 0.0;
@@ -328,7 +357,6 @@ class PhysicsEngine {
         }
       }
 
-      // Tank collision (for toilets & golden throne)
       if (hasTank) {
         final tankLeft = tx + hw + 6.0;
         final tankRight = tankLeft + 44.0;
@@ -343,7 +371,6 @@ class PhysicsEngine {
         }
       }
 
-      // Closed lid deflection
       if (!lidOpen &&
           p.vy > 0 &&
           prevY <= rimY - 4.0 &&
@@ -358,7 +385,6 @@ class PhysicsEngine {
         continue;
       }
 
-      // Open target catch check
       if (lidOpen &&
           p.vy > 0 &&
           prevY <= rimY + 12.0 &&
@@ -417,7 +443,6 @@ class PhysicsEngine {
           continue;
         } else if (_level.targetKind != TargetKind.pond &&
             _level.targetKind != TargetKind.bush) {
-          // Rim clink on hard-rimmed targets
           rimHits++;
           comboStreak = 0;
           p.y = rimY - 2.0;
@@ -429,13 +454,13 @@ class PhysicsEngine {
         }
       }
 
-      // Elevated target container side collision (for tall targets above ground)
       if (rimY < WorldMetrics.floorY - 30.0 &&
           p.y > rimY + 10.0 &&
           p.y < WorldMetrics.floorY &&
           p.x >= tx - hw + 6.0 &&
           p.x <= tx + hw - 6.0 &&
-          _level.targetKind != TargetKind.urinal) {
+          _level.targetKind != TargetKind.urinal &&
+          _level.targetKind != TargetKind.basketballHoop) {
         p.alive = false;
         _registerMess(p.x, p.y, isWall: false, color: AppColors.streamEdge);
         continue;
@@ -649,7 +674,7 @@ class PhysicsEngine {
       thrust: (base.thrust + (_rng.nextDouble() - 0.5) * 0.35).clamp(0.65, 1.75),
       spread: (base.spread + (_rng.nextDouble() - 0.4) * 0.25).clamp(0.05, 0.85),
       draft: (base.draft + (_rng.nextDouble() - 0.5) * 0.65).clamp(-0.9, 0.9),
-      grogginess: base.grogginess,
+      grogginess: steadyBoostActive ? base.grogginess * 0.45 : base.grogginess,
     );
     pendingEvents.add(EngineEvent.physicsShifted);
   }

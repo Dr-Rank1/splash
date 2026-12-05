@@ -1,10 +1,14 @@
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
 
-/// Bright clean Victory, Attempt Failed, Game Over, and Pause modal overlay.
-class GameOverlayModal extends StatelessWidget {
+/// Bright clean Victory (with confetti & coin reward), Attempt Failed,
+/// Game Over (with optional Extra Chance continue), and Pause modal overlay.
+class GameOverlayModal extends StatefulWidget {
   const GameOverlayModal({
     super.key,
     required this.phase,
@@ -13,10 +17,14 @@ class GameOverlayModal extends StatelessWidget {
     required this.livesLeft,
     required this.mode,
     required this.hasNextLevel,
+    required this.extraChanceStock,
+    required this.coins,
+    required this.reducedMotion,
     required this.onResume,
     required this.onRetry,
     required this.onNext,
     required this.onMenu,
+    this.onUseExtraChance,
   });
 
   final GamePhase phase;
@@ -25,41 +33,96 @@ class GameOverlayModal extends StatelessWidget {
   final int livesLeft;
   final GameMode mode;
   final bool hasNextLevel;
+  final int extraChanceStock;
+  final int coins;
+  final bool reducedMotion;
   final VoidCallback onResume;
   final VoidCallback onRetry;
   final VoidCallback onNext;
   final VoidCallback onMenu;
+  final VoidCallback? onUseExtraChance;
+
+  @override
+  State<GameOverlayModal> createState() => _GameOverlayModalState();
+}
+
+class _GameOverlayModalState extends State<GameOverlayModal> {
+  late final ConfettiController _confetti;
+
+  @override
+  void initState() {
+    super.initState();
+    _confetti = ConfettiController(duration: const Duration(milliseconds: 1400));
+    if (widget.phase == GamePhase.won && !widget.reducedMotion) {
+      _confetti.play();
+    }
+  }
+
+  @override
+  void dispose() {
+    _confetti.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final card = Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border, width: 1.5),
+        boxShadow: const [
+          BoxShadow(color: AppColors.borderLip, offset: Offset(0, 5)),
+        ],
+      ),
+      child: switch (widget.phase) {
+        GamePhase.paused => _buildPaused(),
+        GamePhase.won => _buildWon(),
+        GamePhase.lostAttempt => _buildLostAttempt(),
+        GamePhase.gameOver => _buildGameOver(),
+        GamePhase.playing => const SizedBox.shrink(),
+      },
+    );
+
     return ColoredBox(
       color: AppColors.ink.withValues(alpha: 0.45),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 430),
-          child: Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.border, width: 1.5),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.borderLip,
-                  offset: Offset(0, 5),
-                ),
-              ],
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (widget.phase == GamePhase.won && !widget.reducedMotion)
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConfettiWidget(
+                confettiController: _confetti,
+                blastDirectionality: BlastDirectionality.explosive,
+                numberOfParticles: 24,
+                colors: const [
+                  AppColors.azure,
+                  AppColors.gold,
+                  AppColors.mint,
+                  AppColors.coral,
+                ],
+              ),
             ),
-            child: switch (phase) {
-              GamePhase.paused => _buildPaused(),
-              GamePhase.won => _buildWon(),
-              GamePhase.lostAttempt => _buildLostAttempt(),
-              GamePhase.gameOver => _buildGameOver(),
-              GamePhase.playing => const SizedBox.shrink(),
-            },
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: widget.reducedMotion
+                  ? card
+                  : card
+                      .animate()
+                      .scale(
+                        begin: const Offset(0.92, 0.92),
+                        end: const Offset(1.0, 1.0),
+                        duration: 220.ms,
+                        curve: Curves.easeOutBack,
+                      )
+                      .fadeIn(duration: 160.ms),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -69,28 +132,28 @@ class GameOverlayModal extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.pause_circle_filled_rounded,
-            size: 42, color: AppColors.azure),
-        const SizedBox(height: 8),
+            size: 40, color: AppColors.azure),
+        const SizedBox(height: 6),
         const Text(
           'Game Paused',
           style: TextStyle(
-            fontSize: 21,
+            fontSize: 20,
             fontWeight: FontWeight.w900,
             color: AppColors.ink,
           ),
         ),
         const SizedBox(height: 4),
         const Text(
-          'Take a breather—the bowl is waiting.',
+          'Take a breather—the target is waiting.',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.inkSecondary, fontSize: 13),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
               child: TactileButton(
-                onPressed: onMenu,
+                onPressed: widget.onMenu,
                 backgroundColor: AppColors.surfaceAlt,
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
@@ -101,7 +164,7 @@ class GameOverlayModal extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: TactileButton(
-                onPressed: onRetry,
+                onPressed: widget.onRetry,
                 backgroundColor: AppColors.gold,
                 lipColor: AppColors.goldLip,
                 padding: const EdgeInsets.symmetric(vertical: 11),
@@ -111,7 +174,7 @@ class GameOverlayModal extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: TactileButton(
-                onPressed: onResume,
+                onPressed: widget.onResume,
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 child: const Center(child: Text('Resume')),
               ),
@@ -123,15 +186,15 @@ class GameOverlayModal extends StatelessWidget {
   }
 
   Widget _buildWon() {
-    final res = result!;
+    final res = widget.result!;
     final isCampaignFinale =
-        mode != GameMode.endless && !hasNextLevel && res.levelIndex == 16;
+        widget.mode != GameMode.endless && !widget.hasNextLevel && res.levelIndex == 24;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isCampaignFinale) ...[
           const Icon(Icons.emoji_events_rounded,
-              size: 42, color: AppColors.gold),
+              size: 40, color: AppColors.gold),
           const SizedBox(height: 4),
         ],
         Row(
@@ -142,7 +205,7 @@ class GameOverlayModal extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Icon(
                 earned ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: 38,
+                size: 36,
                 color: earned ? AppColors.gold : AppColors.borderLip,
               ),
             );
@@ -151,13 +214,13 @@ class GameOverlayModal extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           isCampaignFinale
-              ? 'All 16 Levels Mastered!'
-              : (mode == GameMode.endless
-                  ? 'Clean Flush!'
+              ? 'All 24 Levels Mastered!'
+              : (widget.mode == GameMode.endless
+                  ? 'Clean Splash!'
                   : 'Level ${res.levelIndex} Clear!'),
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 22,
+            fontSize: 21,
             fontWeight: FontWeight.w900,
             color: AppColors.mintLip,
           ),
@@ -177,18 +240,18 @@ class GameOverlayModal extends StatelessWidget {
               color: AppColors.gold,
             ),
             _StatPill(
-              label: 'SCORE',
-              value: '${res.score}',
-              color: AppColors.mintLip,
+              label: 'COINS',
+              value: '+${res.coinsEarned}',
+              color: AppColors.goldLip,
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
               child: TactileButton(
-                onPressed: onMenu,
+                onPressed: widget.onMenu,
                 backgroundColor: AppColors.surfaceAlt,
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
@@ -199,7 +262,7 @@ class GameOverlayModal extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: TactileButton(
-                onPressed: onRetry,
+                onPressed: widget.onRetry,
                 backgroundColor: AppColors.surfaceAlt,
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
@@ -207,12 +270,12 @@ class GameOverlayModal extends StatelessWidget {
                 child: const Center(child: Text('Replay')),
               ),
             ),
-            if (hasNextLevel) ...[
+            if (widget.hasNextLevel) ...[
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
                 child: TactileButton(
-                  onPressed: onNext,
+                  onPressed: widget.onNext,
                   backgroundColor: AppColors.mint,
                   lipColor: AppColors.mintLip,
                   padding: const EdgeInsets.symmetric(vertical: 11),
@@ -230,10 +293,10 @@ class GameOverlayModal extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.warning_rounded, size: 38, color: AppColors.gold),
+        const Icon(Icons.warning_rounded, size: 36, color: AppColors.gold),
         const SizedBox(height: 6),
         Text(
-          _failHeadline(failReason),
+          _failHeadline(widget.failReason),
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w900,
@@ -242,16 +305,16 @@ class GameOverlayModal extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          '${_failBody(failReason)} ($livesLeft ${livesLeft == 1 ? 'life' : 'lives'} left)',
+          '${_failBody(widget.failReason)} (${widget.livesLeft} ${widget.livesLeft == 1 ? 'life' : 'lives'} left)',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
               child: TactileButton(
-                onPressed: onMenu,
+                onPressed: widget.onMenu,
                 backgroundColor: AppColors.surfaceAlt,
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
@@ -263,7 +326,7 @@ class GameOverlayModal extends StatelessWidget {
             Expanded(
               flex: 2,
               child: TactileButton(
-                onPressed: onRetry,
+                onPressed: widget.onRetry,
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 child: const Center(child: Text('Try Again')),
               ),
@@ -275,32 +338,56 @@ class GameOverlayModal extends StatelessWidget {
   }
 
   Widget _buildGameOver() {
+    final hasChanceToken = widget.extraChanceStock > 0;
+    final canSpendCoins = widget.coins >= SupplyKind.extraChance.cost;
+    final showContinueOption =
+        widget.onUseExtraChance != null && (hasChanceToken || canSpendCoins);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.heart_broken_rounded,
-            size: 40, color: AppColors.coral),
+            size: 38, color: AppColors.coral),
         const SizedBox(height: 6),
         const Text(
           'Run Over!',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: 21,
             fontWeight: FontWeight.w900,
             color: AppColors.coral,
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          _failBody(failReason),
+          _failBody(widget.failReason),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
+        if (showContinueOption) ...[
+          SizedBox(
+            width: double.infinity,
+            child: TactileButton(
+              onPressed: widget.onUseExtraChance,
+              backgroundColor: AppColors.mint,
+              lipColor: AppColors.mintLip,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Center(
+                child: Text(
+                  hasChanceToken
+                      ? 'Use Extra Chance (${widget.extraChanceStock} in bag)'
+                      : 'Continue (+1 Life • ${SupplyKind.extraChance.cost} 🪙)',
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         Row(
           children: [
             Expanded(
               child: TactileButton(
-                onPressed: onMenu,
+                onPressed: widget.onMenu,
                 backgroundColor: AppColors.surfaceAlt,
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
@@ -312,13 +399,13 @@ class GameOverlayModal extends StatelessWidget {
             Expanded(
               flex: 2,
               child: TactileButton(
-                onPressed: onRetry,
+                onPressed: widget.onRetry,
                 backgroundColor: AppColors.coral,
                 lipColor: AppColors.coralLip,
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 child: Center(
                   child: Text(
-                    mode == GameMode.classicSurvival
+                    widget.mode == GameMode.classicSurvival
                         ? 'Restart From Level 1'
                         : 'New Run',
                   ),
@@ -345,9 +432,9 @@ class GameOverlayModal extends StatelessWidget {
       FailReason.patienceOut =>
         'You waited too long without flowing and lost focus.',
       FailReason.messOverflow =>
-        'Too many stray splashes hit the floor and walls!',
+        'Too many stray splashes missed the target!',
       FailReason.bladderEmpty =>
-        'Your tank ran dry before the bowl reached 100%.',
+        'Your tank ran dry before the target reached 100%.',
       FailReason.none => 'Give it another shot.',
     };
   }

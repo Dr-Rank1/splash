@@ -3,11 +3,19 @@ import 'dart:ui';
 
 import '../models/game_models.dart';
 
-/// 16 wildly distinct levels—each with its own world, target object, outfit & stance!
+/// 24 handcrafted levels across 4 themed chapters—every stage features a
+/// distinct scene, target object, outfit, and stance!
 class LevelCatalog {
   LevelCatalog._();
 
-  static const int maxStars = 48;
+  static const int maxStars = 72; // 24 levels * 3 stars
+
+  static const List<String> chapterTitles = [
+    'Ch.1 Outdoors',
+    'Ch.2 Coast & Craft',
+    'Ch.3 Wild & Extreme',
+    'Ch.4 Pro Finale',
+  ];
 
   static String worldLabelForLevel(int index) {
     return switch (index) {
@@ -27,12 +35,20 @@ class LevelCatalog {
       14 => 'Lunar Surface',
       15 => 'Rainy Alley',
       16 => 'Royal Hall',
+      17 => 'Volcano Rim',
+      18 => 'Golf Fairway',
+      19 => 'Pool Party',
+      20 => 'Street Court',
+      21 => 'Sunlit Gallery',
+      22 => 'Submarine Deck',
+      23 => 'Canopy Branch',
+      24 => 'Grand Stadium',
       _ => 'World #$index',
     };
   }
 
   static const List<LevelConfig> campaign = [
-    // 1. Classic sunny loft bathroom
+    // Chapter 1: Outdoors & Daily Classics (1-6)
     LevelConfig(
       index: 1,
       title: 'Morning Bathroom',
@@ -46,12 +62,10 @@ class LevelCatalog {
       patienceDrainPerSec: 4.2,
       hint: 'Drag to aim, hold FLOW, hit the gold center!',
     ),
-
-    // 2. Sneaky Park Bush (crouching behind a park bench!)
     LevelConfig(
       index: 2,
       title: 'Park Hedge Bush',
-      subtitle: 'Crouch low in the sunny park and aim cleanly into the leafy bush!',
+      subtitle: 'Crouch behind the park bench and aim cleanly into the bush!',
       scene: LevelScene.park,
       targetKind: TargetKind.bush,
       outfit: CharacterOutfit.hiker,
@@ -60,15 +74,13 @@ class LevelCatalog {
       toiletX: 715.0,
       bowlRimY: 405.0,
       bowlHalfWidth: 56.0,
-      patienceDrainPerSec: 4.8,
-      hint: 'Low crouch stance! Lob right into the rustling green bush.',
+      patienceDrainPerSec: 4.7,
+      hint: 'Low crouch stance! Lob right into the leafy green bush.',
     ),
-
-    // 3. Forest Duck Pond (wide shimmering water pool at ground level!)
     LevelConfig(
       index: 3,
       title: 'Forest Duck Pond',
-      subtitle: 'Land your arc gently on the lilypad pond across the meadow.',
+      subtitle: 'Land your arc on the lilypad pond across the meadow.',
       scene: LevelScene.forestPond,
       targetKind: TargetKind.pond,
       outfit: CharacterOutfit.hiker,
@@ -77,15 +89,13 @@ class LevelCatalog {
       toiletX: 775.0,
       bowlRimY: 454.0,
       bowlHalfWidth: 74.0,
-      patienceDrainPerSec: 5.0,
-      hint: 'High thrust! Ease back on power so you land in the pond.',
+      patienceDrainPerSec: 4.9,
+      hint: 'High thrust! Ease back on power to splash the pond.',
     ),
-
-    // 4. Campfire Douse (put out crackling logs under starry pines!)
     LevelConfig(
       index: 4,
       title: 'Douse the Campfire',
-      subtitle: 'Put out the crackling embers before the forest heat spreads!',
+      subtitle: 'Extinguish the crackling embers under the starry pines!',
       scene: LevelScene.campfire,
       targetKind: TargetKind.campfire,
       outfit: CharacterOutfit.camper,
@@ -94,11 +104,9 @@ class LevelCatalog {
       toiletX: 695.0,
       bowlRimY: 432.0,
       bowlHalfWidth: 52.0,
-      patienceDrainPerSec: 5.2,
-      hint: 'Heavy gravity & wide scatter—douse the glowing embers!',
+      patienceDrainPerSec: 5.1,
+      hint: 'Heavy gravity & wide spray—douse the glowing logs!',
     ),
-
-    // 5. Road Trip Bottle (tiny narrow plastic bottle neck!)
     LevelConfig(
       index: 5,
       title: 'Road-Trip Bottle',
@@ -111,11 +119,9 @@ class LevelCatalog {
       toiletX: 650.0,
       bowlRimY: 410.0,
       bowlHalfWidth: 32.0,
-      patienceDrainPerSec: 5.3,
-      hint: 'Laser-tight spread, tiny target! Dial in pinpoint precision.',
+      patienceDrainPerSec: 5.2,
+      hint: 'Tight spread, tiny target! Dial in steady pinpoint aim.',
     ),
-
-    // 6. Windy Ocean Pier (sailor balancing on dock aiming at bobbing rowboat!)
     LevelConfig(
       index: 6,
       title: 'Bobbing Rowboat',
@@ -137,15 +143,15 @@ class LevelCatalog {
       toiletBobSpeed: 1.7,
       toiletSlideAmplitude: 32.0,
       toiletSlideSpeed: 1.0,
-      patienceDrainPerSec: 5.5,
+      patienceDrainPerSec: 5.4,
       hint: 'Sea headwind + rocking boat! Aim slightly farther forward.',
     ),
 
-    // 7. Construction Bucket (tiptoeing worker on crate + steel beam!)
+    // Chapter 2: Coast, Craft & Tricks (7-12)
     LevelConfig(
       index: 7,
       title: 'Job-Site Bucket',
-      subtitle: 'Stand tall on a crate and lob over a girder into the paint bucket!',
+      subtitle: 'Stand tall on a crate and lob over a girder into the bucket!',
       scene: LevelScene.construction,
       targetKind: TargetKind.bucket,
       outfit: CharacterOutfit.worker,
@@ -162,15 +168,13 @@ class LevelCatalog {
           label: 'Girder',
         ),
       ],
-      patienceDrainPerSec: 5.6,
-      hint: 'You are elevated on a crate—clear the steel beam!',
+      patienceDrainPerSec: 5.5,
+      hint: 'Elevated on a crate—lob cleanly over the steel beam!',
     ),
-
-    // 8. Wall Urinal & Swinging Stall Door!
     LevelConfig(
       index: 8,
       title: 'Wall Urinal Dash',
-      subtitle: 'High wall-mounted urinal behind a bobbing bathroom stall door!',
+      subtitle: 'High wall-mounted urinal behind a moving stall panel!',
       scene: LevelScene.restroom,
       targetKind: TargetKind.urinal,
       outfit: CharacterOutfit.casual,
@@ -189,15 +193,13 @@ class LevelCatalog {
           oscillateSpeed: 1.6,
         ),
       ],
-      patienceDrainPerSec: 5.8,
-      hint: 'Elevated wall target! Time the gap as the stall panel moves.',
+      patienceDrainPerSec: 5.6,
+      hint: 'Elevated wall target! Time the gap past the stall door.',
     ),
-
-    // 9. Desert Oasis Bank Shot!
     LevelConfig(
       index: 9,
       title: 'Desert Cactus Oasis',
-      subtitle: 'Bank off a canyon sandstone reflector into the desert spring!',
+      subtitle: 'Bank off a canyon sandstone mirror into the desert spring!',
       scene: LevelScene.desert,
       targetKind: TargetKind.oasis,
       outfit: CharacterOutfit.hiker,
@@ -225,11 +227,9 @@ class LevelCatalog {
           label: 'Mirror',
         ),
       ],
-      patienceDrainPerSec: 5.8,
-      hint: 'Lob over the desert boulder OR bank off the sunlit Mirror!',
+      patienceDrainPerSec: 5.7,
+      hint: 'Lob over the boulder OR bank off the sunlit Mirror!',
     ),
-
-    // 10. Courtyard Marble Fountain (sliding stone fountain!)
     LevelConfig(
       index: 10,
       title: 'Plaza Fountain',
@@ -244,15 +244,13 @@ class LevelCatalog {
       bowlHalfWidth: 52.0,
       toiletSlideAmplitude: 65.0,
       toiletSlideSpeed: 1.25,
-      patienceDrainPerSec: 6.0,
+      patienceDrainPerSec: 5.8,
       hint: 'Track the gliding marble fountain across the plaza!',
     ),
-
-    // 11. Snowy Mountain Peak (shivering camper + falling snow + ice wind!)
     LevelConfig(
       index: 11,
       title: 'Blizzard Meltdown',
-      subtitle: 'Shivering in alpine snow! Aim into the snow target in icy gusts.',
+      subtitle: 'Shivering in alpine snow! Hit the snow target in icy gusts.',
       scene: LevelScene.snow,
       targetKind: TargetKind.snowPile,
       outfit: CharacterOutfit.camper,
@@ -267,11 +265,9 @@ class LevelCatalog {
       toiletX: 730.0,
       bowlRimY: 428.0,
       bowlHalfWidth: 48.0,
-      patienceDrainPerSec: 6.1,
+      patienceDrainPerSec: 5.9,
       hint: 'You are shivering! Counter the icy headwind & wobble.',
     ),
-
-    // 12. Kitchen Sink Pinball (chef tiptoeing over pot rack bumpers!)
     LevelConfig(
       index: 12,
       title: 'Kitchen Sink Trick',
@@ -304,11 +300,11 @@ class LevelCatalog {
           label: 'Bumper',
         ),
       ],
-      patienceDrainPerSec: 6.2,
+      patienceDrainPerSec: 6.0,
       hint: 'Bounce off the kitchen Mirror or clear the counter!',
     ),
 
-    // 13. Music Festival Trough (dizzy festival fan + sliding trough!)
+    // Chapter 3: Wild & Extreme (13-18)
     LevelConfig(
       index: 13,
       title: 'Festival Trough',
@@ -328,15 +324,13 @@ class LevelCatalog {
       bowlHalfWidth: 58.0,
       toiletSlideAmplitude: 54.0,
       toiletSlideSpeed: 1.35,
-      patienceDrainPerSec: 6.2,
-      hint: 'Wide festival trough, but both you and the cart are moving!',
+      patienceDrainPerSec: 6.1,
+      hint: 'Wide trough, but both you and the cart are moving!',
     ),
-
-    // 14. Moon Crater (FLOATING Astronaut + Ultra-Low Lunar Gravity!)
     LevelConfig(
       index: 14,
       title: 'Moon Crater Zero-G',
-      subtitle: 'Floating in lunar gravity! Ultra-floaty stream arcs wildly far.',
+      subtitle: 'Floating in lunar gravity! Ultra-floaty stream arcs far.',
       scene: LevelScene.moon,
       targetKind: TargetKind.crater,
       outfit: CharacterOutfit.astronaut,
@@ -350,15 +344,13 @@ class LevelCatalog {
       toiletX: 810.0,
       bowlRimY: 438.0,
       bowlHalfWidth: 56.0,
-      patienceDrainPerSec: 6.3,
-      hint: 'Low Moon gravity & floating suit! Use gentle force and flat aim.',
+      patienceDrainPerSec: 6.1,
+      hint: 'Low Moon gravity & floating suit! Use gentle force.',
     ),
-
-    // 15. Rainy Storm Drain (shifting gusts every 3.5s + falling rain!)
     LevelConfig(
       index: 15,
       title: 'Stormy Alley Drain',
-      subtitle: 'Shifting alley squalls change wind & pressure every 3.5 seconds!',
+      subtitle: 'Shifting alley squalls change wind & pressure every 3.5s!',
       scene: LevelScene.alley,
       targetKind: TargetKind.drain,
       outfit: CharacterOutfit.hoodie,
@@ -373,33 +365,31 @@ class LevelCatalog {
       bowlRimY: 454.0,
       bowlHalfWidth: 52.0,
       surgeIntervalSec: 3.5,
-      patienceDrainPerSec: 6.5,
-      hint: 'Watch the top-left Conditions panel when storm gusts shift!',
+      patienceDrainPerSec: 6.2,
+      hint: 'Watch the Conditions pill when storm gusts shift!',
     ),
-
-    // 16. Royal Palace Golden Throne Finale!
     LevelConfig(
       index: 16,
-      title: 'Royal Throne Finale',
-      subtitle: 'Closed golden lid, royal curtains, moving dais, and pressure surges!',
+      title: 'Royal Throne Hall',
+      subtitle: 'Closed golden lid, royal curtains, moving dais & surges!',
       scene: LevelScene.palace,
       targetKind: TargetKind.goldenThrone,
       outfit: CharacterOutfit.king,
       stance: CharacterStance.tiptoe,
       physics: PhysicsParams(
-        density: 1.26,
-        thrust: 1.30,
-        spread: 0.26,
-        draft: -0.48,
-        grogginess: 0.45,
+        density: 1.24,
+        thrust: 1.28,
+        spread: 0.24,
+        draft: -0.42,
+        grogginess: 0.40,
       ),
       toiletX: 770.0,
       bowlRimY: 365.0,
-      bowlHalfWidth: 44.0,
+      bowlHalfWidth: 46.0,
       startsWithLidClosed: true,
-      toiletBobAmplitude: 18.0,
-      toiletBobSpeed: 1.6,
-      toiletSlideAmplitude: 38.0,
+      toiletBobAmplitude: 16.0,
+      toiletBobSpeed: 1.5,
+      toiletSlideAmplitude: 36.0,
       toiletSlideSpeed: 1.15,
       surgeIntervalSec: 4.0,
       deflectors: [
@@ -412,8 +402,197 @@ class LevelCatalog {
           oscillateSpeed: 1.5,
         ),
       ],
+      patienceDrainPerSec: 6.3,
+      hint: 'Lift the golden lid, clear the velvet curtain!',
+    ),
+    LevelConfig(
+      index: 17,
+      title: 'Volcano Hot Spring',
+      subtitle: 'Geothermal updrafts make your stream float across basalt rocks!',
+      scene: LevelScene.volcano,
+      targetKind: TargetKind.hotSpring,
+      outfit: CharacterOutfit.hiker,
+      stance: CharacterStance.balancing,
+      physics: PhysicsParams(
+        density: 0.62,
+        thrust: 1.16,
+        spread: 0.20,
+        draft: 0.45,
+      ),
+      toiletX: 785.0,
+      bowlRimY: 440.0,
+      bowlHalfWidth: 54.0,
+      patienceDrainPerSec: 6.3,
+      hint: 'Thermal tailwind carries far—keep a low angle!',
+    ),
+    LevelConfig(
+      index: 18,
+      title: 'Fairway Birdie Cup',
+      subtitle: 'Crouch on the golf green and sink a tight sniper shot in the cup!',
+      scene: LevelScene.golfCourse,
+      targetKind: TargetKind.golfCup,
+      outfit: CharacterOutfit.casual,
+      stance: CharacterStance.crouching,
+      physics: PhysicsParams(
+        density: 1.08,
+        thrust: 1.18,
+        spread: 0.08,
+        draft: -0.30,
+      ),
+      toiletX: 755.0,
+      bowlRimY: 452.0,
+      bowlHalfWidth: 36.0,
+      patienceDrainPerSec: 6.4,
+      hint: 'Small golf cup on the green—watch the gentle headwind!',
+    ),
+
+    // Chapter 4: Pro Championship (19-24)
+    LevelConfig(
+      index: 19,
+      title: 'Flamingo Pool Float',
+      subtitle: 'Aim into a drifting inflatable ring across the turquoise pool!',
+      scene: LevelScene.poolParty,
+      targetKind: TargetKind.poolFloat,
+      outfit: CharacterOutfit.festival,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 1.04, thrust: 1.22, spread: 0.16),
+      toiletX: 730.0,
+      bowlRimY: 446.0,
+      bowlHalfWidth: 50.0,
+      toiletSlideAmplitude: 75.0,
+      toiletSlideSpeed: 1.45,
+      patienceDrainPerSec: 6.4,
+      hint: 'Track the pink floatie gliding across the pool!',
+    ),
+    LevelConfig(
+      index: 20,
+      title: 'Streetball Hoop Bank',
+      subtitle: 'Bank cleanly off the elevated glass backboard into the net!',
+      scene: LevelScene.basketballCourt,
+      targetKind: TargetKind.basketballHoop,
+      outfit: CharacterOutfit.hoodie,
+      stance: CharacterStance.tiptoe,
+      physics: PhysicsParams(density: 0.92, thrust: 1.38, spread: 0.10),
+      toiletX: 775.0,
+      bowlRimY: 285.0,
+      bowlHalfWidth: 44.0,
+      deflectors: [
+        BounceSurface(
+          start: Offset(830, 185),
+          end: Offset(830, 295),
+          restitution: 0.85,
+          label: 'Mirror',
+        ),
+      ],
+      patienceDrainPerSec: 6.5,
+      hint: 'Swish directly from above OR bank off the backboard!',
+    ),
+    LevelConfig(
+      index: 21,
+      title: 'Aquarium Fishbowl',
+      subtitle: 'Elevated glass fishbowl behind a swaying gallery curtain!',
+      scene: LevelScene.aquarium,
+      targetKind: TargetKind.fishbowl,
+      outfit: CharacterOutfit.casual,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(
+        density: 1.10,
+        thrust: 1.26,
+        spread: 0.14,
+        draft: 0.35,
+      ),
+      toiletX: 785.0,
+      bowlRimY: 345.0,
+      bowlHalfWidth: 44.0,
+      deflectors: [
+        BounceSurface(
+          start: Offset(490, 105),
+          end: Offset(490, 235),
+          restitution: 0.35,
+          label: 'Curtain',
+          oscillateY: 90.0,
+          oscillateSpeed: 1.75,
+        ),
+      ],
+      patienceDrainPerSec: 6.5,
+      hint: 'Time the gallery curtain to top up the fishbowl!',
+    ),
+    LevelConfig(
+      index: 22,
+      title: 'Submarine Hatch',
+      subtitle: 'Rocking steel sub deck in fierce sea squalls and surging wind!',
+      scene: LevelScene.submarine,
+      targetKind: TargetKind.porthole,
+      outfit: CharacterOutfit.sailor,
+      stance: CharacterStance.balancing,
+      physics: PhysicsParams(
+        density: 1.20,
+        thrust: 1.32,
+        spread: 0.22,
+        draft: -0.60,
+      ),
+      toiletX: 760.0,
+      bowlRimY: 425.0,
+      bowlHalfWidth: 44.0,
+      surgeIntervalSec: 3.8,
       patienceDrainPerSec: 6.6,
-      hint: 'Lift the golden lid, clear the velvet curtain, claim the crown!',
+      hint: 'Rocking deck + gale-force squalls—watch the wind arrows!',
+    ),
+    LevelConfig(
+      index: 23,
+      title: 'Canopy Treehouse',
+      subtitle: 'Aim high from a swaying tree branch into a distant birdbath!',
+      scene: LevelScene.treehouse,
+      targetKind: TargetKind.birdbath,
+      outfit: CharacterOutfit.camper,
+      stance: CharacterStance.floating,
+      physics: PhysicsParams(
+        density: 0.88,
+        thrust: 1.15,
+        spread: 0.22,
+        grogginess: 0.55,
+      ),
+      toiletX: 775.0,
+      bowlRimY: 375.0,
+      bowlHalfWidth: 44.0,
+      patienceDrainPerSec: 6.7,
+      hint: 'Swaying branch shifts your launch height—stay steady!',
+    ),
+    LevelConfig(
+      index: 24,
+      title: 'Grand Stadium Finale',
+      subtitle: 'Championship trophy cup, moving dais, banners, wind & surges!',
+      scene: LevelScene.stadium,
+      targetKind: TargetKind.trophyCup,
+      outfit: CharacterOutfit.king,
+      stance: CharacterStance.tiptoe,
+      physics: PhysicsParams(
+        density: 1.28,
+        thrust: 1.34,
+        spread: 0.24,
+        draft: -0.50,
+        grogginess: 0.45,
+      ),
+      toiletX: 765.0,
+      bowlRimY: 360.0,
+      bowlHalfWidth: 44.0,
+      toiletBobAmplitude: 16.0,
+      toiletBobSpeed: 1.6,
+      toiletSlideAmplitude: 42.0,
+      toiletSlideSpeed: 1.2,
+      surgeIntervalSec: 4.0,
+      deflectors: [
+        BounceSurface(
+          start: Offset(480, 110),
+          end: Offset(480, 220),
+          restitution: 0.35,
+          label: 'Curtain',
+          oscillateY: 75.0,
+          oscillateSpeed: 1.6,
+        ),
+      ],
+      patienceDrainPerSec: 6.8,
+      hint: 'The Grand Championship—sink it cleanly to claim the trophy!',
     ),
   ];
 
@@ -422,45 +601,36 @@ class LevelCatalog {
     return campaign[clamped - 1];
   }
 
-  /// Generates wildly varied Endless rounds cycling across all scenes/targets/outfits!
+  /// Generates wildly varied Endless rounds cycling across all 24 scenes & targets!
   static LevelConfig endlessLevel(int streakIndex, {int? seed}) {
     final rng = math.Random((seed ?? 9173) + streakIndex * 7919);
     final difficulty = (streakIndex - 1).clamp(0, 20) / 20.0;
 
-    final scenes = LevelScene.values;
-    final targets = TargetKind.values;
+    final pick = rng.nextInt(campaign.length);
+    final base = campaign[pick];
     final outfits = CharacterOutfit.values;
     final stances = CharacterStance.values;
 
-    final pick = rng.nextInt(scenes.length);
-    final scene = scenes[pick];
-    final target = targets[pick % targets.length];
     final outfit = outfits[rng.nextInt(outfits.length)];
     final stance = streakIndex >= 2
         ? stances[rng.nextInt(stances.length)]
-        : CharacterStance.standing;
+        : base.stance;
 
-    final density = scene == LevelScene.moon
-        ? 0.45 + rng.nextDouble() * 0.2
+    final density = base.scene == LevelScene.moon
+        ? 0.44 + rng.nextDouble() * 0.2
         : 0.72 + rng.nextDouble() * (0.8 + 0.4 * difficulty);
-    final thrust = 0.85 + rng.nextDouble() * (0.55 + 0.3 * difficulty);
-    final spread = 0.08 + rng.nextDouble() * (0.24 + 0.3 * difficulty);
+    final thrust = 0.88 + rng.nextDouble() * (0.52 + 0.3 * difficulty);
+    final spread = 0.08 + rng.nextDouble() * (0.24 + 0.28 * difficulty);
     final draft = (rng.nextDouble() * 2.0 - 1.0) * (0.3 + 0.5 * difficulty);
     final groggy = stance == CharacterStance.wobbly
         ? 0.45 + rng.nextDouble() * 0.35
         : (streakIndex >= 4 ? rng.nextDouble() * 0.35 : 0.0);
 
-    final toiletX = 650.0 + rng.nextDouble() * 175.0;
-    final rimY = switch (target) {
-      TargetKind.pond || TargetKind.drain => 452.0,
-      TargetKind.campfire || TargetKind.snowPile || TargetKind.crater => 430.0,
-      TargetKind.urinal => 315.0,
-      TargetKind.sink => 355.0,
-      _ => 382.0 + (rng.nextDouble() - 0.5) * 30.0,
-    };
-    final halfWidth = (50.0 - 11.0 * difficulty + (rng.nextDouble() - 0.5) * 8)
-        .clamp(34.0, 58.0);
-    final closedLid = (target == TargetKind.toilet || target == TargetKind.goldenThrone) &&
+    final toiletX = 655.0 + rng.nextDouble() * 165.0;
+    final halfWidth = (50.0 - 10.0 * difficulty + (rng.nextDouble() - 0.5) * 8)
+        .clamp(36.0, 58.0);
+    final closedLid = (base.targetKind == TargetKind.toilet ||
+            base.targetKind == TargetKind.goldenThrone) &&
         streakIndex >= 2 &&
         rng.nextDouble() < 0.45;
     final slideAmp = streakIndex >= 3 && rng.nextDouble() < 0.45
@@ -470,7 +640,7 @@ class LevelCatalog {
 
     return LevelConfig(
       index: streakIndex,
-      title: 'Endless #$streakIndex • ${worldLabelForLevel(pick + 1)}',
+      title: 'Endless #$streakIndex • ${worldLabelForLevel(base.index)}',
       subtitle: _describeProcedural(
         density,
         thrust,
@@ -479,8 +649,8 @@ class LevelCatalog {
         closedLid,
         slideAmp > 0,
       ),
-      scene: scene,
-      targetKind: target,
+      scene: base.scene,
+      targetKind: base.targetKind,
       outfit: outfit,
       stance: stance,
       physics: PhysicsParams(
@@ -491,7 +661,7 @@ class LevelCatalog {
         grogginess: double.parse(groggy.toStringAsFixed(2)),
       ),
       toiletX: toiletX,
-      bowlRimY: rimY,
+      bowlRimY: base.bowlRimY,
       bowlHalfWidth: halfWidth,
       startsWithLidClosed: closedLid,
       toiletSlideAmplitude: slideAmp,
@@ -518,7 +688,7 @@ class LevelCatalog {
     if (draft.abs() > 0.4) {
       tags.add(draft < 0 ? 'Headwind' : 'Tailwind');
     }
-    if (tags.isEmpty) return 'Wildcard environment!';
+    if (tags.isEmpty) return 'Wildcard round!';
     return '${tags.join(' • ')}.';
   }
 }

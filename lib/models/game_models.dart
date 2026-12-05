@@ -34,7 +34,7 @@ class PhysicsParams {
   }
 }
 
-/// Distinct visual environment for each level.
+/// 24 distinct visual environments.
 enum LevelScene {
   bathroom,
   park,
@@ -52,9 +52,17 @@ enum LevelScene {
   moon,
   alley,
   palace,
+  volcano,
+  golfCourse,
+  poolParty,
+  basketballCourt,
+  aquarium,
+  submarine,
+  treehouse,
+  stadium,
 }
 
-/// Distinct physical target object to hit/fill.
+/// 24 distinct physical target objects.
 enum TargetKind {
   toilet('BOWL'),
   bush('BUSH'),
@@ -71,13 +79,20 @@ enum TargetKind {
   trough('TROUGH'),
   crater('CRATER'),
   drain('DRAIN'),
-  goldenThrone('THRONE');
+  goldenThrone('THRONE'),
+  hotSpring('SPRING'),
+  golfCup('CUP'),
+  poolFloat('FLOAT'),
+  basketballHoop('HOOP'),
+  fishbowl('TANK'),
+  porthole('HATCH'),
+  birdbath('BATH'),
+  trophyCup('TROPHY');
 
   const TargetKind(this.gaugeLabel);
   final String gaugeLabel;
 }
 
-/// Distinct character outfit/gear.
 enum CharacterOutfit {
   pajamas,
   hiker,
@@ -92,7 +107,6 @@ enum CharacterOutfit {
   king,
 }
 
-/// Distinct character posture & movement behavior that affects aim origin!
 enum CharacterStance {
   standing,
   crouching,
@@ -102,7 +116,58 @@ enum CharacterStance {
   floating,
 }
 
-/// Optional angled deflector or blocking surface.
+/// Consumable gameplay supply boosts purchasable with earned coins.
+enum SupplyKind {
+  extraTime(
+    id: 'extra_time',
+    title: 'Extra Time',
+    shortLabel: '+Time',
+    description: 'Adds +40% Patience immediately mid-round.',
+    cost: 25,
+    maxStock: 5,
+  ),
+  extraChance(
+    id: 'extra_chance',
+    title: 'Extra Chance',
+    shortLabel: '+1 Life',
+    description: 'Grants +1 Heart or continues a failed run.',
+    cost: 40,
+    maxStock: 3,
+  ),
+  steadyHand(
+    id: 'steady_hand',
+    title: 'Steady Aim',
+    shortLabel: 'Steady',
+    description: 'Cuts aim wobble & spray spread by 50% for the round.',
+    cost: 30,
+    maxStock: 5,
+  ),
+  reserveTank(
+    id: 'reserve_tank',
+    title: 'Reserve Tank',
+    shortLabel: '+Tank',
+    description: 'Refills +30% tank capacity mid-round for calibration.',
+    cost: 25,
+    maxStock: 5,
+  );
+
+  const SupplyKind({
+    required this.id,
+    required this.title,
+    required this.shortLabel,
+    required this.description,
+    required this.cost,
+    required this.maxStock,
+  });
+
+  final String id;
+  final String title;
+  final String shortLabel;
+  final String description;
+  final int cost;
+  final int maxStock;
+}
+
 class BounceSurface {
   const BounceSurface({
     required this.start,
@@ -126,7 +191,6 @@ class BounceSurface {
   bool get isCurtain => label.toLowerCase().contains('curtain');
 }
 
-/// Configuration for a single level with unique world, target, outfit, & stance.
 class LevelConfig {
   const LevelConfig({
     required this.index,
@@ -315,6 +379,7 @@ class LevelResult {
     required this.score,
     required this.maxCombo,
     required this.bullseyeRatio,
+    this.coinsEarned = 0,
   });
 
   final int levelIndex;
@@ -325,6 +390,21 @@ class LevelResult {
   final int score;
   final int maxCombo;
   final double bullseyeRatio;
+  final int coinsEarned;
+
+  LevelResult copyWith({int? coinsEarned}) {
+    return LevelResult(
+      levelIndex: levelIndex,
+      stars: stars,
+      accuracy: accuracy,
+      messPercent: messPercent,
+      elapsedSec: elapsedSec,
+      score: score,
+      maxCombo: maxCombo,
+      bullseyeRatio: bullseyeRatio,
+      coinsEarned: coinsEarned ?? this.coinsEarned,
+    );
+  }
 }
 
 class PlayerProgress {
@@ -335,6 +415,8 @@ class PlayerProgress {
     required this.endlessBestScore,
     required this.endlessBestStreak,
     required this.totalFlushes,
+    required this.coins,
+    required this.supplies,
     required this.sfxEnabled,
     required this.hapticsEnabled,
     required this.toggleFlowMode,
@@ -352,6 +434,13 @@ class PlayerProgress {
       endlessBestScore: 0,
       endlessBestStreak: 0,
       totalFlushes: 0,
+      coins: 30,
+      supplies: {
+        SupplyKind.extraTime: 1,
+        SupplyKind.extraChance: 0,
+        SupplyKind.steadyHand: 0,
+        SupplyKind.reserveTank: 1,
+      },
       sfxEnabled: true,
       hapticsEnabled: true,
       toggleFlowMode: false,
@@ -368,6 +457,8 @@ class PlayerProgress {
   final int endlessBestScore;
   final int endlessBestStreak;
   final int totalFlushes;
+  final int coins;
+  final Map<SupplyKind, int> supplies;
   final bool sfxEnabled;
   final bool hapticsEnabled;
   final bool toggleFlowMode;
@@ -379,6 +470,11 @@ class PlayerProgress {
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
 
+  int stockOf(SupplyKind kind) => supplies[kind] ?? 0;
+
+  int get totalSupplyCount =>
+      supplies.values.fold<int>(0, (sum, value) => sum + value);
+
   PlayerProgress copyWith({
     int? highestUnlockedLevel,
     Map<int, int>? starsByLevel,
@@ -386,6 +482,8 @@ class PlayerProgress {
     int? endlessBestScore,
     int? endlessBestStreak,
     int? totalFlushes,
+    int? coins,
+    Map<SupplyKind, int>? supplies,
     bool? sfxEnabled,
     bool? hapticsEnabled,
     bool? toggleFlowMode,
@@ -401,6 +499,8 @@ class PlayerProgress {
       endlessBestScore: endlessBestScore ?? this.endlessBestScore,
       endlessBestStreak: endlessBestStreak ?? this.endlessBestStreak,
       totalFlushes: totalFlushes ?? this.totalFlushes,
+      coins: coins ?? this.coins,
+      supplies: supplies ?? this.supplies,
       sfxEnabled: sfxEnabled ?? this.sfxEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       toggleFlowMode: toggleFlowMode ?? this.toggleFlowMode,

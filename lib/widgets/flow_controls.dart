@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
-/// Bottom-left crisp white Target Fill, Tank Remaining, and Mess gauges.
+/// Bottom-left crisp white Target Fill, Tank Remaining, Mess gauges & optional Supply Pouch.
 class BottomMetersHud extends StatelessWidget {
   const BottomMetersHud({
     super.key,
@@ -11,6 +12,10 @@ class BottomMetersHud extends StatelessWidget {
     required this.angleDeg,
     required this.force,
     this.targetLabel = 'BOWL',
+    this.supplies = const {},
+    this.pouchOpen = false,
+    this.onTogglePouch,
+    this.onUseSupply,
   });
 
   final double bowlFill;
@@ -19,57 +24,156 @@ class BottomMetersHud extends StatelessWidget {
   final double angleDeg;
   final double force;
   final String targetLabel;
+  final Map<SupplyKind, int> supplies;
+  final bool pouchOpen;
+  final VoidCallback? onTogglePouch;
+  final ValueChanged<SupplyKind>? onUseSupply;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 1.5),
-        boxShadow: const [
-          BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _GaugeChip(
-            label: targetLabel,
-            percent: bowlFill,
-            color: AppColors.azure,
-          ),
-          const SizedBox(width: 10),
-          _GaugeChip(
-            label: 'TANK',
-            percent: bladder,
-            color: AppColors.gold,
-          ),
-          const SizedBox(width: 10),
-          _GaugeChip(
-            label: 'MESS',
-            percent: messRatio,
-            color: messRatio > 0.65 ? AppColors.coral : AppColors.goldLip,
-          ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${angleDeg.round()}° • ${(force * 100).round()}%',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                color: AppColors.ink,
+    final activeBoosts = [
+      SupplyKind.extraTime,
+      SupplyKind.steadyHand,
+      SupplyKind.reserveTank,
+    ].where((k) => (supplies[k] ?? 0) > 0).toList();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (pouchOpen && activeBoosts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border, width: 1.5),
+                boxShadow: const [
+                  BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: activeBoosts.map((kind) {
+                  final count = supplies[kind] ?? 0;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: InkWell(
+                      onTap: () => onUseSupply?.call(kind),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Text(
+                          '${kind.shortLabel} (x$count)',
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
             ),
           ),
-        ],
-      ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.surface.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border, width: 1.5),
+                boxShadow: const [
+                  BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _GaugeChip(
+                    label: targetLabel,
+                    percent: bowlFill,
+                    color: AppColors.azure,
+                  ),
+                  const SizedBox(width: 10),
+                  _GaugeChip(
+                    label: 'TANK',
+                    percent: bladder,
+                    color: AppColors.gold,
+                  ),
+                  const SizedBox(width: 10),
+                  _GaugeChip(
+                    label: 'MESS',
+                    percent: messRatio,
+                    color:
+                        messRatio > 0.65 ? AppColors.coral : AppColors.goldLip,
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${angleDeg.round()}° • ${(force * 100).round()}%',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (activeBoosts.isNotEmpty && onTogglePouch != null) ...[
+              const SizedBox(width: 8),
+              Material(
+                color: pouchOpen ? AppColors.azure : AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  onTap: onTogglePouch,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color:
+                            pouchOpen ? AppColors.azureLip : AppColors.border,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.backpack_rounded,
+                      size: 18,
+                      color: pouchOpen ? Colors.white : AppColors.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }
@@ -117,7 +221,7 @@ class _GaugeChip extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Container(
-          width: 54,
+          width: 52,
           height: 6,
           decoration: BoxDecoration(
             color: AppColors.surfaceAlt,

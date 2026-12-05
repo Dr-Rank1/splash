@@ -63,6 +63,22 @@ class TargetRenderer {
         _paintCrater(canvas, engine, tx, rimY, hw);
       case TargetKind.drain:
         _paintDrain(canvas, engine, tx, rimY, hw);
+      case TargetKind.hotSpring:
+        _paintHotSpring(canvas, engine, tx, rimY, hw);
+      case TargetKind.golfCup:
+        _paintGolfCup(canvas, engine, tx, rimY, hw);
+      case TargetKind.poolFloat:
+        _paintPoolFloat(canvas, engine, tx, rimY, hw);
+      case TargetKind.basketballHoop:
+        _paintBasketballHoop(canvas, engine, tx, rimY, hw);
+      case TargetKind.fishbowl:
+        _paintFishbowl(canvas, engine, tx, rimY, hw, ambientTime);
+      case TargetKind.porthole:
+        _paintPorthole(canvas, engine, tx, rimY, hw);
+      case TargetKind.birdbath:
+        _paintBirdbath(canvas, engine, tx, rimY, hw);
+      case TargetKind.trophyCup:
+        _paintTrophyCup(canvas, engine, tx, rimY, hw);
     }
   }
 
@@ -655,5 +671,205 @@ class TargetRenderer {
         Offset(tx - tp.width * 0.5, rimY - 42 + bounce - tp.height * 0.5),
       );
     }
+  }
+
+  static void _paintHotSpring(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 14), width: hw * 2.3, height: 34),
+      Paint()..color = const Color(0xFF57534E),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 12), width: hw * 1.9, height: 24),
+      Paint()..color = const Color(0xFF38BDF8),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY + 6, hw);
+  }
+
+  static void _paintGolfCup(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    // Flagpole & red flag
+    canvas.drawLine(
+      Offset(tx + hw * 0.5, rimY + 8),
+      Offset(tx + hw * 0.5, rimY - 120),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 4,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(tx + hw * 0.5, rimY - 120)
+        ..lineTo(tx + hw * 0.5 + 38, rimY - 104)
+        ..lineTo(tx + hw * 0.5, rimY - 88)
+        ..close(),
+      Paint()..color = AppColors.coral,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 8), width: hw * 2.0, height: 18),
+      Paint()..color = const Color(0xFF0F172A),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY + 4, hw);
+  }
+
+  static void _paintPoolFloat(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    // Pink flamingo inflatable ring!
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 6), width: hw * 2.2, height: 32),
+      Paint()..color = const Color(0xFFF43F5E),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 6), width: hw * 1.5, height: 18),
+      Paint()..color = const Color(0xFF0284C7),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY + 2, hw);
+  }
+
+  static void _paintBasketballHoop(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    // Pole & backboard support
+    canvas.drawRect(
+      Rect.fromLTWH(tx + hw + 18, rimY - 40, 12, WorldMetrics.floorY - (rimY - 40)),
+      Paint()..color = const Color(0xFF475569),
+    );
+    // White net lines
+    final netPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.2;
+    for (var dx = -hw * 0.7; dx <= hw * 0.7; dx += 12) {
+      canvas.drawLine(
+        Offset(tx + dx, rimY + 4),
+        Offset(tx + dx * 0.65, rimY + 48),
+        netPaint,
+      );
+    }
+    // Orange rim
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 4), width: hw * 1.95, height: 16),
+      Paint()
+        ..color = const Color(0xFFEA580C)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6,
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  static void _paintFishbowl(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+    double ambientTime,
+  ) {
+    // Wooden stand
+    canvas.drawRect(
+      Rect.fromLTWH(tx - hw * 0.9, rimY + 56, hw * 1.8, WorldMetrics.floorY - (rimY + 56)),
+      Paint()..color = const Color(0xFFB45309),
+    );
+    // Glass globe
+    canvas.drawCircle(
+      Offset(tx, rimY + 28),
+      hw * 1.15,
+      Paint()..color = const Color(0xFFBAE6FD).withValues(alpha: 0.85),
+    );
+    // Cute swimming orange fish
+    final fx = tx + math.sin(ambientTime * 2.2) * (hw * 0.45);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(fx, rimY + 34), width: 18, height: 10),
+      Paint()..color = const Color(0xFFF97316),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 2), width: hw * 1.6, height: 16),
+      Paint()..color = const Color(0xFF38BDF8),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  static void _paintPorthole(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 12), width: hw * 2.2, height: 28),
+      Paint()..color = AppColors.gold,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 12), width: hw * 1.8, height: 20),
+      Paint()..color = const Color(0xFF0F172A),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY + 6, hw);
+  }
+
+  static void _paintBirdbath(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    canvas.drawRect(
+      Rect.fromLTWH(tx - 16, rimY + 14, 32, WorldMetrics.floorY - (rimY + 14)),
+      Paint()..color = const Color(0xFFD6D3D1),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 6), width: hw * 2.2, height: 24),
+      Paint()..color = const Color(0xFFE7E5E4),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 3), width: hw * 1.85, height: 16),
+      Paint()..color = AppColors.waterCyan,
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  static void _paintTrophyCup(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    // Pedestal base
+    canvas.drawRect(
+      Rect.fromLTWH(tx - hw * 0.7, rimY + 56, hw * 1.4, WorldMetrics.floorY - (rimY + 56)),
+      Paint()..color = const Color(0xFF78350F),
+    );
+    // Golden trophy chalice
+    final cup = Path()
+      ..moveTo(tx - hw, rimY + 4)
+      ..lineTo(tx + hw, rimY + 4)
+      ..lineTo(tx + hw * 0.45, rimY + 56)
+      ..lineTo(tx - hw * 0.45, rimY + 56)
+      ..close();
+    canvas.drawPath(cup, Paint()..color = AppColors.gold);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY + 4), width: hw * 2.0, height: 18),
+      Paint()..color = const Color(0xFFFEF08A),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
   }
 }

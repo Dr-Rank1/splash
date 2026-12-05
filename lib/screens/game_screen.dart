@@ -14,7 +14,7 @@ import '../widgets/result_overlay.dart';
 import '../widgets/status_bars.dart';
 import '../widgets/telemetry_hud.dart';
 
-/// Main interactive gameplay screen for Campaign, Survival, Endless, and Sandbox.
+/// Main interactive gameplay screen with clean HUD, Supply Pouch, & Coins.
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
@@ -47,6 +47,7 @@ class _GameScreenState extends State<GameScreen>
 
   late LevelConfig _currentLevel;
   late PhysicsEngine _engine;
+  late PlayerProgress _localProgress;
 
   GamePhase _phase = GamePhase.playing;
   int _lives = _maxLives;
@@ -55,6 +56,7 @@ class _GameScreenState extends State<GameScreen>
   LevelResult? _lastResult;
 
   double _surgeBannerSec = 0.0;
+  bool _pouchOpen = false;
 
   bool _sandboxOpen = true;
   int _sandboxWorldIndex = 1;
@@ -79,6 +81,7 @@ class _GameScreenState extends State<GameScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _localProgress = widget.progress;
     _currentLevel = _buildLevel(widget.initialLevelIndex);
     _engine = PhysicsEngine(level: _currentLevel);
     _ticker = createTicker(_onTick)..start();
@@ -116,7 +119,7 @@ class _GameScreenState extends State<GameScreen>
           return LevelConfig(
             index: template.index,
             title: 'Lab • ${LevelCatalog.worldLabelForLevel(template.index)}',
-            subtitle: 'Experiment freely across all 16 worlds!',
+            subtitle: 'Experiment freely across all 24 worlds!',
             scene: template.scene,
             targetKind: template.targetKind,
             outfit: template.outfit,
@@ -192,17 +195,24 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _handleWin() {
-    final res = _engine.buildWinResult();
-    _lastResult = res;
-    _phase = GamePhase.won;
+    var res = _engine.buildWinResult();
+    var coinsEarned = 0;
 
-    var updated = widget.progress.copyWith(
-      totalFlushes: widget.progress.totalFlushes + 1,
+    var updated = _localProgress.copyWith(
+      totalFlushes: _localProgress.totalFlushes + 1,
     );
 
     if (widget.mode == GameMode.campaignSingle ||
         widget.mode == GameMode.classicSurvival) {
       final prevStars = updated.starsByLevel[res.levelIndex] ?? 0;
+      final isFirstClear = prevStars == 0;
+      if (isFirstClear) {
+        coinsEarned = 20 + (res.stars - 1) * 5;
+      } else {
+        final newStars = math.max(0, res.stars - prevStars);
+        coinsEarned = 8 + newStars * 5;
+      }
+
       final prevAcc = updated.bestAccuracyByLevel[res.levelIndex] ?? 0.0;
       final nextUnlocked = math.max(
         updated.highestUnlockedLevel,
@@ -210,6 +220,7 @@ class _GameScreenState extends State<GameScreen>
       );
       updated = updated.copyWith(
         highestUnlockedLevel: nextUnlocked,
+        coins: updated.coins + coinsEarned,
         starsByLevel: {
           ...updated.starsByLevel,
           res.levelIndex: math.max(prevStars, res.stars),
@@ -222,12 +233,18 @@ class _GameScreenState extends State<GameScreen>
     } else if (widget.mode == GameMode.endless) {
       _endlessStreak++;
       _endlessScore += res.score;
+      coinsEarned = 12 + (_endlessStreak * 2).clamp(0, 12);
       updated = updated.copyWith(
+        coins: updated.coins + coinsEarned,
         endlessBestScore: math.max(updated.endlessBestScore, _endlessScore),
         endlessBestStreak: math.max(updated.endlessBestStreak, _endlessStreak),
       );
     }
 
+    res = res.copyWith(coinsEarned: coinsEarned);
+    _lastResult = res;
+    _phase = GamePhase.won;
+    _localProgress = updated;
     widget.onProgressChanged(updated);
     widget.onLevelWon?.call(res);
   }
@@ -240,6 +257,54 @@ class _GameScreenState extends State<GameScreen>
     } else {
       _phase = GamePhase.lostAttempt;
     }
+  }
+
+  void _useSupply(SupplyKind kind) {
+    if (_phase != GamePhase.playing) return;
+    final stock = _localProgress.stockOf(kind);
+    if (stock <= 0) return;
+
+    if (_engine.applySupplyBoost(kind)) {
+      widget.soundService.playUiTap();
+      final updated = _localProgress.copyWith(
+        supplies: {
+          ..._localProgress.supplies,
+          kind: stock - 1,
+        },
+      );
+      _localProgress = updated;
+      _pouchOpen = false;
+      widget.onProgressChanged(updated);
+      setState(() {});
+    }
+  }
+
+  void _useExtraChanceContinue() {
+    final stock = _localProgress.stockOf(SupplyKind.extraChance);
+    PlayerProgress updated;
+    if (stock > 0) {
+      updated = _localProgress.copyWith(
+        supplies: {
+          ..._localProgress.supplies,
+          SupplyKind.extraChance: stock - 1,
+        },
+      );
+    } else if (_localProgress.coins >= SupplyKind.extraChance.cost) {
+      updated = _localProgress.copyWith(
+        coins: _localProgress.coins - SupplyKind.extraChance.cost,
+      );
+    } else {
+      return;
+    }
+
+    widget.soundService.playUiTap();
+    _localProgress = updated;
+    widget.onProgressChanged(updated);
+    _lives = 1;
+    _engine.resetForLevel(_currentLevel);
+    _lastResult = null;
+    _phase = GamePhase.playing;
+    setState(() {});
   }
 
   void _retryAttempt() {
@@ -290,7 +355,7 @@ class _GameScreenState extends State<GameScreen>
     if (_directKnobDrag) {
       _updateAimFromWorldPoint(worldPos);
     }
-    if (widget.progress.autoFlowOnAim) {
+    if (_localProgress.autoFlowOnAim) {
       _engine.isFlowing = true;
     }
     setState(() {});
@@ -317,7 +382,7 @@ class _GameScreenState extends State<GameScreen>
     _draggingAim = false;
     _directKnobDrag = false;
     _dragLastScreen = null;
-    if (widget.progress.autoFlowOnAim) {
+    if (_localProgress.autoFlowOnAim) {
       _engine.isFlowing = false;
     }
     setState(() {});
@@ -360,7 +425,8 @@ class _GameScreenState extends State<GameScreen>
 
   void _cycleSandboxWorld() {
     widget.soundService.playUiTap();
-    _sandboxWorldIndex = (_sandboxWorldIndex % LevelCatalog.campaign.length) + 1;
+    _sandboxWorldIndex =
+        (_sandboxWorldIndex % LevelCatalog.campaign.length) + 1;
     _currentLevel = _buildLevel(1);
     _engine.resetForLevel(_currentLevel);
     setState(() {});
@@ -378,7 +444,7 @@ class _GameScreenState extends State<GameScreen>
         widget.mode != GameMode.sandbox;
 
     final palette = RoomThemePalette.resolve(
-      widget.progress.selectedTheme,
+      _localProgress.selectedTheme,
       _currentLevel.index,
     );
 
@@ -419,7 +485,7 @@ class _GameScreenState extends State<GameScreen>
             final compact = constraints.maxHeight < 430;
             final showSight = widget.mode == GameMode.sandbox
                 ? _sandboxSightOn
-                : widget.progress.showTrajectoryHint;
+                : _localProgress.showTrajectoryHint;
 
             return Stack(
               fit: StackFit.expand,
@@ -436,7 +502,7 @@ class _GameScreenState extends State<GameScreen>
                       palette: palette,
                       ambientTime: _ambientTime,
                       showTrajectoryHint: showSight,
-                      reducedMotion: widget.progress.reducedMotion,
+                      reducedMotion: _localProgress.reducedMotion,
                       isDraggingAim: _draggingAim,
                     ),
                     size: _canvasSize,
@@ -561,7 +627,7 @@ class _GameScreenState extends State<GameScreen>
 
                 if (widget.mode == GameMode.sandbox && _sandboxOpen)
                   Positioned(
-                    top: compact ? 58 : 74,
+                    top: compact ? 52 : 66,
                     right: 12,
                     child: SafeArea(
                       child: _SandboxPanel(
@@ -593,11 +659,18 @@ class _GameScreenState extends State<GameScreen>
                             angleDeg: _engine.aimAngleDeg,
                             force: _engine.aimForce,
                             targetLabel: _currentLevel.targetKind.gaugeLabel,
+                            supplies: widget.mode == GameMode.sandbox
+                                ? const {}
+                                : _localProgress.supplies,
+                            pouchOpen: _pouchOpen,
+                            onTogglePouch: () =>
+                                setState(() => _pouchOpen = !_pouchOpen),
+                            onUseSupply: _useSupply,
                           ),
                           FlowButton(
                             isFlowing: _engine.isFlowing,
-                            toggleMode: widget.progress.toggleFlowMode,
-                            autoFlowOnAim: widget.progress.autoFlowOnAim,
+                            toggleMode: _localProgress.toggleFlowMode,
+                            autoFlowOnAim: _localProgress.autoFlowOnAim,
                             urgentPulse: _engine.patience < 0.34 &&
                                 widget.mode != GameMode.sandbox,
                             onFlowChanged: (active) {
@@ -621,6 +694,11 @@ class _GameScreenState extends State<GameScreen>
                     livesLeft: _lives,
                     mode: widget.mode,
                     hasNextLevel: hasNext,
+                    extraChanceStock:
+                        _localProgress.stockOf(SupplyKind.extraChance),
+                    coins: _localProgress.coins,
+                    reducedMotion: _localProgress.reducedMotion,
+                    onUseExtraChance: _useExtraChanceContinue,
                     onResume: () {
                       widget.soundService.playUiTap();
                       setState(() => _phase = GamePhase.playing);
@@ -686,18 +764,24 @@ class _SandboxTopControls extends StatelessWidget {
           onTap: onTogglePanel,
         ),
         const SizedBox(width: 6),
-        _SmallChipButton(
-          icon: Icons.refresh_rounded,
-          label: 'CLEAN',
-          active: false,
-          onTap: onResetBowl,
+        Tooltip(
+          message: 'Reset Target',
+          child: _SmallChipButton(
+            icon: Icons.refresh_rounded,
+            label: '',
+            active: false,
+            onTap: onResetBowl,
+          ),
         ),
         const SizedBox(width: 6),
-        _SmallChipButton(
-          icon: Icons.close_rounded,
-          label: 'EXIT',
-          active: false,
-          onTap: onBack,
+        Tooltip(
+          message: 'Exit Lab',
+          child: _SmallChipButton(
+            icon: Icons.close_rounded,
+            label: '',
+            active: false,
+            onTap: onBack,
+          ),
         ),
       ],
     );
@@ -726,7 +810,10 @@ class _SmallChipButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          padding: EdgeInsets.symmetric(
+            horizontal: label.isEmpty ? 8 : 9,
+            vertical: 7,
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
@@ -739,18 +826,20 @@ class _SmallChipButton extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                size: 14,
+                size: 15,
                 color: active ? Colors.white : AppColors.ink,
               ),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  color: active ? Colors.white : AppColors.ink,
+              if (label.isNotEmpty) ...[
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: active ? Colors.white : AppColors.ink,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -787,7 +876,7 @@ class _SandboxPanel extends StatelessWidget {
           _SliderRow(
             label: 'Density',
             value: params.density,
-            min: 0.5,
+            min: 0.4,
             max: 2.0,
             color: AppColors.gold,
             onChanged: (v) => onChanged(params.copyWith(density: v)),

@@ -108,6 +108,54 @@ class SceneBackdropRenderer {
           const Color(0xFFEF4444),
           const Color(0xFFDC2626),
         ),
+      LevelScene.volcano => (
+          const Color(0xFFFED7AA),
+          const Color(0xFFFEE2E2),
+          const Color(0xFF78716C),
+          const Color(0xFF57534E),
+        ),
+      LevelScene.golfCourse => (
+          const Color(0xFF7DD3FC),
+          const Color(0xFFE0F2FE),
+          const Color(0xFF4ADE80),
+          const Color(0xFF22C55E),
+        ),
+      LevelScene.poolParty => (
+          const Color(0xFFBAE6FD),
+          const Color(0xFFF0F9FF),
+          const Color(0xFF38BDF8),
+          const Color(0xFF0EA5E9),
+        ),
+      LevelScene.basketballCourt => (
+          const Color(0xFFBAE6FD),
+          const Color(0xFFFEF3C7),
+          const Color(0xFFEA580C),
+          const Color(0xFF9A3412),
+        ),
+      LevelScene.aquarium => (
+          const Color(0xFFF0F9FF),
+          const Color(0xFFE0F2FE),
+          const Color(0xFFF1F5F9),
+          const Color(0xFFE2E8F0),
+        ),
+      LevelScene.submarine => (
+          const Color(0xFF38BDF8),
+          const Color(0xFFBAE6FD),
+          const Color(0xFF0284C7),
+          const Color(0xFF0369A1),
+        ),
+      LevelScene.treehouse => (
+          const Color(0xFFBAE6FD),
+          const Color(0xFFDCFCE7),
+          const Color(0xFF86EFAC),
+          const Color(0xFF4ADE80),
+        ),
+      LevelScene.stadium => (
+          const Color(0xFFE0F2FE),
+          const Color(0xFFFEF9C3),
+          const Color(0xFF22C55E),
+          const Color(0xFF16A34A),
+        ),
     };
   }
 
@@ -241,6 +289,22 @@ class SceneBackdropRenderer {
           maxX: maxX,
           spanW: spanW,
         );
+      case LevelScene.volcano:
+        _paintVolcano(canvas, minX: minX, maxX: maxX, spanW: spanW);
+      case LevelScene.golfCourse:
+        _paintGolfCourse(canvas, minX: minX, maxX: maxX, spanW: spanW);
+      case LevelScene.poolParty:
+        _paintPoolParty(canvas, minX: minX, maxX: maxX, spanW: spanW);
+      case LevelScene.basketballCourt:
+        _paintBasketballCourt(canvas, minX: minX, maxX: maxX, spanW: spanW);
+      case LevelScene.aquarium:
+        _paintAquariumRoom(canvas, minX: minX, maxX: maxX, spanW: spanW, groundAlt: groundAlt);
+      case LevelScene.submarine:
+        _paintSubmarineDeck(canvas, minX: minX, maxX: maxX, spanW: spanW, ambientTime: ambientTime, reducedMotion: reducedMotion);
+      case LevelScene.treehouse:
+        _paintTreehouse(canvas, minX: minX, maxX: maxX, spanW: spanW);
+      case LevelScene.stadium:
+        _paintStadium(canvas, minX: minX, maxX: maxX, spanW: spanW);
     }
   }
 
@@ -878,6 +942,215 @@ class SceneBackdropRenderer {
     canvas.drawRect(
       Rect.fromLTWH(minX, WorldMetrics.floorY - 6, spanW, 12),
       Paint()..color = AppColors.gold,
+    );
+  }
+
+  static void _paintVolcano(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+  }) {
+    // Distant volcano silhouette & gentle steam plume
+    canvas.drawPath(
+      Path()
+        ..moveTo(220, WorldMetrics.floorY)
+        ..lineTo(390, 210)
+        ..lineTo(470, 210)
+        ..lineTo(640, WorldMetrics.floorY)
+        ..close(),
+      Paint()..color = const Color(0xFF78716C),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(405, 210)
+        ..lineTo(455, 210)
+        ..lineTo(435, 245)
+        ..close(),
+      Paint()..color = const Color(0xFFF97316),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(minX, WorldMetrics.floorY - 6, spanW, 10),
+      Paint()..color = const Color(0xFF57534E),
+    );
+  }
+
+  static void _paintGolfCourse(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+  }) {
+    canvas.drawCircle(
+      const Offset(840, 88),
+      28,
+      Paint()..color = const Color(0xFFFDE047),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(minX, WorldMetrics.floorY)
+        ..quadraticBezierTo(300, 355, 620, WorldMetrics.floorY)
+        ..quadraticBezierTo(820, 385, maxX, WorldMetrics.floorY)
+        ..close(),
+      Paint()..color = const Color(0xFF86EFAC),
+    );
+    // Sand bunker on mid fairway
+    canvas.drawOval(
+      const Rect.fromLTWH(440, WorldMetrics.floorY - 10, 120, 22),
+      Paint()..color = const Color(0xFFFEF08A),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(minX, WorldMetrics.floorY - 4, spanW, 8),
+      Paint()..color = const Color(0xFF22C55E),
+    );
+  }
+
+  static void _paintPoolParty(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+  }) {
+    // Poolside fence & deck on left
+    canvas.drawRect(
+      Rect.fromLTWH(minX, 340, spanW, 130),
+      Paint()..color = const Color(0xFFE0F2FE),
+    );
+    canvas.drawRect(
+      const Rect.fromLTWH(0, WorldMetrics.floorY - 10, 310, 18),
+      Paint()..color = const Color(0xFFFDE68A),
+    );
+    // Turquoise swimming pool water on right!
+    canvas.drawRect(
+      Rect.fromLTWH(310, WorldMetrics.floorY - 12, maxX - 310, 110),
+      Paint()..color = const Color(0xFF0EA5E9),
+    );
+  }
+
+  static void _paintBasketballCourt(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+  }) {
+    // Chainlink park fence & court lines
+    canvas.drawRect(
+      Rect.fromLTWH(minX, 240, spanW, 6),
+      Paint()..color = const Color(0xFF94A3B8),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(minX, WorldMetrics.floorY - 5, spanW, 8),
+      Paint()..color = Colors.white,
+    );
+  }
+
+  static void _paintAquariumRoom(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+    required Color groundAlt,
+  }) {
+    // Bright sunlit gallery wall & window frame
+    _paintCheckerFloor(
+      canvas,
+      minX: minX,
+      maxX: maxX,
+      spanW: spanW,
+      altColor: groundAlt,
+      baseboardColor: const Color(0xFFCBD5E1),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(230, 85, 190, 120),
+        const Radius.circular(10),
+      ),
+      Paint()..color = const Color(0xFFBAE6FD),
+    );
+  }
+
+  static void _paintSubmarineDeck(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+    required double ambientTime,
+    required bool reducedMotion,
+  }) {
+    final waveY = WorldMetrics.floorY - 30.0;
+    canvas.drawRect(
+      Rect.fromLTWH(minX, waveY, spanW, 130),
+      Paint()..color = const Color(0xFF0284C7),
+    );
+    // Steel submarine hull deck
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(40, WorldMetrics.floorY - 16, 840, 36),
+        const Radius.circular(18),
+      ),
+      Paint()..color = const Color(0xFF475569),
+    );
+    // Conning tower on left
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(230, 320, 75, 140),
+        const Radius.circular(10),
+      ),
+      Paint()..color = const Color(0xFF64748B),
+    );
+  }
+
+  static void _paintTreehouse(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+  }) {
+    // Big oak trunk & lush canopy leaves
+    canvas.drawRect(
+      const Rect.fromLTWH(80, 120, 56, WorldMetrics.floorY - 120),
+      Paint()..color = const Color(0xFF78350F),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(70, 405, 150, 16),
+        const Radius.circular(6),
+      ),
+      Paint()..color = const Color(0xFFB45309),
+    );
+    for (final c in const [Offset(110, 120), Offset(210, 110), Offset(310, 130)]) {
+      canvas.drawCircle(c, 58, Paint()..color = const Color(0xFF22C55E));
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(minX, WorldMetrics.floorY - 6, spanW, 10),
+      Paint()..color = const Color(0xFF4ADE80),
+    );
+  }
+
+  static void _paintStadium(
+    Canvas canvas, {
+    required double minX,
+    required double maxX,
+    required double spanW,
+  }) {
+    // Bright stadium floodlights & tiered stands
+    canvas.drawRect(
+      Rect.fromLTWH(minX, 270, spanW, WorldMetrics.floorY - 270),
+      Paint()..color = const Color(0xFFE2E8F0),
+    );
+    for (final lx in [210.0, 790.0]) {
+      canvas.drawRect(
+        Rect.fromLTWH(lx - 26, 65, 52, 24),
+        Paint()..color = const Color(0xFFFDE047),
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(lx - 4, 89, 8, 181),
+        Paint()..color = const Color(0xFF64748B),
+      );
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(minX, WorldMetrics.floorY - 6, spanW, 10),
+      Paint()..color = const Color(0xFF16A34A),
     );
   }
 }

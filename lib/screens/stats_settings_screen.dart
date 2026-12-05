@@ -84,6 +84,12 @@ class StatsSettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _StatRow(
+            icon: Icons.monetization_on_rounded,
+            color: AppColors.goldLip,
+            label: 'Coins',
+            value: '${progress.coins}',
+          ),
+          _StatRow(
             icon: Icons.star_rounded,
             color: AppColors.gold,
             label: 'Campaign Stars',

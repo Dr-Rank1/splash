@@ -21,6 +21,14 @@ class TargetRenderer {
     final rimY = engine.currentBowlRimY;
     final hw = engine.level.bowlHalfWidth;
 
+    final pulseScale = reducedMotion ? 1.0 : (1.0 + engine.targetHitPulse * 0.045);
+    canvas.save();
+    if (pulseScale > 1.001) {
+      canvas.translate(tx, rimY);
+      canvas.scale(pulseScale, pulseScale);
+      canvas.translate(-tx, -rimY);
+    }
+
     switch (engine.level.targetKind) {
       case TargetKind.toilet:
       case TargetKind.goldenThrone:
@@ -66,7 +74,7 @@ class TargetRenderer {
       case TargetKind.hotSpring:
         _paintHotSpring(canvas, engine, tx, rimY, hw);
       case TargetKind.golfCup:
-        _paintGolfCup(canvas, engine, tx, rimY, hw);
+        _paintGolfCup(canvas, engine, tx, rimY, hw, ambientTime, reducedMotion);
       case TargetKind.poolFloat:
         _paintPoolFloat(canvas, engine, tx, rimY, hw);
       case TargetKind.basketballHoop:
@@ -80,6 +88,7 @@ class TargetRenderer {
       case TargetKind.trophyCup:
         _paintTrophyCup(canvas, engine, tx, rimY, hw);
     }
+    canvas.restore();
   }
 
   static void _paintBullseyeAndRipples(
@@ -697,8 +706,11 @@ class TargetRenderer {
     double tx,
     double rimY,
     double hw,
+    double ambientTime,
+    bool reducedMotion,
   ) {
-    // Flagpole & red flag
+    // Flagpole & fluttering red flag
+    final flutter = reducedMotion ? 0.0 : math.sin(ambientTime * 7.5) * 4.5;
     canvas.drawLine(
       Offset(tx + hw * 0.5, rimY + 8),
       Offset(tx + hw * 0.5, rimY - 120),
@@ -709,7 +721,12 @@ class TargetRenderer {
     canvas.drawPath(
       Path()
         ..moveTo(tx + hw * 0.5, rimY - 120)
-        ..lineTo(tx + hw * 0.5 + 38, rimY - 104)
+        ..quadraticBezierTo(
+          tx + hw * 0.5 + 20,
+          rimY - 112 + flutter,
+          tx + hw * 0.5 + 38,
+          rimY - 104 - flutter * 0.5,
+        )
         ..lineTo(tx + hw * 0.5, rimY - 88)
         ..close(),
       Paint()..color = AppColors.coral,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
-/// Bottom-left crisp white Target Fill, Tank Remaining, Mess gauges & optional Supply Pouch.
+/// Ultra-minimal bottom-left target/tank/mess bars + collapsible supply pouch.
 class BottomMetersHud extends StatelessWidget {
   const BottomMetersHud({
     super.key,
@@ -41,130 +41,112 @@ class BottomMetersHud extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (pouchOpen && activeBoosts.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border, width: 1.5),
-                boxShadow: const [
-                  BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: activeBoosts.map((kind) {
-                  final count = supplies[kind] ?? 0;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: InkWell(
-                      onTap: () => onUseSupply?.call(kind),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Text(
-                          '${kind.shortLabel} (x$count)',
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                      ),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: (pouchOpen && activeBoosts.isNotEmpty)
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.border),
                     ),
-                  );
-                }).toList(),
-              ),
-            ),
-          ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: activeBoosts.map((kind) {
+                        final count = supplies[kind] ?? 0;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: GestureDetector(
+                            onTap: () => onUseSupply?.call(kind),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceAlt,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${kind.shortLabel} x$count',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
         Row(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: AppColors.surface.withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border, width: 1.5),
-                boxShadow: const [
-                  BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
-                ],
+                color: AppColors.surface.withValues(alpha: 0.86),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.8),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _GaugeChip(
+                  _SlenderMeter(
                     label: targetLabel,
                     percent: bowlFill,
                     color: AppColors.azure,
                   ),
-                  const SizedBox(width: 10),
-                  _GaugeChip(
+                  const SizedBox(width: 11),
+                  _SlenderMeter(
                     label: 'TANK',
                     percent: bladder,
                     color: AppColors.gold,
                   ),
-                  const SizedBox(width: 10),
-                  _GaugeChip(
+                  const SizedBox(width: 11),
+                  _SlenderMeter(
                     label: 'MESS',
                     percent: messRatio,
                     color:
                         messRatio > 0.65 ? AppColors.coral : AppColors.goldLip,
                   ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${angleDeg.round()}° • ${(force * 100).round()}%',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
             if (activeBoosts.isNotEmpty && onTogglePouch != null) ...[
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Material(
-                color: pouchOpen ? AppColors.azure : AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
+                color: pouchOpen
+                    ? AppColors.azure
+                    : AppColors.surface.withValues(alpha: 0.86),
+                shape: const CircleBorder(),
                 child: InkWell(
                   onTap: onTogglePouch,
-                  borderRadius: BorderRadius.circular(12),
+                  customBorder: const CircleBorder(),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      shape: BoxShape.circle,
                       border: Border.all(
-                        color:
-                            pouchOpen ? AppColors.azureLip : AppColors.border,
-                        width: 1.5,
+                        color: pouchOpen ? AppColors.azureLip : AppColors.border,
                       ),
                     ),
                     child: Icon(
                       Icons.backpack_rounded,
-                      size: 18,
+                      size: 16,
                       color: pouchOpen ? Colors.white : AppColors.ink,
                     ),
                   ),
@@ -178,8 +160,8 @@ class BottomMetersHud extends StatelessWidget {
   }
 }
 
-class _GaugeChip extends StatelessWidget {
-  const _GaugeChip({
+class _SlenderMeter extends StatelessWidget {
+  const _SlenderMeter({
     required this.label,
     required this.percent,
     required this.color,
@@ -200,15 +182,13 @@ class _GaugeChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              label,
+              '$label ',
               style: const TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w900,
-                color: AppColors.inkSecondary,
-                letterSpacing: 0.4,
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                color: AppColors.inkMuted,
               ),
             ),
-            const SizedBox(width: 4),
             Text(
               '${(p * 100).round()}%',
               style: TextStyle(
@@ -220,21 +200,21 @@ class _GaugeChip extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 3),
-        Container(
-          width: 52,
-          height: 6,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceAlt,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: p <= 0 ? 0.01 : p,
-            child: Container(
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(4),
-              ),
+        SizedBox(
+          width: 48,
+          height: 5,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: Stack(
+              children: [
+                Container(color: AppColors.surfaceAlt),
+                AnimatedFractionallySizedBox(
+                  duration: const Duration(milliseconds: 90),
+                  alignment: Alignment.centerLeft,
+                  widthFactor: p <= 0 ? 0.01 : p,
+                  child: Container(color: color),
+                ),
+              ],
             ),
           ),
         ),
@@ -243,7 +223,7 @@ class _GaugeChip extends StatelessWidget {
   }
 }
 
-/// Tactile arcade FLOW button supporting pointer-locked Hold-to-Flow & Tap-to-Toggle.
+/// Minimal tactile floating FLOW pill with smooth scale bounce & glow pulse.
 class FlowButton extends StatefulWidget {
   const FlowButton({
     super.key,
@@ -281,66 +261,52 @@ class _FlowButtonState extends State<FlowButton> {
         ? AppColors.goldLip
         : (widget.urgentPulse ? AppColors.coral : AppColors.azureLip);
 
-    final buttonVisual = AnimatedContainer(
-      duration: const Duration(milliseconds: 90),
-      margin: EdgeInsets.only(top: widget.isFlowing ? 3.0 : 0.0),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: (!widget.isFlowing && widget.urgentPulse)
-              ? AppColors.coral
-              : lip,
-          width: (!widget.isFlowing && widget.urgentPulse) ? 2.6 : 1.5,
+    final buttonVisual = AnimatedScale(
+      scale: widget.isFlowing ? 0.95 : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOutBack,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 130),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(
+            color: (!widget.isFlowing && widget.urgentPulse)
+                ? AppColors.coral
+                : lip,
+            width: (!widget.isFlowing && widget.urgentPulse) ? 2.5 : 1.5,
+          ),
+          boxShadow: [
+            if (!widget.isFlowing)
+              BoxShadow(
+                color: lip,
+                offset: const Offset(0, 3),
+              ),
+          ],
         ),
-        boxShadow: [
-          if (!widget.isFlowing)
-            BoxShadow(
-              color: lip,
-              offset: const Offset(0, 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              widget.isFlowing
+                  ? Icons.water_drop_rounded
+                  : Icons.play_arrow_rounded,
+              color: Colors.white,
+              size: 20,
             ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            widget.isFlowing
-                ? Icons.water_drop_rounded
-                : Icons.play_arrow_rounded,
-            color: Colors.white,
-            size: 22,
-          ),
-          const SizedBox(width: 6),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.isFlowing ? 'FLOWING!' : 'FLOW',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
+            const SizedBox(width: 6),
+            Text(
+              widget.isFlowing ? 'FLOWING!' : 'FLOW',
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+                letterSpacing: 0.6,
               ),
-              Text(
-                widget.autoFlowOnAim
-                    ? 'Auto on drag • or hold'
-                    : (widget.toggleMode
-                        ? (widget.isFlowing ? 'Tap to stop' : 'Tap to start')
-                        : 'Hold to stream'),
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white.withValues(alpha: 0.90),
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
 

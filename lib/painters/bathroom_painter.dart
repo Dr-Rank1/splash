@@ -139,10 +139,37 @@ class BathroomPainter extends CustomPainter {
     );
     _paintAimGizmo(canvas);
     _paintStreamAndParticles(canvas);
+    _paintAmbientMotes(canvas);
     _paintBursts(canvas);
     _paintCallouts(canvas);
 
     canvas.restore();
+  }
+
+  void _paintAmbientMotes(Canvas canvas) {
+    if (reducedMotion) return;
+    final scene = engine.level.scene;
+    final isSpark = scene == LevelScene.campfire || scene == LevelScene.volcano;
+    final isSteam = scene == LevelScene.volcano ||
+        scene == LevelScene.bathroom ||
+        scene == LevelScene.kitchen;
+    final isStars = scene == LevelScene.moon || scene == LevelScene.palace;
+    if (!isSpark && !isSteam && !isStars) return;
+
+    final color = isSpark
+        ? const Color(0xFFF97316)
+        : (isStars ? const Color(0xFFFDE047) : Colors.white);
+    for (var i = 0; i < 8; i++) {
+      final mx = 120.0 + (i * 112.0 + math.sin(ambientTime * 0.9 + i) * 18.0);
+      final rise = (ambientTime * (isSpark ? 38.0 : 22.0) + i * 55.0) % 240.0;
+      final my = WorldMetrics.floorY - 30.0 - rise;
+      final alpha = (1.0 - rise / 240.0) * 0.48;
+      canvas.drawCircle(
+        Offset(mx, my),
+        isSteam ? 3.5 : 2.2,
+        Paint()..color = color.withValues(alpha: alpha),
+      );
+    }
   }
 
   void _paintWindRibbons(Canvas canvas) {

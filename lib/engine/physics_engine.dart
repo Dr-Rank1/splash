@@ -50,6 +50,7 @@ class PhysicsEngine {
   double _surgeTimer = 0.0;
   double _emitAccumulator = 0.0;
   double _flushAnimProgress = 0.0;
+  double targetHitPulse = 0.0;
   int _emissionId = 0;
   int _seqInEmission = 0;
   bool _wasFlowing = false;
@@ -240,6 +241,7 @@ class PhysicsEngine {
     _surgeTimer = 0.0;
     _emitAccumulator = 0.0;
     _flushAnimProgress = 0.0;
+    targetHitPulse = 0.0;
     _emissionId = 0;
     _seqInEmission = 0;
     patience = 1.0;
@@ -404,6 +406,7 @@ class PhysicsEngine {
           if (isBullseye) {
             bullseyeHits++;
             bowlProgress += 1.5;
+            targetHitPulse = 1.0;
             bonusPoints += 25 + (p.bounced ? 35 : 0);
             pendingEvents.add(EngineEvent.bullseyeHit);
             _spawnBurst(p.x, rimY + 4.0, 5, burstColor);
@@ -665,6 +668,12 @@ class PhysicsEngine {
       r.progress += dt * 1.9;
     }
     ripples.removeWhere((r) => r.progress >= 1.0);
+
+    if (targetHitPulse > 0.01) {
+      targetHitPulse *= math.exp(-dt * 12.0);
+    } else {
+      targetHitPulse = 0.0;
+    }
   }
 
   void _triggerPhysicsSurge() {

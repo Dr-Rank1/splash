@@ -53,10 +53,13 @@ class CharacterRenderer {
         (!reducedMotion && engine.patience < 0.34 && !engine.isFlowing)
             ? math.sin(ambientTime * 16.0).abs() * 5.0
             : 0.0;
+    final victoryBounce = (!reducedMotion && engine.isWon)
+        ? math.sin(ambientTime * 10.0).abs() * 14.0
+        : 0.0;
     final breathe = reducedMotion ? 0.0 : math.sin(ambientTime * 2.4) * 1.8;
 
     final baseX = foot.dx;
-    final footY = foot.dy - urgentHop;
+    final footY = foot.dy - urgentHop - victoryBounce;
     final legH = stance == CharacterStance.crouching ? 50.0 : 82.0;
 
     final colors = _outfitColors(outfit, palette);
@@ -157,16 +160,17 @@ class CharacterRenderer {
       );
     }
 
-    // Arm
+    // Arm (raises happily on victory!)
+    final armRaise = engine.isWon ? -26.0 : 0.0;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(8, -56 + breathe, 24, 13),
+        Rect.fromLTWH(8, -56 + breathe + armRaise, 24, 13),
         const Radius.circular(6),
       ),
       Paint()..color = shirtColor,
     );
     canvas.drawCircle(
-      Offset(33, -49 + breathe),
+      Offset(33, -49 + breathe + armRaise),
       6.5,
       Paint()
         ..color = outfit == CharacterOutfit.astronaut
@@ -209,6 +213,8 @@ class CharacterRenderer {
         headCenter: headCenter,
         outfit: outfit,
         engine: engine,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
       );
     }
 
@@ -283,6 +289,8 @@ class CharacterRenderer {
     required Offset headCenter,
     required CharacterOutfit outfit,
     required PhysicsEngine engine,
+    required double ambientTime,
+    required bool reducedMotion,
   }) {
     // Hair
     canvas.drawPath(
@@ -408,12 +416,26 @@ class CharacterRenderer {
         Paint()..color = AppColors.coral.withValues(alpha: 0.45),
       );
     } else {
-      canvas.drawCircle(eyeCenter, 4.5, Paint()..color = Colors.white);
-      canvas.drawCircle(
-        eyeCenter + const Offset(1.5, 0),
-        2.1,
-        Paint()..color = const Color(0xFF1F1930),
-      );
+      // Natural periodic blink every ~3.2s
+      final blinkCycle = ambientTime % 3.2;
+      final isBlinking = !reducedMotion && blinkCycle > 3.06;
+      if (isBlinking) {
+        canvas.drawLine(
+          eyeCenter - const Offset(4, 0),
+          eyeCenter + const Offset(4, 0),
+          Paint()
+            ..color = const Color(0xFF1F1930)
+            ..strokeWidth = 2.2
+            ..strokeCap = StrokeCap.round,
+        );
+      } else {
+        canvas.drawCircle(eyeCenter, 4.5, Paint()..color = Colors.white);
+        canvas.drawCircle(
+          eyeCenter + const Offset(1.5, 0),
+          2.1,
+          Paint()..color = const Color(0xFF1F1930),
+        );
+      }
       if (outfit == CharacterOutfit.festival) {
         // Cool festival shades!
         canvas.drawRRect(

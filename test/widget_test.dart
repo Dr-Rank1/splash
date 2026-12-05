@@ -57,11 +57,13 @@ void main() {
     expect(find.text('Morning Bathroom'), findsOneWidget);
     expect(find.text('Ch.2 Coast & Craft'), findsOneWidget);
     await tester.tap(find.text('Ch.2 Coast & Craft'));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Job-Site Bucket'), findsOneWidget);
 
     await tester.tap(find.text('Ch.1 Outdoors'));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Morning Bathroom'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -82,7 +84,7 @@ void main() {
   testWidgets('Physics Lab and Settings & Stats render cleanly', (tester) async {
     await pumpLandscapeApp(tester);
 
-    await tester.tap(find.text('PHYSICS LAB'));
+    await tester.tap(find.text('Lab'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -92,7 +94,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('TROPHY CASE'), findsOneWidget);

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
-/// Compact sleek top-left pill displaying active level physics conditions.
+/// Ultra-minimal top-left translucent pill showing active physics ratios.
 class TelemetryHud extends StatelessWidget {
   const TelemetryHud({
     super.key,
@@ -17,20 +17,24 @@ class TelemetryHud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = surgeFlash ? AppColors.gold : AppColors.border;
+    final hasExtra =
+        physics.draft.abs() >= 0.08 || physics.grogginess >= 0.1 || surgeFlash;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 9 : 11,
-        vertical: compact ? 6 : 7,
+        horizontal: compact ? 10 : 12,
+        vertical: compact ? 5 : 6,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor, width: surgeFlash ? 2.0 : 1.5),
-        boxShadow: const [
-          BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
-        ],
+        color: AppColors.surface.withValues(alpha: 0.84),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: surgeFlash
+              ? AppColors.gold
+              : AppColors.border.withValues(alpha: 0.8),
+          width: surgeFlash ? 1.8 : 1.0,
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -39,55 +43,37 @@ class TelemetryHud extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _PillTag(
-                label: 'DEN',
-                value: '${physics.density.toStringAsFixed(1)}x',
-                color: AppColors.gold,
-              ),
-              const SizedBox(width: 5),
-              _PillTag(
-                label: 'THR',
-                value: '${physics.thrust.toStringAsFixed(1)}x',
-                color: AppColors.azure,
-              ),
-              const SizedBox(width: 5),
-              _PillTag(
-                label: 'SPR',
-                value: '${(physics.spread * 100).round()}%',
-                color: AppColors.coral,
-              ),
+              _MiniMetric('D', '${physics.density.toStringAsFixed(1)}x', AppColors.goldLip),
+              const SizedBox(width: 8),
+              _MiniMetric('T', '${physics.thrust.toStringAsFixed(1)}x', AppColors.azureLip),
+              const SizedBox(width: 8),
+              _MiniMetric('S', '${(physics.spread * 100).round()}%', AppColors.coral),
             ],
           ),
-          if (physics.draft.abs() >= 0.08 ||
-              physics.grogginess >= 0.1 ||
-              surgeFlash) ...[
-            const SizedBox(height: 4),
+          if (hasExtra) ...[
+            const SizedBox(height: 2),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (surgeFlash)
                   const Padding(
-                    padding: EdgeInsets.only(right: 6),
-                    child: _PillTag(
-                      label: 'SURGE',
-                      value: 'SHIFT!',
-                      color: AppColors.goldLip,
-                    ),
+                    padding: EdgeInsets.only(right: 8),
+                    child: _MiniMetric('SURGE', '!', AppColors.goldLip),
                   ),
                 if (physics.draft.abs() >= 0.08)
                   Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _PillTag(
-                      label: physics.draft < 0 ? 'HEADWIND' : 'TAILWIND',
-                      value: '${(physics.draft.abs() * 100).round()}%',
-                      color: AppColors.mint,
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _MiniMetric(
+                      physics.draft < 0 ? '←WIND' : 'WIND→',
+                      '${(physics.draft.abs() * 100).round()}%',
+                      AppColors.mintLip,
                     ),
                   ),
                 if (physics.grogginess >= 0.1)
-                  _PillTag(
-                    label: 'SWAY',
-                    value: '${(physics.grogginess * 100).round()}%',
-                    color: AppColors.violet,
+                  _MiniMetric(
+                    'SWAY',
+                    '${(physics.grogginess * 100).round()}%',
+                    AppColors.violet,
                   ),
               ],
             ),
@@ -98,12 +84,8 @@ class TelemetryHud extends StatelessWidget {
   }
 }
 
-class _PillTag extends StatelessWidget {
-  const _PillTag({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+class _MiniMetric extends StatelessWidget {
+  const _MiniMetric(this.label, this.value, this.color);
 
   final String label;
   final String value;
@@ -111,33 +93,26 @@ class _PillTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$label ',
-            style: const TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-              color: AppColors.inkSecondary,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$label ',
+          style: const TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            color: AppColors.inkMuted,
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 9.5,
-              fontWeight: FontWeight.w900,
-              color: color,
-            ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w900,
+            color: color,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

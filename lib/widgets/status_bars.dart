@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
-/// Top-center level badge + hearts + combo streak pill.
+/// Minimal top-center title + hearts + combo indicator.
 class TopCenterBadge extends StatelessWidget {
   const TopCenterBadge({
     super.key,
@@ -24,9 +24,9 @@ class TopCenterBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = mode == GameMode.sandbox
-        ? 'PHYSICS LAB'
+        ? level.title
         : mode == GameMode.endless
-            ? 'ENDLESS #${level.index} • $endlessScore'
+            ? '#${level.index} • $endlessScore'
             : '${level.index}. ${level.title}';
 
     return Row(
@@ -34,14 +34,13 @@ class TopCenterBadge extends StatelessWidget {
       children: [
         Flexible(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: AppColors.surface.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.border, width: 1.5),
-              boxShadow: const [
-                BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
-              ],
+              color: AppColors.surface.withValues(alpha: 0.84),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.8),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -51,8 +50,8 @@ class TopCenterBadge extends StatelessWidget {
                     label,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.ink,
                     ),
                   ),
@@ -65,12 +64,16 @@ class TopCenterBadge extends StatelessWidget {
                       final filled = i < lives;
                       return Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                        child: Icon(
-                          filled
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          size: 15,
-                          color: filled ? AppColors.coral : AppColors.inkMuted,
+                        child: AnimatedScale(
+                          scale: filled ? 1.0 : 0.8,
+                          duration: const Duration(milliseconds: 180),
+                          child: Icon(
+                            filled
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 13,
+                            color: filled ? AppColors.coral : AppColors.inkMuted,
+                          ),
                         ),
                       );
                     }),
@@ -80,31 +83,37 @@ class TopCenterBadge extends StatelessWidget {
             ),
           ),
         ),
-        if (comboStreak >= 8) ...[
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.gold,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.goldLip, width: 1.5),
-            ),
-            child: Text(
-              'STREAK ${comboStreak}x',
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          transitionBuilder: (child, anim) =>
+              ScaleTransition(scale: anim, child: child),
+          child: comboStreak >= 8
+              ? Container(
+                  key: ValueKey(comboStreak >= 20 ? 2 : 1),
+                  margin: const EdgeInsets.only(left: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    '${comboStreak}x',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }
 }
 
-/// Top-right Patience meter, Lift Lid shortcut, Quick Restart, and Pause buttons.
+/// Minimal top-right Patience bar + clean icon controls.
 class PatienceAndPauseHud extends StatelessWidget {
   const PatienceAndPauseHud({
     super.key,
@@ -133,73 +142,47 @@ class PatienceAndPauseHud extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.94),
-            borderRadius: BorderRadius.circular(14),
+            color: AppColors.surface.withValues(alpha: 0.86),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: urgent ? AppColors.coral : AppColors.border,
-              width: urgent ? 2.0 : 1.5,
+              color: urgent
+                  ? AppColors.coral
+                  : AppColors.border.withValues(alpha: 0.8),
+              width: urgent ? 1.6 : 1.0,
             ),
-            boxShadow: const [
-              BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
-            ],
           ),
-          child: Column(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    urgent
-                        ? Icons.warning_amber_rounded
-                        : Icons.hourglass_bottom_rounded,
-                    size: 13,
-                    color: barColor,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    isFlowing
-                        ? 'RELIEF'
-                        : (urgent ? 'HURRY!' : 'PATIENCE'),
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.6,
-                      color: barColor,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${(patience * 100).round()}%',
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Container(
-                width: 106,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
+              SizedBox(
+                width: 68,
+                height: 6,
+                child: ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                ),
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: patience.clamp(0.02, 1.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: barColor,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                  child: Stack(
+                    children: [
+                      Container(color: AppColors.surfaceAlt),
+                      AnimatedFractionallySizedBox(
+                        duration: const Duration(milliseconds: 90),
+                        alignment: Alignment.centerLeft,
+                        widthFactor: patience.clamp(0.02, 1.0),
+                        child: Container(color: barColor),
+                      ),
+                    ],
                   ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${(patience * 100).round()}%',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: urgent ? AppColors.coral : AppColors.ink,
                 ),
               ),
             ],
@@ -207,55 +190,36 @@ class PatienceAndPauseHud extends StatelessWidget {
         ),
         if (onFlipLid != null) ...[
           const SizedBox(width: 6),
-          Material(
-            color: lidOpen ? AppColors.surface : AppColors.gold,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              onTap: onFlipLid,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: lidOpen ? AppColors.border : AppColors.goldLip,
-                    width: 1.5,
-                  ),
+          GestureDetector(
+            onTap: onFlipLid,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+              decoration: BoxDecoration(
+                color: lidOpen ? AppColors.surface.withValues(alpha: 0.86) : AppColors.gold,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: lidOpen ? AppColors.border : AppColors.goldLip,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      lidOpen
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.pan_tool_alt_rounded,
-                      size: 16,
-                      color: lidOpen ? AppColors.ink : Colors.white,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      lidOpen ? 'LID UP' : 'LIFT LID',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: lidOpen ? AppColors.ink : Colors.white,
-                      ),
-                    ),
-                  ],
+              ),
+              child: Text(
+                lidOpen ? 'LID' : 'LIFT LID',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: lidOpen ? AppColors.ink : Colors.white,
                 ),
               ),
             ),
           ),
         ],
         const SizedBox(width: 6),
-        _HudIconButton(
+        _MiniIconBtn(
           icon: Icons.refresh_rounded,
           tooltip: 'Quick Retry',
           onTap: onQuickRestart,
         ),
-        const SizedBox(width: 6),
-        _HudIconButton(
+        const SizedBox(width: 5),
+        _MiniIconBtn(
           icon: Icons.pause_rounded,
           tooltip: 'Pause',
           onTap: onPause,
@@ -265,8 +229,8 @@ class PatienceAndPauseHud extends StatelessWidget {
   }
 }
 
-class _HudIconButton extends StatelessWidget {
-  const _HudIconButton({
+class _MiniIconBtn extends StatelessWidget {
+  const _MiniIconBtn({
     required this.icon,
     required this.tooltip,
     required this.onTap,
@@ -281,19 +245,21 @@ class _HudIconButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.surface.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surface.withValues(alpha: 0.86),
+        shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          customBorder: const CircleBorder(),
           child: Container(
-            width: 36,
-            height: 36,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border, width: 1.5),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.8),
+              ),
             ),
-            child: Icon(icon, size: 19, color: AppColors.ink),
+            child: Icon(icon, size: 17, color: AppColors.ink),
           ),
         ),
       ),

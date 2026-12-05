@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../data/levels.dart';
 import '../models/game_models.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/route_transitions.dart';
 import 'game_screen.dart';
 
-/// Clean 4-Chapter Level Selector displaying 6 spacious stage cards per chapter.
+/// Ultra-minimal 4-Chapter Level Selector with staggered animations on chapter switch.
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({
     super.key,
@@ -24,7 +26,7 @@ class LevelSelectScreen extends StatefulWidget {
 }
 
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
-  late int _chapterIndex; // 0..3
+  late int _chapterIndex;
 
   @override
   void initState() {
@@ -52,63 +54,21 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       appBar: AppBar(
         toolbarHeight: 46,
         title: const Text(
-          '24-LEVEL CAMPAIGN',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          'Campaign',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.monetization_on_rounded,
-                          color: AppColors.goldLip, size: 16),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${widget.progress.coins}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.ink,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Text(
+                '${widget.progress.totalStars} / ${LevelCatalog.maxStars} ★',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.inkSecondary,
+                  fontSize: 13,
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded,
-                          color: AppColors.gold, size: 17),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${widget.progress.totalStars}/${LevelCatalog.maxStars}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.ink,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -116,42 +76,39 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Clean 4-Chapter Filter Bar
+            // Clean underline chapter tabs
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: List.generate(4, (ch) {
                     final active = ch == _chapterIndex;
                     final col = _chapterColor(ch);
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        onTap: () {
-                          widget.soundService.playUiTap();
-                          setState(() => _chapterIndex = ch);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: active ? col : AppColors.surface,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: active ? col : AppColors.border,
-                              width: 1.5,
+                    return GestureDetector(
+                      onTap: () {
+                        widget.soundService.playUiTap();
+                        setState(() => _chapterIndex = ch);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        margin: const EdgeInsets.only(right: 18),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: active ? col : Colors.transparent,
+                              width: 2.5,
                             ),
                           ),
-                          child: Text(
-                            LevelCatalog.chapterTitles[ch],
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: active ? Colors.white : AppColors.inkSecondary,
-                            ),
+                        ),
+                        child: Text(
+                          LevelCatalog.chapterTitles[ch],
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight:
+                                active ? FontWeight.w900 : FontWeight.w600,
+                            color: active ? AppColors.ink : AppColors.inkMuted,
                           ),
                         ),
                       ),
@@ -161,65 +118,77 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               ),
             ),
 
-            // 6 Spacious Cards Grid (3x2 on landscape, 2x3 on compact)
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final cols = constraints.maxWidth >= 600 ? 3 : 2;
-                  const pad = 12.0;
-                  const spacing = 10.0;
-                  final rows = (chapterLevels.length / cols).ceil();
-                  final availW =
-                      constraints.maxWidth - pad * 2 - spacing * (cols - 1);
-                  final availH =
-                      constraints.maxHeight - pad * 2 - spacing * (rows - 1);
-                  final cellW = availW / cols;
-                  final targetH = (availH / rows).clamp(90.0, 150.0);
-                  final aspect = (cellW / targetH).clamp(1.4, 2.35);
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: LayoutBuilder(
+                  key: ValueKey(_chapterIndex),
+                  builder: (context, constraints) {
+                    final cols = constraints.maxWidth >= 600 ? 3 : 2;
+                    const pad = 14.0;
+                    const spacing = 10.0;
+                    final rows = (chapterLevels.length / cols).ceil();
+                    final availW =
+                        constraints.maxWidth - pad * 2 - spacing * (cols - 1);
+                    final availH =
+                        constraints.maxHeight - pad * 2 - spacing * (rows - 1);
+                    final cellW = availW / cols;
+                    final targetH = (availH / rows).clamp(90.0, 150.0);
+                    final aspect = (cellW / targetH).clamp(1.4, 2.35);
 
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(pad),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: cols,
-                      crossAxisSpacing: spacing,
-                      mainAxisSpacing: spacing,
-                      childAspectRatio: aspect,
-                    ),
-                    itemCount: chapterLevels.length,
-                    itemBuilder: (context, idx) {
-                      final lvl = chapterLevels[idx];
-                      final unlocked =
-                          lvl.index <= widget.progress.highestUnlockedLevel;
-                      final stars = widget.progress.starsByLevel[lvl.index] ?? 0;
-                      final bestAcc =
-                          widget.progress.bestAccuracyByLevel[lvl.index];
-                      return _LevelTile(
-                        level: lvl,
-                        chapterColor: accent,
-                        unlocked: unlocked,
-                        stars: stars,
-                        bestAcc: bestAcc,
-                        onTap: !unlocked
-                            ? null
-                            : () {
-                                widget.soundService.playUiTap();
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => GameScreen(
-                                      mode: GameMode.campaignSingle,
-                                      initialLevelIndex: lvl.index,
-                                      progress: widget.progress,
-                                      soundService: widget.soundService,
-                                      onProgressChanged:
-                                          widget.onProgressChanged,
+                    return GridView.builder(
+                      padding: const EdgeInsets.all(pad),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: cols,
+                        crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                        childAspectRatio: aspect,
+                      ),
+                      itemCount: chapterLevels.length,
+                      itemBuilder: (context, idx) {
+                        final lvl = chapterLevels[idx];
+                        final unlocked =
+                            lvl.index <= widget.progress.highestUnlockedLevel;
+                        final stars =
+                            widget.progress.starsByLevel[lvl.index] ?? 0;
+
+                        final tile = _MinimalLevelTile(
+                          level: lvl,
+                          chapterColor: accent,
+                          unlocked: unlocked,
+                          stars: stars,
+                          onTap: !unlocked
+                              ? null
+                              : () {
+                                  widget.soundService.playUiTap();
+                                  Navigator.of(context).push(
+                                    splashPageRoute<void>(
+                                      GameScreen(
+                                        mode: GameMode.campaignSingle,
+                                        initialLevelIndex: lvl.index,
+                                        progress: widget.progress,
+                                        soundService: widget.soundService,
+                                        onProgressChanged:
+                                            widget.onProgressChanged,
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                      );
-                    },
-                  );
-                },
+                                  );
+                                },
+                        );
+
+                        if (widget.progress.reducedMotion) return tile;
+                        return tile
+                            .animate()
+                            .fadeIn(delay: (idx * 35).ms, duration: 200.ms)
+                            .scale(
+                              begin: const Offset(0.95, 0.95),
+                              end: const Offset(1, 1),
+                              duration: 200.ms,
+                            );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -229,13 +198,12 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
   }
 }
 
-class _LevelTile extends StatelessWidget {
-  const _LevelTile({
+class _MinimalLevelTile extends StatelessWidget {
+  const _MinimalLevelTile({
     required this.level,
     required this.chapterColor,
     required this.unlocked,
     required this.stars,
-    required this.bestAcc,
     required this.onTap,
   });
 
@@ -243,26 +211,27 @@ class _LevelTile extends StatelessWidget {
   final Color chapterColor;
   final bool unlocked;
   final int stars;
-  final double? bestAcc;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: unlocked ? AppColors.surface : AppColors.surfaceAlt,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: unlocked
-                  ? (stars == 3 ? AppColors.gold : AppColors.border)
+                  ? (stars == 3
+                      ? AppColors.gold.withValues(alpha: 0.7)
+                      : AppColors.border)
                   : AppColors.border,
-              width: stars == 3 ? 1.8 : 1.4,
+              width: 1.2,
             ),
           ),
           child: Column(
@@ -270,39 +239,17 @@ class _LevelTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: unlocked ? chapterColor : AppColors.borderLip,
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: Text(
-                      'L${level.index}',
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                      ),
+                  Text(
+                    '${level.index}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: unlocked ? chapterColor : AppColors.inkMuted,
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      LevelCatalog.worldLabelForLevel(level.index),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.inkSecondary,
-                      ),
-                    ),
-                  ),
+                  const Spacer(),
                   if (!unlocked)
-                    const Icon(Icons.lock_rounded,
+                    const Icon(Icons.lock_outline_rounded,
                         size: 15, color: AppColors.inkMuted)
                   else
                     Row(
@@ -312,7 +259,7 @@ class _LevelTile extends StatelessWidget {
                           i < stars
                               ? Icons.star_rounded
                               : Icons.star_outline_rounded,
-                          size: 15,
+                          size: 14,
                           color:
                               i < stars ? AppColors.gold : AppColors.borderLip,
                         );
@@ -320,52 +267,27 @@ class _LevelTile extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const Spacer(),
               Text(
                 level.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
                   color: unlocked ? AppColors.ink : AppColors.inkMuted,
                 ),
               ),
-              const Spacer(),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      bestAcc != null
-                          ? 'Best ${(bestAcc! * 100).round()}%'
-                          : 'Target: ${level.targetKind.gaugeLabel}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: bestAcc != null
-                            ? AppColors.azureLip
-                            : AppColors.inkMuted,
-                      ),
-                    ),
-                  ),
-                  if (level.startsWithLidClosed)
-                    const Icon(Icons.pan_tool_alt_rounded,
-                        size: 13, color: AppColors.coral),
-                  if (level.toiletSlideAmplitude > 0)
-                    const Padding(
-                      padding: EdgeInsets.only(left: 4),
-                      child: Icon(Icons.swap_horiz_rounded,
-                          size: 14, color: AppColors.mint),
-                    ),
-                  if (level.physics.draft.abs() > 0.1)
-                    const Padding(
-                      padding: EdgeInsets.only(left: 4),
-                      child: Icon(Icons.air_rounded,
-                          size: 13, color: AppColors.azure),
-                    ),
-                ],
+              const SizedBox(height: 2),
+              Text(
+                LevelCatalog.worldLabelForLevel(level.index),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  color: AppColors.inkMuted,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),

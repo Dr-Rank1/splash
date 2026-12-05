@@ -258,6 +258,91 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _sectionTitle('QUICK LOADOUT KITS (SAVE & SWAP)'),
+        Row(
+          children: List.generate(3, (slot) {
+            final saved = slot < p.loadouts.length ? p.loadouts[slot] : null;
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: slot < 2 ? 6 : 0),
+                child: InkWell(
+                  onTap: () {
+                    if (saved != null) {
+                      _update(p.copyWith(
+                        equippedHat: p.unlockedHats.contains(saved.hat)
+                            ? saved.hat
+                            : p.equippedHat,
+                        equippedStream: p.unlockedStreams.contains(saved.stream)
+                            ? saved.stream
+                            : p.equippedStream,
+                        equippedPet: p.unlockedPets.contains(saved.pet)
+                            ? saved.pet
+                            : p.equippedPet,
+                        selectedTheme: saved.theme.isStarterFree ||
+                                p.unlockedThemes.contains(saved.theme)
+                            ? saved.theme
+                            : p.selectedTheme,
+                      ));
+                    } else {
+                      final nextList = [...p.loadouts];
+                      nextList.add(
+                        LoadoutPreset(
+                          name: 'Kit ${slot + 1}',
+                          hat: p.equippedHat,
+                          stream: p.equippedStream,
+                          pet: p.equippedPet,
+                          theme: p.selectedTheme,
+                        ),
+                      );
+                      _update(p.copyWith(loadouts: nextList));
+                    }
+                  },
+                  onLongPress: () {
+                    final nextList = [...p.loadouts];
+                    final kit = LoadoutPreset(
+                      name: 'Kit ${slot + 1}',
+                      hat: p.equippedHat,
+                      stream: p.equippedStream,
+                      pet: p.equippedPet,
+                      theme: p.selectedTheme,
+                    );
+                    if (slot < nextList.length) {
+                      nextList[slot] = kit;
+                    } else {
+                      nextList.add(kit);
+                    }
+                    _update(p.copyWith(loadouts: nextList));
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: saved != null
+                          ? AppColors.surface
+                          : AppColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Center(
+                      child: Text(
+                        saved != null ? 'Kit ${slot + 1}' : '+ Save ${slot + 1}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 12),
         _sectionTitle('HATS'),
         Wrap(
           spacing: 8,

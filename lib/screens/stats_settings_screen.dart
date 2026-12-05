@@ -126,11 +126,54 @@ class StatsSettingsScreen extends StatelessWidget {
             value: '${progress.blitzBestCount} Targets',
           ),
           _StatRow(
+            icon: Icons.local_fire_department_outlined,
+            color: AppColors.coral,
+            label: 'Daily Streak',
+            value: '${progress.dailyStreakCount} Days',
+          ),
+          _StatRow(
+            icon: Icons.security_rounded,
+            color: AppColors.violet,
+            label: 'Boss Rush Best',
+            value: '${progress.bossRushBest} Cleared',
+          ),
+          _StatRow(
             icon: Icons.verified_rounded,
             color: AppColors.mintLip,
             label: 'Stickers Earned',
             value: '${progress.earnedAchievements.length} / ${AchievementId.values.length}',
           ),
+          if (progress.hitsByTarget.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            const Text(
+              'TARGET MASTERY',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                color: AppColors.inkMuted,
+                letterSpacing: 0.6,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: TargetKind.values
+                  .where((k) => (progress.hitsByTarget[k.name] ?? 0) > 0)
+                  .take(6)
+                  .map(
+                    (k) => Chip(
+                      label: Text(
+                        '${k.gaugeLabel}: ${progress.masteryRankFor(k)}',
+                        style: const TextStyle(
+                            fontSize: 10, fontWeight: FontWeight.w800),
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
@@ -298,6 +341,26 @@ class StatsSettingsScreen extends StatelessWidget {
               onChanged: (v) {
                 soundService.playUiTap();
                 onProgressChanged(progress.copyWith(touchAnywhereAim: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Real-Clock Sky Sync'),
+              subtitle: const Text('Match window sky lighting to morning/sunset/night hours'),
+              value: progress.realClockSky,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(realClockSky: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Allow Portrait Play'),
+              subtitle: const Text('Unlock one-handed portrait screen orientation'),
+              value: progress.allowPortrait,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(allowPortrait: v));
               },
             ),
           ],

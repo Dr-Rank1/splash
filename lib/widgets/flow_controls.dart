@@ -245,7 +245,7 @@ class _SlenderMeter extends StatelessWidget {
   }
 }
 
-/// Minimal tactile floating FLOW pill with slide-vertical pressure & glow pulse.
+/// Minimal tactile floating FLOW pill with slide-vertical pressure & burst-charge support.
 class FlowButton extends StatefulWidget {
   const FlowButton({
     super.key,
@@ -256,7 +256,13 @@ class FlowButton extends StatefulWidget {
     this.flowPressure = 1.0,
     this.pressureFlowEnabled = true,
     this.onPressureChanged,
+    this.burstMode = false,
+    this.burstCharge = 0.0,
+    this.isChargingBurst = false,
+    this.onBurstRelease,
     this.urgentPulse = false,
+    this.customLabel,
+    this.customColor,
   });
 
   final bool isFlowing;
@@ -266,7 +272,13 @@ class FlowButton extends StatefulWidget {
   final double flowPressure;
   final bool pressureFlowEnabled;
   final ValueChanged<double>? onPressureChanged;
+  final bool burstMode;
+  final double burstCharge;
+  final bool isChargingBurst;
+  final VoidCallback? onBurstRelease;
   final bool urgentPulse;
+  final String? customLabel;
+  final Color? customColor;
 
   @override
   State<FlowButton> createState() => _FlowButtonState();
@@ -281,20 +293,32 @@ class _FlowButtonState extends State<FlowButton> {
     if (_activePointer == pointer) {
       _activePointer = null;
       _startY = null;
-      widget.onFlowChanged(false);
+      if (widget.burstMode) {
+        widget.onBurstRelease?.call();
+      } else {
+        widget.onFlowChanged(false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final bg = widget.isFlowing ? AppColors.gold : AppColors.azure;
-    final lip = widget.isFlowing
+    final activeState = widget.burstMode ? widget.isChargingBurst : widget.isFlowing;
+    final bg = widget.customColor ??
+        (activeState ? AppColors.gold : AppColors.azure);
+    final lip = activeState
         ? AppColors.goldLip
         : (widget.urgentPulse ? AppColors.coral : AppColors.azureLip);
-    final pressureRatio = ((widget.flowPressure - 0.45) / (1.30 - 0.45)).clamp(0.05, 1.0);
+    final pressureRatio = widget.burstMode
+        ? widget.burstCharge.clamp(0.05, 1.0)
+        : ((widget.flowPressure - 0.45) / (1.30 - 0.45)).clamp(0.05, 1.0);
+    final labelText = widget.customLabel ??
+        (widget.burstMode
+            ? (widget.isChargingBurst ? 'CHARGING!' : 'CHARGE')
+            : (widget.isFlowing ? 'FLOWING!' : 'FLOW'));
 
     final buttonVisual = AnimatedScale(
-      scale: widget.isFlowing ? 0.95 : 1.0,
+      scale: activeState ? 0.95 : 1.0,
       duration: const Duration(milliseconds: 110),
       curve: Curves.easeOutBack,
       child: AnimatedContainer(
@@ -304,13 +328,13 @@ class _FlowButtonState extends State<FlowButton> {
           color: bg,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(
-            color: (!widget.isFlowing && widget.urgentPulse)
+            color: (!activeState && widget.urgentPulse)
                 ? AppColors.coral
                 : lip,
-            width: (!widget.isFlowing && widget.urgentPulse) ? 2.5 : 1.5,
+            width: (!activeState && widget.urgentPulse) ? 2.5 : 1.5,
           ),
           boxShadow: [
-            if (!widget.isFlowing)
+            if (!activeState)
               BoxShadow(
                 color: lip,
                 offset: const Offset(0, 3),
@@ -324,15 +348,17 @@ class _FlowButtonState extends State<FlowButton> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  widget.isFlowing
-                      ? Icons.water_drop_rounded
-                      : Icons.play_arrow_rounded,
+                  widget.burstMode
+                      ? Icons.bolt_rounded
+                      : (activeState
+                          ? Icons.water_drop_rounded
+                          : Icons.play_arrow_rounded),
                   color: Colors.white,
                   size: 20,
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  widget.isFlowing ? 'FLOWING!' : 'FLOW',
+                  labelText,
                   style: const TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w900,
@@ -342,7 +368,8 @@ class _FlowButtonState extends State<FlowButton> {
                 ),
               ],
             ),
-            if (widget.pressureFlowEnabled && widget.isFlowing)
+            if ((widget.pressureFlowEnabled && widget.isFlowing) ||
+                (widget.burstMode && widget.isChargingBurst))
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: SizedBox(

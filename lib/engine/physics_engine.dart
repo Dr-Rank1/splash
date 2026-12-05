@@ -30,14 +30,22 @@ class PhysicsEngine {
     required LevelConfig level,
     int? randomSeed,
     this.stealthMode = false,
+    this.splitDuelMode = false,
+    this.burstMode = false,
+    this.activeModifiers = const {},
   })  : _level = level,
         _rng = math.Random(randomSeed ?? (level.index * 997 + 13)),
         currentPhysics = level.physics,
-        lidOpen = !level.startsWithLidClosed;
+        lidOpen = !level.startsWithLidClosed {
+    _initLevelProps(level);
+  }
 
   LevelConfig _level;
   final math.Random _rng;
   final bool stealthMode;
+  final bool splitDuelMode;
+  final bool burstMode;
+  final Set<ChallengeModifier> activeModifiers;
 
   LevelConfig get level => _level;
   PhysicsParams currentPhysics;
@@ -49,9 +57,24 @@ class PhysicsEngine {
   bool lidOpen;
   bool steadyBoostActive = false;
 
+  // Simultaneous 2P Split Duel (P2 stands on right side at X = 852)
+  double p2AngleDeg = 32.0;
+  double p2Force = 0.56;
+  bool p2Flowing = false;
+  double p2Bladder = 1.0;
+  double p1DuelFill = 0.0;
+  double p2DuelFill = 0.0;
+  int? splitDuelWinner;
+
+  // Trick-Burst charging
+  bool isChargingBurst = false;
+  double burstCharge = 0.0;
+
   double elapsedSec = 0.0;
   double _surgeTimer = 0.0;
   double _emitAccumulator = 0.0;
+  double _p2EmitAccumulator = 0.0;
+  double _spongeDripAccumulator = 0.0;
   double _replayAccumulator = 0.0;
   double _flushAnimProgress = 0.0;
   double targetHitPulse = 0.0;
@@ -59,6 +82,45 @@ class PhysicsEngine {
   int _emissionId = 0;
   int _seqInEmission = 0;
   bool _wasFlowing = false;
+
+  // Wave 2 gadgets & Boss state
+  final Map<int, int> iceBlockHp = {};
+  final Set<int> poppedBubbles = {};
+  bool draftInverted = false;
+  double draftInvertTimer = 0.0;
+  double vaneAngle = 0.0;
+  int spongeHits = 0;
+  int sensorHits = 0;
+  double sensorStunTimer = 0.0;
+  double _sensorCycleTimer = 0.0;
+  int carouselActiveSlot = 0;
+  double _carouselTimer = 0.0;
+  double fanSfxCooldown = 0.0;
+
+  void _initLevelProps(LevelConfig lvl) {
+    iceBlockHp.clear();
+    for (var i = 0; i < lvl.iceBlocks.length; i++) {
+      iceBlockHp[i] = lvl.iceBlocks[i].maxHp;
+    }
+    poppedBubbles.clear();
+    draftInverted = false;
+    draftInvertTimer = 0.0;
+    vaneAngle = 0.0;
+    spongeHits = 0;
+    sensorHits = 0;
+    sensorStunTimer = 0.0;
+    _sensorCycleTimer = 0.0;
+    carouselActiveSlot = 0;
+    _carouselTimer = 0.0;
+    _spongeDripAccumulator = 0.0;
+    isChargingBurst = false;
+    burstCharge = 0.0;
+    p1DuelFill = 0.0;
+    p2DuelFill = 0.0;
+    p2Bladder = 1.0;
+    p2Flowing = false;
+    splitDuelWinner = null;
+  }
 
   double patience = 1.0;
   double bladder = 1.0;
@@ -241,9 +303,68 @@ class PhysicsEngine {
     return (285.0 + aimForce * 575.0) * currentPhysics.thrust * pressureMult;
   }
 
-  double get gravity => 560.0 * currentPhysics.density;
+  double get gravity {
+    final mult = activeModifiers.contains(ChallengeModifier.heavyGravity)
+        ? 1.38
+        : 1.0;
+    return 560.0 * currentPhysics.density * mult;
+  }
 
-  double get windAccelX => currentPhysics.draft * 340.0;
+  double get windAccelX {
+    final modMult = activeModifiers.contains(ChallengeModifier.monsoon) ? 2.0 : 1.0;
+    final baseDraft = draftInverted ? -currentPhysics.draft : currentPhysics.draft;
+    return baseDraft * 340.0 * modMult;
+  }
+
+  double get effectiveHalfWidth =>
+      activeModifiers.contains(ChallengeModifier.microTarget)
+          ? math.max(24.0, _level.bowlHalfWidth * 0.7)
+          : _level.bowlHalfWidth;
+
+  Offset currentBubbleCenter(int index) {
+    final b = _level.soapBubbles[index];
+    return Offset(
+      b.startCenter.dx + math.sin(elapsedSec * 1.4 + index * 1.7) * 26.0,
+      b.startCenter.dy + math.cos(elapsedSec * 1.9 + index * 2.3) * 18.0,
+    );
+  }
+
+  Offset get p2NozzleOrigin {
+    final rad = p2AngleDeg * math.pi / 180.0;
+    return Offset(
+      848.0 - math.cos(rad * 0.35) * 26.0,
+      382.0 - 12.0 - math.sin(rad * 0.35) * 10.0,
+    );
+  }
+
+  void setP2Aim({double? angleDeg, double? force}) {
+    if (angleDeg != null) {
+      p2AngleDeg = angleDeg.clamp(
+        WorldMetrics.minAngleDeg,
+        WorldMetrics.maxAngleDeg,
+      );
+    }
+    if (force != null) {
+      p2Force = force.clamp(
+        WorldMetrics.minForce,
+        WorldMetrics.maxForce,
+      );
+    }
+  }
+
+  void fireChargedBurst() {
+    if (!burstMode || isWon || failReason != FailReason.none) return;
+    final powerScale = (0.65 + burstCharge * 0.65).clamp(0.65, 1.30);
+    _emissionId++;
+    _seqInEmission = 0;
+    final count = (12 + (burstCharge * 12).round()).clamp(10, 24);
+    for (var i = 0; i < count && bladder > 0.0; i++) {
+      _emitDroplet(speedMultiplier: powerScale, tightSpread: true);
+    }
+    isChargingBurst = false;
+    burstCharge = 0.0;
+    pendingEvents.add(EngineEvent.quipWoah);
+  }
 
   Offset? get currentBlockerCenter {
     final b = _level.movingBlocker;
@@ -272,29 +393,34 @@ class PhysicsEngine {
     }
   }
 
-  /// Analytic solver so tapping/dragging directly toward any world point sets a realistic arc!
+  /// Analytic + 3-pass wind-compensated solver so tapping anywhere sets an accurate arc!
   void solveAimForWorldPoint(Offset targetPoint) {
     final origin = nozzleOrigin;
     final dx = (targetPoint.dx - origin.dx).clamp(40.0, 860.0);
     final dy = origin.dy - targetPoint.dy; // positive up
-    // Pick a natural elevation angle above straight line to target
-    final directDeg = math.atan2(dy, dx) * 180.0 / math.pi;
-    final chosenDeg = (directDeg + 28.0).clamp(6.0, 70.0);
-    final rad = chosenDeg * math.pi / 180.0;
-    final cosA = math.cos(rad);
-    // dy = dx * tan(rad) - 0.5 * g * dx^2 / (v^2 * cos^2(rad))
-    final denom = dx * math.tan(rad) - dy;
-    double solvedForce = aimForce;
-    if (denom > 12.0 && cosA > 0.08) {
-      final vSq = (gravity * dx * dx) / (2.0 * cosA * cosA * denom);
-      if (vSq > 0) {
-        final v = math.sqrt(vSq);
-        final pressureMult = 0.72 + 0.28 * flowPressure.clamp(0.4, 1.35);
-        final baseSpeed = v / (currentPhysics.thrust * pressureMult);
-        solvedForce = ((baseSpeed - 285.0) / 575.0).clamp(
-          WorldMetrics.minForce,
-          WorldMetrics.maxForce,
-        );
+    var aimDx = dx;
+    var chosenDeg = 32.0;
+    var solvedForce = aimForce;
+
+    for (var pass = 0; pass < 3; pass++) {
+      chosenDeg =
+          (math.atan2(dy, aimDx) * 180.0 / math.pi + 28.0).clamp(6.0, 70.0);
+      final rad = chosenDeg * math.pi / 180.0;
+      final cosA = math.cos(rad);
+      final denom = aimDx * math.tan(rad) - dy;
+      if (denom > 12.0 && cosA > 0.08) {
+        final vSq = (gravity * aimDx * aimDx) / (2.0 * cosA * cosA * denom);
+        if (vSq > 0) {
+          final v = math.sqrt(vSq);
+          final t = aimDx / (v * cosA);
+          aimDx = (dx - 0.5 * windAccelX * t * t).clamp(30.0, 950.0);
+          final pressureMult = 0.72 + 0.28 * flowPressure.clamp(0.4, 1.35);
+          final baseSpeed = v / (currentPhysics.thrust * pressureMult);
+          solvedForce = ((baseSpeed - 285.0) / 575.0).clamp(
+            WorldMetrics.minForce,
+            WorldMetrics.maxForce,
+          );
+        }
       }
     }
     setAim(angleDeg: chosenDeg, force: solvedForce);
@@ -373,6 +499,7 @@ class PhysicsEngine {
     pendingEvents.clear();
     replayFrames.clear();
     bestShotArc.clear();
+    _initLevelProps(newLevel);
   }
 
   void step(double dt) {
@@ -406,21 +533,61 @@ class PhysicsEngine {
     if (blockerCalloutCooldown > 0) {
       blockerCalloutCooldown = math.max(0.0, blockerCalloutCooldown - dt);
     }
+    if (fanSfxCooldown > 0) {
+      fanSfxCooldown = math.max(0.0, fanSfxCooldown - dt);
+    }
+
+    if (draftInverted && draftInvertTimer > 0) {
+      draftInvertTimer = math.max(0.0, draftInvertTimer - dt);
+      vaneAngle += dt * 7.0;
+      if (draftInvertTimer <= 0) draftInverted = false;
+    }
+
+    if (_level.isSensorBoss) {
+      if (sensorStunTimer > 0) {
+        sensorStunTimer = math.max(0.0, sensorStunTimer - dt);
+      } else {
+        _sensorCycleTimer += dt;
+        if (_sensorCycleTimer >= 3.4) {
+          _sensorCycleTimer = 0.0;
+          if (lidOpen) {
+            lidOpen = false;
+            pendingEvents.add(EngineEvent.lidFlipped);
+          }
+        }
+      }
+    }
+
+    if (_level.isCarouselBoss) {
+      _carouselTimer += dt;
+      if (_carouselTimer >= 2.8) {
+        _carouselTimer = 0.0;
+        carouselActiveSlot = (carouselActiveSlot + 1) % 3;
+      }
+    }
+
+    if (burstMode && isChargingBurst && !isWon && failReason == FailReason.none) {
+      burstCharge = (burstCharge + dt * 0.95).clamp(0.0, 1.0);
+    }
 
     if (stealthMode && noiseLevel > 0) {
       noiseLevel = math.max(0.0, noiseLevel - 0.045 * dt);
     }
 
-    if (_level.surgeIntervalSec > 0) {
+    final surgeInterval = activeModifiers.contains(ChallengeModifier.monsoon) &&
+            _level.surgeIntervalSec <= 0
+        ? 4.0
+        : _level.surgeIntervalSec;
+    if (surgeInterval > 0) {
       _surgeTimer += dt;
-      if (_surgeTimer >= _level.surgeIntervalSec) {
+      if (_surgeTimer >= surgeInterval) {
         _surgeTimer = 0.0;
         _triggerPhysicsSurge();
       }
     }
 
-    final activelyStreaming = isFlowing && bladder > 0.0;
-    if (activelyStreaming) {
+    final activelyStreaming = !burstMode && isFlowing && bladder > 0.0;
+    if (activelyStreaming || isChargingBurst) {
       patience = (patience + 0.018 * dt).clamp(0.0, 1.0);
     } else if (_level.patienceDrainPerSec > 0) {
       patience = (patience - (_level.patienceDrainPerSec / 100.0) * dt)
@@ -448,6 +615,34 @@ class PhysicsEngine {
       _emitAccumulator = 0.0;
     }
 
+    if (splitDuelMode && p2Flowing && p2Bladder > 0.0) {
+      _p2EmitAccumulator += dt * 42.0;
+      while (_p2EmitAccumulator >= 1.0 && p2Bladder > 0.0) {
+        _p2EmitAccumulator -= 1.0;
+        _emitP2Droplet();
+      }
+    }
+
+    // Absorbent Sponge saturation dripping downward
+    final sponge = _level.spongePad;
+    if (sponge != null && spongeHits >= sponge.capacity) {
+      _spongeDripAccumulator += dt * 12.0;
+      if (_spongeDripAccumulator >= 1.0) {
+        _spongeDripAccumulator -= 1.0;
+        particles.add(
+          StreamParticle(
+            x: sponge.rect.left + _rng.nextDouble() * sponge.rect.width,
+            y: sponge.rect.bottom + 4.0,
+            vx: 0.0,
+            vy: 60.0,
+            radius: 3.8,
+            emissionId: 999,
+            seq: 0,
+          ),
+        );
+      }
+    }
+
     // Record compact frames for instant replay scrubbing
     _replayAccumulator += dt;
     if (_replayAccumulator >= 0.06) {
@@ -473,7 +668,7 @@ class PhysicsEngine {
     final wx = windAccelX;
     final rimY = currentBowlRimY;
     final tx = currentToiletX;
-    final hw = _level.bowlHalfWidth;
+    final hw = effectiveHalfWidth;
     final deflectors = activeDeflectors;
     final blockerPos = currentBlockerCenter;
     final blocker = _level.movingBlocker;
@@ -496,8 +691,152 @@ class PhysicsEngine {
 
       p.vx += wx * dt;
       p.vy += (g - steamLift) * dt;
+
+      // Air Vents (localized fan force)
+      for (final vent in _level.airVents) {
+        final dx = p.x - vent.center.dx;
+        final dy = p.y - vent.center.dy;
+        if (dx * dx + dy * dy <= vent.radius * vent.radius) {
+          p.vx += vent.forceX * dt;
+          p.vy += vent.forceY * dt;
+          if (fanSfxCooldown <= 0) {
+            fanSfxCooldown = 0.35;
+            pendingEvents.add(EngineEvent.fanWhoosh);
+          }
+        }
+      }
+
+      // Gravity Orbs (slingshot orbital attraction)
+      for (final orb in _level.gravityOrbs) {
+        final dx = orb.center.dx - p.x;
+        final dy = orb.center.dy - p.y;
+        final distSq = dx * dx + dy * dy;
+        if (distSq <= orb.radius * orb.radius && distSq > 140.0) {
+          final dist = math.sqrt(distSq);
+          final pull = orb.strength * (1.0 - dist / orb.radius) * 2.2;
+          p.vx += (dx / dist) * pull * dt;
+          p.vy += (dy / dist) * pull * dt;
+        }
+      }
+
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+
+      // Linked Portals (entry -> exit warp preserving velocity speed)
+      if (!p.teleported) {
+        for (final portal in _level.portals) {
+          final dx = p.x - portal.entry.dx;
+          final dy = p.y - portal.entry.dy;
+          if (dx * dx + dy * dy <=
+              (portal.radius + p.radius) * (portal.radius + p.radius)) {
+            final spd = math.sqrt(p.vx * p.vx + p.vy * p.vy).clamp(160.0, 1200.0);
+            final rad = portal.exitAngleDeg * math.pi / 180.0;
+            p.x = portal.exit.dx;
+            p.y = portal.exit.dy;
+            p.vx = math.cos(rad) * spd;
+            p.vy = -math.sin(rad) * spd;
+            p.teleported = true;
+            p.bounced = true;
+            bonusPoints += 30;
+            pendingEvents.add(EngineEvent.portalWarp);
+            _spawnBurst(portal.entry.dx, portal.entry.dy, 4, AppColors.azure);
+            _spawnBurst(portal.exit.dx, portal.exit.dy, 5, AppColors.gold);
+            break;
+          }
+        }
+      }
+
+      // Breakable Ice Blocks
+      var absorbedByIce = false;
+      for (var iIdx = 0; iIdx < _level.iceBlocks.length; iIdx++) {
+        final hp = iceBlockHp[iIdx] ?? 0;
+        if (hp <= 0) continue;
+        final rect = _level.iceBlocks[iIdx].rect;
+        if (rect.contains(Offset(p.x, p.y))) {
+          p.alive = false;
+          absorbedByIce = true;
+          iceBlockHp[iIdx] = hp - 1;
+          pendingEvents.add(EngineEvent.iceCrack);
+          _spawnBurst(p.x, p.y, 4, const Color(0xFFBAE6FD));
+          if (hp - 1 <= 0) {
+            _spawnCallout(rect.center.dx, rect.top - 12, 'SHATTER!', AppColors.azure);
+            _spawnBurst(rect.center.dx, rect.center.dy, 12, const Color(0xFFFFFFFF));
+          }
+          break;
+        }
+      }
+      if (absorbedByIce) continue;
+
+      // Drifting Soap Bubbles (+Coins!)
+      for (var sbIdx = 0; sbIdx < _level.soapBubbles.length; sbIdx++) {
+        if (poppedBubbles.contains(sbIdx)) continue;
+        final sb = _level.soapBubbles[sbIdx];
+        final c = currentBubbleCenter(sbIdx);
+        final dx = p.x - c.dx;
+        final dy = p.y - c.dy;
+        if (dx * dx + dy * dy <= (sb.radius + 6.0) * (sb.radius + 6.0)) {
+          poppedBubbles.add(sbIdx);
+          collectedBonusCoins += sb.coins;
+          bonusPoints += 65;
+          pendingEvents.add(EngineEvent.bubblePop);
+          _spawnBurst(c.dx, c.dy, 8, const Color(0xFFE0F2FE));
+          _spawnCallout(c.dx, c.dy - 14, '+${sb.coins} POP!', AppColors.azure);
+        }
+      }
+
+      // Wind Vane Spinner
+      if (_level.windVane != null) {
+        final vane = _level.windVane!;
+        final dx = p.x - vane.center.dx;
+        final dy = p.y - vane.center.dy;
+        if (dx * dx + dy * dy <= (vane.radius + 5.0) * (vane.radius + 5.0)) {
+          p.alive = false;
+          vaneAngle += 1.25;
+          if (!draftInverted) {
+            draftInverted = true;
+            _spawnCallout(vane.center.dx, vane.center.dy - 24, 'WIND FLIPPED!', AppColors.mint);
+          }
+          draftInvertTimer = 4.2;
+          pendingEvents.add(EngineEvent.fanWhoosh);
+          _spawnBurst(p.x, p.y, 3, AppColors.mint);
+          continue;
+        }
+      }
+
+      // Absorbent Sponge Pad
+      if (sponge != null && spongeHits < sponge.capacity) {
+        if (sponge.rect.contains(Offset(p.x, p.y))) {
+          p.alive = false;
+          spongeHits++;
+          pendingEvents.add(EngineEvent.spongeSquish);
+          _spawnBurst(p.x, p.y, 2, AppColors.gold);
+          if (spongeHits == sponge.capacity) {
+            _spawnCallout(sponge.rect.center.dx, sponge.rect.top - 14, 'SATURATED!', AppColors.coral);
+          }
+          continue;
+        }
+      }
+
+      // Sensor Boss Stun Eye
+      if (_level.isSensorBoss && _level.sensorCenter != null) {
+        final sc = _level.sensorCenter!;
+        final dx = p.x - sc.dx;
+        final dy = p.y - sc.dy;
+        if (dx * dx + dy * dy <= 26.0 * 26.0) {
+          p.alive = false;
+          sensorHits++;
+          _spawnBurst(sc.dx, sc.dy, 3, AppColors.coral);
+          if (sensorHits % 5 == 0) {
+            sensorStunTimer = 4.8;
+            lidOpen = true;
+            pendingEvents.add(EngineEvent.sensorZap);
+            _spawnCallout(sc.dx, sc.dy - 26, 'SENSOR STUNNED!', AppColors.mint);
+          } else {
+            pendingEvents.add(EngineEvent.rimClink);
+          }
+          continue;
+        }
+      }
 
       // Coin rings mid-air
       for (var rIdx = 0; rIdx < _level.coinRings.length; rIdx++) {
@@ -696,6 +1035,46 @@ class PhysicsEngine {
           final burstColor = _targetSplashColor(isBullseye);
           if (p.bounced) bankedHits++;
 
+          if (splitDuelMode) {
+            final gain = isBullseye ? 1.5 : 1.0;
+            if (p.owner == 2) {
+              p2DuelFill = (p2DuelFill + gain / _level.targetBowlDrops).clamp(0.0, 1.0);
+              bowlProgress += gain * 0.5;
+              if (p2DuelFill >= 1.0) {
+                splitDuelWinner = 2;
+                isWon = true;
+                isFlowing = false;
+                p2Flowing = false;
+                pendingEvents.add(EngineEvent.levelWon);
+                return;
+              }
+            } else {
+              p1DuelFill = (p1DuelFill + gain / _level.targetBowlDrops).clamp(0.0, 1.0);
+              bowlProgress += gain * 0.5;
+              if (p1DuelFill >= 1.0) {
+                splitDuelWinner = 1;
+                isWon = true;
+                isFlowing = false;
+                p2Flowing = false;
+                pendingEvents.add(EngineEvent.levelWon);
+                return;
+              }
+            }
+            pendingEvents.add(isBullseye ? EngineEvent.bullseyeHit : EngineEvent.splashIn);
+            _spawnBurst(p.x, rimY + 4.0, 4, burstColor);
+            continue;
+          }
+
+          if (_level.isCarouselBoss && carouselActiveSlot != 0) {
+            // Hit a soapy decoy bowl during Dish Carousel boss!
+            _spawnBurst(p.x, rimY + 2.0, 6, const Color(0xFFFFFFFF));
+            pendingEvents.add(EngineEvent.bubblePop);
+            if (bowlHits % 6 == 0) {
+              _spawnCallout(tx, rimY - 22, 'SOAP DECOY!', AppColors.coral);
+            }
+            continue;
+          }
+
           if (isBullseye) {
             bullseyeHits++;
             bowlProgress += 1.5;
@@ -825,18 +1204,19 @@ class PhysicsEngine {
     };
   }
 
-  void _emitDroplet() {
+  void _emitDroplet({double speedMultiplier = 1.0, bool tightSpread = false}) {
     final perDropCost = 1.0 / (_level.targetBowlDrops * _level.bladderCapacity);
     bladder = (bladder - perDropCost).clamp(0.0, 1.0);
     totalEmitted++;
 
     final origin = nozzleOrigin;
+    final spreadMult = tightSpread ? 0.15 : 1.0;
     final spreadAngleDeg =
-        _gaussianApprox() * (currentPhysics.spread * 12.5);
+        _gaussianApprox() * (currentPhysics.spread * 12.5 * spreadMult);
     final angleRad = (effectiveAngleDeg + spreadAngleDeg) * math.pi / 180.0;
     final speedJitter =
-        1.0 + _gaussianApprox() * (currentPhysics.spread * 0.09);
-    final speed = muzzleSpeed * speedJitter.clamp(0.7, 1.35);
+        1.0 + _gaussianApprox() * (currentPhysics.spread * 0.09 * spreadMult);
+    final speed = muzzleSpeed * speedMultiplier * speedJitter.clamp(0.7, 1.35);
 
     particles.add(
       StreamParticle(
@@ -844,9 +1224,30 @@ class PhysicsEngine {
         y: origin.dy,
         vx: math.cos(angleRad) * speed,
         vy: -math.sin(angleRad) * speed,
-        radius: 3.5 + (1.0 - currentPhysics.spread * 0.35) * 1.4,
+        radius: (tightSpread ? 4.4 : 3.5) + (1.0 - currentPhysics.spread * 0.35) * 1.4,
         emissionId: _emissionId,
         seq: _seqInEmission++,
+        owner: 1,
+      ),
+    );
+  }
+
+  void _emitP2Droplet() {
+    final perDropCost = 1.0 / (_level.targetBowlDrops * _level.bladderCapacity);
+    p2Bladder = (p2Bladder - perDropCost).clamp(0.0, 1.0);
+    final origin = p2NozzleOrigin;
+    final angleRad = (180.0 - p2AngleDeg) * math.pi / 180.0;
+    final speed = (285.0 + p2Force * 575.0) * currentPhysics.thrust;
+    particles.add(
+      StreamParticle(
+        x: origin.dx,
+        y: origin.dy,
+        vx: math.cos(angleRad) * speed,
+        vy: -math.sin(angleRad) * speed,
+        radius: 4.1,
+        emissionId: _emissionId + 500,
+        seq: _seqInEmission++,
+        owner: 2,
       ),
     );
   }
@@ -1088,6 +1489,9 @@ class PhysicsEngine {
       messHits: messHits,
       closedLidHits: closedLidHits,
       replayFrames: List<ReplayFrame>.unmodifiable(replayFrames),
+      partySummary: splitDuelWinner != null
+          ? 'Player $splitDuelWinner Wins the Duel!'
+          : null,
     );
   }
 }

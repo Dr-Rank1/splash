@@ -1,12 +1,15 @@
+import 'dart:ui' as ui;
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../models/game_models.dart';
+import '../services/share_service.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
 
-/// Minimal clean Victory (with confetti, Breakdown Strip, Stickers & Replay Scrubber),
+/// Minimal clean Victory (with confetti, Breakdown Strip, Stickers, Quick Mop, Postcard Share & Replay Scrubber),
 /// Attempt Failed, Game Over, and Pause modal overlay.
 class GameOverlayModal extends StatefulWidget {
   const GameOverlayModal({
@@ -27,6 +30,7 @@ class GameOverlayModal extends StatefulWidget {
     this.onUseExtraChance,
     this.waitingPartyPassMessage,
     this.onStartPartyTurn2,
+    this.onClaimMopBonus,
   });
 
   final GamePhase phase;
@@ -45,6 +49,7 @@ class GameOverlayModal extends StatefulWidget {
   final VoidCallback? onUseExtraChance;
   final String? waitingPartyPassMessage;
   final VoidCallback? onStartPartyTurn2;
+  final VoidCallback? onClaimMopBonus;
 
   @override
   State<GameOverlayModal> createState() => _GameOverlayModalState();
@@ -52,8 +57,31 @@ class GameOverlayModal extends StatefulWidget {
 
 class _GameOverlayModalState extends State<GameOverlayModal> {
   late final ConfettiController _confetti;
+  final GlobalKey _postcardKey = GlobalKey();
   bool _showReplay = false;
   int _replayIndex = 0;
+  double _mopProgress = 0.0;
+  bool _mopClaimed = false;
+
+  Future<void> _sharePostcard(LevelResult res) async {
+    try {
+      final boundary =
+          _postcardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) return;
+      final img = await boundary.toImage(pixelRatio: 2.0);
+      final data = await img.toByteData(format: ui.ImageByteFormat.png);
+      if (data != null) {
+        await ShareService.sharePng(
+          data.buffer.asUint8List(),
+          'Cleared Lv.${res.levelIndex} on Splash! with ${(res.accuracy * 100).round()}% accuracy!',
+        );
+      }
+    } catch (_) {
+      await ShareService.shareText(
+        'I cleared Level ${res.levelIndex} in Splash! with ${(res.accuracy * 100).round()}% accuracy!',
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -242,10 +270,13 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
         widget.mode == GameMode.campaignSingle && res.levelIndex == 24;
     final hasReplay = res.replayFrames.length >= 2;
     final headline = switch (widget.mode) {
-      GameMode.partyPass => res.partySummary ?? '2P Match Complete!',
+      GameMode.partyPass || GameMode.splitDuel =>
+        res.partySummary ?? '2P Match Complete!',
       GameMode.blitz => 'Blitz Complete! (${res.blitzCleared} Targets)',
       GameMode.daily => 'Daily Challenge Cleared!',
       GameMode.stealth => 'Silent Ninja Clear!',
+      GameMode.burstPuzzle => 'Trick-Burst Complete!',
+      GameMode.bossRush => 'Boss Defeated!',
       GameMode.endless => 'Clean Splash!',
       _ => isFinale
           ? 'All 24 Campaign Stages Mastered!'
@@ -255,65 +286,156 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (isFinale || widget.mode == GameMode.partyPass) ...[
-          const Icon(Icons.emoji_events_rounded,
-              size: 38, color: AppColors.gold),
-          const SizedBox(height: 4),
+        RepaintBoundary(
+          key: _postcardKey,
+          child: Container(
+            color: AppColors.surface,
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isFinale ||
+                    widget.mode == GameMode.partyPass ||
+                    widget.mode == GameMode.splitDuel) ...[
+                  const Icon(Icons.emoji_events_rounded,
+                      size: 38, color: AppColors.gold),
+                  const SizedBox(height: 4),
+                ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(3, (i) {
+                    final earned = i < res.stars;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Icon(
+                        earned
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        size: 34,
+                        color: earned ? AppColors.gold : AppColors.borderLip,
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  headline,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.mintLip,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _StatPill(
+                      label: 'ACCURACY',
+                      value: '${(res.accuracy * 100).round()}%',
+                      color: AppColors.azure,
+                    ),
+                    _StatPill(
+                      label: 'BULLSEYE',
+                      value: '${(res.bullseyeRatio * 100).round()}%',
+                      color: AppColors.gold,
+                    ),
+                    _StatPill(
+                      label: 'COINS',
+                      value: '+${res.coinsEarned}',
+                      color: AppColors.goldLip,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${res.bullseyeHits} Bullseye • ${res.normalHits} In • ${res.rimHits} Rim • ${res.messHits} Spill',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (res.messHits >= 8 && !_mopClaimed && widget.onClaimMopBonus != null) ...[
+          const SizedBox(height: 8),
+          GestureDetector(
+            onHorizontalDragUpdate: (d) {
+              setState(() {
+                _mopProgress =
+                    (_mopProgress + d.delta.dx.abs() / 130.0).clamp(0.0, 1.0);
+                if (_mopProgress >= 1.0 && !_mopClaimed) {
+                  _mopClaimed = true;
+                  widget.onClaimMopBonus?.call();
+                }
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.azure),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'Quick Mop Bonus: Swipe to clean spills (${(_mopProgress * 100).round()}%) -> +5🪙',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.azureLip,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  LinearProgressIndicator(
+                    value: _mopProgress,
+                    backgroundColor: Colors.white,
+                    valueColor: const AlwaysStoppedAnimation(AppColors.mint),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ] else if (_mopClaimed) ...[
+          const SizedBox(height: 6),
+          const Text(
+            'Floor Squeaky Clean! +5 Coins Bonus!',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: AppColors.mintLip,
+            ),
+          ),
         ],
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(3, (i) {
-            final earned = i < res.stars;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(
-                earned ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: 34,
-                color: earned ? AppColors.gold : AppColors.borderLip,
-              ),
-            );
-          }),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          headline,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w900,
-            color: AppColors.mintLip,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            _StatPill(
-              label: 'ACCURACY',
-              value: '${(res.accuracy * 100).round()}%',
-              color: AppColors.azure,
-            ),
-            _StatPill(
-              label: 'BULLSEYE',
-              value: '${(res.bullseyeRatio * 100).round()}%',
-              color: AppColors.gold,
-            ),
-            _StatPill(
-              label: 'COINS',
-              value: '+${res.coinsEarned}',
-              color: AppColors.goldLip,
+            if (hasReplay)
+              TextButton.icon(
+                onPressed: () => setState(() => _showReplay = !_showReplay),
+                icon: Icon(
+                  _showReplay ? Icons.expand_less : Icons.play_arrow_rounded,
+                  size: 16,
+                ),
+                label: Text(
+                  _showReplay ? 'Hide Replay' : 'Replay',
+                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                ),
+              ),
+            TextButton.icon(
+              onPressed: () => _sharePostcard(res),
+              icon: const Icon(Icons.ios_share_rounded, size: 15),
+              label: const Text(
+                'Share Postcard',
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+              ),
             ),
           ],
-        ),
-        // Accuracy Breakdown Strip
-        const SizedBox(height: 8),
-        Text(
-          '${res.bullseyeHits} Bullseye • ${res.normalHits} In • ${res.rimHits} Rim • ${res.messHits} Spill',
-          style: const TextStyle(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            color: AppColors.inkMuted,
-          ),
         ),
         if (res.newlyUnlockedAchievements.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -336,49 +458,31 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 .toList(),
           ),
         ],
-        if (hasReplay) ...[
-          const SizedBox(height: 8),
-          InkWell(
-            onTap: () => setState(() => _showReplay = !_showReplay),
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              child: Text(
-                _showReplay ? 'Hide Replay Scrubber' : '▶ Watch Instant Replay',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.azure,
-                ),
+        if (hasReplay && _showReplay) ...[
+          const SizedBox(height: 6),
+          Container(
+            height: 92,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.canvas,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: CustomPaint(
+              painter: _MiniReplayPainter(
+                frame: res.replayFrames[
+                    _replayIndex.clamp(0, res.replayFrames.length - 1)],
               ),
             ),
           ),
-          if (_showReplay) ...[
-            const SizedBox(height: 6),
-            Container(
-              height: 92,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.canvas,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: CustomPaint(
-                painter: _MiniReplayPainter(
-                  frame: res.replayFrames[
-                      _replayIndex.clamp(0, res.replayFrames.length - 1)],
-                ),
-              ),
-            ),
-            Slider(
-              value: _replayIndex
-                  .toDouble()
-                  .clamp(0, (res.replayFrames.length - 1).toDouble()),
-              min: 0,
-              max: (res.replayFrames.length - 1).toDouble(),
-              onChanged: (v) => setState(() => _replayIndex = v.round()),
-            ),
-          ],
+          Slider(
+            value: _replayIndex
+                .toDouble()
+                .clamp(0, (res.replayFrames.length - 1).toDouble()),
+            min: 0,
+            max: (res.replayFrames.length - 1).toDouble(),
+            onChanged: (v) => setState(() => _replayIndex = v.round()),
+          ),
         ],
         const SizedBox(height: 14),
         Row(

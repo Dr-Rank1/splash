@@ -15,6 +15,8 @@ class TopCenterBadge extends StatelessWidget {
     this.blitzRemainingSec,
     this.blitzCleared = 0,
     this.partyTurnLabel,
+    this.p1DuelFill,
+    this.p2DuelFill,
   });
 
   final LevelConfig level;
@@ -26,6 +28,8 @@ class TopCenterBadge extends StatelessWidget {
   final double? blitzRemainingSec;
   final int blitzCleared;
   final String? partyTurnLabel;
+  final double? p1DuelFill;
+  final double? p2DuelFill;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +40,10 @@ class TopCenterBadge extends StatelessWidget {
       GameMode.daily => 'Daily • ${level.title}',
       GameMode.stealth => 'Stealth #${level.index}',
       GameMode.partyPass => '${partyTurnLabel ?? "P1"} • ${level.title}',
+      GameMode.burstPuzzle => 'Burst #${level.index}',
+      GameMode.bossRush => 'Boss Rush #${level.index}',
+      GameMode.splitDuel =>
+        'P1 ${((p1DuelFill ?? 0) * 100).round()}% vs P2 ${((p2DuelFill ?? 0) * 100).round()}%',
       _ => '${level.index}. ${level.title}',
     };
 
@@ -66,7 +74,9 @@ class TopCenterBadge extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (mode != GameMode.sandbox && mode != GameMode.blitz) ...[
+                if (mode != GameMode.sandbox &&
+                    mode != GameMode.blitz &&
+                    mode != GameMode.splitDuel) ...[
                   const SizedBox(width: 8),
                   Row(
                     mainAxisSize: MainAxisSize.min,

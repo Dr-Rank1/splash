@@ -66,6 +66,22 @@ class _SplashAppState extends State<SplashApp> {
     super.initState();
     _progress = widget.initialProgress;
     _syncSoundSettings();
+    _syncOrientations();
+  }
+
+  void _syncOrientations() {
+    SystemChrome.setPreferredOrientations(
+      _progress.allowPortrait
+          ? [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+              DeviceOrientation.portraitUp,
+            ]
+          : [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ],
+    );
   }
 
   void _syncSoundSettings() {
@@ -74,10 +90,14 @@ class _SplashAppState extends State<SplashApp> {
   }
 
   void _updateProgress(PlayerProgress next) {
+    final orientChanged = next.allowPortrait != _progress.allowPortrait;
     setState(() {
       _progress = next;
       _syncSoundSettings();
     });
+    if (orientChanged) {
+      _syncOrientations();
+    }
     unawaited(widget.repository.save(next));
   }
 

@@ -218,5 +218,87 @@ void main() {
       expect(decoded!.worldIndex, 25);
       expect(decoded.bumpers.length, 1);
     });
+
+    test('Level 31 Portal Vault teleports droplets behind wall', () {
+      final lvl31 = LevelCatalog.forCampaignIndex(31);
+      final engine = PhysicsEngine(level: lvl31, randomSeed: 11);
+      engine.solveAimForWorldPoint(lvl31.portals.first.entry);
+      engine.isFlowing = true;
+      for (var i = 0; i < 120; i++) {
+        engine.step(1 / 60);
+      }
+      expect(engine.pendingEvents, contains(EngineEvent.portalWarp));
+    });
+
+    test('Heat ChallengeModifiers adjust effective gravity & target width', () {
+      final lvl1 = LevelCatalog.forCampaignIndex(1);
+      final normal = PhysicsEngine(level: lvl1);
+      final heated = PhysicsEngine(
+        level: lvl1,
+        activeModifiers: {
+          ChallengeModifier.heavyGravity,
+          ChallengeModifier.microTarget,
+        },
+      );
+      expect(heated.gravity, greaterThan(normal.gravity));
+      expect(heated.effectiveHalfWidth, lessThan(normal.effectiveHalfWidth));
+    });
+
+    test('Burst Puzzle and Simultaneous Split Duel emit and score cleanly', () {
+      final burstEngine = PhysicsEngine(
+        level: LevelCatalog.burstPuzzleStage(1),
+        burstMode: true,
+      );
+      burstEngine.isChargingBurst = true;
+      for (var i = 0; i < 40; i++) {
+        burstEngine.step(1 / 60);
+      }
+      expect(burstEngine.burstCharge, greaterThan(0.4));
+      burstEngine.fireChargedBurst();
+      expect(burstEngine.totalEmitted, greaterThan(10));
+
+      final duelEngine = PhysicsEngine(
+        level: LevelCatalog.splitDuelStage(),
+        splitDuelMode: true,
+      );
+      duelEngine.p2Flowing = true;
+      for (var i = 0; i < 30; i++) {
+        duelEngine.step(1 / 60);
+      }
+      expect(duelEngine.particles.any((p) => p.owner == 2), isTrue);
+    });
+
+    test('Level 33 IceBlock shatters, Level 34 WindVane flips wind, Level 35 Sensor stuns', () {
+      final lvl33 = LevelCatalog.forCampaignIndex(33);
+      final e33 = PhysicsEngine(level: lvl33, randomSeed: 5);
+      e33.solveAimForWorldPoint(lvl33.iceBlocks.first.rect.center);
+      e33.isFlowing = true;
+      for (var i = 0; i < 180; i++) {
+        e33.step(1 / 60);
+      }
+      expect(e33.iceBlockHp[0]!, lessThan(lvl33.iceBlocks.first.maxHp));
+
+      final lvl34 = LevelCatalog.forCampaignIndex(34);
+      final e34 = PhysicsEngine(level: lvl34, randomSeed: 5);
+      e34.solveAimForWorldPoint(lvl34.windVane!.center);
+      e34.isFlowing = true;
+      for (var i = 0; i < 120; i++) {
+        e34.step(1 / 60);
+        if (e34.draftInverted) break;
+      }
+      expect(e34.draftInverted, isTrue);
+
+      final lvl35 = LevelCatalog.forCampaignIndex(35);
+      final e35 = PhysicsEngine(level: lvl35, randomSeed: 5);
+      e35.lidOpen = false;
+      e35.solveAimForWorldPoint(lvl35.sensorCenter!);
+      e35.isFlowing = true;
+      for (var i = 0; i < 120; i++) {
+        e35.step(1 / 60);
+        if (e35.sensorStunTimer > 0) break;
+      }
+      expect(e35.sensorStunTimer, greaterThan(0));
+      expect(e35.lidOpen, isTrue);
+    });
   });
 }

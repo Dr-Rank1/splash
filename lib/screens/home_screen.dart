@@ -257,7 +257,9 @@ class _HomeScreenState extends State<HomeScreen>
         _MinimalPill(
           icon: dailyDone ? Icons.check_circle_rounded : Icons.today_rounded,
           iconColor: dailyDone ? AppColors.mint : AppColors.goldLip,
-          label: dailyDone ? 'Daily ✓' : 'Daily',
+          label: widget.progress.dailyStreakCount > 0
+              ? 'Daily • ${widget.progress.dailyStreakCount}d'
+              : (dailyDone ? 'Daily ✓' : 'Daily'),
           onTap: () => _openGame(GameMode.daily, 1),
         ),
         const Spacer(),
@@ -327,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${widget.progress.totalStars}/${LevelCatalog.maxStars} ★  •  30 Worlds',
+                        '${widget.progress.totalStars}/${LevelCatalog.maxStars} ★  •  36 Worlds',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -357,10 +359,10 @@ class _HomeScreenState extends State<HomeScreen>
                   TactileButton(
                     onPressed: _openLevelSelect,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 16,
+                      horizontal: 18,
+                      vertical: 12,
                     ),
-                    borderRadius: 20,
+                    borderRadius: 18,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -373,16 +375,16 @@ class _HomeScreenState extends State<HomeScreen>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 14.5,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
                               Text(
-                                'Lv.${widget.progress.highestUnlockedLevel} • +6 Trick & Dual',
+                                'Lv.${widget.progress.highestUnlockedLevel} • +12 Trick, Gadgets & Bosses',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white.withValues(alpha: 0.88),
                                 ),
@@ -391,11 +393,11 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.play_arrow_rounded, size: 26),
+                        const Icon(Icons.play_arrow_rounded, size: 24),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
@@ -406,7 +408,7 @@ class _HomeScreenState extends State<HomeScreen>
                           onTap: () => _openGame(GameMode.classicSurvival, 1),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: _MinimalModePill(
                           label: 'Endless',
@@ -415,7 +417,7 @@ class _HomeScreenState extends State<HomeScreen>
                           onTap: () => _openGame(GameMode.endless, 1),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: _MinimalModePill(
                           label: 'Lab',
@@ -426,7 +428,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       Expanded(
@@ -437,7 +439,7 @@ class _HomeScreenState extends State<HomeScreen>
                           onTap: () => _openGame(GameMode.stealth, 1),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: _MinimalModePill(
                           label: '60s Blitz',
@@ -446,13 +448,44 @@ class _HomeScreenState extends State<HomeScreen>
                           onTap: () => _openGame(GameMode.blitz, 1),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: _MinimalModePill(
                           label: '2P Party',
                           icon: Icons.group_rounded,
                           color: AppColors.azure,
                           onTap: () => _openGame(GameMode.partyPass, 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _MinimalModePill(
+                          label: 'Boss Rush',
+                          icon: Icons.security_rounded,
+                          color: AppColors.coral,
+                          onTap: () => _openGame(GameMode.bossRush, 1),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _MinimalModePill(
+                          label: 'Burst',
+                          icon: Icons.bolt_rounded,
+                          color: AppColors.azure,
+                          onTap: () => _openGame(GameMode.burstPuzzle, 1),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _MinimalModePill(
+                          label: '2P Duel',
+                          icon: Icons.sports_kabaddi_rounded,
+                          color: AppColors.violet,
+                          onTap: () => _openGame(GameMode.splitDuel, 1),
                         ),
                       ),
                     ],
@@ -558,6 +591,37 @@ class _HomeScreenState extends State<HomeScreen>
                   icon: Icons.group_rounded,
                   color: AppColors.azure,
                   onTap: () => _openGame(GameMode.partyPass, 1),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _MinimalModePill(
+                  label: 'Boss Rush',
+                  icon: Icons.security_rounded,
+                  color: AppColors.coral,
+                  onTap: () => _openGame(GameMode.bossRush, 1),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MinimalModePill(
+                  label: 'Burst',
+                  icon: Icons.bolt_rounded,
+                  color: AppColors.azure,
+                  onTap: () => _openGame(GameMode.burstPuzzle, 1),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MinimalModePill(
+                  label: '2P Duel',
+                  icon: Icons.sports_kabaddi_rounded,
+                  color: AppColors.violet,
+                  onTap: () => _openGame(GameMode.splitDuel, 1),
                 ),
               ),
             ],
@@ -674,7 +738,7 @@ class _MinimalModePill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 8.5, horizontal: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border, width: 1.4),

@@ -42,6 +42,21 @@ void main() {
       lastAimByLevel: {
         1: [34.0, 0.52],
       },
+      realClockSky: true,
+      allowPortrait: true,
+      dailyStreakCount: 3,
+      bossRushBest: 2,
+      activeModifiers: {ChallengeModifier.foggyMirror},
+      hitsByTarget: {'toilet': 75},
+      loadouts: const [
+        LoadoutPreset(
+          name: 'Kit 1',
+          hat: CharacterHat.crown,
+          stream: StreamStyle.classic,
+          pet: CompanionPet.frog,
+          theme: BathroomTheme.sunnyLoft,
+        ),
+      ],
       selectedTheme: BathroomTheme.zenSpa,
     );
     await repo.save(updated);
@@ -60,6 +75,13 @@ void main() {
     expect(loaded.earnedAchievements, contains(AchievementId.sniper));
     expect(loaded.blitzBestCount, 6);
     expect(loaded.lastAimByLevel[1], [34.0, 0.52]);
+    expect(loaded.realClockSky, isTrue);
+    expect(loaded.allowPortrait, isTrue);
+    expect(loaded.dailyStreakCount, 3);
+    expect(loaded.bossRushBest, 2);
+    expect(loaded.masteryRankFor(TargetKind.toilet), 'Bronze');
+    expect(loaded.loadouts.length, 1);
+    expect(loaded.activeModifiers, contains(ChallengeModifier.foggyMirror));
 
     final afterReset = await repo.resetStatsKeepSettings(loaded);
     expect(afterReset.highestUnlockedLevel, 1);

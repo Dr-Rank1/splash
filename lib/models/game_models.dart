@@ -287,6 +287,151 @@ class MovingBlocker {
   final String kind;
 }
 
+/// Pair of linked mid-air portals teleporting drops cleanly across walls.
+class PortalPair {
+  const PortalPair({
+    required this.entry,
+    required this.exit,
+    this.radius = 24.0,
+    this.exitAngleDeg = -35.0,
+  });
+
+  final Offset entry;
+  final Offset exit;
+  final double radius;
+  final double exitAngleDeg;
+}
+
+/// Localized spinning air turbine / vent pushing passing drops.
+class AirVent {
+  const AirVent({
+    required this.center,
+    this.radius = 52.0,
+    this.forceX = 0.0,
+    this.forceY = -620.0,
+  });
+
+  final Offset center;
+  final double radius;
+  final double forceX;
+  final double forceY;
+}
+
+/// Zero-G gravitational magnetic orb bending particle trajectories around itself.
+class GravityOrb {
+  const GravityOrb({
+    required this.center,
+    this.radius = 92.0,
+    this.strength = 460.0,
+  });
+
+  final Offset center;
+  final double radius;
+  final double strength;
+}
+
+/// Melt/shatterable ice cube barrier broken by warm droplets.
+class IceBlock {
+  const IceBlock({
+    required this.rect,
+    this.maxHp = 14,
+  });
+
+  final Rect rect;
+  final int maxHp;
+}
+
+/// Drifting soap bubble that pops for bonus coins when touched.
+class SoapBubble {
+  const SoapBubble({
+    required this.startCenter,
+    this.radius = 22.0,
+    this.coins = 2,
+  });
+
+  final Offset startCenter;
+  final double radius;
+  final int coins;
+}
+
+/// Brass weathervane spinner that inverts global wind direction when splashed.
+class WindVane {
+  const WindVane({
+    required this.center,
+    this.radius = 24.0,
+  });
+
+  final Offset center;
+  final double radius;
+}
+
+/// Absorbent hanging sponge that soaks stray drops until saturated, then drips.
+class SpongePad {
+  const SpongePad({
+    required this.rect,
+    this.capacity = 14,
+  });
+
+  final Rect rect;
+  final int capacity;
+}
+
+/// Optional challenge modifiers ("Heat Cards") granting +30% coin bonus.
+enum ChallengeModifier {
+  foggyMirror('fog', 'Blindfold Fog', 'Target fades behind mist; watch ripples!'),
+  microTarget('micro', 'Micro Target', 'Shrinks target width by 30%.'),
+  monsoon('monsoon', 'Gust Storm', 'Doubles wind drift and frequent shifts.'),
+  heavyGravity('heavy', '2x Heavy Drop', 'Stronger gravity pulls arcs down fast.');
+
+  const ChallengeModifier(this.id, this.title, this.description);
+  final String id;
+  final String title;
+  final String description;
+
+  static ChallengeModifier? fromId(String? id) {
+    for (final m in ChallengeModifier.values) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+}
+
+/// Quick-swap saved cosmetic preset.
+class LoadoutPreset {
+  const LoadoutPreset({
+    required this.name,
+    required this.hat,
+    required this.stream,
+    required this.pet,
+    required this.theme,
+  });
+
+  final String name;
+  final CharacterHat hat;
+  final StreamStyle stream;
+  final CompanionPet pet;
+  final BathroomTheme theme;
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'hat': hat.id,
+        'stream': stream.id,
+        'pet': pet.id,
+        'theme': theme.id,
+      };
+
+  static LoadoutPreset? fromJson(dynamic raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    return LoadoutPreset(
+      name: (raw['name'] as String?) ?? 'Kit',
+      hat: CharacterHat.fromId(raw['hat'] as String?),
+      stream: StreamStyle.fromId(raw['stream'] as String?),
+      pet: CompanionPet.fromId(raw['pet'] as String?),
+      theme: BathroomTheme.fromId(raw['theme'] as String?),
+    );
+  }
+}
+
 /// Consumable gameplay supply boosts purchasable with earned coins.
 enum SupplyKind {
   extraTime(
@@ -396,6 +541,16 @@ class LevelConfig {
     this.secondaryTargetKind,
     this.fragileSplashBack = false,
     this.hasSteamUpdraft = false,
+    this.portals = const [],
+    this.airVents = const [],
+    this.gravityOrbs = const [],
+    this.iceBlocks = const [],
+    this.soapBubbles = const [],
+    this.windVane,
+    this.spongePad,
+    this.isSensorBoss = false,
+    this.sensorCenter,
+    this.isCarouselBoss = false,
     this.hint,
   });
 
@@ -431,6 +586,16 @@ class LevelConfig {
   final TargetKind? secondaryTargetKind;
   final bool fragileSplashBack;
   final bool hasSteamUpdraft;
+  final List<PortalPair> portals;
+  final List<AirVent> airVents;
+  final List<GravityOrb> gravityOrbs;
+  final List<IceBlock> iceBlocks;
+  final List<SoapBubble> soapBubbles;
+  final WindVane? windVane;
+  final SpongePad? spongePad;
+  final bool isSensorBoss;
+  final Offset? sensorCenter;
+  final bool isCarouselBoss;
   final String? hint;
 
   bool get hasDualTarget =>
@@ -439,7 +604,8 @@ class LevelConfig {
   bool get hasLiftableLid =>
       targetKind == TargetKind.toilet ||
       targetKind == TargetKind.goldenThrone ||
-      startsWithLidClosed;
+      startsWithLidClosed ||
+      isSensorBoss;
 }
 
 enum GameMode {
@@ -451,6 +617,9 @@ enum GameMode {
   blitz,
   daily,
   partyPass,
+  burstPuzzle,
+  splitDuel,
+  bossRush,
 }
 
 enum GamePhase {
@@ -485,6 +654,15 @@ enum EngineEvent {
   stealthQuiet,
   sleeperWoke,
   blockerHit,
+  portalWarp,
+  iceCrack,
+  bubblePop,
+  sensorZap,
+  spongeSquish,
+  fanWhoosh,
+  mopSwipe,
+  quipRelief,
+  quipWoah,
 }
 
 class StreamParticle {
@@ -496,6 +674,7 @@ class StreamParticle {
     required this.radius,
     required this.emissionId,
     required this.seq,
+    this.owner = 1,
   });
 
   double x;
@@ -505,7 +684,9 @@ class StreamParticle {
   final double radius;
   final int emissionId;
   final int seq;
+  final int owner;
   bool bounced = false;
+  bool teleported = false;
   bool alive = true;
 }
 
@@ -715,6 +896,14 @@ class PlayerProgress {
     this.earnedAchievements = const {},
     this.lastAimByLevel = const {},
     this.bestArcByLevel = const {},
+    this.realClockSky = false,
+    this.allowPortrait = false,
+    this.dailyStreakCount = 0,
+    this.lastDailyStreakDate,
+    this.bossRushBest = 0,
+    this.hitsByTarget = const {},
+    this.loadouts = const [],
+    this.activeModifiers = const {},
   });
 
   factory PlayerProgress.initial() {
@@ -775,6 +964,14 @@ class PlayerProgress {
   final Set<AchievementId> earnedAchievements;
   final Map<int, List<double>> lastAimByLevel;
   final Map<int, List<List<double>>> bestArcByLevel;
+  final bool realClockSky;
+  final bool allowPortrait;
+  final int dailyStreakCount;
+  final String? lastDailyStreakDate;
+  final int bossRushBest;
+  final Map<String, int> hitsByTarget;
+  final List<LoadoutPreset> loadouts;
+  final Set<ChallengeModifier> activeModifiers;
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -783,6 +980,14 @@ class PlayerProgress {
 
   int get totalSupplyCount =>
       supplies.values.fold<int>(0, (sum, value) => sum + value);
+
+  String masteryRankFor(TargetKind kind) {
+    final hits = hitsByTarget[kind.name] ?? 0;
+    if (hits >= 500) return 'Gold';
+    if (hits >= 200) return 'Silver';
+    if (hits >= 50) return 'Bronze';
+    return 'Rookie';
+  }
 
   PlayerProgress copyWith({
     int? highestUnlockedLevel,
@@ -817,6 +1022,14 @@ class PlayerProgress {
     Set<AchievementId>? earnedAchievements,
     Map<int, List<double>>? lastAimByLevel,
     Map<int, List<List<double>>>? bestArcByLevel,
+    bool? realClockSky,
+    bool? allowPortrait,
+    int? dailyStreakCount,
+    String? lastDailyStreakDate,
+    int? bossRushBest,
+    Map<String, int>? hitsByTarget,
+    List<LoadoutPreset>? loadouts,
+    Set<ChallengeModifier>? activeModifiers,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -851,6 +1064,14 @@ class PlayerProgress {
       earnedAchievements: earnedAchievements ?? this.earnedAchievements,
       lastAimByLevel: lastAimByLevel ?? this.lastAimByLevel,
       bestArcByLevel: bestArcByLevel ?? this.bestArcByLevel,
+      realClockSky: realClockSky ?? this.realClockSky,
+      allowPortrait: allowPortrait ?? this.allowPortrait,
+      dailyStreakCount: dailyStreakCount ?? this.dailyStreakCount,
+      lastDailyStreakDate: lastDailyStreakDate ?? this.lastDailyStreakDate,
+      bossRushBest: bossRushBest ?? this.bossRushBest,
+      hitsByTarget: hitsByTarget ?? this.hitsByTarget,
+      loadouts: loadouts ?? this.loadouts,
+      activeModifiers: activeModifiers ?? this.activeModifiers,
     );
   }
 }

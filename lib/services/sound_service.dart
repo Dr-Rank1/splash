@@ -82,6 +82,28 @@ class SoundService {
       case EngineEvent.blockerHit:
         _playThrottled('sfx/metal_clang.wav', minGapMs: 110, volume: 0.55);
         _hapticMedium();
+      case EngineEvent.portalWarp:
+        _playThrottled('sfx/portal_warp.wav', minGapMs: 120, volume: 0.65);
+        _hapticLight();
+      case EngineEvent.iceCrack:
+        _playThrottled('sfx/ice_crack.wav', minGapMs: 85, volume: 0.62);
+        _hapticLight();
+      case EngineEvent.bubblePop:
+        _playThrottled('sfx/bubble_pop.wav', minGapMs: 90, volume: 0.68);
+        _hapticLight();
+      case EngineEvent.sensorZap:
+        _playThrottled('sfx/sensor_zap.wav', minGapMs: 180, volume: 0.72);
+        _hapticDoubleSnap();
+      case EngineEvent.spongeSquish:
+        _playThrottled('sfx/sponge_squish.wav', minGapMs: 90, volume: 0.48);
+      case EngineEvent.fanWhoosh:
+        _playThrottled('sfx/fan_whoosh.wav', minGapMs: 260, volume: 0.45);
+      case EngineEvent.mopSwipe:
+        _playThrottled('sfx/mop_swipe.wav', minGapMs: 120, volume: 0.5);
+      case EngineEvent.quipRelief:
+        _playThrottled('sfx/quip_relief.wav', minGapMs: 500, volume: 0.6);
+      case EngineEvent.quipWoah:
+        _playThrottled('sfx/quip_woah.wav', minGapMs: 220, volume: 0.6);
     }
   }
 

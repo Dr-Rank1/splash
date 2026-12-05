@@ -306,6 +306,79 @@ class SceneBackdropRenderer {
       case LevelScene.stadium:
         _paintStadium(canvas, minX: minX, maxX: maxX, spanW: spanW);
     }
+
+    if (!reducedMotion) {
+      _paintAnimatedCameo(canvas, scene: scene, ambientTime: ambientTime);
+    }
+  }
+
+  static void _paintAnimatedCameo(
+    Canvas canvas, {
+    required LevelScene scene,
+    required double ambientTime,
+  }) {
+    switch (scene) {
+      case LevelScene.roadside:
+        // Distant passing car headlights along highway horizon
+        final carX = (ambientTime * 165.0) % 1160.0 - 80.0;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(carX, 345, 58, 22),
+            const Radius.circular(8),
+          ),
+          Paint()..color = const Color(0xFF475569).withValues(alpha: 0.45),
+        );
+        canvas.drawCircle(
+          Offset(carX + 54, 358),
+          14,
+          Paint()..color = const Color(0xFFFEF08A).withValues(alpha: 0.35),
+        );
+      case LevelScene.aquarium:
+        // Glowing drifting jellyfish in background tank
+        for (var i = 0; i < 2; i++) {
+          final jx = 300.0 + i * 240.0 + math.sin(ambientTime * 0.7 + i) * 28;
+          final jy = 160.0 + math.cos(ambientTime * 1.1 + i) * 35;
+          canvas.drawArc(
+            Rect.fromCenter(center: Offset(jx, jy), width: 28, height: 22),
+            math.pi,
+            math.pi,
+            true,
+            Paint()..color = const Color(0xFFF472B6).withValues(alpha: 0.38),
+          );
+        }
+      case LevelScene.pier:
+        // Distant tiny white sailboat gliding across horizon
+        final boatX = (ambientTime * 28.0) % 1060.0 - 30.0;
+        canvas.drawPath(
+          Path()
+            ..moveTo(boatX, 315)
+            ..lineTo(boatX + 18, 282)
+            ..lineTo(boatX + 26, 315)
+            ..close(),
+          Paint()..color = Colors.white.withValues(alpha: 0.8),
+        );
+      case LevelScene.forestPond:
+        // Zipping dragonflies over reeds
+        final dx = 420.0 + math.sin(ambientTime * 2.3) * 95.0;
+        final dy = 240.0 + math.cos(ambientTime * 3.4) * 22.0;
+        canvas.drawLine(
+          Offset(dx - 8, dy),
+          Offset(dx + 8, dy),
+          Paint()
+            ..color = const Color(0xFF0EA5E9).withValues(alpha: 0.65)
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round,
+        );
+      case LevelScene.restroom:
+        // Subway train silhouette flicker behind upper frosted band
+        final trX = (ambientTime * 290.0) % 1400.0 - 200.0;
+        canvas.drawRect(
+          Rect.fromLTWH(trX, 75, 190, 40),
+          Paint()..color = const Color(0xFF38BDF8).withValues(alpha: 0.14),
+        );
+      default:
+        break;
+    }
   }
 
   static void _paintTiledInterior(

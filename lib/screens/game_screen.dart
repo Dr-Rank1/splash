@@ -10,6 +10,7 @@ import '../data/levels.dart';
 import '../engine/physics_engine.dart';
 import '../models/game_models.dart';
 import '../painters/bathroom_painter.dart';
+import '../services/share_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/flow_controls.dart';
@@ -102,10 +103,17 @@ class _GameScreenState extends State<GameScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _localProgress = widget.progress;
+    _lives = widget.mode == GameMode.bossRush ? 5 : _maxLives;
     _currentLevel = _buildLevel(widget.initialLevelIndex);
     _engine = PhysicsEngine(
       level: _currentLevel,
       stealthMode: widget.mode == GameMode.stealth,
+      splitDuelMode: widget.mode == GameMode.splitDuel,
+      burstMode: widget.mode == GameMode.burstPuzzle,
+      activeModifiers: (widget.mode == GameMode.campaignSingle ||
+              widget.mode == GameMode.endless)
+          ? _localProgress.activeModifiers
+          : const {},
     );
     _restoreLastAimIfSaved(_currentLevel.index);
     _ticker = createTicker(_onTick)..start();
@@ -176,6 +184,9 @@ class _GameScreenState extends State<GameScreen>
       GameMode.blitz => LevelCatalog.blitzTarget(index),
       GameMode.daily => LevelCatalog.dailyChallenge(DateTime.now()),
       GameMode.partyPass => LevelCatalog.endlessLevel(index + 5, seed: 3030),
+      GameMode.burstPuzzle => LevelCatalog.burstPuzzleStage(index),
+      GameMode.splitDuel => LevelCatalog.splitDuelStage(),
+      GameMode.bossRush => LevelCatalog.bossRushStage(index),
       GameMode.sandbox => () {
           final template = LevelCatalog.forCampaignIndex(_sandboxWorldIndex);
           return LevelConfig(
@@ -439,13 +450,55 @@ class _GameScreenState extends State<GameScreen>
       );
     } else if (widget.mode == GameMode.stealth) {
       coinsEarned += 20 + (res.stealthNoise < 0.35 ? 10 : 0);
+    } else if (widget.mode == GameMode.burstPuzzle ||
+        widget.mode == GameMode.bossRush ||
+        widget.mode == GameMode.splitDuel) {
+      coinsEarned += 22;
+      if (widget.mode == GameMode.bossRush) {
+        updated = updated.copyWith(
+          bossRushBest: math.max(updated.bossRushBest, _currentLevel.index),
+        );
+      }
     } else if (widget.mode == GameMode.daily) {
       final now = DateTime.now();
       final today = '${now.year}-${now.month}-${now.day}';
       final firstDaily = updated.dailyCompletedDate != today;
       coinsEarned += firstDaily ? 45 : 15;
-      updated = updated.copyWith(dailyCompletedDate: today);
+
+      // Chill 7-day Daily Streak tracking + Day 3 / Day 7 free Supply bonus
+      var nextStreak = updated.dailyStreakCount;
+      var nextSupplies = {...updated.supplies};
+      if (updated.lastDailyStreakDate != today) {
+        nextStreak = ((nextStreak) % 7) + 1;
+        if (nextStreak == 3 || nextStreak == 7) {
+          final kind = nextStreak == 3
+              ? SupplyKind.extraTime
+              : SupplyKind.extraChance;
+          nextSupplies[kind] =
+              ((nextSupplies[kind] ?? 0) + 1).clamp(0, kind.maxStock);
+        }
+      }
+      updated = updated.copyWith(
+        dailyCompletedDate: today,
+        dailyStreakCount: nextStreak,
+        lastDailyStreakDate: today,
+        supplies: nextSupplies,
+      );
     }
+
+    // +30% Heat challenge modifier bonus + lifetime Target Mastery hits!
+    if ((widget.mode == GameMode.campaignSingle ||
+            widget.mode == GameMode.endless) &&
+        _localProgress.activeModifiers.isNotEmpty) {
+      coinsEarned = (coinsEarned * 1.30).round();
+    }
+
+    final targetKey = _currentLevel.targetKind.name;
+    final nextHitsByTarget = {
+      ...updated.hitsByTarget,
+      targetKey: (updated.hitsByTarget[targetKey] ?? 0) + _engine.bowlHits,
+    };
+    updated = updated.copyWith(hitsByTarget: nextHitsByTarget);
 
     // Evaluate Sticker Achievements cleanly!
     final earnedSet = {...updated.earnedAchievements};
@@ -614,6 +667,10 @@ class _GameScreenState extends State<GameScreen>
       _currentLevel = LevelCatalog.endlessLevel(nextIdx);
     } else if (widget.mode == GameMode.stealth) {
       _currentLevel = LevelCatalog.stealthStage(nextIdx);
+    } else if (widget.mode == GameMode.burstPuzzle) {
+      _currentLevel = LevelCatalog.burstPuzzleStage(nextIdx);
+    } else if (widget.mode == GameMode.bossRush) {
+      _currentLevel = LevelCatalog.bossRushStage(nextIdx);
     } else if (widget.mode == GameMode.partyPass) {
       _partyTurn = 1;
       _partyP1Result = null;
@@ -629,9 +686,20 @@ class _GameScreenState extends State<GameScreen>
     setState(() {});
   }
 
+  bool _draggingP2Aim = false;
+
   void _onPanStart(DragStartDetails details) {
     if (_phase != GamePhase.playing) return;
     final worldPos = WorldViewport.toWorld(details.localPosition, _canvasSize);
+
+    if (widget.mode == GameMode.splitDuel && worldPos.dx > 500.0) {
+      _draggingP2Aim = true;
+      _dragLastScreen = details.localPosition;
+      _updateP2AimFromWorldPoint(worldPos);
+      setState(() {});
+      return;
+    }
+    _draggingP2Aim = false;
     final knob = WorldViewport.arrowKnobWorld(_engine);
     final distToKnob = (worldPos - knob).distance;
 
@@ -650,7 +718,15 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    if (!_draggingAim || _phase != GamePhase.playing) return;
+    if (_phase != GamePhase.playing) return;
+    if (_draggingP2Aim) {
+      final worldPos =
+          WorldViewport.toWorld(details.localPosition, _canvasSize);
+      _updateP2AimFromWorldPoint(worldPos);
+      setState(() {});
+      return;
+    }
+    if (!_draggingAim) return;
     if (_directKnobDrag) {
       final worldPos =
           WorldViewport.toWorld(details.localPosition, _canvasSize);
@@ -668,12 +744,28 @@ class _GameScreenState extends State<GameScreen>
 
   void _onPanEnd(DragEndDetails details) {
     _draggingAim = false;
+    _draggingP2Aim = false;
     _directKnobDrag = false;
     _dragLastScreen = null;
     if (_localProgress.autoFlowOnAim) {
       _engine.isFlowing = false;
     }
     setState(() {});
+  }
+
+  void _updateP2AimFromWorldPoint(Offset worldPos) {
+    final origin = _engine.p2NozzleOrigin;
+    final dx = origin.dx - worldPos.dx;
+    final dy = origin.dy - worldPos.dy;
+    final dist = math.sqrt(dx * dx + dy * dy);
+    if (dx > 8.0) {
+      final deg = math.atan2(dy, dx) * 180.0 / math.pi;
+      final force = ((dist - 50.0) / 88.0).clamp(
+        WorldMetrics.minForce,
+        WorldMetrics.maxForce,
+      );
+      _engine.setP2Aim(angleDeg: deg, force: force);
+    }
   }
 
   void _onTapUp(TapUpDetails details) {
@@ -776,12 +868,60 @@ class _GameScreenState extends State<GameScreen>
     );
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Copied Lab code (${code.length} chars) to clipboard!'),
-        duration: const Duration(seconds: 2),
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('Share Lab Course'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Visual shareable binary code pattern
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: SizedBox(
+                width: 112,
+                height: 112,
+                child: CustomPaint(painter: _ShareMatrixPainter(code)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SelectableText(
+              code,
+              style: const TextStyle(fontSize: 10, fontFamily: 'monospace'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Done'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              await ShareService.shareText(
+                'Try my Splash! custom Physics Lab stage:\n$code',
+              );
+            },
+            icon: const Icon(Icons.share_rounded, size: 16),
+            label: const Text('Share'),
+          ),
+        ],
       ),
     );
+  }
+
+  void _claimMopBonus() {
+    widget.soundService.handleEngineEvent(EngineEvent.mopSwipe);
+    final updated = _localProgress.copyWith(coins: _localProgress.coins + 5);
+    _localProgress = updated;
+    widget.onProgressChanged(updated);
+    setState(() {});
   }
 
   Future<void> _importSandboxCode() async {
@@ -829,6 +969,8 @@ class _GameScreenState extends State<GameScreen>
   Widget build(BuildContext context) {
     final hasNext = widget.mode == GameMode.endless ||
         widget.mode == GameMode.stealth ||
+        widget.mode == GameMode.burstPuzzle ||
+        widget.mode == GameMode.bossRush ||
         widget.mode == GameMode.partyPass ||
         (_currentLevel.index < LevelCatalog.allCampaignAndPuzzles.length &&
             widget.mode == GameMode.campaignSingle) ||
@@ -905,6 +1047,7 @@ class _GameScreenState extends State<GameScreen>
                       equippedHat: _localProgress.equippedHat,
                       equippedPet: _localProgress.equippedPet,
                       streamStyle: _localProgress.equippedStream,
+                      realClockSky: _localProgress.realClockSky,
                       ghostArc: widget.mode == GameMode.campaignSingle
                           ? _localProgress.bestArcByLevel[_currentLevel.index]
                           : null,
@@ -948,6 +1091,12 @@ class _GameScreenState extends State<GameScreen>
                                 blitzCleared: _blitzCleared,
                                 partyTurnLabel: widget.mode == GameMode.partyPass
                                     ? 'P$_partyTurn'
+                                    : null,
+                                p1DuelFill: widget.mode == GameMode.splitDuel
+                                    ? _engine.p1DuelFill
+                                    : null,
+                                p2DuelFill: widget.mode == GameMode.splitDuel
+                                    ? _engine.p2DuelFill
                                     : null,
                               ),
                             ),
@@ -1089,26 +1238,63 @@ class _GameScreenState extends State<GameScreen>
                                 setState(() => _pouchOpen = !_pouchOpen),
                             onUseSupply: _useSupply,
                           ),
-                          FlowButton(
-                            isFlowing: _engine.isFlowing,
-                            toggleMode: _localProgress.toggleFlowMode,
-                            autoFlowOnAim: _localProgress.autoFlowOnAim,
-                            flowPressure: _engine.flowPressure,
-                            pressureFlowEnabled:
-                                _localProgress.pressureFlowEnabled,
-                            onPressureChanged: (p) {
-                              if (_phase != GamePhase.playing) return;
-                              setState(() => _engine.setAim(pressure: p));
-                            },
-                            urgentPulse: _engine.patience < 0.34 &&
-                                widget.mode != GameMode.sandbox,
-                            onFlowChanged: (active) {
-                              if (_phase != GamePhase.playing) return;
-                              setState(() {
-                                _engine.isFlowing = active;
-                              });
-                            },
-                          ),
+                          if (widget.mode == GameMode.splitDuel) ...[
+                            FlowButton(
+                              isFlowing: _engine.isFlowing,
+                              toggleMode: false,
+                              autoFlowOnAim: false,
+                              pressureFlowEnabled: false,
+                              customLabel: 'P1 FLOW',
+                              customColor: AppColors.azure,
+                              onFlowChanged: (active) {
+                                if (_phase != GamePhase.playing) return;
+                                setState(() => _engine.isFlowing = active);
+                              },
+                            ),
+                            FlowButton(
+                              isFlowing: _engine.p2Flowing,
+                              toggleMode: false,
+                              autoFlowOnAim: false,
+                              pressureFlowEnabled: false,
+                              customLabel: 'P2 FLOW',
+                              customColor: AppColors.violet,
+                              onFlowChanged: (active) {
+                                if (_phase != GamePhase.playing) return;
+                                setState(() => _engine.p2Flowing = active);
+                              },
+                            ),
+                          ] else
+                            FlowButton(
+                              isFlowing: _engine.isFlowing,
+                              toggleMode: _localProgress.toggleFlowMode,
+                              autoFlowOnAim: _localProgress.autoFlowOnAim,
+                              flowPressure: _engine.flowPressure,
+                              pressureFlowEnabled:
+                                  _localProgress.pressureFlowEnabled,
+                              burstMode: _engine.burstMode,
+                              burstCharge: _engine.burstCharge,
+                              isChargingBurst: _engine.isChargingBurst,
+                              onBurstRelease: () {
+                                if (_phase != GamePhase.playing) return;
+                                setState(() => _engine.fireChargedBurst());
+                              },
+                              onPressureChanged: (p) {
+                                if (_phase != GamePhase.playing) return;
+                                setState(() => _engine.setAim(pressure: p));
+                              },
+                              urgentPulse: _engine.patience < 0.34 &&
+                                  widget.mode != GameMode.sandbox,
+                              onFlowChanged: (active) {
+                                if (_phase != GamePhase.playing) return;
+                                setState(() {
+                                  if (_engine.burstMode) {
+                                    _engine.isChargingBurst = active;
+                                  } else {
+                                    _engine.isFlowing = active;
+                                  }
+                                });
+                              },
+                            ),
                         ],
                       ),
                     ),
@@ -1129,6 +1315,7 @@ class _GameScreenState extends State<GameScreen>
                     reducedMotion: _localProgress.reducedMotion,
                     waitingPartyPassMessage: _partyWaitingMsg,
                     onStartPartyTurn2: _startPartyTurn2,
+                    onClaimMopBonus: _claimMopBonus,
                     onUseExtraChance: _useExtraChanceContinue,
                     onResume: () {
                       widget.soundService.playUiTap();
@@ -1476,4 +1663,35 @@ class _SliderRow extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ShareMatrixPainter extends CustomPainter {
+  _ShareMatrixPainter(this.code);
+  final String code;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const n = 9;
+    final cell = size.width / n;
+    final paint = Paint()..color = AppColors.ink;
+    final units = code.codeUnits;
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        final corner =
+            (r < 3 && c < 3) || (r < 3 && c >= n - 3) || (r >= n - 3 && c < 3);
+        final v = corner
+            ? (r % 2 == 0 || c % 2 == 0)
+            : ((units[(r * n + c) % units.length] >> ((r + c) % 6)) & 1) == 1;
+        if (v) {
+          canvas.drawRect(
+            Rect.fromLTWH(c * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1),
+            paint,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShareMatrixPainter old) => old.code != code;
 }

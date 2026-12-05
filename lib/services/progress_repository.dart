@@ -63,9 +63,23 @@ class ProgressRepository {
         if (found != null) earnedAchievements.add(found);
       }
 
+      final activeModifiers = <ChallengeModifier>{};
+      for (final id in (decoded['activeModifiers'] as List<dynamic>?) ?? []) {
+        final found = ChallengeModifier.fromId(id as String?);
+        if (found != null) activeModifiers.add(found);
+      }
+
+      final hitsRaw =
+          (decoded['hitsByTarget'] as Map<String, dynamic>?) ?? {};
+      final loadouts = <LoadoutPreset>[];
+      for (final item in (decoded['loadouts'] as List<dynamic>?) ?? []) {
+        final parsed = LoadoutPreset.fromJson(item);
+        if (parsed != null) loadouts.add(parsed);
+      }
+
       return PlayerProgress(
         highestUnlockedLevel:
-            (decoded['highestUnlockedLevel'] as int?)?.clamp(1, 30) ?? 1,
+            (decoded['highestUnlockedLevel'] as int?)?.clamp(1, 36) ?? 1,
         starsByLevel: {
           for (final entry in starsRaw.entries)
             if (int.tryParse(entry.key) != null)
@@ -121,6 +135,16 @@ class ProgressRepository {
                   )
                   .toList(),
         },
+        realClockSky: (decoded['realClockSky'] as bool?) ?? false,
+        allowPortrait: (decoded['allowPortrait'] as bool?) ?? false,
+        dailyStreakCount: (decoded['dailyStreakCount'] as int?) ?? 0,
+        lastDailyStreakDate: decoded['lastDailyStreakDate'] as String?,
+        bossRushBest: (decoded['bossRushBest'] as int?) ?? 0,
+        hitsByTarget: {
+          for (final e in hitsRaw.entries) e.key: (e.value as num).toInt(),
+        },
+        loadouts: loadouts,
+        activeModifiers: activeModifiers,
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -178,6 +202,14 @@ class ProgressRepository {
         for (final e in progress.bestArcByLevel.entries)
           e.key.toString(): e.value,
       },
+      'realClockSky': progress.realClockSky,
+      'allowPortrait': progress.allowPortrait,
+      'dailyStreakCount': progress.dailyStreakCount,
+      'lastDailyStreakDate': progress.lastDailyStreakDate,
+      'bossRushBest': progress.bossRushBest,
+      'hitsByTarget': progress.hitsByTarget,
+      'loadouts': progress.loadouts.map((l) => l.toJson()).toList(),
+      'activeModifiers': progress.activeModifiers.map((m) => m.id).toList(),
     });
     await prefs.setString(_keyProgress, payload);
   }
@@ -196,6 +228,8 @@ class ProgressRepository {
       touchAnywhereAim: current.touchAnywhereAim,
       pressureFlowEnabled: current.pressureFlowEnabled,
       autoAdvance: current.autoAdvance,
+      realClockSky: current.realClockSky,
+      allowPortrait: current.allowPortrait,
     );
     await save(reset);
     return reset;

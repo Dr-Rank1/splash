@@ -114,14 +114,18 @@ void main() {
     expect(find.text('Stealth'), findsOneWidget);
     expect(find.text('60s Blitz'), findsOneWidget);
     expect(find.text('2P Party'), findsOneWidget);
+    expect(find.text('Boss Rush'), findsOneWidget);
+    expect(find.text('Burst'), findsOneWidget);
+    expect(find.text('2P Duel'), findsOneWidget);
 
-    // Open Supply Bag tabs (Wardrobe, Themes, Stickers)
+    // Open Supply Bag tabs (Wardrobe + Loadout Kits, Themes, Stickers)
     await tester.tap(find.text('30 Coins'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.text('Wardrobe'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('+ Save 1'), findsOneWidget);
     expect(find.text('Quack Buddy • 25🪙'), findsOneWidget);
     await tester.tap(find.text('Stickers'));
     await tester.pump();
@@ -131,11 +135,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    // Launch Stealth Ninja mode cleanly
-    await tester.tap(find.text('Stealth'));
+    // Launch 2P Split Duel cleanly & confirm P1/P2 FLOW buttons render!
+    await tester.tap(find.text('2P Duel'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('NOISE '), findsOneWidget);
-    expect(find.text('FLOW'), findsOneWidget);
+    expect(find.text('P1 FLOW'), findsOneWidget);
+    expect(find.text('P2 FLOW'), findsOneWidget);
   });
 }

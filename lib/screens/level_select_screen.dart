@@ -32,7 +32,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
   @override
   void initState() {
     super.initState();
-    _chapterIndex = ((widget.progress.highestUnlockedLevel - 1) ~/ 6).clamp(0, 4);
+    _chapterIndex = ((widget.progress.highestUnlockedLevel - 1) ~/ 6).clamp(0, 5);
     _pageController = PageController(initialPage: _chapterIndex);
   }
 
@@ -48,8 +48,54 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       1 => AppColors.mint,
       2 => AppColors.coral,
       3 => AppColors.violet,
-      _ => AppColors.goldLip,
+      4 => AppColors.goldLip,
+      _ => AppColors.azureLip,
     };
+  }
+
+  void _openHeatSheet(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final active = widget.progress.activeModifiers;
+          return AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: const Text('Heat Challenge Cards (+30% Coins)'),
+            content: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: ChallengeModifier.values.map((m) {
+                final on = active.contains(m);
+                return FilterChip(
+                  selected: on,
+                  label: Text('${m.title}: ${m.description}'),
+                  onSelected: (val) {
+                    widget.soundService.playUiTap();
+                    final next = {...active};
+                    if (val) {
+                      next.add(m);
+                    } else {
+                      next.remove(m);
+                    }
+                    widget.onProgressChanged(
+                      widget.progress.copyWith(activeModifiers: next),
+                    );
+                    setModalState(() {});
+                  },
+                );
+              }).toList(),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Done'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -66,6 +112,22 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
         ),
         actions: [
+          TextButton.icon(
+            onPressed: () => _openHeatSheet(context),
+            icon: Icon(
+              Icons.whatshot_rounded,
+              size: 16,
+              color: widget.progress.activeModifiers.isNotEmpty
+                  ? AppColors.coral
+                  : AppColors.inkMuted,
+            ),
+            label: Text(
+              widget.progress.activeModifiers.isEmpty
+                  ? 'Heat'
+                  : 'Heat (${widget.progress.activeModifiers.length})',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(

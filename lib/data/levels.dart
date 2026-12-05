@@ -16,6 +16,7 @@ class LevelCatalog {
     'Ch.3 Wild & Extreme',
     'Ch.4 Pro Finale',
     'Ch.5 Trick & Dual',
+    'Ch.6 Gadgets & Bosses',
   ];
 
   static String worldLabelForLevel(int index) {
@@ -50,6 +51,12 @@ class LevelCatalog {
       28 => 'Backstreet Cat',
       29 => 'Bank Shot Gym',
       30 => 'Seagull Pier',
+      31 => 'Portal Vault',
+      32 => 'Turbine Wash',
+      33 => 'Cryo Crater',
+      34 => 'Gale Sponge',
+      35 => 'Sensor Bot',
+      36 => 'Carousel Boss',
       _ => 'World #$index',
     };
   }
@@ -755,15 +762,301 @@ class LevelCatalog {
     ),
   ];
 
+  static const List<LevelConfig> madScienceAndBosses = [
+    LevelConfig(
+      index: 31,
+      title: 'Portal Vault',
+      subtitle: 'Shoot forward through the Blue Portal to rain from the Orange Portal behind the vault wall!',
+      scene: LevelScene.submarine,
+      targetKind: TargetKind.porthole,
+      outfit: CharacterOutfit.astronaut,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 0.98, thrust: 1.18, spread: 0.06),
+      toiletX: 790.0,
+      bowlRimY: 428.0,
+      bowlHalfWidth: 50.0,
+      deflectors: [
+        BounceSurface(
+          start: Offset(625, 465),
+          end: Offset(625, 220),
+          restitution: 0.4,
+          label: 'Vault Wall',
+        ),
+      ],
+      portals: [
+        PortalPair(
+          entry: Offset(390, 295),
+          exit: Offset(745, 165),
+          radius: 26,
+          exitAngleDeg: -72.0,
+        ),
+      ],
+      coinRings: [
+        CoinRing(center: Offset(765, 295), radius: 26, coins: 4),
+      ],
+      patienceDrainPerSec: 4.4,
+      bladderCapacity: 2.1,
+      hint: 'Shoot into the Blue Portal to warp directly behind the wall!',
+    ),
+    LevelConfig(
+      index: 32,
+      title: 'Turbine & Soap Bubbles',
+      subtitle: 'Ride the upward floor turbine fan & pop drifting soap bubbles for bonus coins!',
+      scene: LevelScene.restroom,
+      targetKind: TargetKind.urinal,
+      outfit: CharacterOutfit.casual,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 1.08, thrust: 1.12, spread: 0.10),
+      toiletX: 785.0,
+      bowlRimY: 365.0,
+      bowlHalfWidth: 46.0,
+      airVents: [
+        AirVent(center: Offset(470, 355), radius: 68, forceX: 110, forceY: -760),
+      ],
+      soapBubbles: [
+        SoapBubble(startCenter: Offset(430, 200), radius: 22, coins: 2),
+        SoapBubble(startCenter: Offset(600, 170), radius: 24, coins: 3),
+      ],
+      patienceDrainPerSec: 4.6,
+      bladderCapacity: 2.0,
+      hint: 'Aim through the floor fan plume to lift cleanly into the urinal!',
+    ),
+    LevelConfig(
+      index: 33,
+      title: 'Cryo Gravity Vortex',
+      subtitle: 'Use the Zero-G Purple Vortex to curve around & melt the Ice Barrier!',
+      scene: LevelScene.snow,
+      targetKind: TargetKind.snowPile,
+      outfit: CharacterOutfit.hiker,
+      stance: CharacterStance.crouching,
+      physics: PhysicsParams(density: 0.85, thrust: 1.24, spread: 0.08),
+      toiletX: 790.0,
+      bowlRimY: 438.0,
+      bowlHalfWidth: 50.0,
+      gravityOrbs: [
+        GravityOrb(center: Offset(490, 235), radius: 110, strength: 620),
+      ],
+      iceBlocks: [
+        IceBlock(rect: Rect.fromLTWH(640, 295, 28, 175), maxHp: 12),
+      ],
+      patienceDrainPerSec: 4.5,
+      bladderCapacity: 2.3,
+      hint: 'Orbit above the Vortex OR melt through the Ice Cube barrier!',
+    ),
+    LevelConfig(
+      index: 34,
+      title: 'Weathervane & Sponge',
+      subtitle: 'Splash the brass weathervane to flip fierce headwinds into tailwinds!',
+      scene: LevelScene.courtyard,
+      targetKind: TargetKind.fountain,
+      outfit: CharacterOutfit.sailor,
+      stance: CharacterStance.balancing,
+      physics: PhysicsParams(density: 1.0, thrust: 1.22, spread: 0.11, draft: -0.68),
+      toiletX: 785.0,
+      bowlRimY: 360.0,
+      bowlHalfWidth: 48.0,
+      windVane: WindVane(center: Offset(380, 205), radius: 26),
+      spongePad: SpongePad(rect: Rect.fromLTWH(520, 285, 76, 22), capacity: 12),
+      patienceDrainPerSec: 4.8,
+      bladderCapacity: 2.1,
+      hint: 'Hit the Weathervane first to reverse wind—avoid soaking the sponge!',
+    ),
+    LevelConfig(
+      index: 35,
+      title: 'BOSS: Sensor-Lid Bot',
+      subtitle: 'Auto-sensor slams the lid every 3.5s! Splash its glowing red eye to stun it!',
+      scene: LevelScene.bathroom,
+      targetKind: TargetKind.toilet,
+      outfit: CharacterOutfit.worker,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 1.02, thrust: 1.18, spread: 0.09),
+      toiletX: 755.0,
+      bowlRimY: 382.0,
+      bowlHalfWidth: 46.0,
+      isSensorBoss: true,
+      sensorCenter: Offset(755, 250),
+      toiletSlideAmplitude: 42.0,
+      toiletSlideSpeed: 1.15,
+      patienceDrainPerSec: 5.0,
+      bladderCapacity: 2.2,
+      hint: 'BOSS: Splash the red Sensor Eye above the toilet to lock the lid open!',
+    ),
+    LevelConfig(
+      index: 36,
+      title: 'BOSS: Dish Carousel',
+      subtitle: 'Three rotating bowls! Pour into the shimmering Gold Dish—avoid foaming Soap Bowls!',
+      scene: LevelScene.kitchen,
+      targetKind: TargetKind.sink,
+      outfit: CharacterOutfit.chef,
+      stance: CharacterStance.tiptoe,
+      physics: PhysicsParams(density: 1.04, thrust: 1.25, spread: 0.10),
+      toiletX: 760.0,
+      bowlRimY: 365.0,
+      bowlHalfWidth: 46.0,
+      isCarouselBoss: true,
+      hasSteamUpdraft: true,
+      surgeIntervalSec: 4.5,
+      deflectors: [
+        BounceSurface(
+          start: Offset(470, 120),
+          end: Offset(470, 220),
+          restitution: 0.35,
+          label: 'Curtain',
+          oscillateY: 55,
+          oscillateSpeed: 1.5,
+        ),
+      ],
+      patienceDrainPerSec: 5.2,
+      bladderCapacity: 2.25,
+      hint: 'BOSS: Watch which bowl glows Gold and dodge the foamy decoys!',
+    ),
+  ];
+
   static List<LevelConfig> get allCampaignAndPuzzles => [
         ...campaign,
         ...trickPuzzles,
+        ...madScienceAndBosses,
       ];
 
   static LevelConfig forCampaignIndex(int index) {
     final all = allCampaignAndPuzzles;
     final clamped = index.clamp(1, all.length);
     return all[clamped - 1];
+  }
+
+  /// Boss Rush gauntlet (Levels 34, 35, 36, 30 back-to-back).
+  static LevelConfig bossRushStage(int roundIndex) {
+    const order = [35, 36, 34, 30];
+    final targetIdx = order[(roundIndex - 1) % order.length];
+    final base = forCampaignIndex(targetIdx);
+    return LevelConfig(
+      index: roundIndex,
+      title: 'Boss #$roundIndex • ${base.title}',
+      subtitle: base.subtitle,
+      scene: base.scene,
+      targetKind: base.targetKind,
+      outfit: base.outfit,
+      stance: base.stance,
+      physics: base.physics,
+      toiletX: base.toiletX,
+      bowlRimY: base.bowlRimY,
+      bowlHalfWidth: base.bowlHalfWidth,
+      startsWithLidClosed: base.startsWithLidClosed,
+      toiletBobAmplitude: base.toiletBobAmplitude,
+      toiletSlideAmplitude: base.toiletSlideAmplitude,
+      deflectors: base.deflectors,
+      bumpers: base.bumpers,
+      coinRings: base.coinRings,
+      waterwheel: base.waterwheel,
+      movingBlocker: base.movingBlocker,
+      windVane: base.windVane,
+      spongePad: base.spongePad,
+      isSensorBoss: base.isSensorBoss,
+      sensorCenter: base.sensorCenter,
+      isCarouselBoss: base.isCarouselBoss,
+      hasSteamUpdraft: base.hasSteamUpdraft,
+      patienceDrainPerSec: base.patienceDrainPerSec + 0.4,
+      bladderCapacity: base.bladderCapacity + 0.25,
+    );
+  }
+
+  /// One-shot charged burst puzzle stages with Portals & Bank Mirrors.
+  static LevelConfig burstPuzzleStage(int roundIndex) {
+    final idx = ((roundIndex - 1) % 3) + 1;
+    if (idx == 1) {
+      return LevelConfig(
+        index: roundIndex,
+        title: 'Burst #$roundIndex • Portal Shot',
+        subtitle: 'Hold FLOW to charge a concentrated water burst, release to teleport!',
+        scene: LevelScene.submarine,
+        targetKind: TargetKind.porthole,
+        outfit: CharacterOutfit.astronaut,
+        stance: CharacterStance.standing,
+        physics: const PhysicsParams(density: 0.95, thrust: 1.25, spread: 0.02),
+        toiletX: 790,
+        bowlRimY: 428,
+        bowlHalfWidth: 52,
+        targetBowlDrops: 45,
+        bladderCapacity: 3.0,
+        patienceDrainPerSec: 3.2,
+        portals: const [
+          PortalPair(entry: Offset(420, 260), exit: Offset(755, 165), exitAngleDeg: -75),
+        ],
+        deflectors: const [
+          BounceSurface(start: Offset(620, 465), end: Offset(620, 210), label: 'Shield'),
+        ],
+        hint: 'Charge & release into the Blue Portal!',
+      );
+    }
+    if (idx == 2) {
+      return LevelConfig(
+        index: roundIndex,
+        title: 'Burst #$roundIndex • Mirror Bank',
+        subtitle: 'Charge a tight burst and ricochet cleanly off the top Mirror!',
+        scene: LevelScene.basketballCourt,
+        targetKind: TargetKind.basketballHoop,
+        outfit: CharacterOutfit.casual,
+        stance: CharacterStance.tiptoe,
+        physics: const PhysicsParams(density: 0.94, thrust: 1.32, spread: 0.02),
+        toiletX: 790,
+        bowlRimY: 292,
+        bowlHalfWidth: 46,
+        targetBowlDrops: 45,
+        bladderCapacity: 3.0,
+        patienceDrainPerSec: 3.2,
+        deflectors: const [
+          BounceSurface(start: Offset(430, 410), end: Offset(430, 215), label: 'Wall'),
+          BounceSurface(
+              start: Offset(390, 95),
+              end: Offset(585, 122),
+              restitution: 0.94,
+              label: 'Bank Mirror'),
+        ],
+        hint: 'Charge power & release toward the top mirror!',
+      );
+    }
+    return LevelConfig(
+      index: roundIndex,
+      title: 'Burst #$roundIndex • Vortex Curve',
+      subtitle: 'Charge burst through the Zero-G Vortex to curve behind blocks!',
+      scene: LevelScene.moon,
+      targetKind: TargetKind.crater,
+      outfit: CharacterOutfit.astronaut,
+      stance: CharacterStance.floating,
+      physics: const PhysicsParams(density: 0.52, thrust: 1.12, spread: 0.02),
+      toiletX: 805,
+      bowlRimY: 438,
+      bowlHalfWidth: 56,
+      targetBowlDrops: 45,
+      bladderCapacity: 3.0,
+      patienceDrainPerSec: 3.2,
+      gravityOrbs: const [
+        GravityOrb(center: Offset(510, 240), radius: 115, strength: 640),
+      ],
+      hint: 'Hold FLOW to charge, release near the vortex rim!',
+    );
+  }
+
+  /// Shared-center Golden Fountain for Simultaneous 2P Split Duel!
+  static LevelConfig splitDuelStage() {
+    return const LevelConfig(
+      index: 99,
+      title: '2P Fountain Duel',
+      subtitle: 'Both players race at once from Left & Right to fill the Center Fountain!',
+      scene: LevelScene.courtyard,
+      targetKind: TargetKind.goldenThrone,
+      outfit: CharacterOutfit.festival,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 1.0, thrust: 1.15, spread: 0.08),
+      toiletX: 500.0,
+      bowlRimY: 412.0,
+      bowlHalfWidth: 54.0,
+      targetBowlDrops: 60,
+      bladderCapacity: 3.5,
+      patienceDrainPerSec: 0.0,
+      maxMessDrops: 9999,
+      hint: 'Left vs Right simultaneously—first player to fill 100% wins!',
+    );
   }
 
   /// Deterministic daily level using calendar date so every player gets the same wacky daily test.

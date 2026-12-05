@@ -104,7 +104,7 @@ class LevelCatalog {
       bowlRimY: 454.0,
       bowlHalfWidth: 74.0,
       patienceDrainPerSec: 4.9,
-      hint: 'High thrust! Ease back on power to splash the pond.',
+      hint: 'High pressure! Ease back on power to splash the pond.',
     ),
     LevelConfig(
       index: 4,

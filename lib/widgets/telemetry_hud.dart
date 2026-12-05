@@ -43,9 +43,9 @@ class TelemetryHud extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _MiniMetric('D', '${physics.density.toStringAsFixed(1)}x', AppColors.goldLip),
+              _MiniMetric('G', '${physics.density.toStringAsFixed(1)}x', AppColors.goldLip),
               const SizedBox(width: 8),
-              _MiniMetric('T', '${physics.thrust.toStringAsFixed(1)}x', AppColors.azureLip),
+              _MiniMetric('P', '${physics.thrust.toStringAsFixed(1)}x', AppColors.azureLip),
               const SizedBox(width: 8),
               _MiniMetric('S', '${(physics.spread * 100).round()}%', AppColors.coral),
             ],

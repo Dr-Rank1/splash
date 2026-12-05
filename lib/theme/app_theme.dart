@@ -41,7 +41,7 @@ enum BathroomTheme {
   sunnyLoft('sunny', 'Sunny Loft', cost: 0),
   zenSpa('spa', 'Zen Spa', cost: 0),
   retroDiner('pastel', 'Pastel Arcade', cost: 0),
-  midnightGlow('midnight', 'Moonlight', cost: 0),
+  midnightGlow('moonlight', 'Moonlight', cost: 0),
   nordicWood('nordic', 'Nordic Wood', cost: 25),
   matchaGarden('matcha', 'Matcha Court', cost: 25),
   citrusSorbet('citrus', 'Citrus Sorbet', cost: 30),
@@ -55,6 +55,7 @@ enum BathroomTheme {
   bool get isStarterFree => cost == 0;
 
   static BathroomTheme fromId(String? id) {
+    if (id == 'midnight') return BathroomTheme.midnightGlow;
     return BathroomTheme.values.firstWhere(
       (t) => t.id == id,
       orElse: () => BathroomTheme.autoChapter,

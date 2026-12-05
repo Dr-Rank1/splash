@@ -6,6 +6,7 @@ import '../data/levels.dart';
 import '../engine/physics_engine.dart';
 import '../models/game_models.dart';
 import '../painters/bathroom_painter.dart';
+import '../services/ad_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/how_to_play_sheet.dart';
@@ -24,11 +25,13 @@ class HomeScreen extends StatefulWidget {
     required this.soundService,
     required this.onProgressChanged,
     required this.onResetStats,
+    this.adService,
     this.initialShortcut,
   });
 
   final PlayerProgress progress;
   final SoundService soundService;
+  final AdService? adService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final Future<void> Function() onResetStats;
   final String? initialShortcut;
@@ -88,6 +91,7 @@ class _HomeScreenState extends State<HomeScreen>
           initialLevelIndex: initialLevel,
           progress: widget.progress,
           soundService: widget.soundService,
+          adService: widget.adService,
           onProgressChanged: widget.onProgressChanged,
         ),
       ),
@@ -101,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen>
         LevelSelectScreen(
           progress: widget.progress,
           soundService: widget.soundService,
+          adService: widget.adService,
           onProgressChanged: widget.onProgressChanged,
         ),
       ),
@@ -129,6 +134,21 @@ class _HomeScreenState extends State<HomeScreen>
         builder: (ctx, setDialogState) {
           return SupplyShopDialog(
             progress: widget.progress,
+            onWatchRewardedCoins: widget.adService != null
+                ? () async {
+                    final ok = await widget.adService!.showRewardedAd();
+                    if (!ok || !mounted) return;
+                    widget.soundService.handleEngineEvent(EngineEvent.coinPickup);
+                    final updated = widget.progress.copyWith(
+                      coins: widget.progress.coins + 25,
+                    );
+                    widget.onProgressChanged(updated);
+                    if (ctx.mounted) {
+                      Navigator.of(ctx).pop();
+                      _openSupplyBag();
+                    }
+                  }
+                : null,
             onProgressUpdated: (updated) {
               widget.soundService.playUiTap();
               widget.onProgressChanged(updated);

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'models/game_models.dart';
 import 'screens/home_screen.dart';
+import 'services/ad_service.dart';
 import 'services/progress_repository.dart';
 import 'services/sound_service.dart';
 import 'theme/app_theme.dart';
@@ -20,11 +21,13 @@ Future<void> main() async {
   final initialProgress = await repo.load();
   final soundService = SoundService();
   await soundService.init();
+  final adService = AdService();
+  unawaited(adService.init());
 
   String? initialShortcut;
   try {
     const channel =
-        MethodChannel('com.midnightgames.midnight_splash/shortcuts');
+        MethodChannel('com.drrank1.splash/shortcuts');
     initialShortcut = await channel.invokeMethod<String>('getInitialShortcut');
   } catch (_) {
     // Non-Android / test environment
@@ -35,6 +38,7 @@ Future<void> main() async {
       repository: repo,
       initialProgress: initialProgress,
       soundService: soundService,
+      adService: adService,
       initialShortcut: initialShortcut,
     ),
   );
@@ -46,12 +50,14 @@ class SplashApp extends StatefulWidget {
     required this.repository,
     required this.initialProgress,
     required this.soundService,
+    this.adService,
     this.initialShortcut,
   });
 
   final ProgressRepository repository;
   final PlayerProgress initialProgress;
   final SoundService soundService;
+  final AdService? adService;
   final String? initialShortcut;
 
   @override
@@ -119,6 +125,7 @@ class _SplashAppState extends State<SplashApp> {
       home: HomeScreen(
         progress: _progress,
         soundService: widget.soundService,
+        adService: widget.adService,
         onProgressChanged: _updateProgress,
         onResetStats: _resetStats,
         initialShortcut: widget.initialShortcut,

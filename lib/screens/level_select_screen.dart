@@ -3,23 +3,26 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../data/levels.dart';
 import '../models/game_models.dart';
+import '../services/ad_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/route_transitions.dart';
 import 'game_screen.dart';
 
-/// Ultra-minimal 4-Chapter Level Selector with staggered animations on chapter switch.
+/// Ultra-minimal 6-Chapter Level Selector with swipeable chapters & clean footer banner.
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({
     super.key,
     required this.progress,
     required this.soundService,
     required this.onProgressChanged,
+    this.adService,
   });
 
   final PlayerProgress progress;
   final SoundService soundService;
   final ValueChanged<PlayerProgress> onProgressChanged;
+  final AdService? adService;
 
   @override
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
@@ -250,6 +253,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                                           initialLevelIndex: lvl.index,
                                           progress: widget.progress,
                                           soundService: widget.soundService,
+                                          adService: widget.adService,
                                           onProgressChanged:
                                               widget.onProgressChanged,
                                         ),
@@ -274,6 +278,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                 },
               ),
             ),
+            if (widget.adService != null) widget.adService!.buildBannerAd(),
           ],
         ),
       ),

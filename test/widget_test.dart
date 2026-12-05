@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:midnight_splash/main.dart';
-import 'package:midnight_splash/models/game_models.dart';
-import 'package:midnight_splash/services/progress_repository.dart';
-import 'package:midnight_splash/services/sound_service.dart';
+import 'package:splash_arcade/main.dart';
+import 'package:splash_arcade/models/game_models.dart';
+import 'package:splash_arcade/services/ad_service.dart';
+import 'package:splash_arcade/services/progress_repository.dart';
+import 'package:splash_arcade/services/sound_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -18,11 +19,15 @@ void main() {
 
     final repo = ProgressRepository();
     final sound = SoundService(testMode: true);
+    final ads = AdService(testMode: true);
+    expect(AdService.androidGameId, '6239442');
+    expect(AdService.iosGameId, '6239443');
     await tester.pumpWidget(
       SplashApp(
         repository: repo,
         initialProgress: PlayerProgress.initial(),
         soundService: sound,
+        adService: ads,
       ),
     );
     await tester.pump(const Duration(milliseconds: 50));

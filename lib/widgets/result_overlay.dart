@@ -28,6 +28,7 @@ class GameOverlayModal extends StatefulWidget {
     required this.onNext,
     required this.onMenu,
     this.onUseExtraChance,
+    this.onWatchAdContinue,
     this.waitingPartyPassMessage,
     this.onStartPartyTurn2,
     this.onClaimMopBonus,
@@ -47,6 +48,7 @@ class GameOverlayModal extends StatefulWidget {
   final VoidCallback onNext;
   final VoidCallback onMenu;
   final VoidCallback? onUseExtraChance;
+  final Future<void> Function()? onWatchAdContinue;
   final String? waitingPartyPassMessage;
   final VoidCallback? onStartPartyTurn2;
   final VoidCallback? onClaimMopBonus;
@@ -621,6 +623,17 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+        ],
+        if (widget.onWatchAdContinue != null && widget.mode != GameMode.blitz) ...[
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => widget.onWatchAdContinue?.call(),
+              icon: const Icon(Icons.ondemand_video_rounded, size: 17),
+              label: const Text('Watch Short Ad -> Free +1 Life'),
+            ),
+          ),
           const SizedBox(height: 10),
         ],
         Row(
@@ -660,7 +673,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
 
   String _failHeadline(FailReason r) {
     return switch (r) {
-      FailReason.patienceOut => 'Patience Ran Out!',
+      FailReason.patienceOut => 'Focus Lost!',
       FailReason.messOverflow => 'Too Much Mess!',
       FailReason.bladderEmpty => 'Out of Steam!',
       FailReason.wokeSleeper => 'Shhh—They Woke Up!',

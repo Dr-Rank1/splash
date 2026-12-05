@@ -5,7 +5,7 @@ class ShareService {
   ShareService._();
 
   static const MethodChannel _channel =
-      MethodChannel('com.midnightgames.midnight_splash/share');
+      MethodChannel('com.drrank1.splash/share');
 
   static Future<bool> shareText(String text) async {
     try {

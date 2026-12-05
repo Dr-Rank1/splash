@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:midnight_splash/models/game_models.dart';
-import 'package:midnight_splash/services/progress_repository.dart';
-import 'package:midnight_splash/theme/app_theme.dart';
+import 'package:splash_arcade/models/game_models.dart';
+import 'package:splash_arcade/services/progress_repository.dart';
+import 'package:splash_arcade/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

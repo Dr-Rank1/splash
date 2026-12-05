@@ -1,4 +1,4 @@
-package com.midnightgames.midnight_splash
+package com.drrank1.splash
 
 import android.content.Intent
 import androidx.core.content.FileProvider
@@ -8,8 +8,8 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-    private val shortcutChannel = "com.midnightgames.midnight_splash/shortcuts"
-    private val shareChannel = "com.midnightgames.midnight_splash/share"
+    private val shortcutChannel = "com.drrank1.splash/shortcuts"
+    private val shareChannel = "com.drrank1.splash/share"
     private var pendingShortcut: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

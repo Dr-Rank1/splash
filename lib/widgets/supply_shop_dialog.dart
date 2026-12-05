@@ -10,11 +10,13 @@ class SupplyShopDialog extends StatefulWidget {
     required this.progress,
     required this.onPurchase,
     this.onProgressUpdated,
+    this.onWatchRewardedCoins,
   });
 
   final PlayerProgress progress;
   final ValueChanged<SupplyKind> onPurchase;
   final ValueChanged<PlayerProgress>? onProgressUpdated;
+  final Future<void> Function()? onWatchRewardedCoins;
 
   @override
   State<SupplyShopDialog> createState() => _SupplyShopDialogState();
@@ -161,9 +163,27 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Earn coins naturally by playing. Every level is balanced cleanly without boosts.',
-          style: TextStyle(fontSize: 11.5, color: AppColors.inkSecondary),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Earn coins naturally by playing. Every level is balanced cleanly without boosts.',
+                style: TextStyle(fontSize: 11.5, color: AppColors.inkSecondary),
+              ),
+            ),
+            if (widget.onWatchRewardedCoins != null) ...[
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: () => widget.onWatchRewardedCoins?.call(),
+                icon: const Icon(Icons.ondemand_video_rounded, size: 15),
+                label: const Text('+25🪙', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 10),
         ...SupplyKind.values.map((kind) {

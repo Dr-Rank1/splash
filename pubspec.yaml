@@ -1,5 +1,5 @@
-name: midnight_splash
-description: "A new Flutter project."
+name: splash_arcade
+description: "Splash! — A crisp daylight physics target arcade game."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -39,6 +39,7 @@ dependencies:
   flutter_animate: ^4.5.2
   confetti: ^0.8.0
   sensors_plus: ^7.1.1
+  unity_ads_plugin: ^0.7.0
 
 dev_dependencies:
   flutter_test:

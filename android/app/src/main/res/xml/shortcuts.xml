@@ -7,8 +7,8 @@
         android:shortcutLongLabel="@string/shortcut_daily">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.midnightgames.midnight_splash"
-            android:targetClass="com.midnightgames.midnight_splash.MainActivity">
+            android:targetPackage="com.drrank1.splash"
+            android:targetClass="com.drrank1.splash.MainActivity">
             <extra android:name="splash_shortcut" android:value="daily" />
         </intent>
     </shortcut>
@@ -20,8 +20,8 @@
         android:shortcutLongLabel="@string/shortcut_endless">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.midnightgames.midnight_splash"
-            android:targetClass="com.midnightgames.midnight_splash.MainActivity">
+            android:targetPackage="com.drrank1.splash"
+            android:targetClass="com.drrank1.splash.MainActivity">
             <extra android:name="splash_shortcut" android:value="endless" />
         </intent>
     </shortcut>

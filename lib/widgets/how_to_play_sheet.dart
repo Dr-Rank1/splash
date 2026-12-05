@@ -57,9 +57,9 @@ class HowToPlayDialog extends StatelessWidget {
               const _TipTile(
                 color: AppColors.mint,
                 icon: Icons.tune_rounded,
-                title: 'Watch Room Conditions',
+                title: 'Watch Stage Conditions',
                 body:
-                    'Each room changes Density (drop speed), Thrust (power), Spread (scatter), Fan Drafts, Moving Bowls & Curtains.',
+                    'Each stage varies Gravity, Pressure, Spray, Air Drafts, Moving Targets & Contraption Gadgets.',
               ),
               const _TipTile(
                 color: AppColors.coral,

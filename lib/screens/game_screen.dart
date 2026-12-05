@@ -10,6 +10,7 @@ import '../data/levels.dart';
 import '../engine/physics_engine.dart';
 import '../models/game_models.dart';
 import '../painters/bathroom_painter.dart';
+import '../services/ad_service.dart';
 import '../services/share_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
@@ -27,6 +28,7 @@ class GameScreen extends StatefulWidget {
     required this.progress,
     required this.soundService,
     required this.onProgressChanged,
+    this.adService,
     this.onLevelWon,
   });
 
@@ -34,6 +36,7 @@ class GameScreen extends StatefulWidget {
   final int initialLevelIndex;
   final PlayerProgress progress;
   final SoundService soundService;
+  final AdService? adService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final ValueChanged<LevelResult>? onLevelWon;
 
@@ -661,6 +664,7 @@ class _GameScreenState extends State<GameScreen>
 
   void _advanceNextLevel() {
     widget.soundService.playUiTap();
+    unawaited(widget.adService?.maybeShowInterstitialOnTransition());
     _pendingWinFinish = false;
     final nextIdx = _currentLevel.index + 1;
     if (widget.mode == GameMode.endless) {
@@ -1317,6 +1321,18 @@ class _GameScreenState extends State<GameScreen>
                     onStartPartyTurn2: _startPartyTurn2,
                     onClaimMopBonus: _claimMopBonus,
                     onUseExtraChance: _useExtraChanceContinue,
+                    onWatchAdContinue: widget.adService != null
+                        ? () async {
+                            final ok = await widget.adService!.showRewardedAd();
+                            if (!ok || !mounted) return;
+                            setState(() {
+                              _lives = 1;
+                              _engine.resetForLevel(_currentLevel);
+                              _lastResult = null;
+                              _phase = GamePhase.playing;
+                            });
+                          }
+                        : null,
                     onResume: () {
                       widget.soundService.playUiTap();
                       setState(() => _phase = GamePhase.playing);
@@ -1502,7 +1518,7 @@ class _SandboxPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _SliderRow(
-            label: 'Density',
+            label: 'Gravity',
             value: params.density,
             min: 0.4,
             max: 2.0,
@@ -1510,7 +1526,7 @@ class _SandboxPanel extends StatelessWidget {
             onChanged: (v) => onChanged(params.copyWith(density: v)),
           ),
           _SliderRow(
-            label: 'Thrust',
+            label: 'Pressure',
             value: params.thrust,
             min: 0.6,
             max: 1.8,
@@ -1518,7 +1534,7 @@ class _SandboxPanel extends StatelessWidget {
             onChanged: (v) => onChanged(params.copyWith(thrust: v)),
           ),
           _SliderRow(
-            label: 'Spread',
+            label: 'Spray',
             value: params.spread,
             min: 0.0,
             max: 0.9,

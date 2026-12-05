@@ -29,6 +29,7 @@ class PhysicsEngine {
   PhysicsEngine({
     required LevelConfig level,
     int? randomSeed,
+    this.stealthMode = false,
   })  : _level = level,
         _rng = math.Random(randomSeed ?? (level.index * 997 + 13)),
         currentPhysics = level.physics,
@@ -36,12 +37,14 @@ class PhysicsEngine {
 
   LevelConfig _level;
   final math.Random _rng;
+  final bool stealthMode;
 
   LevelConfig get level => _level;
   PhysicsParams currentPhysics;
 
   double aimAngleDeg = 32.0;
   double aimForce = 0.56;
+  double flowPressure = 1.0; // 0.45 soft trickle -> 1.30 turbo
   bool isFlowing = false;
   bool lidOpen;
   bool steadyBoostActive = false;
@@ -49,23 +52,39 @@ class PhysicsEngine {
   double elapsedSec = 0.0;
   double _surgeTimer = 0.0;
   double _emitAccumulator = 0.0;
+  double _replayAccumulator = 0.0;
   double _flushAnimProgress = 0.0;
   double targetHitPulse = 0.0;
+  double blockerCalloutCooldown = 0.0;
   int _emissionId = 0;
   int _seqInEmission = 0;
   bool _wasFlowing = false;
 
   double patience = 1.0;
   double bladder = 1.0;
+  double noiseLevel = 0.0; // Stealth mode: 0..1
   double bowlProgress = 0.0;
+  double secondaryBowlProgress = 0.0;
   int bowlHits = 0;
+  int normalHits = 0;
   int bullseyeHits = 0;
   int rimHits = 0;
+  int closedLidHits = 0;
   int messHits = 0;
+  int bankedHits = 0;
+  int bumperHits = 0;
+  int collectedBonusCoins = 0;
   int totalEmitted = 0;
   int comboStreak = 0;
   int maxCombo = 0;
   int bonusPoints = 0;
+  bool winningWasBank = false;
+
+  // Interactive prop state
+  final Set<int> collectedCoinRings = {};
+  final Map<int, double> bumperPulses = {};
+  double wheelAngle = 0.0;
+  int wheelHits = 0;
 
   bool isWon = false;
   FailReason failReason = FailReason.none;
@@ -76,9 +95,25 @@ class PhysicsEngine {
   final List<PuddleDecal> decals = [];
   final List<WaterRipple> ripples = [];
   final List<EngineEvent> pendingEvents = [];
+  final List<ReplayFrame> replayFrames = [];
+  final List<List<double>> bestShotArc = [];
 
-  double get bowlFill =>
-      (bowlProgress / _level.targetBowlDrops).clamp(0.0, 1.0);
+  double get _primaryQuota =>
+      _level.hasDualTarget ? _level.targetBowlDrops * 0.5 : _level.targetBowlDrops.toDouble();
+
+  double get primaryFill => (bowlProgress / _primaryQuota).clamp(0.0, 1.0);
+
+  double get secondaryFill => _level.hasDualTarget
+      ? (secondaryBowlProgress / _primaryQuota).clamp(0.0, 1.0)
+      : 1.0;
+
+  double get bowlFill => _level.hasDualTarget
+      ? ((primaryFill + secondaryFill) * 0.5).clamp(0.0, 1.0)
+      : primaryFill;
+
+  double get wheelProgress => _level.waterwheel == null
+      ? 1.0
+      : (wheelHits / _level.waterwheel!.requiredDrops).clamp(0.0, 1.0);
 
   double get messRatio =>
       (messHits / _level.maxMessDrops).clamp(0.0, 1.0);
@@ -201,14 +236,25 @@ class PhysicsEngine {
     );
   }
 
-  double get muzzleSpeed =>
-      (285.0 + aimForce * 575.0) * currentPhysics.thrust;
+  double get muzzleSpeed {
+    final pressureMult = 0.72 + 0.28 * flowPressure.clamp(0.4, 1.35);
+    return (285.0 + aimForce * 575.0) * currentPhysics.thrust * pressureMult;
+  }
 
   double get gravity => 560.0 * currentPhysics.density;
 
   double get windAccelX => currentPhysics.draft * 340.0;
 
-  void setAim({double? angleDeg, double? force}) {
+  Offset? get currentBlockerCenter {
+    final b = _level.movingBlocker;
+    if (b == null) return null;
+    final mid = (b.minX + b.maxX) * 0.5;
+    final amp = (b.maxX - b.minX) * 0.5;
+    final freq = b.speed / math.max(20.0, amp);
+    return Offset(mid + math.sin(elapsedSec * freq) * amp, b.y);
+  }
+
+  void setAim({double? angleDeg, double? force, double? pressure}) {
     if (angleDeg != null) {
       aimAngleDeg = angleDeg.clamp(
         WorldMetrics.minAngleDeg,
@@ -221,6 +267,37 @@ class PhysicsEngine {
         WorldMetrics.maxForce,
       );
     }
+    if (pressure != null) {
+      flowPressure = pressure.clamp(0.45, 1.30);
+    }
+  }
+
+  /// Analytic solver so tapping/dragging directly toward any world point sets a realistic arc!
+  void solveAimForWorldPoint(Offset targetPoint) {
+    final origin = nozzleOrigin;
+    final dx = (targetPoint.dx - origin.dx).clamp(40.0, 860.0);
+    final dy = origin.dy - targetPoint.dy; // positive up
+    // Pick a natural elevation angle above straight line to target
+    final directDeg = math.atan2(dy, dx) * 180.0 / math.pi;
+    final chosenDeg = (directDeg + 28.0).clamp(6.0, 70.0);
+    final rad = chosenDeg * math.pi / 180.0;
+    final cosA = math.cos(rad);
+    // dy = dx * tan(rad) - 0.5 * g * dx^2 / (v^2 * cos^2(rad))
+    final denom = dx * math.tan(rad) - dy;
+    double solvedForce = aimForce;
+    if (denom > 12.0 && cosA > 0.08) {
+      final vSq = (gravity * dx * dx) / (2.0 * cosA * cosA * denom);
+      if (vSq > 0) {
+        final v = math.sqrt(vSq);
+        final pressureMult = 0.72 + 0.28 * flowPressure.clamp(0.4, 1.35);
+        final baseSpeed = v / (currentPhysics.thrust * pressureMult);
+        solvedForce = ((baseSpeed - 285.0) / 575.0).clamp(
+          WorldMetrics.minForce,
+          WorldMetrics.maxForce,
+        );
+      }
+    }
+    setAim(angleDeg: chosenDeg, force: solvedForce);
   }
 
   void toggleLid() {
@@ -230,31 +307,62 @@ class PhysicsEngine {
     pendingEvents.add(EngineEvent.lidFlipped);
   }
 
-  void resetForLevel(LevelConfig newLevel) {
+  void resetForLevel(
+    LevelConfig newLevel, {
+    double? initialAngleDeg,
+    double? initialForce,
+  }) {
     _level = newLevel;
     currentPhysics = newLevel.physics;
     lidOpen = !newLevel.startsWithLidClosed;
     steadyBoostActive = false;
     isFlowing = false;
+    flowPressure = 1.0;
+    if (initialAngleDeg != null) {
+      aimAngleDeg = initialAngleDeg.clamp(
+        WorldMetrics.minAngleDeg,
+        WorldMetrics.maxAngleDeg,
+      );
+    }
+    if (initialForce != null) {
+      aimForce = initialForce.clamp(
+        WorldMetrics.minForce,
+        WorldMetrics.maxForce,
+      );
+    }
     _wasFlowing = false;
     elapsedSec = 0.0;
     _surgeTimer = 0.0;
     _emitAccumulator = 0.0;
+    _replayAccumulator = 0.0;
     _flushAnimProgress = 0.0;
     targetHitPulse = 0.0;
+    blockerCalloutCooldown = 0.0;
     _emissionId = 0;
     _seqInEmission = 0;
     patience = 1.0;
     bladder = 1.0;
+    noiseLevel = 0.0;
     bowlProgress = 0.0;
+    secondaryBowlProgress = 0.0;
     bowlHits = 0;
+    normalHits = 0;
     bullseyeHits = 0;
     rimHits = 0;
+    closedLidHits = 0;
     messHits = 0;
+    bankedHits = 0;
+    bumperHits = 0;
+    collectedBonusCoins = 0;
     totalEmitted = 0;
     comboStreak = 0;
     maxCombo = 0;
     bonusPoints = 0;
+    winningWasBank = false;
+    collectedCoinRings.clear();
+    bumperPulses.clear();
+    wheelAngle = 0.0;
+    wheelHits = 0;
     isWon = false;
     failReason = FailReason.none;
     particles.clear();
@@ -263,6 +371,8 @@ class PhysicsEngine {
     decals.clear();
     ripples.clear();
     pendingEvents.clear();
+    replayFrames.clear();
+    bestShotArc.clear();
   }
 
   void step(double dt) {
@@ -293,6 +403,13 @@ class PhysicsEngine {
 
   void _stepSingle(double dt) {
     elapsedSec += dt;
+    if (blockerCalloutCooldown > 0) {
+      blockerCalloutCooldown = math.max(0.0, blockerCalloutCooldown - dt);
+    }
+
+    if (stealthMode && noiseLevel > 0) {
+      noiseLevel = math.max(0.0, noiseLevel - 0.045 * dt);
+    }
 
     if (_level.surgeIntervalSec > 0) {
       _surgeTimer += dt;
@@ -305,7 +422,7 @@ class PhysicsEngine {
     final activelyStreaming = isFlowing && bladder > 0.0;
     if (activelyStreaming) {
       patience = (patience + 0.018 * dt).clamp(0.0, 1.0);
-    } else {
+    } else if (_level.patienceDrainPerSec > 0) {
       patience = (patience - (_level.patienceDrainPerSec / 100.0) * dt)
           .clamp(0.0, 1.0);
       if (patience <= 0.0) {
@@ -320,7 +437,7 @@ class PhysicsEngine {
         _seqInEmission = 0;
       }
       _wasFlowing = true;
-      const emitRate = 44.0;
+      final emitRate = 44.0 * (0.72 + 0.28 * flowPressure);
       _emitAccumulator += dt * emitRate;
       while (_emitAccumulator >= 1.0 && bladder > 0.0) {
         _emitAccumulator -= 1.0;
@@ -331,12 +448,36 @@ class PhysicsEngine {
       _emitAccumulator = 0.0;
     }
 
+    // Record compact frames for instant replay scrubbing
+    _replayAccumulator += dt;
+    if (_replayAccumulator >= 0.06) {
+      _replayAccumulator = 0.0;
+      replayFrames.add(
+        ReplayFrame(
+          angleDeg: effectiveAngleDeg,
+          aimForce: aimForce,
+          particles: [
+            for (var i = 0; i < particles.length; i += 2)
+              Offset(particles[i].x, particles[i].y),
+          ],
+          bowlFill: primaryFill,
+          secondaryFill: secondaryFill,
+        ),
+      );
+      if (replayFrames.length > 52) {
+        replayFrames.removeAt(0);
+      }
+    }
+
     final g = gravity;
     final wx = windAccelX;
     final rimY = currentBowlRimY;
     final tx = currentToiletX;
     final hw = _level.bowlHalfWidth;
     final deflectors = activeDeflectors;
+    final blockerPos = currentBlockerCenter;
+    final blocker = _level.movingBlocker;
+    final wheel = _level.waterwheel;
     final hasTank = _level.targetKind == TargetKind.toilet ||
         _level.targetKind == TargetKind.goldenThrone;
 
@@ -345,10 +486,119 @@ class PhysicsEngine {
       final prevX = p.x;
       final prevY = p.y;
 
+      var steamLift = 0.0;
+      if (_level.hasSteamUpdraft &&
+          (p.x - tx).abs() < hw * 1.45 &&
+          p.y < rimY &&
+          p.y > rimY - 210.0) {
+        steamLift = 240.0;
+      }
+
       p.vx += wx * dt;
-      p.vy += g * dt;
+      p.vy += (g - steamLift) * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+
+      // Coin rings mid-air
+      for (var rIdx = 0; rIdx < _level.coinRings.length; rIdx++) {
+        if (collectedCoinRings.contains(rIdx)) continue;
+        final ring = _level.coinRings[rIdx];
+        final dx = p.x - ring.center.dx;
+        final dy = p.y - ring.center.dy;
+        if (dx * dx + dy * dy <= (ring.radius + 6.0) * (ring.radius + 6.0)) {
+          collectedCoinRings.add(rIdx);
+          collectedBonusCoins += ring.coins;
+          bonusPoints += 120;
+          pendingEvents.add(EngineEvent.coinPickup);
+          _spawnBurst(ring.center.dx, ring.center.dy, 10, AppColors.gold);
+          _spawnCallout(
+            ring.center.dx,
+            ring.center.dy - 14,
+            '+${ring.coins} COINS!',
+            AppColors.goldLip,
+          );
+        }
+      }
+
+      // Pinball BumpCircles
+      for (var bIdx = 0; bIdx < _level.bumpers.length; bIdx++) {
+        final b = _level.bumpers[bIdx];
+        final dx = p.x - b.center.dx;
+        final dy = p.y - b.center.dy;
+        final minDist = b.radius + p.radius;
+        final distSq = dx * dx + dy * dy;
+        if (distSq <= minDist * minDist && distSq > 1e-4) {
+          final dist = math.sqrt(distSq);
+          final nx = dx / dist;
+          final ny = dy / dist;
+          final dot = p.vx * nx + p.vy * ny;
+          if (dot < 0) {
+            p.vx = (p.vx - 2.0 * dot * nx) * b.restitution;
+            p.vy = (p.vy - 2.0 * dot * ny) * b.restitution;
+            p.x = b.center.dx + nx * (minDist + 2.0);
+            p.y = b.center.dy + ny * (minDist + 2.0);
+            p.bounced = true;
+            bumperHits++;
+            bonusPoints += 25;
+            bumperPulses[bIdx] = 1.0;
+            pendingEvents.add(EngineEvent.bumperHit);
+            _spawnBurst(p.x, p.y, 4, AppColors.gold);
+            _addStealthNoise(0.045);
+          }
+        }
+      }
+
+      // Waterwheel spin mechanic
+      if (wheel != null) {
+        final dx = p.x - wheel.center.dx;
+        final dy = p.y - wheel.center.dy;
+        if (dx * dx + dy * dy <= (wheel.radius + 5.0) * (wheel.radius + 5.0)) {
+          p.alive = false;
+          wheelAngle += 0.45;
+          wheelHits++;
+          bonusPoints += 15;
+          pendingEvents.add(EngineEvent.wheelSpun);
+          _spawnBurst(p.x, p.y, 3, AppColors.waterCyan);
+          if (wheelHits >= wheel.requiredDrops && !lidOpen) {
+            lidOpen = true;
+            pendingEvents.add(EngineEvent.lidFlipped);
+            _spawnCallout(
+              tx,
+              rimY - 36,
+              'LOCK OPENED!',
+              AppColors.mintLip,
+            );
+          }
+          continue;
+        }
+      }
+
+      // Photobombing MovingBlocker (cat / seagull)
+      if (blocker != null && blockerPos != null) {
+        final halfW = blocker.width * 0.5;
+        if (p.x >= blockerPos.dx - halfW &&
+            p.x <= blockerPos.dx + halfW &&
+            p.y >= blockerPos.dy - 14.0 &&
+            p.y <= blockerPos.dy + 14.0) {
+          p.vy = -p.vy.abs() * 0.48;
+          p.vx = -p.vx * 0.45;
+          p.y = blockerPos.dy - 15.0;
+          comboStreak = 0;
+          pendingEvents.add(EngineEvent.blockerHit);
+          _addStealthNoise(0.06);
+          _spawnBurst(p.x, p.y, 3, AppColors.coral);
+          if (blockerCalloutCooldown <= 0) {
+            blockerCalloutCooldown = 1.1;
+            _spawnCallout(
+              blockerPos.dx,
+              blockerPos.dy - 24,
+              blocker.kind == 'cat' ? 'MEOW!' : 'SQUAWK!',
+              AppColors.coral,
+            );
+          }
+          continue;
+        }
+      }
 
       for (final item in deflectors) {
         final s = item.$1;
@@ -356,6 +606,7 @@ class PhysicsEngine {
           p.bounced = true;
           pendingEvents.add(EngineEvent.rimClink);
           _spawnBurst(p.x, p.y, 3, AppColors.waterCyan);
+          _addStealthNoise(0.04);
         }
       }
 
@@ -379,12 +630,49 @@ class PhysicsEngine {
           p.y >= rimY - 4.0 &&
           p.x >= tx - hw - 6.0 &&
           p.x <= tx + hw + 6.0) {
+        closedLidHits++;
         p.y = rimY - 5.0;
         p.vy = -p.vy.abs() * 0.42;
         p.vx = (p.vx * 0.45) + (_rng.nextDouble() - 0.5) * 190.0;
         pendingEvents.add(EngineEvent.rimClink);
         _spawnBurst(p.x, p.y, 4, AppColors.streamCore);
+        _addStealthNoise(0.065);
         continue;
+      }
+
+      // Secondary Dual Target hit check
+      if (_level.hasDualTarget) {
+        final stx = _level.secondaryTargetX!;
+        final sRimY = _level.secondaryTargetRimY!;
+        final shw = _level.secondaryTargetHalfWidth;
+        if (p.vy > 0 &&
+            prevY <= sRimY + 12.0 &&
+            p.y >= sRimY - 2.0 &&
+            p.x >= stx - shw - 6.0 &&
+            p.x <= stx + shw + 6.0) {
+          final dist = (p.x - stx).abs();
+          if (dist <= shw - 2.0) {
+            p.alive = false;
+            bowlHits++;
+            comboStreak++;
+            if (comboStreak > maxCombo) maxCombo = comboStreak;
+            final isBull = dist <= shw * 0.44;
+            if (isBull) {
+              bullseyeHits++;
+              secondaryBowlProgress += 1.5;
+              targetHitPulse = 1.0;
+              pendingEvents.add(EngineEvent.bullseyeHit);
+            } else {
+              normalHits++;
+              secondaryBowlProgress += 1.0;
+              pendingEvents.add(EngineEvent.splashIn);
+            }
+            if (p.bounced) bankedHits++;
+            _spawnBurst(p.x, sRimY + 4.0, 4, _targetSplashColor(isBull));
+            if (_checkDualOrSingleWin(wasBank: p.bounced)) return;
+            continue;
+          }
+        }
       }
 
       if (lidOpen &&
@@ -394,7 +682,11 @@ class PhysicsEngine {
           p.x >= tx - hw - 10.0 &&
           p.x <= tx + hw + 10.0) {
         final distFromCenter = (p.x - tx).abs();
-        if (distFromCenter <= hw - 3.0) {
+        // Fragile splash-back narrows effective safe width slightly if blasting at > 1.15 pressure
+        final splashPenalty = (_level.fragileSplashBack && flowPressure > 1.14)
+            ? 7.0
+            : (flowPressure < 0.78 ? -3.0 : 0.0);
+        if (distFromCenter <= (hw - 3.0 - splashPenalty)) {
           p.alive = false;
           bowlHits++;
           comboStreak++;
@@ -402,13 +694,19 @@ class PhysicsEngine {
 
           final isBullseye = distFromCenter <= hw * 0.44;
           final burstColor = _targetSplashColor(isBullseye);
+          if (p.bounced) bankedHits++;
 
           if (isBullseye) {
             bullseyeHits++;
             bowlProgress += 1.5;
             targetHitPulse = 1.0;
             bonusPoints += 25 + (p.bounced ? 35 : 0);
-            pendingEvents.add(EngineEvent.bullseyeHit);
+            if (stealthMode) {
+              noiseLevel = math.max(0.0, noiseLevel - 0.012);
+              pendingEvents.add(EngineEvent.stealthQuiet);
+            } else {
+              pendingEvents.add(EngineEvent.bullseyeHit);
+            }
             _spawnBurst(p.x, rimY + 4.0, 5, burstColor);
             if (bullseyeHits == 1 || bullseyeHits % 12 == 0) {
               _spawnCallout(
@@ -416,20 +714,28 @@ class PhysicsEngine {
                 rimY - 18,
                 p.bounced
                     ? 'BANK BULLSEYE!'
-                    : _level.targetKind == TargetKind.campfire
-                        ? 'STEAM OUT 1.5x!'
-                        : 'BULLSEYE 1.5x',
+                    : stealthMode
+                        ? 'SHH... SILENT!'
+                        : _level.targetKind == TargetKind.campfire
+                            ? 'STEAM OUT 1.5x!'
+                            : 'BULLSEYE 1.5x',
                 AppColors.gold,
               );
             }
           } else {
+            normalHits++;
             bowlProgress += 1.0;
             bonusPoints += p.bounced ? 30 : 10;
             pendingEvents.add(EngineEvent.splashIn);
             _spawnBurst(p.x, rimY + 4.0, 4, burstColor);
+            _addStealthNoise(0.010 * flowPressure);
             if (p.bounced && bowlHits % 10 == 1) {
               _spawnCallout(tx, rimY - 16, 'BANK SHOT!', AppColors.azure);
             }
+          }
+
+          if (bestShotArc.isEmpty && (bowlHits == 1 || p.bounced)) {
+            _captureBestArcSnapshot();
           }
 
           ripples.add(
@@ -437,21 +743,17 @@ class PhysicsEngine {
           );
           if (ripples.length > 10) ripples.removeAt(0);
 
-          if (bowlProgress >= _level.targetBowlDrops) {
-            isWon = true;
-            isFlowing = false;
-            pendingEvents.add(EngineEvent.levelWon);
-            return;
-          }
+          if (_checkDualOrSingleWin(wasBank: p.bounced)) return;
           continue;
         } else if (_level.targetKind != TargetKind.pond &&
             _level.targetKind != TargetKind.bush) {
           rimHits++;
           comboStreak = 0;
           p.y = rimY - 2.0;
-          p.vy = -p.vy.abs() * 0.36;
+          p.vy = -p.vy.abs() * (flowPressure > 1.12 ? 0.50 : 0.36);
           p.vx = (p.x < tx ? -1.0 : 1.0) * (75.0 + _rng.nextDouble() * 85.0);
           pendingEvents.add(EngineEvent.rimClink);
+          _addStealthNoise(0.055 * flowPressure);
           _spawnBurst(p.x, rimY, 3, const Color(0xFFFFFFFF));
           continue;
         }
@@ -609,6 +911,7 @@ class PhysicsEngine {
     comboStreak = 0;
     _spawnBurst(x, y, 4, color);
     pendingEvents.add(EngineEvent.floorSplat);
+    _addStealthNoise(isWall ? 0.08 * flowPressure : 0.068 * flowPressure);
     if (decals.length < 48) {
       decals.add(
         PuddleDecal(
@@ -619,6 +922,36 @@ class PhysicsEngine {
           isWall: isWall,
         ),
       );
+    }
+  }
+
+  void _addStealthNoise(double amount) {
+    if (!stealthMode || isWon || failReason != FailReason.none) return;
+    noiseLevel = (noiseLevel + amount).clamp(0.0, 1.0);
+    if (noiseLevel >= 1.0) {
+      pendingEvents.add(EngineEvent.sleeperWoke);
+      _fail(FailReason.wokeSleeper);
+    }
+  }
+
+  bool _checkDualOrSingleWin({required bool wasBank}) {
+    final wonNow = _level.hasDualTarget
+        ? (bowlProgress >= _primaryQuota &&
+            secondaryBowlProgress >= _primaryQuota)
+        : (bowlProgress >= _level.targetBowlDrops);
+    if (!wonNow) return false;
+    isWon = true;
+    isFlowing = false;
+    winningWasBank = wasBank;
+    pendingEvents.add(EngineEvent.levelWon);
+    return true;
+  }
+
+  void _captureBestArcSnapshot() {
+    bestShotArc.clear();
+    final pts = computeSightStub(steps: 14, totalTime: 0.72);
+    for (final p in pts) {
+      bestShotArc.add([p.dx, p.dy]);
     }
   }
 
@@ -673,6 +1006,15 @@ class PhysicsEngine {
       targetHitPulse *= math.exp(-dt * 12.0);
     } else {
       targetHitPulse = 0.0;
+    }
+
+    for (final key in bumperPulses.keys.toList()) {
+      final val = bumperPulses[key]! * math.exp(-dt * 12.0);
+      if (val < 0.01) {
+        bumperPulses.remove(key);
+      } else {
+        bumperPulses[key] = val;
+      }
     }
   }
 
@@ -735,6 +1077,17 @@ class PhysicsEngine {
       score: score,
       maxCombo: maxCombo,
       bullseyeRatio: bullseyeRatio,
+      coinsEarned: collectedBonusCoins,
+      stealthNoise: noiseLevel,
+      wasBankWin: winningWasBank || bankedHits > 0,
+      bankedHits: bankedHits,
+      bumperHits: bumperHits,
+      normalHits: normalHits,
+      bullseyeHits: bullseyeHits,
+      rimHits: rimHits,
+      messHits: messHits,
+      closedLidHits: closedLidHits,
+      replayFrames: List<ReplayFrame>.unmodifiable(replayFrames),
     );
   }
 }

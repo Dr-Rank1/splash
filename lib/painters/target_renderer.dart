@@ -89,6 +89,34 @@ class TargetRenderer {
         _paintTrophyCup(canvas, engine, tx, rimY, hw);
     }
     canvas.restore();
+
+    // Render Secondary Dual Target cleanly (e.g. Level 27 Twin Flower Basins)
+    if (engine.level.hasDualTarget) {
+      final stx = engine.level.secondaryTargetX!;
+      final sRimY = engine.level.secondaryTargetRimY!;
+      final shw = engine.level.secondaryTargetHalfWidth;
+      _paintBirdbath(canvas, engine, stx, sRimY, shw);
+
+      // Progress badge above secondary target
+      final pct = '${(engine.secondaryFill * 100).round()}%';
+      final tp = TextPainter(
+        text: TextSpan(
+          text: pct,
+          style: TextStyle(
+            color: engine.secondaryFill >= 1.0 ? AppColors.mint : AppColors.ink,
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final pill = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(stx, sRimY - 24), width: 42, height: 18),
+        const Radius.circular(9),
+      );
+      canvas.drawRRect(pill, Paint()..color = Colors.white.withValues(alpha: 0.9));
+      tp.paint(canvas, Offset(stx - tp.width * 0.5, sRimY - 24 - tp.height * 0.5));
+    }
   }
 
   static void _paintBullseyeAndRipples(
@@ -157,6 +185,15 @@ class TargetRenderer {
       hw * 0.62,
       Paint()..color = const Color(0xFF22C55E),
     );
+    // Startled butterflies when bush leaves get splashed!
+    if (engine.ripples.isNotEmpty) {
+      for (var i = 0; i < 2; i++) {
+        final bx = tx + math.sin(ambientTime * 5.0 + i * 2.1) * (hw * 0.7);
+        final by = rimY - 26 - math.cos(ambientTime * 4.2 + i) * 12.0;
+        canvas.drawCircle(Offset(bx - 3, by), 3.2, Paint()..color = const Color(0xFFFDE047));
+        canvas.drawCircle(Offset(bx + 3, by), 3.2, Paint()..color = const Color(0xFFF59E0B));
+      }
+    }
     // Bullseye flowers/target clearing
     _paintBullseyeAndRipples(canvas, engine, tx, rimY + 4, hw * 0.85);
   }
@@ -405,12 +442,13 @@ class TargetRenderer {
     double rimY,
     double hw,
   ) {
+    final melt = (1.0 - engine.bowlFill * 0.35).clamp(0.65, 1.0);
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(tx, rimY + 20), width: hw * 2.2, height: 50),
+      Rect.fromCenter(center: Offset(tx, rimY + 20 + (1 - melt) * 14), width: hw * 2.2, height: 50 * melt),
       Paint()..color = Colors.white,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(tx, rimY + 10), width: hw * 1.7, height: 20),
+      Rect.fromCenter(center: Offset(tx, rimY + 10 + (1 - melt) * 8), width: hw * 1.7, height: 20 * melt),
       Paint()..color = const Color(0xFFBAE6FD),
     );
     _paintBullseyeAndRipples(canvas, engine, tx, rimY + 6, hw);
@@ -769,14 +807,15 @@ class TargetRenderer {
       Rect.fromLTWH(tx + hw + 18, rimY - 40, 12, WorldMetrics.floorY - (rimY - 40)),
       Paint()..color = const Color(0xFF475569),
     );
-    // White net lines
+    // White net lines (swish sway on swish!)
+    final netSway = engine.targetHitPulse * math.sin(engine.elapsedSec * 28.0) * 8.0;
     final netPaint = Paint()
       ..color = Colors.white
       ..strokeWidth = 2.2;
     for (var dx = -hw * 0.7; dx <= hw * 0.7; dx += 12) {
       canvas.drawLine(
         Offset(tx + dx, rimY + 4),
-        Offset(tx + dx * 0.65, rimY + 48),
+        Offset(tx + dx * 0.65 + netSway, rimY + 48),
         netPaint,
       );
     }
@@ -810,8 +849,9 @@ class TargetRenderer {
       hw * 1.15,
       Paint()..color = const Color(0xFFBAE6FD).withValues(alpha: 0.85),
     );
-    // Cute swimming orange fish
-    final fx = tx + math.sin(ambientTime * 2.2) * (hw * 0.45);
+    // Cute swimming orange fish (darts faster when splashed!)
+    final fishSpeed = engine.ripples.isNotEmpty ? 6.5 : 2.2;
+    final fx = tx + math.sin(ambientTime * fishSpeed) * (hw * 0.45);
     canvas.drawOval(
       Rect.fromCenter(center: Offset(fx, rimY + 34), width: 18, height: 10),
       Paint()..color = const Color(0xFFF97316),

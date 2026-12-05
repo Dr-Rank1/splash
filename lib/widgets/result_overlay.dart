@@ -6,8 +6,8 @@ import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
 
-/// Bright clean Victory (with confetti & coin reward), Attempt Failed,
-/// Game Over (with optional Extra Chance continue), and Pause modal overlay.
+/// Minimal clean Victory (with confetti, Breakdown Strip, Stickers & Replay Scrubber),
+/// Attempt Failed, Game Over, and Pause modal overlay.
 class GameOverlayModal extends StatefulWidget {
   const GameOverlayModal({
     super.key,
@@ -25,6 +25,8 @@ class GameOverlayModal extends StatefulWidget {
     required this.onNext,
     required this.onMenu,
     this.onUseExtraChance,
+    this.waitingPartyPassMessage,
+    this.onStartPartyTurn2,
   });
 
   final GamePhase phase;
@@ -41,6 +43,8 @@ class GameOverlayModal extends StatefulWidget {
   final VoidCallback onNext;
   final VoidCallback onMenu;
   final VoidCallback? onUseExtraChance;
+  final String? waitingPartyPassMessage;
+  final VoidCallback? onStartPartyTurn2;
 
   @override
   State<GameOverlayModal> createState() => _GameOverlayModalState();
@@ -48,6 +52,8 @@ class GameOverlayModal extends StatefulWidget {
 
 class _GameOverlayModalState extends State<GameOverlayModal> {
   late final ConfettiController _confetti;
+  bool _showReplay = false;
+  int _replayIndex = 0;
 
   @override
   void initState() {
@@ -55,6 +61,10 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
     _confetti = ConfettiController(duration: const Duration(milliseconds: 1400));
     if (widget.phase == GamePhase.won && !widget.reducedMotion) {
       _confetti.play();
+    }
+    final frames = widget.result?.replayFrames ?? const [];
+    if (frames.isNotEmpty) {
+      _replayIndex = frames.length - 1;
     }
   }
 
@@ -67,8 +77,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   @override
   Widget build(BuildContext context) {
     final card = Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
@@ -77,13 +87,15 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
           BoxShadow(color: AppColors.borderLip, offset: Offset(0, 5)),
         ],
       ),
-      child: switch (widget.phase) {
-        GamePhase.paused => _buildPaused(),
-        GamePhase.won => _buildWon(),
-        GamePhase.lostAttempt => _buildLostAttempt(),
-        GamePhase.gameOver => _buildGameOver(),
-        GamePhase.playing => const SizedBox.shrink(),
-      },
+      child: widget.waitingPartyPassMessage != null
+          ? _buildPartyPassPrompt()
+          : switch (widget.phase) {
+              GamePhase.paused => _buildPaused(),
+              GamePhase.won => _buildWon(),
+              GamePhase.lostAttempt => _buildLostAttempt(),
+              GamePhase.gameOver => _buildGameOver(),
+              GamePhase.playing => const SizedBox.shrink(),
+            },
     );
 
     return ColoredBox(
@@ -91,7 +103,9 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          if (widget.phase == GamePhase.won && !widget.reducedMotion)
+          if (widget.phase == GamePhase.won &&
+              widget.waitingPartyPassMessage == null &&
+              !widget.reducedMotion)
             Align(
               alignment: Alignment.topCenter,
               child: ConfettiWidget(
@@ -107,23 +121,60 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               ),
             ),
           Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: widget.reducedMotion
-                  ? card
-                  : card
-                      .animate()
-                      .scale(
-                        begin: const Offset(0.92, 0.92),
-                        end: const Offset(1.0, 1.0),
-                        duration: 220.ms,
-                        curve: Curves.easeOutBack,
-                      )
-                      .fadeIn(duration: 160.ms),
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: widget.reducedMotion
+                    ? card
+                    : card
+                        .animate()
+                        .scale(
+                          begin: const Offset(0.92, 0.92),
+                          end: const Offset(1.0, 1.0),
+                          duration: 220.ms,
+                          curve: Curves.easeOutBack,
+                        )
+                        .fadeIn(duration: 160.ms),
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPartyPassPrompt() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.group_rounded, size: 40, color: AppColors.violet),
+        const SizedBox(height: 6),
+        const Text(
+          'Pass Phone to Player 2!',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            color: AppColors.ink,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          widget.waitingPartyPassMessage!,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.inkSecondary, fontSize: 13),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: TactileButton(
+            onPressed: widget.onStartPartyTurn2,
+            backgroundColor: AppColors.violet,
+            lipColor: AppColors.violetLip,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: const Center(child: Text('Start Player 2 Turn')),
+          ),
+        ),
+      ],
     );
   }
 
@@ -187,14 +238,26 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
 
   Widget _buildWon() {
     final res = widget.result!;
-    final isCampaignFinale =
-        widget.mode != GameMode.endless && !widget.hasNextLevel && res.levelIndex == 24;
+    final isFinale =
+        widget.mode == GameMode.campaignSingle && res.levelIndex == 24;
+    final hasReplay = res.replayFrames.length >= 2;
+    final headline = switch (widget.mode) {
+      GameMode.partyPass => res.partySummary ?? '2P Match Complete!',
+      GameMode.blitz => 'Blitz Complete! (${res.blitzCleared} Targets)',
+      GameMode.daily => 'Daily Challenge Cleared!',
+      GameMode.stealth => 'Silent Ninja Clear!',
+      GameMode.endless => 'Clean Splash!',
+      _ => isFinale
+          ? 'All 24 Campaign Stages Mastered!'
+          : 'Level ${res.levelIndex} Clear!',
+    };
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (isCampaignFinale) ...[
+        if (isFinale || widget.mode == GameMode.partyPass) ...[
           const Icon(Icons.emoji_events_rounded,
-              size: 40, color: AppColors.gold),
+              size: 38, color: AppColors.gold),
           const SizedBox(height: 4),
         ],
         Row(
@@ -205,7 +268,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Icon(
                 earned ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: 36,
+                size: 34,
                 color: earned ? AppColors.gold : AppColors.borderLip,
               ),
             );
@@ -213,19 +276,15 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
         ),
         const SizedBox(height: 6),
         Text(
-          isCampaignFinale
-              ? 'All 24 Levels Mastered!'
-              : (widget.mode == GameMode.endless
-                  ? 'Clean Splash!'
-                  : 'Level ${res.levelIndex} Clear!'),
+          headline,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 21,
+            fontSize: 19,
             fontWeight: FontWeight.w900,
             color: AppColors.mintLip,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
@@ -246,7 +305,82 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        // Accuracy Breakdown Strip
+        const SizedBox(height: 8),
+        Text(
+          '${res.bullseyeHits} Bullseye • ${res.normalHits} In • ${res.rimHits} Rim • ${res.messHits} Spill',
+          style: const TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            color: AppColors.inkMuted,
+          ),
+        ),
+        if (res.newlyUnlockedAchievements.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            children: res.newlyUnlockedAchievements
+                .map(
+                  (a) => Chip(
+                    avatar: const Icon(Icons.verified_rounded,
+                        size: 14, color: AppColors.mint),
+                    label: Text(
+                      '${a.title} (+${a.rewardCoins}🪙)',
+                      style: const TextStyle(
+                          fontSize: 10.5, fontWeight: FontWeight.w800),
+                    ),
+                    backgroundColor: AppColors.mint.withValues(alpha: 0.12),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+        if (hasReplay) ...[
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () => setState(() => _showReplay = !_showReplay),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              child: Text(
+                _showReplay ? 'Hide Replay Scrubber' : '▶ Watch Instant Replay',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.azure,
+                ),
+              ),
+            ),
+          ),
+          if (_showReplay) ...[
+            const SizedBox(height: 6),
+            Container(
+              height: 92,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: CustomPaint(
+                painter: _MiniReplayPainter(
+                  frame: res.replayFrames[
+                      _replayIndex.clamp(0, res.replayFrames.length - 1)],
+                ),
+              ),
+            ),
+            Slider(
+              value: _replayIndex
+                  .toDouble()
+                  .clamp(0, (res.replayFrames.length - 1).toDouble()),
+              min: 0,
+              max: (res.replayFrames.length - 1).toDouble(),
+              onChanged: (v) => setState(() => _replayIndex = v.round()),
+            ),
+          ],
+        ],
+        const SizedBox(height: 14),
         Row(
           children: [
             Expanded(
@@ -349,9 +483,11 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
         const Icon(Icons.heart_broken_rounded,
             size: 38, color: AppColors.coral),
         const SizedBox(height: 6),
-        const Text(
-          'Run Over!',
-          style: TextStyle(
+        Text(
+          widget.failReason == FailReason.blitzTimeUp
+              ? 'Time’s Up!'
+              : 'Run Over!',
+          style: const TextStyle(
             fontSize: 21,
             fontWeight: FontWeight.w900,
             color: AppColors.coral,
@@ -364,7 +500,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
           style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary),
         ),
         const SizedBox(height: 16),
-        if (showContinueOption) ...[
+        if (showContinueOption && widget.mode != GameMode.blitz) ...[
           SizedBox(
             width: double.infinity,
             child: TactileButton(
@@ -423,6 +559,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
       FailReason.patienceOut => 'Patience Ran Out!',
       FailReason.messOverflow => 'Too Much Mess!',
       FailReason.bladderEmpty => 'Out of Steam!',
+      FailReason.wokeSleeper => 'Shhh—They Woke Up!',
+      FailReason.blitzTimeUp => 'Clock Expired!',
       FailReason.none => 'Oops!',
     };
   }
@@ -435,9 +573,58 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
         'Too many stray splashes missed the target!',
       FailReason.bladderEmpty =>
         'Your tank ran dry before the target reached 100%.',
+      FailReason.wokeSleeper =>
+        'Loud rim hits & spills woke the sleeping buddy!',
+      FailReason.blitzTimeUp =>
+        widget.result != null
+            ? 'You cleared ${widget.result!.blitzCleared} Blitz targets before time ran out!'
+            : '60-second Blitz clock ran out!',
       FailReason.none => 'Give it another shot.',
     };
   }
+}
+
+class _MiniReplayPainter extends CustomPainter {
+  _MiniReplayPainter({required this.frame});
+
+  final ReplayFrame frame;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / 1000.0;
+    final sy = size.height / 560.0;
+    canvas.save();
+    canvas.scale(sx, sy);
+
+    // Horizon floor line
+    canvas.drawLine(
+      const Offset(0, 470),
+      const Offset(1000, 470),
+      Paint()
+        ..color = AppColors.borderLip
+        ..strokeWidth = 6,
+    );
+    // Character marker
+    canvas.drawCircle(const Offset(148, 410), 22, Paint()..color = AppColors.azure);
+    // Target silhouette
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(690, 390, 90, 80),
+        const Radius.circular(14),
+      ),
+      Paint()..color = AppColors.mint.withValues(alpha: 0.45),
+    );
+    // Replay droplets
+    final dropPaint = Paint()..color = AppColors.gold;
+    for (final pt in frame.particles) {
+      canvas.drawCircle(pt, 9, dropPaint);
+    }
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniReplayPainter old) => true;
 }
 
 class _StatPill extends StatelessWidget {

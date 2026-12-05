@@ -19,6 +19,10 @@ class ProgressRepository {
       final accRaw =
           (decoded['bestAccuracyByLevel'] as Map<String, dynamic>?) ?? {};
       final supRaw = (decoded['supplies'] as Map<String, dynamic>?) ?? {};
+      final lastAimRaw =
+          (decoded['lastAimByLevel'] as Map<String, dynamic>?) ?? {};
+      final bestArcRaw =
+          (decoded['bestArcByLevel'] as Map<String, dynamic>?) ?? {};
 
       final supplies = <SupplyKind, int>{};
       for (final kind in SupplyKind.values) {
@@ -26,9 +30,42 @@ class ProgressRepository {
         supplies[kind] = val.clamp(0, kind.maxStock);
       }
 
+      final unlockedHats = <CharacterHat>{CharacterHat.stageDefault};
+      for (final id in (decoded['unlockedHats'] as List<dynamic>?) ?? []) {
+        unlockedHats.add(CharacterHat.fromId(id as String?));
+      }
+
+      final unlockedStreams = <StreamStyle>{StreamStyle.classic};
+      for (final id in (decoded['unlockedStreams'] as List<dynamic>?) ?? []) {
+        unlockedStreams.add(StreamStyle.fromId(id as String?));
+      }
+
+      final unlockedPets = <CompanionPet>{CompanionPet.none};
+      for (final id in (decoded['unlockedPets'] as List<dynamic>?) ?? []) {
+        unlockedPets.add(CompanionPet.fromId(id as String?));
+      }
+
+      final unlockedThemes = <BathroomTheme>{
+        BathroomTheme.autoChapter,
+        BathroomTheme.sunnyLoft,
+        BathroomTheme.zenSpa,
+        BathroomTheme.retroDiner,
+        BathroomTheme.midnightGlow,
+      };
+      for (final id in (decoded['unlockedThemes'] as List<dynamic>?) ?? []) {
+        unlockedThemes.add(BathroomTheme.fromId(id as String?));
+      }
+
+      final earnedAchievements = <AchievementId>{};
+      for (final id
+          in (decoded['earnedAchievements'] as List<dynamic>?) ?? []) {
+        final found = AchievementId.fromId(id as String?);
+        if (found != null) earnedAchievements.add(found);
+      }
+
       return PlayerProgress(
         highestUnlockedLevel:
-            (decoded['highestUnlockedLevel'] as int?)?.clamp(1, 24) ?? 1,
+            (decoded['highestUnlockedLevel'] as int?)?.clamp(1, 30) ?? 1,
         starsByLevel: {
           for (final entry in starsRaw.entries)
             if (int.tryParse(entry.key) != null)
@@ -53,6 +90,37 @@ class ProgressRepository {
         reducedMotion: (decoded['reducedMotion'] as bool?) ?? false,
         showTrajectoryHint: (decoded['showTrajectoryHint'] as bool?) ?? false,
         selectedTheme: BathroomTheme.fromId(decoded['selectedTheme'] as String?),
+        rememberLastAim: (decoded['rememberLastAim'] as bool?) ?? true,
+        touchAnywhereAim: (decoded['touchAnywhereAim'] as bool?) ?? true,
+        pressureFlowEnabled: (decoded['pressureFlowEnabled'] as bool?) ?? true,
+        autoAdvance: (decoded['autoAdvance'] as bool?) ?? false,
+        dailyCompletedDate: decoded['dailyCompletedDate'] as String?,
+        blitzBestCount: (decoded['blitzBestCount'] as int?) ?? 0,
+        equippedHat: CharacterHat.fromId(decoded['equippedHat'] as String?),
+        equippedStream: StreamStyle.fromId(decoded['equippedStream'] as String?),
+        equippedPet: CompanionPet.fromId(decoded['equippedPet'] as String?),
+        unlockedHats: unlockedHats,
+        unlockedStreams: unlockedStreams,
+        unlockedPets: unlockedPets,
+        unlockedThemes: unlockedThemes,
+        earnedAchievements: earnedAchievements,
+        lastAimByLevel: {
+          for (final entry in lastAimRaw.entries)
+            if (int.tryParse(entry.key) != null && entry.value is List)
+              int.parse(entry.key): (entry.value as List)
+                  .map((v) => (v as num).toDouble())
+                  .toList(),
+        },
+        bestArcByLevel: {
+          for (final entry in bestArcRaw.entries)
+            if (int.tryParse(entry.key) != null && entry.value is List)
+              int.parse(entry.key): (entry.value as List)
+                  .whereType<List>()
+                  .map(
+                    (pt) => pt.map((v) => (v as num).toDouble()).toList(),
+                  )
+                  .toList(),
+        },
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -87,6 +155,29 @@ class ProgressRepository {
       'reducedMotion': progress.reducedMotion,
       'showTrajectoryHint': progress.showTrajectoryHint,
       'selectedTheme': progress.selectedTheme.id,
+      'rememberLastAim': progress.rememberLastAim,
+      'touchAnywhereAim': progress.touchAnywhereAim,
+      'pressureFlowEnabled': progress.pressureFlowEnabled,
+      'autoAdvance': progress.autoAdvance,
+      'dailyCompletedDate': progress.dailyCompletedDate,
+      'blitzBestCount': progress.blitzBestCount,
+      'equippedHat': progress.equippedHat.id,
+      'equippedStream': progress.equippedStream.id,
+      'equippedPet': progress.equippedPet.id,
+      'unlockedHats': progress.unlockedHats.map((e) => e.id).toList(),
+      'unlockedStreams': progress.unlockedStreams.map((e) => e.id).toList(),
+      'unlockedPets': progress.unlockedPets.map((e) => e.id).toList(),
+      'unlockedThemes': progress.unlockedThemes.map((e) => e.id).toList(),
+      'earnedAchievements':
+          progress.earnedAchievements.map((e) => e.id).toList(),
+      'lastAimByLevel': {
+        for (final e in progress.lastAimByLevel.entries)
+          e.key.toString(): e.value,
+      },
+      'bestArcByLevel': {
+        for (final e in progress.bestArcByLevel.entries)
+          e.key.toString(): e.value,
+      },
     });
     await prefs.setString(_keyProgress, payload);
   }
@@ -101,6 +192,10 @@ class ProgressRepository {
       reducedMotion: current.reducedMotion,
       showTrajectoryHint: current.showTrajectoryHint,
       selectedTheme: current.selectedTheme,
+      rememberLastAim: current.rememberLastAim,
+      touchAnywhereAim: current.touchAnywhereAim,
+      pressureFlowEnabled: current.pressureFlowEnabled,
+      autoAdvance: current.autoAdvance,
     );
     await save(reset);
     return reset;

@@ -24,12 +24,14 @@ class HomeScreen extends StatefulWidget {
     required this.soundService,
     required this.onProgressChanged,
     required this.onResetStats,
+    this.initialShortcut,
   });
 
   final PlayerProgress progress;
   final SoundService soundService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final Future<void> Function() onResetStats;
+  final String? initialShortcut;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -48,6 +50,16 @@ class _HomeScreenState extends State<HomeScreen>
     _previewEngine = PhysicsEngine(level: LevelCatalog.campaign.first);
     _previewEngine.setAim(angleDeg: 32, force: 0.49);
     _ticker = createTicker(_onTick)..start();
+    if (widget.initialShortcut != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (widget.initialShortcut == 'daily') {
+          _openGame(GameMode.daily, 1);
+        } else if (widget.initialShortcut == 'endless') {
+          _openGame(GameMode.endless, 1);
+        }
+      });
+    }
   }
 
   @override
@@ -113,24 +125,35 @@ class _HomeScreenState extends State<HomeScreen>
     widget.soundService.playUiTap();
     showDialog<void>(
       context: context,
-      builder: (ctx) => SupplyShopDialog(
-        progress: widget.progress,
-        onPurchase: (kind) {
-          final curStock = widget.progress.stockOf(kind);
-          if (widget.progress.coins < kind.cost || curStock >= kind.maxStock) {
-            return;
-          }
-          widget.soundService.playUiTap();
-          final updated = widget.progress.copyWith(
-            coins: widget.progress.coins - kind.cost,
-            supplies: {
-              ...widget.progress.supplies,
-              kind: curStock + 1,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          return SupplyShopDialog(
+            progress: widget.progress,
+            onProgressUpdated: (updated) {
+              widget.soundService.playUiTap();
+              widget.onProgressChanged(updated);
+              Navigator.of(ctx).pop();
+              _openSupplyBag();
+            },
+            onPurchase: (kind) {
+              final curStock = widget.progress.stockOf(kind);
+              if (widget.progress.coins < kind.cost ||
+                  curStock >= kind.maxStock) {
+                return;
+              }
+              widget.soundService.playUiTap();
+              final updated = widget.progress.copyWith(
+                coins: widget.progress.coins - kind.cost,
+                supplies: {
+                  ...widget.progress.supplies,
+                  kind: curStock + 1,
+                },
+              );
+              widget.onProgressChanged(updated);
+              Navigator.of(ctx).pop();
+              _openSupplyBag();
             },
           );
-          widget.onProgressChanged(updated);
-          Navigator.of(ctx).pop();
-          _openSupplyBag();
         },
       ),
     );
@@ -138,10 +161,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   void _cycleTheme() {
     widget.soundService.playUiTap();
-    const values = BathroomTheme.values;
-    final nextIdx = (values.indexOf(widget.progress.selectedTheme) + 1) % values.length;
+    final owned = BathroomTheme.values
+        .where((t) => t.isStarterFree || widget.progress.unlockedThemes.contains(t))
+        .toList();
+    final curIdx = owned.indexOf(widget.progress.selectedTheme);
+    final next = owned[(curIdx + 1) % owned.length];
     widget.onProgressChanged(
-      widget.progress.copyWith(selectedTheme: values[nextIdx]),
+      widget.progress.copyWith(selectedTheme: next),
     );
   }
 
@@ -163,6 +189,9 @@ class _HomeScreenState extends State<HomeScreen>
                 ambientTime: _ambientTime,
                 showTrajectoryHint: false,
                 reducedMotion: widget.progress.reducedMotion,
+                equippedHat: widget.progress.equippedHat,
+                equippedPet: widget.progress.equippedPet,
+                streamStyle: widget.progress.equippedStream,
               ),
             ),
           ),
@@ -205,6 +234,10 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildTopBar() {
+    final now = DateTime.now();
+    final today = '${now.year}-${now.month}-${now.day}';
+    final dailyDone = widget.progress.dailyCompletedDate == today;
+
     return Row(
       children: [
         _MinimalPill(
@@ -219,6 +252,13 @@ class _HomeScreenState extends State<HomeScreen>
           iconColor: AppColors.azure,
           label: widget.progress.selectedTheme.label,
           onTap: _cycleTheme,
+        ),
+        const SizedBox(width: 8),
+        _MinimalPill(
+          icon: dailyDone ? Icons.check_circle_rounded : Icons.today_rounded,
+          iconColor: dailyDone ? AppColors.mint : AppColors.goldLip,
+          label: dailyDone ? 'Daily ✓' : 'Daily',
+          onTap: () => _openGame(GameMode.daily, 1),
         ),
         const Spacer(),
         _MinimalIconBtn(
@@ -287,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${widget.progress.totalStars}/${LevelCatalog.maxStars} ★  •  24 Worlds',
+                        '${widget.progress.totalStars}/${LevelCatalog.maxStars} ★  •  30 Worlds',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -324,31 +364,38 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              '24-LEVEL CAMPAIGN',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w900,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                '24-LEVEL CAMPAIGN',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
-                            ),
-                            Text(
-                              'Continue Level ${widget.progress.highestUnlockedLevel}',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white.withValues(alpha: 0.88),
+                              Text(
+                                'Lv.${widget.progress.highestUnlockedLevel} • +6 Trick & Dual',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         const Icon(Icons.play_arrow_rounded, size: 26),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
@@ -375,6 +422,37 @@ class _HomeScreenState extends State<HomeScreen>
                           icon: Icons.science_rounded,
                           color: AppColors.mintLip,
                           onTap: () => _openGame(GameMode.sandbox, 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _MinimalModePill(
+                          label: 'Stealth',
+                          icon: Icons.bedtime_rounded,
+                          color: AppColors.violet,
+                          onTap: () => _openGame(GameMode.stealth, 1),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _MinimalModePill(
+                          label: '60s Blitz',
+                          icon: Icons.flash_on_rounded,
+                          color: AppColors.goldLip,
+                          onTap: () => _openGame(GameMode.blitz, 1),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _MinimalModePill(
+                          label: '2P Party',
+                          icon: Icons.group_rounded,
+                          color: AppColors.azure,
+                          onTap: () => _openGame(GameMode.partyPass, 1),
                         ),
                       ),
                     ],
@@ -449,6 +527,37 @@ class _HomeScreenState extends State<HomeScreen>
                   icon: Icons.science_rounded,
                   color: AppColors.mintLip,
                   onTap: () => _openGame(GameMode.sandbox, 1),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _MinimalModePill(
+                  label: 'Stealth',
+                  icon: Icons.bedtime_rounded,
+                  color: AppColors.violet,
+                  onTap: () => _openGame(GameMode.stealth, 1),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MinimalModePill(
+                  label: '60s Blitz',
+                  icon: Icons.flash_on_rounded,
+                  color: AppColors.goldLip,
+                  onTap: () => _openGame(GameMode.blitz, 1),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MinimalModePill(
+                  label: '2P Party',
+                  icon: Icons.group_rounded,
+                  color: AppColors.azure,
+                  onTap: () => _openGame(GameMode.partyPass, 1),
                 ),
               ),
             ],

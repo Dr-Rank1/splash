@@ -8,13 +8,14 @@ import '../models/game_models.dart';
 class LevelCatalog {
   LevelCatalog._();
 
-  static const int maxStars = 72; // 24 levels * 3 stars
+  static const int maxStars = 72; // 24 campaign levels * 3 stars
 
   static const List<String> chapterTitles = [
     'Ch.1 Outdoors',
     'Ch.2 Coast & Craft',
     'Ch.3 Wild & Extreme',
     'Ch.4 Pro Finale',
+    'Ch.5 Trick & Dual',
   ];
 
   static String worldLabelForLevel(int index) {
@@ -43,6 +44,12 @@ class LevelCatalog {
       22 => 'Submarine Deck',
       23 => 'Canopy Branch',
       24 => 'Grand Stadium',
+      25 => 'Pinball Patio',
+      26 => 'Millstream Lock',
+      27 => 'Twin Meadow',
+      28 => 'Backstreet Cat',
+      29 => 'Bank Shot Gym',
+      30 => 'Seagull Pier',
       _ => 'World #$index',
     };
   }
@@ -104,13 +111,14 @@ class LevelCatalog {
       toiletX: 695.0,
       bowlRimY: 432.0,
       bowlHalfWidth: 52.0,
+      hasSteamUpdraft: true,
       patienceDrainPerSec: 5.1,
-      hint: 'Heavy gravity & wide spray—douse the glowing logs!',
+      hint: 'Heavy gravity & rising steam drafts—douse the logs!',
     ),
     LevelConfig(
       index: 5,
       title: 'Road-Trip Bottle',
-      subtitle: 'Tight highway rest stop! Thread a narrow bottle opening.',
+      subtitle: 'Tight highway rest stop! Feather gentle pressure into the bottle.',
       scene: LevelScene.roadside,
       targetKind: TargetKind.bottle,
       outfit: CharacterOutfit.hoodie,
@@ -119,13 +127,14 @@ class LevelCatalog {
       toiletX: 650.0,
       bowlRimY: 410.0,
       bowlHalfWidth: 32.0,
+      fragileSplashBack: true,
       patienceDrainPerSec: 5.2,
-      hint: 'Tight spread, tiny target! Dial in steady pinpoint aim.',
+      hint: 'Narrow mouth! Feather pressure smoothly on FLOW for less splash-back.',
     ),
     LevelConfig(
       index: 6,
       title: 'Bobbing Rowboat',
-      subtitle: 'Balance on the dock and fight sea gusts into a drifting rowboat!',
+      subtitle: 'Balance on the dock, grab the coin ring & fill the drifting boat!',
       scene: LevelScene.pier,
       targetKind: TargetKind.rowboat,
       outfit: CharacterOutfit.sailor,
@@ -138,6 +147,9 @@ class LevelCatalog {
       ),
       toiletX: 745.0,
       bowlRimY: 425.0,
+      coinRings: [
+        CoinRing(center: Offset(490, 210), radius: 30, coins: 3),
+      ],
       bowlHalfWidth: 54.0,
       toiletBobAmplitude: 16.0,
       toiletBobSpeed: 1.7,
@@ -344,6 +356,9 @@ class LevelCatalog {
       toiletX: 810.0,
       bowlRimY: 438.0,
       bowlHalfWidth: 56.0,
+      coinRings: [
+        CoinRing(center: Offset(500, 175), radius: 30, coins: 4),
+      ],
       patienceDrainPerSec: 6.1,
       hint: 'Low Moon gravity & floating suit! Use gentle force.',
     ),
@@ -422,8 +437,9 @@ class LevelCatalog {
       toiletX: 785.0,
       bowlRimY: 440.0,
       bowlHalfWidth: 54.0,
+      hasSteamUpdraft: true,
       patienceDrainPerSec: 6.3,
-      hint: 'Thermal tailwind carries far—keep a low angle!',
+      hint: 'Thermal tailwind & steam updrafts carry far—keep a low angle!',
     ),
     LevelConfig(
       index: 18,
@@ -483,6 +499,9 @@ class LevelCatalog {
           restitution: 0.85,
           label: 'Mirror',
         ),
+      ],
+      coinRings: [
+        CoinRing(center: Offset(545, 165), radius: 28, coins: 3),
       ],
       patienceDrainPerSec: 6.5,
       hint: 'Swish directly from above OR bank off the backboard!',
@@ -596,9 +615,262 @@ class LevelCatalog {
     ),
   ];
 
+  static const List<LevelConfig> trickPuzzles = [
+    LevelConfig(
+      index: 25,
+      title: 'Pinball Courtyard',
+      subtitle: 'Ricochet off bouncy brass bumpers & thread the gold coin ring!',
+      scene: LevelScene.courtyard,
+      targetKind: TargetKind.fountain,
+      outfit: CharacterOutfit.casual,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 0.96, thrust: 1.18, spread: 0.08),
+      toiletX: 775.0,
+      bowlRimY: 365.0,
+      bowlHalfWidth: 54.0,
+      bumpers: [
+        BumpCircle(center: Offset(470, 260), radius: 26, restitution: 0.92),
+        BumpCircle(center: Offset(600, 195), radius: 22, restitution: 0.88),
+      ],
+      coinRings: [
+        CoinRing(center: Offset(535, 130), radius: 28, coins: 4),
+      ],
+      patienceDrainPerSec: 4.5,
+      hint: 'Bounce off bumpers for combo points—or lob high through the coin ring!',
+    ),
+    LevelConfig(
+      index: 26,
+      title: 'Waterwheel Lock',
+      subtitle: 'Spin the overhead brass waterwheel to pop the royal latch open!',
+      scene: LevelScene.palace,
+      targetKind: TargetKind.goldenThrone,
+      outfit: CharacterOutfit.king,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 1.0, thrust: 1.15, spread: 0.09),
+      toiletX: 760.0,
+      bowlRimY: 382.0,
+      bowlHalfWidth: 46.0,
+      startsWithLidClosed: true,
+      waterwheel: Waterwheel(center: Offset(470, 225), radius: 34, requiredDrops: 18),
+      patienceDrainPerSec: 4.2,
+      bladderCapacity: 2.1,
+      hint: 'Pour onto the spinning brass wheel first—or tap the lid directly!',
+    ),
+    LevelConfig(
+      index: 27,
+      title: 'Twin Flower Basins',
+      subtitle: 'Dual-target lawn! Fill both the leafy bush and birdbath 50/50.',
+      scene: LevelScene.park,
+      targetKind: TargetKind.bush,
+      outfit: CharacterOutfit.hiker,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 1.02, thrust: 1.12, spread: 0.10),
+      toiletX: 790.0,
+      bowlRimY: 410.0,
+      bowlHalfWidth: 48.0,
+      secondaryTargetX: 540.0,
+      secondaryTargetRimY: 375.0,
+      secondaryTargetHalfWidth: 38.0,
+      secondaryTargetKind: TargetKind.birdbath,
+      bladderCapacity: 2.0,
+      patienceDrainPerSec: 4.6,
+      hint: 'Dual targets! Split your stream smoothly between the birdbath and bush.',
+    ),
+    LevelConfig(
+      index: 28,
+      title: 'Alley Cat Patrol',
+      subtitle: 'A sassy cat patrols the alley—time your arc cleanly overhead!',
+      scene: LevelScene.alley,
+      targetKind: TargetKind.drain,
+      outfit: CharacterOutfit.hoodie,
+      stance: CharacterStance.standing,
+      physics: PhysicsParams(density: 1.15, thrust: 1.12, spread: 0.11, draft: -0.2),
+      toiletX: 760.0,
+      bowlRimY: 458.0,
+      bowlHalfWidth: 50.0,
+      movingBlocker: MovingBlocker(minX: 380, maxX: 650, y: 422, width: 52, speed: 125, kind: 'cat'),
+      coinRings: [
+        CoinRing(center: Offset(515, 240), radius: 28, coins: 3),
+      ],
+      patienceDrainPerSec: 4.8,
+      hint: 'Arc high above the strutting cat into the storm drain!',
+    ),
+    LevelConfig(
+      index: 29,
+      title: 'Mirror Swish Studio',
+      subtitle: 'Low blocker seals the lane—bank off the high mirror into the hoop!',
+      scene: LevelScene.basketballCourt,
+      targetKind: TargetKind.basketballHoop,
+      outfit: CharacterOutfit.casual,
+      stance: CharacterStance.tiptoe,
+      physics: PhysicsParams(density: 0.94, thrust: 1.32, spread: 0.06),
+      toiletX: 790.0,
+      bowlRimY: 292.0,
+      bowlHalfWidth: 44.0,
+      deflectors: [
+        BounceSurface(
+          start: Offset(430, 395),
+          end: Offset(430, 210),
+          restitution: 0.45,
+          label: 'Blocker Wall',
+        ),
+        BounceSurface(
+          start: Offset(390, 92),
+          end: Offset(575, 118),
+          restitution: 0.92,
+          label: 'Bank Mirror',
+        ),
+      ],
+      coinRings: [
+        CoinRing(center: Offset(640, 190), radius: 26, coins: 4),
+      ],
+      patienceDrainPerSec: 4.5,
+      bladderCapacity: 2.0,
+      hint: 'Aim high into the overhead mirror to bank a clean swish!',
+    ),
+    LevelConfig(
+      index: 30,
+      title: 'Pier Seagull Finale',
+      subtitle: 'Swooping seagull, pinball buoy & twin coin rings over rough waves!',
+      scene: LevelScene.pier,
+      targetKind: TargetKind.rowboat,
+      outfit: CharacterOutfit.sailor,
+      stance: CharacterStance.balancing,
+      physics: PhysicsParams(density: 1.02, thrust: 1.24, spread: 0.12, draft: -0.42),
+      toiletX: 775.0,
+      bowlRimY: 424.0,
+      bowlHalfWidth: 50.0,
+      toiletBobAmplitude: 14.0,
+      toiletBobSpeed: 1.8,
+      bumpers: [
+        BumpCircle(center: Offset(560, 295), radius: 23, restitution: 0.88, label: 'Buoy'),
+      ],
+      movingBlocker: MovingBlocker(minX: 410, maxX: 690, y: 205, width: 54, speed: 145, kind: 'seagull'),
+      coinRings: [
+        CoinRing(center: Offset(470, 145), radius: 26, coins: 5),
+      ],
+      patienceDrainPerSec: 5.0,
+      bladderCapacity: 2.1,
+      hint: 'Dodge the seagull, ride the buoy bounce, and splash the boat!',
+    ),
+  ];
+
+  static List<LevelConfig> get allCampaignAndPuzzles => [
+        ...campaign,
+        ...trickPuzzles,
+      ];
+
   static LevelConfig forCampaignIndex(int index) {
-    final clamped = index.clamp(1, campaign.length);
-    return campaign[clamped - 1];
+    final all = allCampaignAndPuzzles;
+    final clamped = index.clamp(1, all.length);
+    return all[clamped - 1];
+  }
+
+  /// Deterministic daily level using calendar date so every player gets the same wacky daily test.
+  static LevelConfig dailyChallenge(DateTime date) {
+    final daySeed = date.year * 10000 + date.month * 100 + date.day;
+    final base = endlessLevel(4 + (daySeed % 9), seed: daySeed);
+    final label = '${date.month}/${date.day}';
+    return LevelConfig(
+      index: 100 + (daySeed % 899),
+      title: 'Daily $label • ${worldLabelForLevel(((daySeed % 24) + 1))}',
+      subtitle: 'Daily seeded challenge! Clear once today for 2x Coins.',
+      scene: base.scene,
+      targetKind: base.targetKind,
+      outfit: base.outfit,
+      stance: base.stance,
+      physics: base.physics,
+      toiletX: base.toiletX,
+      bowlRimY: base.bowlRimY,
+      bowlHalfWidth: base.bowlHalfWidth,
+      startsWithLidClosed: base.startsWithLidClosed,
+      toiletBobAmplitude: base.toiletBobAmplitude,
+      toiletSlideAmplitude: base.toiletSlideAmplitude,
+      surgeIntervalSec: base.surgeIntervalSec,
+      bumpers: [
+        BumpCircle(
+          center: Offset(460.0 + (daySeed % 110), 210.0 + (daySeed % 65)),
+          radius: 22,
+        ),
+      ],
+      coinRings: [
+        CoinRing(
+          center: Offset(500.0 + (daySeed % 90), 140.0 + (daySeed % 50)),
+          radius: 27,
+          coins: 5,
+        ),
+      ],
+      patienceDrainPerSec: 4.9,
+      bladderCapacity: 1.9,
+      hint: 'Daily seeded run! Snag the coin ring on your way down.',
+    );
+  }
+
+  /// Fast micro-target levels tailored for 60-Second Blitz rush.
+  static LevelConfig blitzTarget(int roundIndex, {int seed = 4242}) {
+    final rng = math.Random(seed + roundIndex * 4099);
+    final base = campaign[rng.nextInt(campaign.length)];
+    final tx = 620.0 + rng.nextDouble() * 190.0;
+    return LevelConfig(
+      index: roundIndex,
+      title: 'Blitz #$roundIndex • ${base.title}',
+      subtitle: 'Quick target—fill fast before time runs out!',
+      scene: base.scene,
+      targetKind: base.targetKind,
+      outfit: base.outfit,
+      stance: CharacterStance.values[rng.nextInt(CharacterStance.values.length)],
+      physics: PhysicsParams(
+        density: (0.85 + rng.nextDouble() * 0.45),
+        thrust: (0.98 + rng.nextDouble() * 0.35),
+        spread: 0.08 + rng.nextDouble() * 0.16,
+        draft: roundIndex >= 3 ? (rng.nextDouble() * 0.7 - 0.35) : 0.0,
+      ),
+      toiletX: tx,
+      bowlRimY: base.bowlRimY,
+      bowlHalfWidth: math.max(40.0, base.bowlHalfWidth),
+      targetBowlDrops: 38,
+      bladderCapacity: 2.5,
+      maxMessDrops: 72,
+      patienceDrainPerSec: 0.0, // Blitz uses global 60s countdown clock!
+      coinRings: roundIndex.isEven
+          ? [
+              CoinRing(
+                center: Offset(470 + rng.nextDouble() * 90, 170 + rng.nextDouble() * 70),
+                radius: 28,
+                coins: 2,
+              ),
+            ]
+          : const [],
+    );
+  }
+
+  /// Quiet night-ninja stage where rim clanks and floor puddles spike Noise!
+  static LevelConfig stealthStage(int roundIndex) {
+    final presets = [campaign[0], campaign[4], campaign[11], campaign[15], campaign[20]];
+    final base = presets[(roundIndex - 1) % presets.length];
+    return LevelConfig(
+      index: roundIndex,
+      title: 'Stealth #$roundIndex • ${base.title}',
+      subtitle: 'Shhh! Aim dead-center water. Floor spills & rim hits wake the sleeper!',
+      scene: base.scene,
+      targetKind: base.targetKind,
+      outfit: CharacterOutfit.pajamas,
+      stance: base.stance,
+      physics: PhysicsParams(
+        density: base.physics.density,
+        thrust: base.physics.thrust,
+        spread: math.min(0.11, base.physics.spread),
+        draft: roundIndex >= 2 ? 0.25 * (roundIndex.isEven ? 1 : -1) : 0.0,
+      ),
+      toiletX: base.toiletX,
+      bowlRimY: base.bowlRimY,
+      bowlHalfWidth: base.bowlHalfWidth,
+      startsWithLidClosed: false,
+      fragileSplashBack: true,
+      patienceDrainPerSec: 3.6,
+      bladderCapacity: 1.9,
+      hint: 'Stealth mode! Center bullseyes stay silent; misses make noise.',
+    );
   }
 
   /// Generates wildly varied Endless rounds cycling across all 24 scenes & targets!

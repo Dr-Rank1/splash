@@ -90,6 +90,8 @@ void main() {
 
     expect(find.text('WORLD'), findsOneWidget);
     expect(find.text('SIGHT'), findsOneWidget);
+    expect(find.text('+Bumper'), findsOneWidget);
+    expect(find.text('Copy Code'), findsOneWidget);
     await tester.tap(find.byTooltip('Exit Lab'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
@@ -100,5 +102,40 @@ void main() {
     expect(find.text('TROPHY CASE'), findsOneWidget);
     expect(find.text('One-Thumb Auto-Flow'), findsOneWidget);
     expect(find.text('Tilt Phone to Aim'), findsOneWidget);
+    expect(find.text('Remember Last Aim'), findsOneWidget);
+  });
+
+  testWidgets('Wardrobe & Stealth / Blitz / Trick & Dual UI navigate cleanly',
+      (tester) async {
+    await pumpLandscapeApp(tester);
+
+    // Home top-bar shows Daily & mode pills
+    expect(find.text('Daily'), findsOneWidget);
+    expect(find.text('Stealth'), findsOneWidget);
+    expect(find.text('60s Blitz'), findsOneWidget);
+    expect(find.text('2P Party'), findsOneWidget);
+
+    // Open Supply Bag tabs (Wardrobe, Themes, Stickers)
+    await tester.tap(find.text('30 Coins'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Wardrobe'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Quack Buddy • 25🪙'), findsOneWidget);
+    await tester.tap(find.text('Stickers'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Sniper Clean'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Launch Stealth Ninja mode cleanly
+    await tester.tap(find.text('Stealth'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('NOISE '), findsOneWidget);
+    expect(find.text('FLOW'), findsOneWidget);
   });
 }

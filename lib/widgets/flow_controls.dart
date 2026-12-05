@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
-/// Ultra-minimal bottom-left target/tank/mess bars + collapsible supply pouch.
+/// Ultra-minimal bottom-left target/tank/mess (+ optional secondary/noise) + collapsible pouch.
 class BottomMetersHud extends StatelessWidget {
   const BottomMetersHud({
     super.key,
@@ -12,6 +12,8 @@ class BottomMetersHud extends StatelessWidget {
     required this.angleDeg,
     required this.force,
     this.targetLabel = 'BOWL',
+    this.secondaryFill,
+    this.stealthNoise,
     this.supplies = const {},
     this.pouchOpen = false,
     this.onTogglePouch,
@@ -24,6 +26,8 @@ class BottomMetersHud extends StatelessWidget {
   final double angleDeg;
   final double force;
   final String targetLabel;
+  final double? secondaryFill;
+  final double? stealthNoise;
   final Map<SupplyKind, int> supplies;
   final bool pouchOpen;
   final VoidCallback? onTogglePouch;
@@ -109,6 +113,14 @@ class BottomMetersHud extends StatelessWidget {
                     percent: bowlFill,
                     color: AppColors.azure,
                   ),
+                  if (secondaryFill != null) ...[
+                    const SizedBox(width: 11),
+                    _SlenderMeter(
+                      label: '2ND',
+                      percent: secondaryFill!,
+                      color: AppColors.mint,
+                    ),
+                  ],
                   const SizedBox(width: 11),
                   _SlenderMeter(
                     label: 'TANK',
@@ -122,6 +134,16 @@ class BottomMetersHud extends StatelessWidget {
                     color:
                         messRatio > 0.65 ? AppColors.coral : AppColors.goldLip,
                   ),
+                  if (stealthNoise != null) ...[
+                    const SizedBox(width: 11),
+                    _SlenderMeter(
+                      label: 'NOISE',
+                      percent: stealthNoise!,
+                      color: stealthNoise! > 0.6
+                          ? AppColors.coral
+                          : AppColors.violet,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -223,7 +245,7 @@ class _SlenderMeter extends StatelessWidget {
   }
 }
 
-/// Minimal tactile floating FLOW pill with smooth scale bounce & glow pulse.
+/// Minimal tactile floating FLOW pill with slide-vertical pressure & glow pulse.
 class FlowButton extends StatefulWidget {
   const FlowButton({
     super.key,
@@ -231,6 +253,9 @@ class FlowButton extends StatefulWidget {
     required this.toggleMode,
     required this.autoFlowOnAim,
     required this.onFlowChanged,
+    this.flowPressure = 1.0,
+    this.pressureFlowEnabled = true,
+    this.onPressureChanged,
     this.urgentPulse = false,
   });
 
@@ -238,6 +263,9 @@ class FlowButton extends StatefulWidget {
   final bool toggleMode;
   final bool autoFlowOnAim;
   final ValueChanged<bool> onFlowChanged;
+  final double flowPressure;
+  final bool pressureFlowEnabled;
+  final ValueChanged<double>? onPressureChanged;
   final bool urgentPulse;
 
   @override
@@ -246,10 +274,13 @@ class FlowButton extends StatefulWidget {
 
 class _FlowButtonState extends State<FlowButton> {
   int? _activePointer;
+  double? _startY;
+  double _startPressure = 1.0;
 
   void _releasePointer(int pointer) {
     if (_activePointer == pointer) {
       _activePointer = null;
+      _startY = null;
       widget.onFlowChanged(false);
     }
   }
@@ -260,6 +291,7 @@ class _FlowButtonState extends State<FlowButton> {
     final lip = widget.isFlowing
         ? AppColors.goldLip
         : (widget.urgentPulse ? AppColors.coral : AppColors.azureLip);
+    final pressureRatio = ((widget.flowPressure - 0.45) / (1.30 - 0.45)).clamp(0.05, 1.0);
 
     final buttonVisual = AnimatedScale(
       scale: widget.isFlowing ? 0.95 : 1.0,
@@ -267,7 +299,7 @@ class _FlowButtonState extends State<FlowButton> {
       curve: Curves.easeOutBack,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 130),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(28),
@@ -285,26 +317,47 @@ class _FlowButtonState extends State<FlowButton> {
               ),
           ],
         ),
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              widget.isFlowing
-                  ? Icons.water_drop_rounded
-                  : Icons.play_arrow_rounded,
-              color: Colors.white,
-              size: 20,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  widget.isFlowing
+                      ? Icons.water_drop_rounded
+                      : Icons.play_arrow_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  widget.isFlowing ? 'FLOWING!' : 'FLOW',
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
-            Text(
-              widget.isFlowing ? 'FLOWING!' : 'FLOW',
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                letterSpacing: 0.6,
+            if (widget.pressureFlowEnabled && widget.isFlowing)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: SizedBox(
+                  width: 56,
+                  height: 3,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(2),
+                    child: LinearProgressIndicator(
+                      value: pressureRatio,
+                      backgroundColor: Colors.white.withValues(alpha: 0.3),
+                      valueColor: const AlwaysStoppedAnimation(Colors.white),
+                    ),
+                  ),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -330,7 +383,19 @@ class _FlowButtonState extends State<FlowButton> {
         onPointerDown: (event) {
           if (_activePointer == null) {
             _activePointer = event.pointer;
+            _startY = event.position.dy;
+            _startPressure = widget.flowPressure;
             widget.onFlowChanged(true);
+          }
+        },
+        onPointerMove: (event) {
+          if (_activePointer == event.pointer &&
+              widget.pressureFlowEnabled &&
+              _startY != null &&
+              widget.onPressureChanged != null) {
+            final dy = _startY! - event.position.dy; // slide up -> more pressure
+            final next = (_startPressure + dy / 110.0).clamp(0.45, 1.30);
+            widget.onPressureChanged!(next);
           }
         },
         onPointerUp: (event) => _releasePointer(event.pointer),

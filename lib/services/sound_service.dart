@@ -21,7 +21,7 @@ class SoundService {
     if (testMode || _initialized) return;
     _initialized = true;
     try {
-      for (var i = 0; i < 6; i++) {
+      for (var i = 0; i < 8; i++) {
         final player = AudioPlayer();
         await player.setReleaseMode(ReleaseMode.stop);
         _pool.add(player);
@@ -31,12 +31,21 @@ class SoundService {
     }
   }
 
-  void handleEngineEvent(EngineEvent event) {
+  void handleEngineEvent(
+    EngineEvent event, {
+    TargetKind? targetKind,
+    int comboStreak = 0,
+  }) {
     switch (event) {
       case EngineEvent.splashIn:
-        _playThrottled('sfx/splash_in.wav', minGapMs: 75, volume: 0.42);
+        _playTargetHit(targetKind, isBullseye: false);
       case EngineEvent.bullseyeHit:
-        _playThrottled('sfx/splash_in.wav', minGapMs: 65, volume: 0.56);
+        if (comboStreak >= 3) {
+          final noteIdx = ((comboStreak - 3) ~/ 2).clamp(0, 5);
+          _playThrottled('sfx/chime_$noteIdx.wav', minGapMs: 75, volume: 0.45);
+        } else {
+          _playTargetHit(targetKind, isBullseye: true);
+        }
         _hapticLight();
       case EngineEvent.rimClink:
         _playThrottled('sfx/rim_clink.wav', minGapMs: 85, volume: 0.55);
@@ -45,17 +54,63 @@ class SoundService {
         _playThrottled('sfx/floor_splat.wav', minGapMs: 110, volume: 0.45);
       case EngineEvent.lidFlipped:
         _playThrottled('sfx/lid_flip.wav', minGapMs: 80, volume: 0.78);
-        _hapticMedium();
+        _hapticDoubleSnap();
       case EngineEvent.physicsShifted:
         _playThrottled('sfx/shift_alert.wav', minGapMs: 400, volume: 0.7);
         _hapticMedium();
       case EngineEvent.levelWon:
         _playThrottled('sfx/flush_win.wav', minGapMs: 300, volume: 0.85);
-        _hapticMedium();
+        _hapticDoubleSnap();
       case EngineEvent.attemptFailed:
         _playThrottled('sfx/fail_buzz.wav', minGapMs: 300, volume: 0.75);
         _hapticHeavy();
+      case EngineEvent.bumperHit:
+        _playThrottled('sfx/bumper_boing.wav', minGapMs: 85, volume: 0.62);
+        _hapticMedium();
+      case EngineEvent.coinPickup:
+        _playThrottled('sfx/coin_ping.wav', minGapMs: 120, volume: 0.78);
+        _hapticDoubleSnap();
+      case EngineEvent.wheelSpun:
+        _playThrottled('sfx/wheel_tick.wav', minGapMs: 90, volume: 0.5);
+        _hapticLight();
+      case EngineEvent.stealthQuiet:
+        _playThrottled('sfx/quiet_shh.wav', minGapMs: 95, volume: 0.34);
+        _hapticLight();
+      case EngineEvent.sleeperWoke:
+        _playThrottled('sfx/wake_alarm.wav', minGapMs: 400, volume: 0.85);
+        _hapticHeavy();
+      case EngineEvent.blockerHit:
+        _playThrottled('sfx/metal_clang.wav', minGapMs: 110, volume: 0.55);
+        _hapticMedium();
     }
+  }
+
+  void _playTargetHit(TargetKind? kind, {required bool isBullseye}) {
+    final vol = isBullseye ? 0.54 : 0.42;
+    switch (kind) {
+      case TargetKind.campfire || TargetKind.hotSpring:
+        _playThrottled('sfx/fire_hiss.wav', minGapMs: 95, volume: vol);
+      case TargetKind.bottle:
+        _playThrottled('sfx/bottle_glug.wav', minGapMs: 85, volume: vol);
+      case TargetKind.bush:
+        _playThrottled('sfx/bush_rustle.wav', minGapMs: 85, volume: vol);
+      case TargetKind.bucket || TargetKind.trough:
+        _playThrottled('sfx/metal_clang.wav', minGapMs: 85, volume: vol * 0.85);
+      case TargetKind.basketballHoop:
+        _playThrottled('sfx/swish_net.wav', minGapMs: 95, volume: vol);
+      default:
+        _playThrottled('sfx/splash_in.wav', minGapMs: 70, volume: vol);
+    }
+  }
+
+  void _hapticDoubleSnap() {
+    if (testMode || !hapticsEnabled) return;
+    HapticFeedback.mediumImpact();
+    Future.delayed(const Duration(milliseconds: 55), () {
+      if (hapticsEnabled && !testMode) {
+        HapticFeedback.lightImpact();
+      }
+    });
   }
 
   void playUiTap() {

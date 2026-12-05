@@ -60,6 +60,10 @@ class BathroomPainter extends CustomPainter {
     required this.reducedMotion,
     this.isDraggingAim = false,
     this.cameraShake = 0.0,
+    this.equippedHat = CharacterHat.stageDefault,
+    this.equippedPet = CompanionPet.none,
+    this.streamStyle = StreamStyle.classic,
+    this.ghostArc,
   });
 
   final PhysicsEngine engine;
@@ -69,6 +73,10 @@ class BathroomPainter extends CustomPainter {
   final bool reducedMotion;
   final bool isDraggingAim;
   final double cameraShake;
+  final CharacterHat equippedHat;
+  final CompanionPet equippedPet;
+  final StreamStyle streamStyle;
+  final List<List<double>>? ghostArc;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -122,7 +130,14 @@ class BathroomPainter extends CustomPainter {
     _paintWindRibbons(canvas);
     _paintTrackIfSliding(canvas);
     _paintDeflectorsAndCurtains(canvas);
+    _paintBumpers(canvas);
+    _paintCoinRings(canvas);
+    _paintWaterwheel(canvas);
+    _paintGhostArc(canvas);
     _paintDecals(canvas);
+    if (engine.stealthMode) {
+      _paintStealthSleeper(canvas);
+    }
     TargetRenderer.paintTarget(
       canvas,
       engine: engine,
@@ -130,12 +145,15 @@ class BathroomPainter extends CustomPainter {
       ambientTime: ambientTime,
       reducedMotion: reducedMotion,
     );
+    _paintMovingBlocker(canvas);
     CharacterRenderer.paintCharacter(
       canvas,
       engine: engine,
       palette: palette,
       ambientTime: ambientTime,
       reducedMotion: reducedMotion,
+      equippedHat: equippedHat,
+      equippedPet: equippedPet,
     );
     _paintAimGizmo(canvas);
     _paintStreamAndParticles(canvas);
@@ -205,7 +223,228 @@ class BathroomPainter extends CustomPainter {
         Offset(endX - dir * 8, baseY + 5),
         windPaint,
       );
+
+      // Scene-specific wind-carried leaf/snowflake/dust speck
+      if (!reducedMotion) {
+        final particleColor = engine.level.scene == LevelScene.snow
+            ? Colors.white
+            : (engine.level.scene == LevelScene.park ||
+                    engine.level.scene == LevelScene.forestPond
+                ? const Color(0xFF22C55E)
+                : AppColors.gold);
+        canvas.save();
+        canvas.translate(endX - dir * 24, baseY + math.sin(ambientTime * 4 + i) * 6);
+        canvas.rotate(ambientTime * 3 + i);
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset.zero, width: 7, height: 4),
+          Paint()..color = particleColor.withValues(alpha: 0.72),
+        );
+        canvas.restore();
+      }
     }
+  }
+
+  void _paintGhostArc(Canvas canvas) {
+    final pts = ghostArc;
+    if (pts == null || pts.length < 2) return;
+    final p = Paint()..color = AppColors.inkMuted.withValues(alpha: 0.36);
+    for (final pt in pts) {
+      if (pt.length >= 2) {
+        canvas.drawCircle(Offset(pt[0], pt[1]), 2.6, p);
+      }
+    }
+  }
+
+  void _paintBumpers(Canvas canvas) {
+    for (var i = 0; i < engine.level.bumpers.length; i++) {
+      final b = engine.level.bumpers[i];
+      final pulse = reducedMotion ? 0.0 : (engine.bumperPulses[i] ?? 0.0);
+      final r = b.radius * (1.0 + pulse * 0.16);
+      canvas.drawCircle(
+        b.center + const Offset(2, 4),
+        r,
+        Paint()..color = Colors.black.withValues(alpha: 0.14),
+      );
+      canvas.drawCircle(b.center, r, Paint()..color = AppColors.coral);
+      canvas.drawCircle(b.center, r * 0.65, Paint()..color = AppColors.gold);
+      canvas.drawCircle(b.center, r * 0.28, Paint()..color = Colors.white);
+      if (pulse > 0.05) {
+        canvas.drawCircle(
+          b.center,
+          r + (1.0 - pulse) * 18.0,
+          Paint()
+            ..color = AppColors.gold.withValues(alpha: pulse * 0.7)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3,
+        );
+      }
+    }
+  }
+
+  void _paintCoinRings(Canvas canvas) {
+    for (var i = 0; i < engine.level.coinRings.length; i++) {
+      if (engine.collectedCoinRings.contains(i)) continue;
+      final ring = engine.level.coinRings[i];
+      final bob = reducedMotion ? 0.0 : math.sin(ambientTime * 4.2 + i) * 5.0;
+      final c = ring.center + Offset(0, bob);
+      canvas.drawCircle(
+        c,
+        ring.radius,
+        Paint()
+          ..color = AppColors.gold
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5.0,
+      );
+      canvas.drawCircle(
+        c,
+        ring.radius - 6,
+        Paint()..color = AppColors.gold.withValues(alpha: 0.16),
+      );
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '+${ring.coins}',
+          style: const TextStyle(
+            color: AppColors.goldLip,
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(c.dx - tp.width * 0.5, c.dy - tp.height * 0.5));
+    }
+  }
+
+  void _paintWaterwheel(Canvas canvas) {
+    final wheel = engine.level.waterwheel;
+    if (wheel == null) return;
+    final c = wheel.center;
+    final r = wheel.radius;
+    final prog = engine.wheelProgress;
+
+    canvas.drawCircle(c, r + 7, Paint()..color = AppColors.surface.withValues(alpha: 0.75));
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r + 7),
+      -math.pi * 0.5,
+      math.pi * 2.0 * prog,
+      false,
+      Paint()
+        ..color = prog >= 1.0 ? AppColors.mint : AppColors.azure
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round,
+    );
+
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(engine.wheelAngle);
+    final spokePaint = Paint()
+      ..color = const Color(0xFFB45309)
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 6; i++) {
+      final a = i * math.pi / 3.0;
+      canvas.drawLine(
+        Offset.zero,
+        Offset(math.cos(a) * r, math.sin(a) * r),
+        spokePaint,
+      );
+      canvas.drawCircle(
+        Offset(math.cos(a) * (r - 2), math.sin(a) * (r - 2)),
+        5.5,
+        Paint()..color = AppColors.gold,
+      );
+    }
+    canvas.drawCircle(Offset.zero, 9, Paint()..color = AppColors.ink);
+    canvas.restore();
+  }
+
+  void _paintMovingBlocker(Canvas canvas) {
+    final blocker = engine.level.movingBlocker;
+    final pos = engine.currentBlockerCenter;
+    if (blocker == null || pos == null) return;
+
+    if (blocker.kind == 'cat') {
+      // Cute grey alley cat patrolling!
+      canvas.drawOval(
+        Rect.fromCenter(center: pos, width: blocker.width * 0.78, height: 22),
+        Paint()..color = const Color(0xFF475569),
+      );
+      canvas.drawCircle(pos + const Offset(16, -8), 11, Paint()..color = const Color(0xFF475569));
+      canvas.drawPath(
+        Path()
+          ..moveTo(pos.dx + 10, pos.dy - 17)
+          ..lineTo(pos.dx + 14, pos.dy - 26)
+          ..lineTo(pos.dx + 18, pos.dy - 17)
+          ..close(),
+        Paint()..color = const Color(0xFF475569),
+      );
+      canvas.drawCircle(pos + const Offset(19, -9), 2.2, Paint()..color = AppColors.gold);
+      final tail = reducedMotion ? 0.0 : math.sin(ambientTime * 8.0) * 6.0;
+      canvas.drawLine(
+        pos + const Offset(-18, 0),
+        pos + Offset(-28, -14 + tail),
+        Paint()
+          ..color = const Color(0xFF475569)
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round,
+      );
+    } else {
+      // Swooping seagull!
+      final flap = reducedMotion ? 0.0 : math.sin(ambientTime * 11.0) * 9.0;
+      canvas.drawOval(
+        Rect.fromCenter(center: pos, width: 34, height: 14),
+        Paint()..color = Colors.white,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(pos.dx - 16, pos.dy)
+          ..quadraticBezierTo(pos.dx, pos.dy - 18 + flap, pos.dx + 16, pos.dy),
+        Paint()
+          ..color = const Color(0xFFCBD5E1)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawCircle(pos + const Offset(16, -2), 7, Paint()..color = Colors.white);
+      canvas.drawOval(
+        Rect.fromCenter(center: pos + const Offset(23, -1), width: 9, height: 4),
+        Paint()..color = AppColors.gold,
+      );
+    }
+  }
+
+  void _paintStealthSleeper(Canvas canvas) {
+    final anchor = const Offset(895, 195);
+    final woke = engine.failReason == FailReason.wokeSleeper;
+    // Cozy cloud/bed corner indicator with sleeping buddy
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: anchor, width: 82, height: 48),
+        const Radius.circular(18),
+      ),
+      Paint()..color = woke ? AppColors.coral : AppColors.surface.withValues(alpha: 0.9),
+    );
+    canvas.drawCircle(
+      anchor + const Offset(-14, -4),
+      13,
+      Paint()..color = const Color(0xFFF5C6A5),
+    );
+    final label = woke
+        ? 'HEY!'
+        : (engine.noiseLevel > 0.6 ? '!?' : 'Zzz');
+    final tp = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: TextStyle(
+          color: woke ? Colors.white : (engine.noiseLevel > 0.6 ? AppColors.coral : AppColors.violet),
+          fontSize: 13,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(anchor.dx + 2, anchor.dy - tp.height * 0.5));
   }
 
   void _paintTrackIfSliding(Canvas canvas) {
@@ -401,13 +640,15 @@ class BathroomPainter extends CustomPainter {
     final pts = engine.particles;
     if (pts.isEmpty) return;
 
-    if (engine.currentPhysics.spread < 0.48) {
+    final (edgeColor, coreColor) = _streamColors(0);
+
+    if (engine.currentPhysics.spread < 0.48 && streamStyle != StreamStyle.rainbowPrism) {
       final ribbonPaint = Paint()
-        ..color = AppColors.streamEdge.withValues(alpha: 0.78)
+        ..color = edgeColor.withValues(alpha: 0.78)
         ..strokeWidth = 6.2
         ..strokeCap = StrokeCap.round;
       final corePaint = Paint()
-        ..color = AppColors.streamCore.withValues(alpha: 0.95)
+        ..color = coreColor.withValues(alpha: 0.95)
         ..strokeWidth = 2.8
         ..strokeCap = StrokeCap.round;
 
@@ -424,11 +665,13 @@ class BathroomPainter extends CustomPainter {
       }
     }
 
-    final bloomPaint = Paint()
-      ..color = AppColors.streamCore.withValues(alpha: 0.28);
-    final outerDrop = Paint()..color = AppColors.streamEdge;
-    final innerDrop = Paint()..color = AppColors.streamCore;
-    for (final p in pts) {
+    for (var i = 0; i < pts.length; i++) {
+      final p = pts[i];
+      final colors = _streamColors(p.seq);
+      final bloomPaint = Paint()..color = colors.$2.withValues(alpha: 0.28);
+      final outerDrop = Paint()..color = colors.$1;
+      final innerDrop = Paint()..color = colors.$2;
+
       final speed = math.sqrt(p.vx * p.vx + p.vy * p.vy);
       final stretch = (1.0 + (speed / 700.0) * 0.75).clamp(1.0, 1.85);
       final angle = math.atan2(p.vy, p.vx);
@@ -436,7 +679,6 @@ class BathroomPainter extends CustomPainter {
       canvas.save();
       canvas.translate(p.x, p.y);
       canvas.rotate(angle);
-      // Soft metaball-style fluid bloom + velocity-stretched liquid teardrop
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset.zero,
@@ -461,8 +703,33 @@ class BathroomPainter extends CustomPainter {
         ),
         innerDrop,
       );
+      if (streamStyle == StreamStyle.sparklingSoda ||
+          streamStyle == StreamStyle.goldenChampagne ||
+          streamStyle == StreamStyle.stardust) {
+        if (i.isEven) {
+          canvas.drawCircle(
+            Offset(-p.radius * 0.7, -p.radius * 0.6),
+            1.6,
+            Paint()..color = Colors.white.withValues(alpha: 0.9),
+          );
+        }
+      }
       canvas.restore();
     }
+  }
+
+  (Color edge, Color core) _streamColors(int seq) {
+    return switch (streamStyle) {
+      StreamStyle.classic => (AppColors.streamEdge, AppColors.streamCore),
+      StreamStyle.sparklingSoda => (const Color(0xFF0EA5E9), const Color(0xFFE0F2FE)),
+      StreamStyle.frostSlush => (const Color(0xFF0284C7), const Color(0xFFBAE6FD)),
+      StreamStyle.stardust => (AppColors.violet, const Color(0xFFFDE047)),
+      StreamStyle.goldenChampagne => (const Color(0xFFD97706), const Color(0xFFFEF08A)),
+      StreamStyle.rainbowPrism => (
+          HSLColor.fromAHSL(1.0, (seq * 22.0) % 360.0, 0.85, 0.58).toColor(),
+          HSLColor.fromAHSL(1.0, (seq * 22.0) % 360.0, 0.90, 0.82).toColor(),
+        ),
+    };
   }
 
   void _paintBursts(Canvas canvas) {

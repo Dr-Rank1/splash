@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
-/// Minimal top-center title + hearts + combo indicator.
+/// Minimal top-center title + hearts + combo / mode badge.
 class TopCenterBadge extends StatelessWidget {
   const TopCenterBadge({
     super.key,
@@ -12,6 +12,9 @@ class TopCenterBadge extends StatelessWidget {
     required this.mode,
     this.endlessScore = 0,
     this.comboStreak = 0,
+    this.blitzRemainingSec,
+    this.blitzCleared = 0,
+    this.partyTurnLabel,
   });
 
   final LevelConfig level;
@@ -20,14 +23,21 @@ class TopCenterBadge extends StatelessWidget {
   final GameMode mode;
   final int endlessScore;
   final int comboStreak;
+  final double? blitzRemainingSec;
+  final int blitzCleared;
+  final String? partyTurnLabel;
 
   @override
   Widget build(BuildContext context) {
-    final label = mode == GameMode.sandbox
-        ? level.title
-        : mode == GameMode.endless
-            ? '#${level.index} • $endlessScore'
-            : '${level.index}. ${level.title}';
+    final label = switch (mode) {
+      GameMode.sandbox => level.title,
+      GameMode.endless => '#${level.index} • $endlessScore',
+      GameMode.blitz => 'Blitz #$blitzCleared • ${(blitzRemainingSec ?? 60).ceil()}s',
+      GameMode.daily => 'Daily • ${level.title}',
+      GameMode.stealth => 'Stealth #${level.index}',
+      GameMode.partyPass => '${partyTurnLabel ?? "P1"} • ${level.title}',
+      _ => '${level.index}. ${level.title}',
+    };
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -56,7 +66,7 @@ class TopCenterBadge extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (mode != GameMode.sandbox) ...[
+                if (mode != GameMode.sandbox && mode != GameMode.blitz) ...[
                   const SizedBox(width: 8),
                   Row(
                     mainAxisSize: MainAxisSize.min,

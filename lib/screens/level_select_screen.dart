@@ -27,11 +27,19 @@ class LevelSelectScreen extends StatefulWidget {
 
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
   late int _chapterIndex;
+  late final PageController _pageController;
 
   @override
   void initState() {
     super.initState();
-    _chapterIndex = ((widget.progress.highestUnlockedLevel - 1) ~/ 6).clamp(0, 3);
+    _chapterIndex = ((widget.progress.highestUnlockedLevel - 1) ~/ 6).clamp(0, 4);
+    _pageController = PageController(initialPage: _chapterIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   Color _chapterColor(int ch) {
@@ -39,15 +47,15 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       0 => AppColors.azure,
       1 => AppColors.mint,
       2 => AppColors.coral,
-      _ => AppColors.violet,
+      3 => AppColors.violet,
+      _ => AppColors.goldLip,
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final startIdx = _chapterIndex * 6;
-    final chapterLevels = LevelCatalog.campaign.sublist(startIdx, startIdx + 6);
-    final accent = _chapterColor(_chapterIndex);
+    final all = LevelCatalog.allCampaignAndPuzzles;
+    final chapterCount = LevelCatalog.chapterTitles.length;
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -76,19 +84,24 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Clean underline chapter tabs
+            // Clean underline chapter tabs (5 chapters incl. Trick & Dual!)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: List.generate(4, (ch) {
+                  children: List.generate(chapterCount, (ch) {
                     final active = ch == _chapterIndex;
                     final col = _chapterColor(ch);
                     return GestureDetector(
                       onTap: () {
                         widget.soundService.playUiTap();
                         setState(() => _chapterIndex = ch);
+                        _pageController.animateToPage(
+                          ch,
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                        );
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
@@ -119,76 +132,84 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             ),
 
             Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: LayoutBuilder(
-                  key: ValueKey(_chapterIndex),
-                  builder: (context, constraints) {
-                    final cols = constraints.maxWidth >= 600 ? 3 : 2;
-                    const pad = 14.0;
-                    const spacing = 10.0;
-                    final rows = (chapterLevels.length / cols).ceil();
-                    final availW =
-                        constraints.maxWidth - pad * 2 - spacing * (cols - 1);
-                    final availH =
-                        constraints.maxHeight - pad * 2 - spacing * (rows - 1);
-                    final cellW = availW / cols;
-                    final targetH = (availH / rows).clamp(90.0, 150.0);
-                    final aspect = (cellW / targetH).clamp(1.4, 2.35);
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: chapterCount,
+                onPageChanged: (ch) => setState(() => _chapterIndex = ch),
+                itemBuilder: (context, ch) {
+                  final startIdx = ch * 6;
+                  final endIdx = (startIdx + 6).clamp(0, all.length);
+                  final chapterLevels = all.sublist(startIdx, endIdx);
+                  final accent = _chapterColor(ch);
 
-                    return GridView.builder(
-                      padding: const EdgeInsets.all(pad),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: cols,
-                        crossAxisSpacing: spacing,
-                        mainAxisSpacing: spacing,
-                        childAspectRatio: aspect,
-                      ),
-                      itemCount: chapterLevels.length,
-                      itemBuilder: (context, idx) {
-                        final lvl = chapterLevels[idx];
-                        final unlocked =
-                            lvl.index <= widget.progress.highestUnlockedLevel;
-                        final stars =
-                            widget.progress.starsByLevel[lvl.index] ?? 0;
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = constraints.maxWidth >= 600 ? 3 : 2;
+                      const pad = 14.0;
+                      const spacing = 10.0;
+                      final rows = (chapterLevels.length / cols).ceil();
+                      final availW =
+                          constraints.maxWidth - pad * 2 - spacing * (cols - 1);
+                      final availH =
+                          constraints.maxHeight - pad * 2 - spacing * (rows - 1);
+                      final cellW = availW / cols;
+                      final targetH = (availH / rows).clamp(90.0, 150.0);
+                      final aspect = (cellW / targetH).clamp(1.4, 2.35);
 
-                        final tile = _MinimalLevelTile(
-                          level: lvl,
-                          chapterColor: accent,
-                          unlocked: unlocked,
-                          stars: stars,
-                          onTap: !unlocked
-                              ? null
-                              : () {
-                                  widget.soundService.playUiTap();
-                                  Navigator.of(context).push(
-                                    splashPageRoute<void>(
-                                      GameScreen(
-                                        mode: GameMode.campaignSingle,
-                                        initialLevelIndex: lvl.index,
-                                        progress: widget.progress,
-                                        soundService: widget.soundService,
-                                        onProgressChanged:
-                                            widget.onProgressChanged,
+                      return GridView.builder(
+                        padding: const EdgeInsets.all(pad),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: cols,
+                          crossAxisSpacing: spacing,
+                          mainAxisSpacing: spacing,
+                          childAspectRatio: aspect,
+                        ),
+                        itemCount: chapterLevels.length,
+                        itemBuilder: (context, idx) {
+                          final lvl = chapterLevels[idx];
+                          final unlocked = lvl.index > 24 ||
+                              lvl.index <= widget.progress.highestUnlockedLevel;
+                          final stars =
+                              widget.progress.starsByLevel[lvl.index] ?? 0;
+
+                          final tile = _MinimalLevelTile(
+                            level: lvl,
+                            chapterColor: accent,
+                            unlocked: unlocked,
+                            stars: stars,
+                            onTap: !unlocked
+                                ? null
+                                : () {
+                                    widget.soundService.playUiTap();
+                                    Navigator.of(context).push(
+                                      splashPageRoute<void>(
+                                        GameScreen(
+                                          mode: GameMode.campaignSingle,
+                                          initialLevelIndex: lvl.index,
+                                          progress: widget.progress,
+                                          soundService: widget.soundService,
+                                          onProgressChanged:
+                                              widget.onProgressChanged,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                        );
+                                    );
+                                  },
+                          );
 
-                        if (widget.progress.reducedMotion) return tile;
-                        return tile
-                            .animate()
-                            .fadeIn(delay: (idx * 35).ms, duration: 200.ms)
-                            .scale(
-                              begin: const Offset(0.95, 0.95),
-                              end: const Offset(1, 1),
-                              duration: 200.ms,
-                            );
-                      },
-                    );
-                  },
-                ),
+                          if (widget.progress.reducedMotion) return tile;
+                          return tile
+                              .animate()
+                              .fadeIn(delay: (idx * 35).ms, duration: 200.ms)
+                              .scale(
+                                begin: const Offset(0.95, 0.95),
+                                end: const Offset(1, 1),
+                                duration: 200.ms,
+                              );
+                        },
+                      );
+                    },
+                  );
+                },
               ),
             ),
           ],

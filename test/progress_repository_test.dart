@@ -27,6 +27,21 @@ void main() {
       starsByLevel: {1: 3, 2: 2, 20: 3},
       autoFlowOnAim: true,
       tiltToAim: true,
+      equippedHat: CharacterHat.wizardHat,
+      equippedStream: StreamStyle.rainbowPrism,
+      equippedPet: CompanionPet.rubberDuck,
+      unlockedHats: {CharacterHat.stageDefault, CharacterHat.wizardHat},
+      unlockedStreams: {StreamStyle.classic, StreamStyle.rainbowPrism},
+      unlockedPets: {CompanionPet.none, CompanionPet.rubberDuck},
+      unlockedThemes: {
+        BathroomTheme.sunnyLoft,
+        BathroomTheme.nordicWood,
+      },
+      earnedAchievements: {AchievementId.sniper, AchievementId.billiardPro},
+      blitzBestCount: 6,
+      lastAimByLevel: {
+        1: [34.0, 0.52],
+      },
       selectedTheme: BathroomTheme.zenSpa,
     );
     await repo.save(updated);
@@ -39,6 +54,12 @@ void main() {
     expect(loaded.totalStars, 8);
     expect(loaded.autoFlowOnAim, isTrue);
     expect(loaded.tiltToAim, isTrue);
+    expect(loaded.equippedHat, CharacterHat.wizardHat);
+    expect(loaded.equippedStream, StreamStyle.rainbowPrism);
+    expect(loaded.equippedPet, CompanionPet.rubberDuck);
+    expect(loaded.earnedAchievements, contains(AchievementId.sniper));
+    expect(loaded.blitzBestCount, 6);
+    expect(loaded.lastAimByLevel[1], [34.0, 0.52]);
 
     final afterReset = await repo.resetStatsKeepSettings(loaded);
     expect(afterReset.highestUnlockedLevel, 1);

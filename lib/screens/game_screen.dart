@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
 import '../models/game_models.dart';
@@ -55,6 +56,17 @@ class _GameScreenState extends State<GameScreen>
   int _lives = _maxLives;
   int _endlessStreak = 0;
   int _endlessScore = 0;
+  double _blitzRemainingSec = 60.0;
+  int _blitzCleared = 0;
+  int _blitzCoinsEarned = 0;
+  double _winSlowMoRemaining = 0.0;
+  bool _pendingWinFinish = false;
+
+  // 2-Player Party state
+  int _partyTurn = 1;
+  LevelResult? _partyP1Result;
+  String? _partyWaitingMsg;
+
   LevelResult? _lastResult;
 
   double _surgeBannerSec = 0.0;
@@ -73,6 +85,8 @@ class _GameScreenState extends State<GameScreen>
     draft: 0.0,
     grogginess: 0.0,
   );
+  final List<BumpCircle> _sandboxBumpers = [];
+  final List<BounceSurface> _sandboxMirrors = [];
   bool _sandboxSightOn = true;
 
   bool _draggingAim = false;
@@ -89,9 +103,21 @@ class _GameScreenState extends State<GameScreen>
     WidgetsBinding.instance.addObserver(this);
     _localProgress = widget.progress;
     _currentLevel = _buildLevel(widget.initialLevelIndex);
-    _engine = PhysicsEngine(level: _currentLevel);
+    _engine = PhysicsEngine(
+      level: _currentLevel,
+      stealthMode: widget.mode == GameMode.stealth,
+    );
+    _restoreLastAimIfSaved(_currentLevel.index);
     _ticker = createTicker(_onTick)..start();
     _initTiltControlIfEnabled();
+  }
+
+  void _restoreLastAimIfSaved(int levelIndex) {
+    if (!_localProgress.rememberLastAim) return;
+    final saved = _localProgress.lastAimByLevel[levelIndex];
+    if (saved != null && saved.length >= 2) {
+      _engine.setAim(angleDeg: saved[0], force: saved[1]);
+    }
   }
 
   void _initTiltControlIfEnabled() {
@@ -146,12 +172,16 @@ class _GameScreenState extends State<GameScreen>
       GameMode.classicSurvival =>
         LevelCatalog.forCampaignIndex(index),
       GameMode.endless => LevelCatalog.endlessLevel(index),
+      GameMode.stealth => LevelCatalog.stealthStage(index),
+      GameMode.blitz => LevelCatalog.blitzTarget(index),
+      GameMode.daily => LevelCatalog.dailyChallenge(DateTime.now()),
+      GameMode.partyPass => LevelCatalog.endlessLevel(index + 5, seed: 3030),
       GameMode.sandbox => () {
           final template = LevelCatalog.forCampaignIndex(_sandboxWorldIndex);
           return LevelConfig(
             index: template.index,
             title: 'Lab • ${LevelCatalog.worldLabelForLevel(template.index)}',
-            subtitle: 'Experiment freely across all 24 worlds!',
+            subtitle: 'Experiment & share courses across all 30 worlds!',
             scene: template.scene,
             targetKind: template.targetKind,
             outfit: template.outfit,
@@ -159,7 +189,9 @@ class _GameScreenState extends State<GameScreen>
             toiletX: template.toiletX,
             bowlRimY: template.bowlRimY,
             bowlHalfWidth: template.bowlHalfWidth,
-            deflectors: template.deflectors,
+            deflectors: [...template.deflectors, ..._sandboxMirrors],
+            bumpers: [...template.bumpers, ..._sandboxBumpers],
+            coinRings: template.coinRings,
             physics: _sandboxParams,
             patienceDrainPerSec: 0.0,
             bladderCapacity: 50.0,
@@ -188,24 +220,56 @@ class _GameScreenState extends State<GameScreen>
     }
 
     if (_phase == GamePhase.playing) {
+      if (_pendingWinFinish) {
+        _winSlowMoRemaining -= dt;
+        _engine.step(dt * 0.35);
+        if (_winSlowMoRemaining <= 0) {
+          _pendingWinFinish = false;
+          _finalizeWin();
+        }
+        if (mounted) setState(() {});
+        return;
+      }
+
+      if (widget.mode == GameMode.blitz) {
+        _blitzRemainingSec = math.max(0.0, _blitzRemainingSec - dt);
+        if (_blitzRemainingSec <= 0.0 && !_engine.isWon) {
+          _handleBlitzTimeUp();
+          if (mounted) setState(() {});
+          return;
+        }
+      }
+
       _applyKeyboardAim(dt);
       _engine.step(dt);
 
       for (final evt in _engine.pendingEvents) {
-        widget.soundService.handleEngineEvent(evt);
+        widget.soundService.handleEngineEvent(
+          evt,
+          targetKind: _currentLevel.targetKind,
+          comboStreak: _engine.comboStreak,
+        );
         if (evt == EngineEvent.physicsShifted) {
           _surgeBannerSec = 1.6;
           _cameraShake = 4.0;
-        } else if (evt == EngineEvent.rimClink) {
+        } else if (evt == EngineEvent.rimClink || evt == EngineEvent.bumperHit) {
           _cameraShake = math.max(_cameraShake, 1.8);
-        } else if (evt == EngineEvent.attemptFailed) {
+        } else if (evt == EngineEvent.attemptFailed ||
+            evt == EngineEvent.sleeperWoke) {
           _cameraShake = 5.5;
         }
       }
       _engine.pendingEvents.clear();
 
       if (_engine.isWon && _phase == GamePhase.playing) {
-        _handleWin();
+        if (widget.mode == GameMode.blitz) {
+          _advanceBlitzRound();
+        } else if (_localProgress.reducedMotion) {
+          _finalizeWin();
+        } else {
+          _pendingWinFinish = true;
+          _winSlowMoRemaining = 0.42;
+        }
       } else if (_engine.failReason != FailReason.none &&
           _phase == GamePhase.playing) {
         _handleAttemptFail();
@@ -214,6 +278,57 @@ class _GameScreenState extends State<GameScreen>
 
     if (mounted) {
       setState(() {});
+    }
+  }
+
+  void _advanceBlitzRound() {
+    _blitzCleared++;
+    _blitzCoinsEarned += 6 + _engine.collectedBonusCoins;
+    _blitzRemainingSec = (_blitzRemainingSec + 4.0).clamp(0.0, 99.0);
+    widget.soundService.handleEngineEvent(EngineEvent.coinPickup);
+    _currentLevel = LevelCatalog.blitzTarget(_blitzCleared + 1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _handleBlitzTimeUp() {
+    widget.soundService.handleEngineEvent(EngineEvent.levelWon);
+    final totalCoins = _blitzCoinsEarned + (_blitzCleared * 2);
+    final newAchievements = <AchievementId>[];
+    var earnedSet = {..._localProgress.earnedAchievements};
+    var achCoins = 0;
+    if (_blitzCleared >= 4 && !earnedSet.contains(AchievementId.blitzRunner)) {
+      earnedSet.add(AchievementId.blitzRunner);
+      newAchievements.add(AchievementId.blitzRunner);
+      achCoins += AchievementId.blitzRunner.rewardCoins;
+    }
+
+    final bestCleared = math.max(_localProgress.blitzBestCount, _blitzCleared);
+    final updated = _localProgress.copyWith(
+      coins: _localProgress.coins + totalCoins + achCoins,
+      blitzBestCount: bestCleared,
+      earnedAchievements: earnedSet,
+      totalFlushes: _localProgress.totalFlushes + _blitzCleared,
+    );
+    _localProgress = updated;
+    widget.onProgressChanged(updated);
+
+    _lastResult = LevelResult(
+      levelIndex: _blitzCleared,
+      stars: _blitzCleared >= 5 ? 3 : (_blitzCleared >= 3 ? 2 : 1),
+      accuracy: _engine.accuracy,
+      messPercent: _engine.messRatio,
+      elapsedSec: 60.0,
+      score: _blitzCleared * 450,
+      maxCombo: _engine.maxCombo,
+      bullseyeRatio: _engine.bullseyeRatio,
+      coinsEarned: totalCoins + achCoins,
+      blitzCleared: _blitzCleared,
+      newlyUnlockedAchievements: newAchievements,
+    );
+    _phase = _blitzCleared > 0 ? GamePhase.won : GamePhase.gameOver;
+    if (_phase == GamePhase.gameOver) {
+      _engine.failReason = FailReason.blitzTimeUp;
     }
   }
 
@@ -236,33 +351,75 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
-  void _handleWin() {
+  void _finalizeWin() {
     var res = _engine.buildWinResult();
-    var coinsEarned = 0;
+
+    // 2-Player Party pass-and-play turn 1 -> hand over to Player 2
+    if (widget.mode == GameMode.partyPass && _partyTurn == 1) {
+      _partyP1Result = res;
+      _partyWaitingMsg =
+          'Player 1 scored ${(res.accuracy * 100).round()}% in ${res.elapsedSec.toStringAsFixed(1)}s. Beat it!';
+      _phase = GamePhase.won;
+      setState(() {});
+      return;
+    }
+
+    var coinsEarned = res.coinsEarned;
+    String? partySummary;
+    if (widget.mode == GameMode.partyPass && _partyP1Result != null) {
+      final p1 = _partyP1Result!;
+      final p1Acc = (p1.accuracy * 100).round();
+      final p2Acc = (res.accuracy * 100).round();
+      if (p2Acc > p1Acc || (p2Acc == p1Acc && res.elapsedSec < p1.elapsedSec)) {
+        partySummary = 'Player 2 Wins! ($p2Acc% vs $p1Acc%)';
+      } else {
+        partySummary = 'Player 1 Wins! ($p1Acc% vs $p2Acc%)';
+      }
+      coinsEarned += 15;
+    }
 
     var updated = _localProgress.copyWith(
       totalFlushes: _localProgress.totalFlushes + 1,
     );
+
+    if (updated.rememberLastAim) {
+      updated = updated.copyWith(
+        lastAimByLevel: {
+          ...updated.lastAimByLevel,
+          _currentLevel.index: [_engine.aimAngleDeg, _engine.aimForce],
+        },
+      );
+    }
+
+    if (_engine.bestShotArc.isNotEmpty) {
+      updated = updated.copyWith(
+        bestArcByLevel: {
+          ...updated.bestArcByLevel,
+          _currentLevel.index: _engine.bestShotArc,
+        },
+      );
+    }
 
     if (widget.mode == GameMode.campaignSingle ||
         widget.mode == GameMode.classicSurvival) {
       final prevStars = updated.starsByLevel[res.levelIndex] ?? 0;
       final isFirstClear = prevStars == 0;
       if (isFirstClear) {
-        coinsEarned = 20 + (res.stars - 1) * 5;
+        coinsEarned += 20 + (res.stars - 1) * 5;
       } else {
         final newStars = math.max(0, res.stars - prevStars);
-        coinsEarned = 8 + newStars * 5;
+        coinsEarned += 8 + newStars * 5;
       }
 
       final prevAcc = updated.bestAccuracyByLevel[res.levelIndex] ?? 0.0;
-      final nextUnlocked = math.max(
-        updated.highestUnlockedLevel,
-        (res.levelIndex + 1).clamp(1, LevelCatalog.campaign.length),
-      );
+      final nextUnlocked = res.levelIndex <= 24
+          ? math.max(
+              updated.highestUnlockedLevel,
+              (res.levelIndex + 1).clamp(1, LevelCatalog.campaign.length),
+            )
+          : updated.highestUnlockedLevel;
       updated = updated.copyWith(
         highestUnlockedLevel: nextUnlocked,
-        coins: updated.coins + coinsEarned,
         starsByLevel: {
           ...updated.starsByLevel,
           res.levelIndex: math.max(prevStars, res.stars),
@@ -275,15 +432,59 @@ class _GameScreenState extends State<GameScreen>
     } else if (widget.mode == GameMode.endless) {
       _endlessStreak++;
       _endlessScore += res.score;
-      coinsEarned = 12 + (_endlessStreak * 2).clamp(0, 12);
+      coinsEarned += 12 + (_endlessStreak * 2).clamp(0, 12);
       updated = updated.copyWith(
-        coins: updated.coins + coinsEarned,
         endlessBestScore: math.max(updated.endlessBestScore, _endlessScore),
         endlessBestStreak: math.max(updated.endlessBestStreak, _endlessStreak),
       );
+    } else if (widget.mode == GameMode.stealth) {
+      coinsEarned += 20 + (res.stealthNoise < 0.35 ? 10 : 0);
+    } else if (widget.mode == GameMode.daily) {
+      final now = DateTime.now();
+      final today = '${now.year}-${now.month}-${now.day}';
+      final firstDaily = updated.dailyCompletedDate != today;
+      coinsEarned += firstDaily ? 45 : 15;
+      updated = updated.copyWith(dailyCompletedDate: today);
     }
 
-    res = res.copyWith(coinsEarned: coinsEarned);
+    // Evaluate Sticker Achievements cleanly!
+    final earnedSet = {...updated.earnedAchievements};
+    final newlyUnlocked = <AchievementId>[];
+    void award(AchievementId id, bool cond) {
+      if (cond && !earnedSet.contains(id)) {
+        earnedSet.add(id);
+        newlyUnlocked.add(id);
+        coinsEarned += id.rewardCoins;
+      }
+    }
+
+    award(AchievementId.sniper, res.accuracy >= 0.99 && res.messHits == 0);
+    award(AchievementId.billiardPro, res.wasBankWin || res.bankedHits >= 10);
+    award(
+      AchievementId.gentleman,
+      _currentLevel.startsWithLidClosed && res.closedLidHits == 0,
+    );
+    award(AchievementId.comboMaster, res.maxCombo >= 25);
+    award(
+      AchievementId.stealthGhost,
+      widget.mode == GameMode.stealth && res.stealthNoise < 0.40,
+    );
+    award(AchievementId.dailyVictor, widget.mode == GameMode.daily);
+    award(
+      AchievementId.campaignChampion,
+      res.levelIndex == 24 || updated.totalStars >= 36,
+    );
+
+    updated = updated.copyWith(
+      coins: updated.coins + coinsEarned,
+      earnedAchievements: earnedSet,
+    );
+
+    res = res.copyWith(
+      coinsEarned: coinsEarned,
+      newlyUnlockedAchievements: newlyUnlocked,
+      partySummary: partySummary,
+    );
     _lastResult = res;
     _phase = GamePhase.won;
     _localProgress = updated;
@@ -293,6 +494,22 @@ class _GameScreenState extends State<GameScreen>
 
   void _handleAttemptFail() {
     if (widget.mode == GameMode.sandbox) return;
+    if (widget.mode == GameMode.partyPass && _partyTurn == 1) {
+      _partyP1Result = LevelResult(
+        levelIndex: _currentLevel.index,
+        stars: 0,
+        accuracy: _engine.accuracy * 0.5,
+        messPercent: _engine.messRatio,
+        elapsedSec: _engine.elapsedSec,
+        score: 0,
+        maxCombo: _engine.maxCombo,
+        bullseyeRatio: _engine.bullseyeRatio,
+      );
+      _partyWaitingMsg = 'Player 1 fell short! Player 2, finish cleanly to win!';
+      _phase = GamePhase.won;
+      setState(() {});
+      return;
+    }
     _lives--;
     if (_lives <= 0) {
       _phase = GamePhase.gameOver;
@@ -351,32 +568,61 @@ class _GameScreenState extends State<GameScreen>
 
   void _retryAttempt() {
     widget.soundService.playUiTap();
-    if (_phase == GamePhase.gameOver) {
+    _pendingWinFinish = false;
+    _partyWaitingMsg = null;
+    if (_phase == GamePhase.gameOver || widget.mode == GameMode.partyPass) {
       _lives = _maxLives;
+      _partyTurn = 1;
+      _partyP1Result = null;
       if (widget.mode == GameMode.classicSurvival) {
         _currentLevel = LevelCatalog.forCampaignIndex(1);
       } else if (widget.mode == GameMode.endless) {
         _endlessStreak = 0;
         _endlessScore = 0;
         _currentLevel = LevelCatalog.endlessLevel(1);
+      } else if (widget.mode == GameMode.blitz) {
+        _blitzRemainingSec = 60.0;
+        _blitzCleared = 0;
+        _blitzCoinsEarned = 0;
+        _currentLevel = LevelCatalog.blitzTarget(1);
       }
     }
     _engine.resetForLevel(_currentLevel);
+    _restoreLastAimIfSaved(_currentLevel.index);
     _lastResult = null;
     _surgeBannerSec = 0.0;
     _phase = GamePhase.playing;
     setState(() {});
   }
 
+  void _startPartyTurn2() {
+    widget.soundService.playUiTap();
+    _partyTurn = 2;
+    _partyWaitingMsg = null;
+    _lives = _maxLives;
+    _engine.resetForLevel(_currentLevel);
+    _lastResult = null;
+    _phase = GamePhase.playing;
+    setState(() {});
+  }
+
   void _advanceNextLevel() {
     widget.soundService.playUiTap();
+    _pendingWinFinish = false;
     final nextIdx = _currentLevel.index + 1;
     if (widget.mode == GameMode.endless) {
       _currentLevel = LevelCatalog.endlessLevel(nextIdx);
+    } else if (widget.mode == GameMode.stealth) {
+      _currentLevel = LevelCatalog.stealthStage(nextIdx);
+    } else if (widget.mode == GameMode.partyPass) {
+      _partyTurn = 1;
+      _partyP1Result = null;
+      _currentLevel = LevelCatalog.endlessLevel(nextIdx, seed: 3030);
     } else {
       _currentLevel = LevelCatalog.forCampaignIndex(nextIdx);
     }
     _engine.resetForLevel(_currentLevel);
+    _restoreLastAimIfSaved(_currentLevel.index);
     _lastResult = null;
     _surgeBannerSec = 0.0;
     _phase = GamePhase.playing;
@@ -438,7 +684,14 @@ class _GameScreenState extends State<GameScreen>
     if ((worldPos.dx - tx).abs() < _engine.level.bowlHalfWidth + 68 &&
         worldPos.dy >= rimY - 115 &&
         worldPos.dy <= WorldMetrics.floorY + 12) {
-      _engine.toggleLid();
+      if (_engine.level.hasLiftableLid) {
+        _engine.toggleLid();
+        setState(() {});
+        return;
+      }
+    }
+    if (_localProgress.touchAnywhereAim && worldPos.dx > 210.0) {
+      _engine.solveAimForWorldPoint(worldPos);
       setState(() {});
     }
   }
@@ -468,7 +721,105 @@ class _GameScreenState extends State<GameScreen>
   void _cycleSandboxWorld() {
     widget.soundService.playUiTap();
     _sandboxWorldIndex =
-        (_sandboxWorldIndex % LevelCatalog.campaign.length) + 1;
+        (_sandboxWorldIndex % LevelCatalog.allCampaignAndPuzzles.length) + 1;
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _addSandboxBumper() {
+    widget.soundService.playUiTap();
+    final idx = _sandboxBumpers.length;
+    _sandboxBumpers.add(
+      BumpCircle(
+        center: Offset(440.0 + (idx % 3) * 90.0, 220.0 - (idx ~/ 3) * 70.0),
+        radius: 24,
+      ),
+    );
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _addSandboxMirror() {
+    widget.soundService.playUiTap();
+    final idx = _sandboxMirrors.length;
+    final y = 135.0 + (idx % 3) * 60.0;
+    _sandboxMirrors.add(
+      BounceSurface(
+        start: Offset(430.0, y - 16),
+        end: Offset(540.0, y + 12),
+        restitution: 0.90,
+        label: 'Bank Mirror',
+      ),
+    );
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _clearSandboxProps() {
+    widget.soundService.playUiTap();
+    _sandboxBumpers.clear();
+    _sandboxMirrors.clear();
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  Future<void> _exportSandboxCode() async {
+    final code = LevelShareCodec.encode(
+      worldIndex: _sandboxWorldIndex,
+      physics: _sandboxParams,
+      bumpers: _sandboxBumpers,
+      mirrors: _sandboxMirrors,
+    );
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Copied Lab code (${code.length} chars) to clipboard!'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _importSandboxCode() async {
+    final controller = TextEditingController();
+    final imported = await showDialog<CustomLabSetup>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('Import Lab Code'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(hintText: 'Paste SPLASH1:...'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final setup = LevelShareCodec.tryDecode(controller.text);
+              Navigator.of(ctx).pop(setup);
+            },
+            child: const Text('Load'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (imported == null || !mounted) return;
+    _sandboxWorldIndex = imported.worldIndex;
+    _sandboxParams = imported.physics;
+    _sandboxBumpers
+      ..clear()
+      ..addAll(imported.bumpers);
+    _sandboxMirrors
+      ..clear()
+      ..addAll(imported.mirrors);
     _currentLevel = _buildLevel(1);
     _engine.resetForLevel(_currentLevel);
     setState(() {});
@@ -477,8 +828,12 @@ class _GameScreenState extends State<GameScreen>
   @override
   Widget build(BuildContext context) {
     final hasNext = widget.mode == GameMode.endless ||
+        widget.mode == GameMode.stealth ||
+        widget.mode == GameMode.partyPass ||
+        (_currentLevel.index < LevelCatalog.allCampaignAndPuzzles.length &&
+            widget.mode == GameMode.campaignSingle) ||
         (_currentLevel.index < LevelCatalog.campaign.length &&
-            widget.mode != GameMode.sandbox);
+            widget.mode == GameMode.classicSurvival);
     final showHintBanner = _currentLevel.hint != null &&
         _engine.elapsedSec < 4.5 &&
         _engine.totalEmitted == 0 &&
@@ -547,6 +902,12 @@ class _GameScreenState extends State<GameScreen>
                       reducedMotion: _localProgress.reducedMotion,
                       isDraggingAim: _draggingAim,
                       cameraShake: _cameraShake,
+                      equippedHat: _localProgress.equippedHat,
+                      equippedPet: _localProgress.equippedPet,
+                      streamStyle: _localProgress.equippedStream,
+                      ghostArc: widget.mode == GameMode.campaignSingle
+                          ? _localProgress.bestArcByLevel[_currentLevel.index]
+                          : null,
                     ),
                     size: _canvasSize,
                   ),
@@ -581,6 +942,13 @@ class _GameScreenState extends State<GameScreen>
                                 mode: widget.mode,
                                 endlessScore: _endlessScore,
                                 comboStreak: _engine.comboStreak,
+                                blitzRemainingSec: widget.mode == GameMode.blitz
+                                    ? _blitzRemainingSec
+                                    : null,
+                                blitzCleared: _blitzCleared,
+                                partyTurnLabel: widget.mode == GameMode.partyPass
+                                    ? 'P$_partyTurn'
+                                    : null,
                               ),
                             ),
                           ),
@@ -676,6 +1044,11 @@ class _GameScreenState extends State<GameScreen>
                       child: _SandboxPanel(
                         params: _sandboxParams,
                         onChanged: _updateSandboxPhysics,
+                        onAddBumper: _addSandboxBumper,
+                        onAddMirror: _addSandboxMirror,
+                        onClearProps: _clearSandboxProps,
+                        onExportCode: _exportSandboxCode,
+                        onImportCode: _importSandboxCode,
                       ),
                     ),
                   ),
@@ -702,6 +1075,12 @@ class _GameScreenState extends State<GameScreen>
                             angleDeg: _engine.aimAngleDeg,
                             force: _engine.aimForce,
                             targetLabel: _currentLevel.targetKind.gaugeLabel,
+                            secondaryFill: _currentLevel.hasDualTarget
+                                ? _engine.secondaryFill
+                                : null,
+                            stealthNoise: _engine.stealthMode
+                                ? _engine.noiseLevel
+                                : null,
                             supplies: widget.mode == GameMode.sandbox
                                 ? const {}
                                 : _localProgress.supplies,
@@ -714,6 +1093,13 @@ class _GameScreenState extends State<GameScreen>
                             isFlowing: _engine.isFlowing,
                             toggleMode: _localProgress.toggleFlowMode,
                             autoFlowOnAim: _localProgress.autoFlowOnAim,
+                            flowPressure: _engine.flowPressure,
+                            pressureFlowEnabled:
+                                _localProgress.pressureFlowEnabled,
+                            onPressureChanged: (p) {
+                              if (_phase != GamePhase.playing) return;
+                              setState(() => _engine.setAim(pressure: p));
+                            },
                             urgentPulse: _engine.patience < 0.34 &&
                                 widget.mode != GameMode.sandbox,
                             onFlowChanged: (active) {
@@ -741,6 +1127,8 @@ class _GameScreenState extends State<GameScreen>
                         _localProgress.stockOf(SupplyKind.extraChance),
                     coins: _localProgress.coins,
                     reducedMotion: _localProgress.reducedMotion,
+                    waitingPartyPassMessage: _partyWaitingMsg,
+                    onStartPartyTurn2: _startPartyTurn2,
                     onUseExtraChance: _useExtraChanceContinue,
                     onResume: () {
                       widget.soundService.playUiTap();
@@ -895,15 +1283,25 @@ class _SandboxPanel extends StatelessWidget {
   const _SandboxPanel({
     required this.params,
     required this.onChanged,
+    required this.onAddBumper,
+    required this.onAddMirror,
+    required this.onClearProps,
+    required this.onExportCode,
+    required this.onImportCode,
   });
 
   final PhysicsParams params;
   final ValueChanged<PhysicsParams> onChanged;
+  final VoidCallback onAddBumper;
+  final VoidCallback onAddMirror;
+  final VoidCallback onClearProps;
+  final VoidCallback onExportCode;
+  final VoidCallback onImportCode;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 225,
+      width: 240,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surface.withValues(alpha: 0.96),
@@ -947,6 +1345,67 @@ class _SandboxPanel extends StatelessWidget {
             max: 0.9,
             color: AppColors.mint,
             onChanged: (v) => onChanged(params.copyWith(draft: v)),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onAddBumper,
+                  style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+                  child: const Text('+Bumper', style: TextStyle(fontSize: 10.5)),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onAddMirror,
+                  style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+                  child: const Text('+Mirror', style: TextStyle(fontSize: 10.5)),
+                ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                onPressed: onClearProps,
+                icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                tooltip: 'Clear props',
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: TextButton(
+                  onPressed: onExportCode,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: const Text(
+                    'Copy Code',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10.5),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: TextButton(
+                  onPressed: onImportCode,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: const Text(
+                    'Load Code',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10.5),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

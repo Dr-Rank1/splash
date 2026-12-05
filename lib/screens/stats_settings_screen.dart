@@ -119,6 +119,18 @@ class StatsSettingsScreen extends StatelessWidget {
             label: 'Endless Best Streak',
             value: '${progress.endlessBestStreak} Rounds',
           ),
+          _StatRow(
+            icon: Icons.flash_on_rounded,
+            color: AppColors.gold,
+            label: '60s Blitz Best',
+            value: '${progress.blitzBestCount} Targets',
+          ),
+          _StatRow(
+            icon: Icons.verified_rounded,
+            color: AppColors.mintLip,
+            label: 'Stickers Earned',
+            value: '${progress.earnedAchievements.length} / ${AchievementId.values.length}',
+          ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
@@ -256,6 +268,36 @@ class StatsSettingsScreen extends StatelessWidget {
               onChanged: (v) {
                 soundService.playUiTap();
                 onProgressChanged(progress.copyWith(reducedMotion: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Remember Last Aim'),
+              subtitle: const Text('Keep previous angle & force on quick retries'),
+              value: progress.rememberLastAim,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(rememberLastAim: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Slide FLOW for Pressure'),
+              subtitle: const Text('Drag up/down on FLOW pill to adjust water pressure'),
+              value: progress.pressureFlowEnabled,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(pressureFlowEnabled: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Tap Field Auto-Aim'),
+              subtitle: const Text('Tap playfield to solve arc directly toward finger'),
+              value: progress.touchAnywhereAim,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(touchAnywhereAim: v));
               },
             ),
           ],

@@ -1,0 +1,28 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="daily"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_daily"
+        android:shortcutLongLabel="@string/shortcut_daily">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.midnightgames.midnight_splash"
+            android:targetClass="com.midnightgames.midnight_splash.MainActivity">
+            <extra android:name="splash_shortcut" android:value="daily" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="endless"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_endless"
+        android:shortcutLongLabel="@string/shortcut_endless">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.midnightgames.midnight_splash"
+            android:targetClass="com.midnightgames.midnight_splash.MainActivity">
+            <extra android:name="splash_shortcut" android:value="endless" />
+        </intent>
+    </shortcut>
+</shortcuts>

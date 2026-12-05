@@ -21,11 +21,21 @@ Future<void> main() async {
   final soundService = SoundService();
   await soundService.init();
 
+  String? initialShortcut;
+  try {
+    const channel =
+        MethodChannel('com.midnightgames.midnight_splash/shortcuts');
+    initialShortcut = await channel.invokeMethod<String>('getInitialShortcut');
+  } catch (_) {
+    // Non-Android / test environment
+  }
+
   runApp(
     SplashApp(
       repository: repo,
       initialProgress: initialProgress,
       soundService: soundService,
+      initialShortcut: initialShortcut,
     ),
   );
 }
@@ -36,11 +46,13 @@ class SplashApp extends StatefulWidget {
     required this.repository,
     required this.initialProgress,
     required this.soundService,
+    this.initialShortcut,
   });
 
   final ProgressRepository repository;
   final PlayerProgress initialProgress;
   final SoundService soundService;
+  final String? initialShortcut;
 
   @override
   State<SplashApp> createState() => _SplashAppState();
@@ -89,6 +101,7 @@ class _SplashAppState extends State<SplashApp> {
         soundService: widget.soundService,
         onProgressChanged: _updateProgress,
         onResetStats: _resetStats,
+        initialShortcut: widget.initialShortcut,
       ),
     );
   }

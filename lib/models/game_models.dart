@@ -116,6 +116,177 @@ enum CharacterStance {
   floating,
 }
 
+/// Unlockable headgear cosmetic wearable in any level or mode.
+enum CharacterHat {
+  stageDefault('default', 'Stage Outfit', cost: 0, description: 'Uses each stage’s native headgear.'),
+  propellerCap('propeller', 'Propeller Cap', cost: 35, description: 'Spinning rainbow beanie blade.'),
+  duckFloat('duck_hat', 'Duck Bandana', cost: 40, description: 'Cheerful sunny yellow bath band.'),
+  wizardHat('wizard', 'Wizard Cone', cost: 50, description: 'Starry sapphire arcana hat.'),
+  diverHelmet('diver', 'Brass Diver', cost: 55, description: 'Retro brass deep-sea porthole helm.'),
+  crown('crown', 'Royal Crown', cost: 70, description: 'Golden monarch crown anywhere.');
+
+  const CharacterHat(
+    this.id,
+    this.title, {
+    required this.cost,
+    required this.description,
+  });
+
+  final String id;
+  final String title;
+  final int cost;
+  final String description;
+
+  static CharacterHat fromId(String? id) => CharacterHat.values.firstWhere(
+        (h) => h.id == id,
+        orElse: () => CharacterHat.stageDefault,
+      );
+}
+
+/// Unlockable visual stream & trail styles.
+enum StreamStyle {
+  classic('classic', 'Golden Classic', cost: 0, description: 'Crisp signature golden arc.'),
+  sparklingSoda('soda', 'Sparkling Soda', cost: 30, description: 'Clear bubbly fizz droplets.'),
+  frostSlush('frost', 'Frost Slush', cost: 35, description: 'Chilled ice-blue shimmer.'),
+  stardust('stardust', 'Azure Stardust', cost: 45, description: 'Cobalt & gold comet sparkles.'),
+  goldenChampagne('champagne', 'Champagne', cost: 55, description: 'Rich warm fizz with sparkle rings.'),
+  rainbowPrism('rainbow', 'Pastel Prism', cost: 65, description: 'Clean cycling pastel rainbow drops.');
+
+  const StreamStyle(
+    this.id,
+    this.title, {
+    required this.cost,
+    required this.description,
+  });
+
+  final String id;
+  final String title;
+  final int cost;
+  final String description;
+
+  static StreamStyle fromId(String? id) => StreamStyle.values.firstWhere(
+        (s) => s.id == id,
+        orElse: () => StreamStyle.classic,
+      );
+}
+
+/// Tiny animated pocket mascot perched beside the player.
+enum CompanionPet {
+  none('none', 'Solo Mode', cost: 0, description: 'Clean stage without a sidekick.'),
+  rubberDuck('duck', 'Quack Buddy', cost: 25, description: 'Bouncy rubber duck cheering combos.'),
+  frog('frog', 'Pond Frog', cost: 40, description: 'Green frog that hops on bullseyes.'),
+  crab('crab', 'Pier Crab', cost: 50, description: 'Snappy beach crab waving claws.'),
+  sleepyCat('cat', 'Dorm Cat', cost: 60, description: 'Covers eyes on floor spills!');
+
+  const CompanionPet(
+    this.id,
+    this.title, {
+    required this.cost,
+    required this.description,
+  });
+
+  final String id;
+  final String title;
+  final int cost;
+  final String description;
+
+  static CompanionPet fromId(String? id) => CompanionPet.values.firstWhere(
+        (p) => p.id == id,
+        orElse: () => CompanionPet.none,
+      );
+}
+
+/// Sticker-book milestones granting modest coin bonuses.
+enum AchievementId {
+  sniper('sniper', 'Sniper Clean', '100% accuracy & 0 floor spill win.', rewardCoins: 15),
+  billiardPro('billiard', 'Bank Wizard', 'Score bullseye via mirror or bumper bank.', rewardCoins: 15),
+  gentleman('gentleman', 'Lid Gentleman', 'Win a closed-lid stage cleanly without hitting the lid.', rewardCoins: 15),
+  comboMaster('combo25', 'Melody Streak', 'Hold 25x bullseyes in one streak.', rewardCoins: 15),
+  stealthGhost('stealth', 'Silent Ninja', 'Clear a Stealth round under 40% noise.', rewardCoins: 20),
+  blitzRunner('blitz', 'Blitz Sprinter', 'Clear 4+ targets in one 60s Blitz.', rewardCoins: 20),
+  dailyVictor('daily', 'Daily Regular', 'Beat any Daily Seed Challenge.', rewardCoins: 20),
+  campaignChampion('champion', 'Grand Champion', 'Master Level 24 or earn 36+ stars.', rewardCoins: 25);
+
+  const AchievementId(
+    this.id,
+    this.title,
+    this.description, {
+    required this.rewardCoins,
+  });
+
+  final String id;
+  final String title;
+  final String description;
+  final int rewardCoins;
+
+  static AchievementId? fromId(String? id) {
+    for (final a in AchievementId.values) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+}
+
+/// Circular pinball-style bumper mid-air.
+class BumpCircle {
+  const BumpCircle({
+    required this.center,
+    this.radius = 24.0,
+    this.restitution = 0.88,
+    this.label = 'Bumper',
+  });
+
+  final Offset center;
+  final double radius;
+  final double restitution;
+  final String label;
+}
+
+/// Mid-air golden coin ring that rewards bonus coins once when threaded.
+class CoinRing {
+  const CoinRing({
+    required this.center,
+    this.radius = 28.0,
+    this.coins = 3,
+  });
+
+  final Offset center;
+  final double radius;
+  final int coins;
+}
+
+/// Pouring drops onto this waterwheel spins it and unlocks sealed lids/gates.
+class Waterwheel {
+  const Waterwheel({
+    required this.center,
+    this.radius = 30.0,
+    this.requiredDrops = 24,
+  });
+
+  final Offset center;
+  final double radius;
+  final int requiredDrops;
+}
+
+/// Animated moving photobomber (cat or seagull) patrolling across a lane.
+class MovingBlocker {
+  const MovingBlocker({
+    required this.minX,
+    required this.maxX,
+    required this.y,
+    this.width = 48.0,
+    this.speed = 115.0,
+    this.kind = 'cat',
+  });
+
+  final double minX;
+  final double maxX;
+  final double y;
+  final double width;
+  final double speed;
+  final String kind;
+}
+
 /// Consumable gameplay supply boosts purchasable with earned coins.
 enum SupplyKind {
   extraTime(
@@ -215,6 +386,16 @@ class LevelConfig {
     this.toiletSlideSpeed = 1.35,
     this.surgeIntervalSec = 0.0,
     this.deflectors = const [],
+    this.bumpers = const [],
+    this.coinRings = const [],
+    this.waterwheel,
+    this.movingBlocker,
+    this.secondaryTargetX,
+    this.secondaryTargetRimY,
+    this.secondaryTargetHalfWidth = 36.0,
+    this.secondaryTargetKind,
+    this.fragileSplashBack = false,
+    this.hasSteamUpdraft = false,
     this.hint,
   });
 
@@ -240,7 +421,20 @@ class LevelConfig {
   final double toiletSlideSpeed;
   final double surgeIntervalSec;
   final List<BounceSurface> deflectors;
+  final List<BumpCircle> bumpers;
+  final List<CoinRing> coinRings;
+  final Waterwheel? waterwheel;
+  final MovingBlocker? movingBlocker;
+  final double? secondaryTargetX;
+  final double? secondaryTargetRimY;
+  final double secondaryTargetHalfWidth;
+  final TargetKind? secondaryTargetKind;
+  final bool fragileSplashBack;
+  final bool hasSteamUpdraft;
   final String? hint;
+
+  bool get hasDualTarget =>
+      secondaryTargetX != null && secondaryTargetRimY != null;
 
   bool get hasLiftableLid =>
       targetKind == TargetKind.toilet ||
@@ -253,6 +447,10 @@ enum GameMode {
   classicSurvival,
   endless,
   sandbox,
+  stealth,
+  blitz,
+  daily,
+  partyPass,
 }
 
 enum GamePhase {
@@ -268,6 +466,8 @@ enum FailReason {
   patienceOut,
   messOverflow,
   bladderEmpty,
+  wokeSleeper,
+  blitzTimeUp,
 }
 
 enum EngineEvent {
@@ -279,6 +479,12 @@ enum EngineEvent {
   physicsShifted,
   levelWon,
   attemptFailed,
+  bumperHit,
+  coinPickup,
+  wheelSpun,
+  stealthQuiet,
+  sleeperWoke,
+  blockerHit,
 }
 
 class StreamParticle {
@@ -369,6 +575,22 @@ class WaterRipple {
   final bool isBullseye;
 }
 
+class ReplayFrame {
+  const ReplayFrame({
+    required this.angleDeg,
+    required this.aimForce,
+    required this.particles,
+    required this.bowlFill,
+    required this.secondaryFill,
+  });
+
+  final double angleDeg;
+  final double aimForce;
+  final List<Offset> particles;
+  final double bowlFill;
+  final double secondaryFill;
+}
+
 class LevelResult {
   const LevelResult({
     required this.levelIndex,
@@ -380,6 +602,19 @@ class LevelResult {
     required this.maxCombo,
     required this.bullseyeRatio,
     this.coinsEarned = 0,
+    this.stealthNoise = 0.0,
+    this.blitzCleared = 0,
+    this.wasBankWin = false,
+    this.bankedHits = 0,
+    this.bumperHits = 0,
+    this.normalHits = 0,
+    this.bullseyeHits = 0,
+    this.rimHits = 0,
+    this.messHits = 0,
+    this.closedLidHits = 0,
+    this.newlyUnlockedAchievements = const [],
+    this.replayFrames = const [],
+    this.partySummary,
   });
 
   final int levelIndex;
@@ -391,8 +626,27 @@ class LevelResult {
   final int maxCombo;
   final double bullseyeRatio;
   final int coinsEarned;
+  final double stealthNoise;
+  final int blitzCleared;
+  final bool wasBankWin;
+  final int bankedHits;
+  final int bumperHits;
+  final int normalHits;
+  final int bullseyeHits;
+  final int rimHits;
+  final int messHits;
+  final int closedLidHits;
+  final List<AchievementId> newlyUnlockedAchievements;
+  final List<ReplayFrame> replayFrames;
+  final String? partySummary;
 
-  LevelResult copyWith({int? coinsEarned}) {
+  LevelResult copyWith({
+    int? coinsEarned,
+    double? stealthNoise,
+    int? blitzCleared,
+    List<AchievementId>? newlyUnlockedAchievements,
+    String? partySummary,
+  }) {
     return LevelResult(
       levelIndex: levelIndex,
       stars: stars,
@@ -403,6 +657,20 @@ class LevelResult {
       maxCombo: maxCombo,
       bullseyeRatio: bullseyeRatio,
       coinsEarned: coinsEarned ?? this.coinsEarned,
+      stealthNoise: stealthNoise ?? this.stealthNoise,
+      blitzCleared: blitzCleared ?? this.blitzCleared,
+      wasBankWin: wasBankWin,
+      bankedHits: bankedHits,
+      bumperHits: bumperHits,
+      normalHits: normalHits,
+      bullseyeHits: bullseyeHits,
+      rimHits: rimHits,
+      messHits: messHits,
+      closedLidHits: closedLidHits,
+      newlyUnlockedAchievements:
+          newlyUnlockedAchievements ?? this.newlyUnlockedAchievements,
+      replayFrames: replayFrames,
+      partySummary: partySummary ?? this.partySummary,
     );
   }
 }
@@ -425,6 +693,28 @@ class PlayerProgress {
     required this.reducedMotion,
     required this.showTrajectoryHint,
     required this.selectedTheme,
+    this.rememberLastAim = true,
+    this.touchAnywhereAim = true,
+    this.pressureFlowEnabled = true,
+    this.autoAdvance = false,
+    this.dailyCompletedDate,
+    this.blitzBestCount = 0,
+    this.equippedHat = CharacterHat.stageDefault,
+    this.equippedStream = StreamStyle.classic,
+    this.equippedPet = CompanionPet.none,
+    this.unlockedHats = const {CharacterHat.stageDefault},
+    this.unlockedStreams = const {StreamStyle.classic},
+    this.unlockedPets = const {CompanionPet.none},
+    this.unlockedThemes = const {
+      BathroomTheme.autoChapter,
+      BathroomTheme.sunnyLoft,
+      BathroomTheme.zenSpa,
+      BathroomTheme.retroDiner,
+      BathroomTheme.midnightGlow,
+    },
+    this.earnedAchievements = const {},
+    this.lastAimByLevel = const {},
+    this.bestArcByLevel = const {},
   });
 
   factory PlayerProgress.initial() {
@@ -469,6 +759,22 @@ class PlayerProgress {
   final bool reducedMotion;
   final bool showTrajectoryHint;
   final BathroomTheme selectedTheme;
+  final bool rememberLastAim;
+  final bool touchAnywhereAim;
+  final bool pressureFlowEnabled;
+  final bool autoAdvance;
+  final String? dailyCompletedDate;
+  final int blitzBestCount;
+  final CharacterHat equippedHat;
+  final StreamStyle equippedStream;
+  final CompanionPet equippedPet;
+  final Set<CharacterHat> unlockedHats;
+  final Set<StreamStyle> unlockedStreams;
+  final Set<CompanionPet> unlockedPets;
+  final Set<BathroomTheme> unlockedThemes;
+  final Set<AchievementId> earnedAchievements;
+  final Map<int, List<double>> lastAimByLevel;
+  final Map<int, List<List<double>>> bestArcByLevel;
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -495,6 +801,22 @@ class PlayerProgress {
     bool? reducedMotion,
     bool? showTrajectoryHint,
     BathroomTheme? selectedTheme,
+    bool? rememberLastAim,
+    bool? touchAnywhereAim,
+    bool? pressureFlowEnabled,
+    bool? autoAdvance,
+    String? dailyCompletedDate,
+    int? blitzBestCount,
+    CharacterHat? equippedHat,
+    StreamStyle? equippedStream,
+    CompanionPet? equippedPet,
+    Set<CharacterHat>? unlockedHats,
+    Set<StreamStyle>? unlockedStreams,
+    Set<CompanionPet>? unlockedPets,
+    Set<BathroomTheme>? unlockedThemes,
+    Set<AchievementId>? earnedAchievements,
+    Map<int, List<double>>? lastAimByLevel,
+    Map<int, List<List<double>>>? bestArcByLevel,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -513,6 +835,22 @@ class PlayerProgress {
       reducedMotion: reducedMotion ?? this.reducedMotion,
       showTrajectoryHint: showTrajectoryHint ?? this.showTrajectoryHint,
       selectedTheme: selectedTheme ?? this.selectedTheme,
+      rememberLastAim: rememberLastAim ?? this.rememberLastAim,
+      touchAnywhereAim: touchAnywhereAim ?? this.touchAnywhereAim,
+      pressureFlowEnabled: pressureFlowEnabled ?? this.pressureFlowEnabled,
+      autoAdvance: autoAdvance ?? this.autoAdvance,
+      dailyCompletedDate: dailyCompletedDate ?? this.dailyCompletedDate,
+      blitzBestCount: blitzBestCount ?? this.blitzBestCount,
+      equippedHat: equippedHat ?? this.equippedHat,
+      equippedStream: equippedStream ?? this.equippedStream,
+      equippedPet: equippedPet ?? this.equippedPet,
+      unlockedHats: unlockedHats ?? this.unlockedHats,
+      unlockedStreams: unlockedStreams ?? this.unlockedStreams,
+      unlockedPets: unlockedPets ?? this.unlockedPets,
+      unlockedThemes: unlockedThemes ?? this.unlockedThemes,
+      earnedAchievements: earnedAchievements ?? this.earnedAchievements,
+      lastAimByLevel: lastAimByLevel ?? this.lastAimByLevel,
+      bestArcByLevel: bestArcByLevel ?? this.bestArcByLevel,
     );
   }
 }

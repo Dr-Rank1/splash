@@ -3,17 +3,25 @@ import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
 
-/// Quiet, non-pushy Supply Bag dialog where players can spend earned coins
-/// on extra patience time, extra chances, steady aim, or reserve tank boosts.
-class SupplyShopDialog extends StatelessWidget {
+/// Minimalist tabbed Supply Bag, Wardrobe, Themes & Sticker Album modal.
+class SupplyShopDialog extends StatefulWidget {
   const SupplyShopDialog({
     super.key,
     required this.progress,
     required this.onPurchase,
+    this.onProgressUpdated,
   });
 
   final PlayerProgress progress;
   final ValueChanged<SupplyKind> onPurchase;
+  final ValueChanged<PlayerProgress>? onProgressUpdated;
+
+  @override
+  State<SupplyShopDialog> createState() => _SupplyShopDialogState();
+}
+
+class _SupplyShopDialogState extends State<SupplyShopDialog> {
+  int _tabIndex = 0; // 0: Supplies, 1: Wardrobe, 2: Themes, 3: Stickers
 
   IconData _iconFor(SupplyKind kind) {
     return switch (kind) {
@@ -33,8 +41,15 @@ class SupplyShopDialog extends StatelessWidget {
     };
   }
 
+  void _update(PlayerProgress next) {
+    widget.onProgressUpdated?.call(next);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final p = widget.progress;
+    const tabs = ['Supplies', 'Wardrobe', 'Themes', 'Stickers'];
+
     return Dialog(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -42,9 +57,9 @@ class SupplyShopDialog extends StatelessWidget {
         side: const BorderSide(color: AppColors.border, width: 1.5),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+        constraints: const BoxConstraints(maxWidth: 540, maxHeight: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +69,7 @@ class SupplyShopDialog extends StatelessWidget {
                   const Text(
                     'Supply Bag',
                     style: TextStyle(
-                      fontSize: 19,
+                      fontSize: 18,
                       fontWeight: FontWeight.w900,
                       color: AppColors.ink,
                     ),
@@ -74,12 +89,12 @@ class SupplyShopDialog extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Icons.monetization_on_rounded,
-                            size: 16, color: AppColors.goldLip),
+                            size: 15, color: AppColors.goldLip),
                         const SizedBox(width: 4),
                         Text(
-                          '${progress.coins} Coins',
+                          '${p.coins} Coins',
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w900,
                             color: AppColors.ink,
                           ),
@@ -94,98 +109,395 @@ class SupplyShopDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              const Text(
-                'Earn coins naturally by clearing levels. All levels are balanced to beat without boosts—use supplies whenever you want an edge.',
-                style: TextStyle(fontSize: 12, color: AppColors.inkSecondary),
-              ),
-              const SizedBox(height: 14),
-              ...SupplyKind.values.map((kind) {
-                final stock = progress.stockOf(kind);
-                final canAfford = progress.coins >= kind.cost;
-                final full = stock >= kind.maxStock;
-                final color = _colorFor(kind);
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Container(
-                    padding: const EdgeInsets.all(11),
-                    decoration: BoxDecoration(
-                      color: AppColors.canvas,
+              const SizedBox(height: 6),
+              Row(
+                children: List.generate(tabs.length, (i) {
+                  final active = _tabIndex == i;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: InkWell(
+                      onTap: () => setState(() => _tabIndex = i),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border, width: 1.3),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.azure : AppColors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          tabs[i],
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: active ? Colors.white : AppColors.inkSecondary,
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Row(
+                  );
+                }),
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: switch (_tabIndex) {
+                    0 => _buildSuppliesTab(p),
+                    1 => _buildWardrobeTab(p),
+                    2 => _buildThemesTab(p),
+                    _ => _buildStickersTab(p),
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSuppliesTab(PlayerProgress p) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Earn coins naturally by playing. Every level is balanced cleanly without boosts.',
+          style: TextStyle(fontSize: 11.5, color: AppColors.inkSecondary),
+        ),
+        const SizedBox(height: 10),
+        ...SupplyKind.values.map((kind) {
+          final stock = p.stockOf(kind);
+          final canAfford = p.coins >= kind.cost;
+          final full = stock >= kind.maxStock;
+          final color = _colorFor(kind);
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(_iconFor(kind), color: Colors.white, size: 18),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: color,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(_iconFor(kind),
-                              color: Colors.white, size: 20),
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    kind.title,
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.ink,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Stock: $stock/${kind.maxStock}',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.inkSecondary,
-                                    ),
-                                  ),
-                                ],
+                        Row(
+                          children: [
+                            Text(
+                              kind.title,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.ink,
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                kind.description,
-                                style: const TextStyle(
-                                  fontSize: 11.5,
-                                  color: AppColors.inkSecondary,
-                                ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Stock: $stock/${kind.maxStock}',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.inkSecondary,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 10),
-                        TactileButton(
-                          onPressed: (!canAfford || full)
-                              ? null
-                              : () => onPurchase(kind),
-                          backgroundColor:
-                              full ? AppColors.surfaceAlt : AppColors.azure,
-                          lipColor:
-                              full ? AppColors.borderLip : AppColors.azureLip,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          lipHeight: 3,
-                          child: Text(
-                            full ? 'Full' : '${kind.cost} 🪙',
-                            style: const TextStyle(fontSize: 12),
+                        Text(
+                          kind.description,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                );
-              }),
-            ],
+                  const SizedBox(width: 8),
+                  TactileButton(
+                    onPressed: (!canAfford || full)
+                        ? null
+                        : () => widget.onPurchase(kind),
+                    backgroundColor:
+                        full ? AppColors.surfaceAlt : AppColors.azure,
+                    lipColor:
+                        full ? AppColors.borderLip : AppColors.azureLip,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8),
+                    lipHeight: 3,
+                    child: Text(
+                      full ? 'Full' : '${kind.cost} 🪙',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildWardrobeTab(PlayerProgress p) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionTitle('HATS'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: CharacterHat.values.map((hat) {
+            final owned = p.unlockedHats.contains(hat);
+            final equipped = p.equippedHat == hat;
+            return _CosmeticChip(
+              title: hat.title,
+              cost: hat.cost,
+              owned: owned,
+              equipped: equipped,
+              canAfford: p.coins >= hat.cost,
+              onTap: () {
+                if (owned) {
+                  _update(p.copyWith(equippedHat: hat));
+                } else if (p.coins >= hat.cost) {
+                  _update(p.copyWith(
+                    coins: p.coins - hat.cost,
+                    unlockedHats: {...p.unlockedHats, hat},
+                    equippedHat: hat,
+                  ));
+                }
+              },
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 12),
+        _sectionTitle('STREAM STYLES'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: StreamStyle.values.map((st) {
+            final owned = p.unlockedStreams.contains(st);
+            final equipped = p.equippedStream == st;
+            return _CosmeticChip(
+              title: st.title,
+              cost: st.cost,
+              owned: owned,
+              equipped: equipped,
+              canAfford: p.coins >= st.cost,
+              onTap: () {
+                if (owned) {
+                  _update(p.copyWith(equippedStream: st));
+                } else if (p.coins >= st.cost) {
+                  _update(p.copyWith(
+                    coins: p.coins - st.cost,
+                    unlockedStreams: {...p.unlockedStreams, st},
+                    equippedStream: st,
+                  ));
+                }
+              },
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 12),
+        _sectionTitle('SIDEKICK PETS'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: CompanionPet.values.map((pet) {
+            final owned = p.unlockedPets.contains(pet);
+            final equipped = p.equippedPet == pet;
+            return _CosmeticChip(
+              title: pet.title,
+              cost: pet.cost,
+              owned: owned,
+              equipped: equipped,
+              canAfford: p.coins >= pet.cost,
+              onTap: () {
+                if (owned) {
+                  _update(p.copyWith(equippedPet: pet));
+                } else if (p.coins >= pet.cost) {
+                  _update(p.copyWith(
+                    coins: p.coins - pet.cost,
+                    unlockedPets: {...p.unlockedPets, pet},
+                    equippedPet: pet,
+                  ));
+                }
+              },
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildThemesTab(PlayerProgress p) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: BathroomTheme.values.map((t) {
+        final owned = t.isStarterFree || p.unlockedThemes.contains(t);
+        final active = p.selectedTheme == t;
+        return _CosmeticChip(
+          title: t.label,
+          cost: t.cost,
+          owned: owned,
+          equipped: active,
+          canAfford: p.coins >= t.cost,
+          onTap: () {
+            if (owned) {
+              _update(p.copyWith(selectedTheme: t));
+            } else if (p.coins >= t.cost) {
+              _update(p.copyWith(
+                coins: p.coins - t.cost,
+                unlockedThemes: {...p.unlockedThemes, t},
+                selectedTheme: t,
+              ));
+            }
+          },
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildStickersTab(PlayerProgress p) {
+    return Column(
+      children: AchievementId.values.map((a) {
+        final unlocked = p.earnedAchievements.contains(a);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 7),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: unlocked
+                  ? AppColors.mint.withValues(alpha: 0.08)
+                  : AppColors.canvas,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: unlocked ? AppColors.mint : AppColors.border,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  unlocked ? Icons.verified_rounded : Icons.lock_outline_rounded,
+                  color: unlocked ? AppColors.mint : AppColors.inkMuted,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        a.title,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: unlocked ? AppColors.ink : AppColors.inkSecondary,
+                        ),
+                      ),
+                      Text(
+                        a.description,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: AppColors.inkSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  unlocked ? 'Earned' : '+${a.rewardCoins} 🪙',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    color: unlocked ? AppColors.mintLip : AppColors.goldLip,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _sectionTitle(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 0.9,
+          color: AppColors.inkMuted,
+        ),
+      ),
+    );
+  }
+}
+
+class _CosmeticChip extends StatelessWidget {
+  const _CosmeticChip({
+    required this.title,
+    required this.cost,
+    required this.owned,
+    required this.equipped,
+    required this.canAfford,
+    required this.onTap,
+  });
+
+  final String title;
+  final int cost;
+  final bool owned;
+  final bool equipped;
+  final bool canAfford;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = equipped
+        ? AppColors.azure
+        : (owned ? AppColors.surface : AppColors.surfaceAlt);
+    return InkWell(
+      onTap: (!owned && !canAfford) ? null : onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: equipped ? AppColors.azureLip : AppColors.border,
+          ),
+        ),
+        child: Text(
+          owned
+              ? (equipped ? '✓ $title' : title)
+              : '$title • $cost🪙',
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            color: equipped
+                ? Colors.white
+                : ((!owned && !canAfford) ? AppColors.inkMuted : AppColors.ink),
           ),
         ),
       ),

@@ -16,10 +16,23 @@ class CharacterRenderer {
     required RoomThemePalette palette,
     required double ambientTime,
     required bool reducedMotion,
+    CharacterHat equippedHat = CharacterHat.stageDefault,
+    CompanionPet equippedPet = CompanionPet.none,
   }) {
     final foot = engine.characterFootPosition;
     final stance = engine.level.stance;
     final outfit = engine.level.outfit;
+
+    if (equippedPet != CompanionPet.none) {
+      _paintCompanionPet(
+        canvas,
+        pet: equippedPet,
+        anchor: Offset(foot.dx - 52, WorldMetrics.floorY),
+        engine: engine,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
+      );
+    }
 
     // Platform prop beneath character for tiptoe or balancing stances!
     if (stance == CharacterStance.tiptoe) {
@@ -212,6 +225,7 @@ class CharacterRenderer {
         canvas,
         headCenter: headCenter,
         outfit: outfit,
+        equippedHat: equippedHat,
         engine: engine,
         ambientTime: ambientTime,
         reducedMotion: reducedMotion,
@@ -288,6 +302,7 @@ class CharacterRenderer {
     Canvas canvas, {
     required Offset headCenter,
     required CharacterOutfit outfit,
+    required CharacterHat equippedHat,
     required PhysicsEngine engine,
     required double ambientTime,
     required bool reducedMotion,
@@ -313,7 +328,16 @@ class CharacterRenderer {
       Paint()..color = const Color(0xFF282038),
     );
 
-    // Distinct Hat/Gear per outfit
+    if (equippedHat != CharacterHat.stageDefault) {
+      _paintCustomHat(
+        canvas,
+        headCenter: headCenter,
+        hat: equippedHat,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
+      );
+    } else {
+      // Distinct Hat/Gear per stage outfit
     switch (outfit) {
       case CharacterOutfit.worker:
         canvas.drawArc(
@@ -378,6 +402,7 @@ class CharacterRenderer {
         );
       default:
         break;
+      }
     }
 
     // Face
@@ -456,6 +481,172 @@ class CharacterRenderer {
           Paint()..color = AppColors.waterCyan,
         );
       }
+    }
+  }
+
+  static void _paintCustomHat(
+    Canvas canvas, {
+    required Offset headCenter,
+    required CharacterHat hat,
+    required double ambientTime,
+    required bool reducedMotion,
+  }) {
+    switch (hat) {
+      case CharacterHat.stageDefault:
+        break;
+      case CharacterHat.propellerCap:
+        canvas.drawArc(
+          Rect.fromCenter(center: headCenter + const Offset(0, -14), width: 54, height: 38),
+          math.pi,
+          math.pi,
+          true,
+          Paint()..color = AppColors.azure,
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(headCenter.dx - 2, headCenter.dy - 42, 4, 10),
+          Paint()..color = AppColors.ink,
+        );
+        final span = reducedMotion ? 16.0 : math.sin(ambientTime * 18.0) * 18.0;
+        canvas.drawLine(
+          Offset(headCenter.dx - span, headCenter.dy - 42),
+          Offset(headCenter.dx + span, headCenter.dy - 42),
+          Paint()
+            ..color = AppColors.gold
+            ..strokeWidth = 4
+            ..strokeCap = StrokeCap.round,
+        );
+      case CharacterHat.duckFloat:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(headCenter.dx - 28, headCenter.dy - 26, 56, 12),
+            const Radius.circular(6),
+          ),
+          Paint()..color = const Color(0xFFFACC15),
+        );
+        canvas.drawOval(
+          Rect.fromCenter(center: headCenter + const Offset(20, -28), width: 12, height: 7),
+          Paint()..color = const Color(0xFFF97316),
+        );
+      case CharacterHat.wizardHat:
+        canvas.drawOval(
+          Rect.fromCenter(center: headCenter + const Offset(0, -18), width: 66, height: 12),
+          Paint()..color = AppColors.violetLip,
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(headCenter.dx - 20, headCenter.dy - 20)
+            ..lineTo(headCenter.dx + 4, headCenter.dy - 64)
+            ..lineTo(headCenter.dx + 20, headCenter.dy - 20)
+            ..close(),
+          Paint()..color = AppColors.violet,
+        );
+        canvas.drawCircle(
+          headCenter + const Offset(4, -40),
+          3.5,
+          Paint()..color = AppColors.gold,
+        );
+      case CharacterHat.diverHelmet:
+        canvas.drawCircle(
+          headCenter,
+          31,
+          Paint()..color = const Color(0xFFD97706).withValues(alpha: 0.72),
+        );
+        canvas.drawCircle(
+          headCenter + const Offset(10, -2),
+          12,
+          Paint()..color = const Color(0xFFBAE6FD),
+        );
+      case CharacterHat.crown:
+        canvas.drawPath(
+          Path()
+            ..moveTo(headCenter.dx - 20, headCenter.dy - 22)
+            ..lineTo(headCenter.dx - 16, headCenter.dy - 45)
+            ..lineTo(headCenter.dx - 4, headCenter.dy - 33)
+            ..lineTo(headCenter.dx + 2, headCenter.dy - 49)
+            ..lineTo(headCenter.dx + 10, headCenter.dy - 33)
+            ..lineTo(headCenter.dx + 20, headCenter.dy - 45)
+            ..lineTo(headCenter.dx + 22, headCenter.dy - 22)
+            ..close(),
+          Paint()..color = AppColors.gold,
+        );
+    }
+  }
+
+  static void _paintCompanionPet(
+    Canvas canvas, {
+    required CompanionPet pet,
+    required Offset anchor,
+    required PhysicsEngine engine,
+    required double ambientTime,
+    required bool reducedMotion,
+  }) {
+    final exciting = engine.isWon || engine.comboStreak >= 6;
+    final hop = reducedMotion
+        ? 0.0
+        : (exciting ? math.sin(ambientTime * 11.0).abs() * 10.0 : math.sin(ambientTime * 3.0).abs() * 2.5);
+    final pos = Offset(anchor.dx, anchor.dy - hop);
+    final panicked = engine.messHits >= 8;
+
+    switch (pet) {
+      case CompanionPet.none:
+        break;
+      case CompanionPet.rubberDuck:
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -10), width: 28, height: 18),
+          Paint()..color = const Color(0xFFFACC15),
+        );
+        canvas.drawCircle(pos + const Offset(8, -22), 9, Paint()..color = const Color(0xFFFACC15));
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(17, -21), width: 8, height: 5),
+          Paint()..color = const Color(0xFFF97316),
+        );
+        canvas.drawCircle(pos + const Offset(10, -24), 2, Paint()..color = AppColors.ink);
+      case CompanionPet.frog:
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -10), width: 26, height: 18),
+          Paint()..color = const Color(0xFF22C55E),
+        );
+        canvas.drawCircle(pos + const Offset(-5, -20), 4.5, Paint()..color = Colors.white);
+        canvas.drawCircle(pos + const Offset(6, -20), 4.5, Paint()..color = Colors.white);
+        canvas.drawCircle(pos + const Offset(-5, -20), 2, Paint()..color = AppColors.ink);
+        canvas.drawCircle(pos + const Offset(6, -20), 2, Paint()..color = AppColors.ink);
+      case CompanionPet.crab:
+        final clawSnap = reducedMotion ? 0.0 : math.sin(ambientTime * 8.0) * 3.0;
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -9), width: 28, height: 16),
+          Paint()..color = const Color(0xFFEF4444),
+        );
+        canvas.drawCircle(pos + Offset(-14, -18 + clawSnap), 5, Paint()..color = const Color(0xFFDC2626));
+        canvas.drawCircle(pos + Offset(14, -18 - clawSnap), 5, Paint()..color = const Color(0xFFDC2626));
+        canvas.drawCircle(pos + const Offset(6, -11), 2.2, Paint()..color = AppColors.ink);
+      case CompanionPet.sleepyCat:
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -12), width: 26, height: 22),
+          Paint()..color = const Color(0xFFFDE68A),
+        );
+        canvas.drawCircle(pos + const Offset(6, -24), 10, Paint()..color = const Color(0xFFFDE68A));
+        // Cat ears
+        canvas.drawPath(
+          Path()
+            ..moveTo(pos.dx - 1, pos.dy - 31)
+            ..lineTo(pos.dx + 2, pos.dy - 40)
+            ..lineTo(pos.dx + 6, pos.dy - 32)
+            ..close(),
+          Paint()..color = const Color(0xFFF59E0B),
+        );
+        canvas.drawCircle(
+          pos + const Offset(9, -25),
+          panicked ? 3.5 : 2,
+          Paint()..color = panicked ? AppColors.coral : AppColors.ink,
+        );
+    }
+
+    if (exciting && !reducedMotion) {
+      canvas.drawCircle(
+        pos + const Offset(4, -40),
+        4,
+        Paint()..color = AppColors.coral,
+      );
     }
   }
 }

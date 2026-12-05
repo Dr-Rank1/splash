@@ -37,15 +37,22 @@ class AppColors {
 
 /// Selectable visual themes for the bathroom worlds.
 enum BathroomTheme {
-  autoChapter('auto', 'Auto Chapter'),
-  sunnyLoft('sunny', 'Sunny Loft'),
-  zenSpa('spa', 'Zen Spa'),
-  retroDiner('pastel', 'Pastel Arcade'),
-  midnightGlow('midnight', 'Moonlight');
+  autoChapter('auto', 'Auto Chapter', cost: 0),
+  sunnyLoft('sunny', 'Sunny Loft', cost: 0),
+  zenSpa('spa', 'Zen Spa', cost: 0),
+  retroDiner('pastel', 'Pastel Arcade', cost: 0),
+  midnightGlow('midnight', 'Moonlight', cost: 0),
+  nordicWood('nordic', 'Nordic Wood', cost: 25),
+  matchaGarden('matcha', 'Matcha Court', cost: 25),
+  citrusSorbet('citrus', 'Citrus Sorbet', cost: 30),
+  blueprintPaper('blueprint', 'Blueprint', cost: 35);
 
-  const BathroomTheme(this.id, this.label);
+  const BathroomTheme(this.id, this.label, {required this.cost});
   final String id;
   final String label;
+  final int cost;
+
+  bool get isStarterFree => cost == 0;
 
   static BathroomTheme fromId(String? id) {
     return BathroomTheme.values.firstWhere(
@@ -112,6 +119,10 @@ class RoomThemePalette {
       BathroomTheme.zenSpa => _zenSpa,
       BathroomTheme.retroDiner => _retroDiner,
       BathroomTheme.midnightGlow => _midnightGlow,
+      BathroomTheme.nordicWood => _nordicWood,
+      BathroomTheme.matchaGarden => _matchaGarden,
+      BathroomTheme.citrusSorbet => _citrusSorbet,
+      BathroomTheme.blueprintPaper => _blueprintPaper,
     };
   }
 
@@ -216,6 +227,102 @@ class RoomThemePalette {
     pajamaSecondary: Color(0xFF4F46E5),
     isNight: true,
     accent: AppColors.violet,
+  );
+
+  static const _nordicWood = RoomThemePalette(
+    theme: BathroomTheme.nordicWood,
+    wallTop: Color(0xFFFCFAF7),
+    wallBottom: Color(0xFFF5EFE6),
+    grout: Color(0xFFE7D8C3),
+    chairRail: Color(0xFFD6B88C),
+    floorBase: Color(0xFFF3EBDF),
+    floorAlt: Color(0xFFE9DCC9),
+    baseboard: Color(0xFFC49E6C),
+    windowSkyTop: Color(0xFF7DD3FC),
+    windowSkyBottom: Color(0xFFE0F2FE),
+    windowFrame: Color(0xFFB08959),
+    sunbeamColor: Color(0xFFFFFBEB),
+    matOuter: Color(0xFFD97706),
+    matInner: Color(0xFFF59E0B),
+    porcelainLight: Color(0xFFFFFFFF),
+    porcelainMid: Color(0xFFF1ECE4),
+    porcelainShadow: Color(0xFFD6CEC2),
+    pajamaPrimary: Color(0xFFD97706),
+    pajamaSecondary: Color(0xFFB45309),
+    isNight: false,
+    accent: AppColors.goldLip,
+  );
+
+  static const _matchaGarden = RoomThemePalette(
+    theme: BathroomTheme.matchaGarden,
+    wallTop: Color(0xFFFAFDF9),
+    wallBottom: Color(0xFFECF6EC),
+    grout: Color(0xFFD4EAD4),
+    chairRail: Color(0xFF86EFAC),
+    floorBase: Color(0xFFF3FBF4),
+    floorAlt: Color(0xFFDCFCE7),
+    baseboard: Color(0xFF4ADE80),
+    windowSkyTop: Color(0xFF6EE7B7),
+    windowSkyBottom: Color(0xFFECFDF5),
+    windowFrame: Color(0xFF34D399),
+    sunbeamColor: Color(0xFFF0FDF4),
+    matOuter: Color(0xFF16A34A),
+    matInner: Color(0xFF4ADE80),
+    porcelainLight: Color(0xFFFFFFFF),
+    porcelainMid: Color(0xFFE2EFE5),
+    porcelainShadow: Color(0xFFC6DFCD),
+    pajamaPrimary: Color(0xFF22C55E),
+    pajamaSecondary: Color(0xFF15803D),
+    isNight: false,
+    accent: AppColors.mint,
+  );
+
+  static const _citrusSorbet = RoomThemePalette(
+    theme: BathroomTheme.citrusSorbet,
+    wallTop: Color(0xFFFFFDF8),
+    wallBottom: Color(0xFFFFF4E0),
+    grout: Color(0xFFFDE6C2),
+    chairRail: Color(0xFFFDBA74),
+    floorBase: Color(0xFFFFFAF0),
+    floorAlt: Color(0xFFFFEDD5),
+    baseboard: Color(0xFFFB923C),
+    windowSkyTop: Color(0xFFFDE047),
+    windowSkyBottom: Color(0xFFFFF7ED),
+    windowFrame: Color(0xFFF59E0B),
+    sunbeamColor: Color(0xFFFEF9C3),
+    matOuter: Color(0xFFEA580C),
+    matInner: Color(0xFFFB923C),
+    porcelainLight: Color(0xFFFFFFFF),
+    porcelainMid: Color(0xFFFCECD9),
+    porcelainShadow: Color(0xFFEAD4BC),
+    pajamaPrimary: Color(0xFFFB923C),
+    pajamaSecondary: Color(0xFFEA580C),
+    isNight: false,
+    accent: AppColors.gold,
+  );
+
+  static const _blueprintPaper = RoomThemePalette(
+    theme: BathroomTheme.blueprintPaper,
+    wallTop: Color(0xFFFFFFFF),
+    wallBottom: Color(0xFFEEF6FF),
+    grout: Color(0xFFBFDBFE),
+    chairRail: Color(0xFF3B82F6),
+    floorBase: Color(0xFFF8FBFF),
+    floorAlt: Color(0xFFDBEAFE),
+    baseboard: Color(0xFF2563EB),
+    windowSkyTop: Color(0xFF60A5FA),
+    windowSkyBottom: Color(0xFFEFF6FF),
+    windowFrame: Color(0xFF2563EB),
+    sunbeamColor: Color(0xFFE0F2FE),
+    matOuter: Color(0xFF2563EB),
+    matInner: Color(0xFF60A5FA),
+    porcelainLight: Color(0xFFFFFFFF),
+    porcelainMid: Color(0xFFE0ECFA),
+    porcelainShadow: Color(0xFFBFD4EC),
+    pajamaPrimary: Color(0xFF2563EB),
+    pajamaSecondary: Color(0xFF1D4ED8),
+    isNight: false,
+    accent: AppColors.azureLip,
   );
 }
 

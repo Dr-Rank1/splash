@@ -4,7 +4,7 @@ import 'dart:ui';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
-/// Fixed logical bathroom coordinates (16:9 aspect).
+/// Fixed logical world coordinates (16:9 aspect).
 class WorldMetrics {
   WorldMetrics._();
 
@@ -23,8 +23,8 @@ class WorldMetrics {
   static const double maxForce = 1.00;
 }
 
-/// Deterministic, frame-rate independent 2D stream physics with bullseye combos,
-/// moving targets, oscillating obstacles, and bank-shot bonuses.
+/// Deterministic 2D physics simulation supporting distinct stances, targets,
+/// bullseye combos, moving obstacles, and thematic splash feedback.
 class PhysicsEngine {
   PhysicsEngine({
     required LevelConfig level,
@@ -40,13 +40,11 @@ class PhysicsEngine {
   LevelConfig get level => _level;
   PhysicsParams currentPhysics;
 
-  // Player controls
   double aimAngleDeg = 32.0;
   double aimForce = 0.56;
   bool isFlowing = false;
   bool lidOpen;
 
-  // Simulation timers & state
   double elapsedSec = 0.0;
   double _surgeTimer = 0.0;
   double _emitAccumulator = 0.0;
@@ -55,10 +53,9 @@ class PhysicsEngine {
   int _seqInEmission = 0;
   bool _wasFlowing = false;
 
-  // Meters & combo logic
   double patience = 1.0;
   double bladder = 1.0;
-  double bowlProgress = 0.0; // Bullseye hits add 1.5, normal clean hits add 1.0
+  double bowlProgress = 0.0;
   int bowlHits = 0;
   int bullseyeHits = 0;
   int rimHits = 0;
@@ -68,11 +65,9 @@ class PhysicsEngine {
   int maxCombo = 0;
   int bonusPoints = 0;
 
-  // Outcome
   bool isWon = false;
   FailReason failReason = FailReason.none;
 
-  // Dynamic world collections
   final List<StreamParticle> particles = [];
   final List<SplashBurstParticle> bursts = [];
   final List<FloatingCallout> callouts = [];
@@ -97,7 +92,36 @@ class PhysicsEngine {
 
   double get flushAnimProgress => _flushAnimProgress;
 
-  /// Current horizontal toilet center when sliding tracks are active.
+  /// Dynamic character foot position depending on level's `CharacterStance`!
+  Offset get characterFootPosition {
+    const baseX = WorldMetrics.characterX;
+    const baseY = WorldMetrics.floorY;
+    return switch (_level.stance) {
+      CharacterStance.standing => const Offset(baseX, baseY),
+      CharacterStance.crouching => const Offset(baseX, baseY),
+      CharacterStance.tiptoe => const Offset(baseX, baseY - 38.0),
+      CharacterStance.balancing => Offset(
+          baseX + math.sin(elapsedSec * 2.1) * 14.0,
+          baseY - 6.0 + math.cos(elapsedSec * 4.2) * 3.5,
+        ),
+      CharacterStance.wobbly => Offset(
+          baseX + math.sin(elapsedSec * 3.0) * 6.0,
+          baseY - math.sin(elapsedSec * 6.0).abs() * 4.0,
+        ),
+      CharacterStance.floating => Offset(
+          baseX + math.sin(elapsedSec * 1.1) * 10.0,
+          baseY - 34.0 + math.sin(elapsedSec * 1.7) * 24.0,
+        ),
+    };
+  }
+
+  /// Effective hip pivot adjusted for character stance (crouch, tiptoe, zero-G float).
+  Offset get hipPivot {
+    final foot = characterFootPosition;
+    final legHeight = _level.stance == CharacterStance.crouching ? 54.0 : 88.0;
+    return Offset(foot.dx + 4.0, foot.dy - legHeight);
+  }
+
   double get currentToiletX {
     if (_level.toiletSlideAmplitude <= 0) return _level.toiletX;
     return (_level.toiletX +
@@ -106,7 +130,6 @@ class PhysicsEngine {
         .clamp(560.0, 860.0);
   }
 
-  /// Current toilet vertical rim Y when bobbing is active.
   double get currentBowlRimY {
     if (_level.toiletBobAmplitude <= 0) return _level.bowlRimY;
     return _level.bowlRimY +
@@ -114,7 +137,6 @@ class PhysicsEngine {
             _level.toiletBobAmplitude;
   }
 
-  /// Resolves active start/end positions for oscillating obstacles/deflectors.
   List<(BounceSurface, Offset, Offset)> get activeDeflectors {
     return [
       for (final s in _level.deflectors)
@@ -132,15 +154,21 @@ class PhysicsEngine {
   }
 
   double get effectiveAngleDeg {
-    final sway = currentPhysics.grogginess * 10.5 * math.sin(elapsedSec * 2.5);
+    final stanceSway = _level.stance == CharacterStance.balancing
+        ? math.sin(elapsedSec * 2.1) * 4.5
+        : 0.0;
+    final sway =
+        currentPhysics.grogginess * 10.5 * math.sin(elapsedSec * 2.5) +
+            stanceSway;
     return (aimAngleDeg + sway).clamp(-25.0, 82.0);
   }
 
   Offset get nozzleOrigin {
+    final pivot = hipPivot;
     final rad = effectiveAngleDeg * math.pi / 180.0;
     return Offset(
-      WorldMetrics.hipPivotX + math.cos(rad * 0.35) * 26.0,
-      WorldMetrics.hipPivotY - 12.0 - math.sin(rad * 0.35) * 10.0,
+      pivot.dx + math.cos(rad * 0.35) * 26.0,
+      pivot.dy - 12.0 - math.sin(rad * 0.35) * 10.0,
     );
   }
 
@@ -168,6 +196,7 @@ class PhysicsEngine {
 
   void toggleLid() {
     if (isWon || failReason != FailReason.none) return;
+    if (!_level.hasLiftableLid) return;
     lidOpen = !lidOpen;
     pendingEvents.add(EngineEvent.lidFlipped);
   }
@@ -277,6 +306,8 @@ class PhysicsEngine {
     final tx = currentToiletX;
     final hw = _level.bowlHalfWidth;
     final deflectors = activeDeflectors;
+    final hasTank = _level.targetKind == TargetKind.toilet ||
+        _level.targetKind == TargetKind.goldenThrone;
 
     for (final p in particles) {
       if (!p.alive) continue;
@@ -297,17 +328,19 @@ class PhysicsEngine {
         }
       }
 
-      // Tank collision
-      final tankLeft = tx + hw + 6.0;
-      final tankRight = tankLeft + 44.0;
-      final tankTop = rimY - 88.0;
-      if (p.x >= tankLeft &&
-          p.x <= tankRight &&
-          p.y >= tankTop &&
-          p.y <= WorldMetrics.floorY) {
-        p.alive = false;
-        _registerMess(p.x, p.y, isWall: true, color: AppColors.streamEdge);
-        continue;
+      // Tank collision (for toilets & golden throne)
+      if (hasTank) {
+        final tankLeft = tx + hw + 6.0;
+        final tankRight = tankLeft + 44.0;
+        final tankTop = rimY - 88.0;
+        if (p.x >= tankLeft &&
+            p.x <= tankRight &&
+            p.y >= tankTop &&
+            p.y <= WorldMetrics.floorY) {
+          p.alive = false;
+          _registerMess(p.x, p.y, isWall: true, color: AppColors.streamEdge);
+          continue;
+        }
       }
 
       // Closed lid deflection
@@ -325,32 +358,38 @@ class PhysicsEngine {
         continue;
       }
 
-      // Open bowl catch check
+      // Open target catch check
       if (lidOpen &&
           p.vy > 0 &&
-          prevY <= rimY + 6.0 &&
-          p.y >= rimY + 2.0 &&
+          prevY <= rimY + 12.0 &&
+          p.y >= rimY - 2.0 &&
           p.x >= tx - hw - 10.0 &&
           p.x <= tx + hw + 10.0) {
         final distFromCenter = (p.x - tx).abs();
-        if (distFromCenter <= hw - 4.0) {
+        if (distFromCenter <= hw - 3.0) {
           p.alive = false;
           bowlHits++;
           comboStreak++;
           if (comboStreak > maxCombo) maxCombo = comboStreak;
 
           final isBullseye = distFromCenter <= hw * 0.44;
+          final burstColor = _targetSplashColor(isBullseye);
+
           if (isBullseye) {
             bullseyeHits++;
             bowlProgress += 1.5;
             bonusPoints += 25 + (p.bounced ? 35 : 0);
             pendingEvents.add(EngineEvent.bullseyeHit);
-            _spawnBurst(p.x, rimY + 6.0, 5, AppColors.gold);
+            _spawnBurst(p.x, rimY + 4.0, 5, burstColor);
             if (bullseyeHits == 1 || bullseyeHits % 12 == 0) {
               _spawnCallout(
                 tx,
                 rimY - 18,
-                p.bounced ? 'BANK BULLSEYE!' : 'BULLSEYE 1.5x',
+                p.bounced
+                    ? 'BANK BULLSEYE!'
+                    : _level.targetKind == TargetKind.campfire
+                        ? 'STEAM OUT 1.5x!'
+                        : 'BULLSEYE 1.5x',
                 AppColors.gold,
               );
             }
@@ -358,7 +397,7 @@ class PhysicsEngine {
             bowlProgress += 1.0;
             bonusPoints += p.bounced ? 30 : 10;
             pendingEvents.add(EngineEvent.splashIn);
-            _spawnBurst(p.x, rimY + 6.0, 4, AppColors.waterCyan);
+            _spawnBurst(p.x, rimY + 4.0, 4, burstColor);
             if (p.bounced && bowlHits % 10 == 1) {
               _spawnCallout(tx, rimY - 16, 'BANK SHOT!', AppColors.azure);
             }
@@ -376,8 +415,9 @@ class PhysicsEngine {
             return;
           }
           continue;
-        } else {
-          // Rim clink
+        } else if (_level.targetKind != TargetKind.pond &&
+            _level.targetKind != TargetKind.bush) {
+          // Rim clink on hard-rimmed targets
           rimHits++;
           comboStreak = 0;
           p.y = rimY - 2.0;
@@ -389,11 +429,13 @@ class PhysicsEngine {
         }
       }
 
-      // Pedestal side collision
-      if (p.y > rimY + 8.0 &&
+      // Elevated target container side collision (for tall targets above ground)
+      if (rimY < WorldMetrics.floorY - 30.0 &&
+          p.y > rimY + 10.0 &&
           p.y < WorldMetrics.floorY &&
-          p.x >= tx - hw + 4.0 &&
-          p.x <= tx + hw + 4.0) {
+          p.x >= tx - hw + 6.0 &&
+          p.x <= tx + hw - 6.0 &&
+          _level.targetKind != TargetKind.urinal) {
         p.alive = false;
         _registerMess(p.x, p.y, isWall: false, color: AppColors.streamEdge);
         continue;
@@ -440,6 +482,17 @@ class PhysicsEngine {
     }
 
     _stepVisualEffects(dt);
+  }
+
+  Color _targetSplashColor(bool isBullseye) {
+    if (isBullseye) return AppColors.gold;
+    return switch (_level.targetKind) {
+      TargetKind.bush => const Color(0xFF4ADE80),
+      TargetKind.campfire => const Color(0xFFE2E8F0),
+      TargetKind.snowPile => const Color(0xFFBAE6FD),
+      TargetKind.crater => const Color(0xFFA78BFA),
+      _ => AppColors.waterCyan,
+    };
   }
 
   void _emitDroplet() {
@@ -592,7 +645,7 @@ class PhysicsEngine {
   void _triggerPhysicsSurge() {
     final base = _level.physics;
     currentPhysics = PhysicsParams(
-      density: (base.density + (_rng.nextDouble() - 0.5) * 0.45).clamp(0.55, 1.95),
+      density: (base.density + (_rng.nextDouble() - 0.5) * 0.45).clamp(0.45, 1.95),
       thrust: (base.thrust + (_rng.nextDouble() - 0.5) * 0.35).clamp(0.65, 1.75),
       spread: (base.spread + (_rng.nextDouble() - 0.4) * 0.25).clamp(0.05, 0.85),
       draft: (base.draft + (_rng.nextDouble() - 0.5) * 0.65).clamp(-0.9, 0.9),

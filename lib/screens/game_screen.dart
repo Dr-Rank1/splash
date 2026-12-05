@@ -57,6 +57,7 @@ class _GameScreenState extends State<GameScreen>
   double _surgeBannerSec = 0.0;
 
   bool _sandboxOpen = true;
+  int _sandboxWorldIndex = 1;
   PhysicsParams _sandboxParams = const PhysicsParams(
     density: 1.0,
     thrust: 1.0,
@@ -110,16 +111,27 @@ class _GameScreenState extends State<GameScreen>
       GameMode.classicSurvival =>
         LevelCatalog.forCampaignIndex(index),
       GameMode.endless => LevelCatalog.endlessLevel(index),
-      GameMode.sandbox => LevelConfig(
-          index: 1,
-          title: 'Physics Lab',
-          subtitle: 'Experiment freely with stream physics!',
-          physics: _sandboxParams,
-          patienceDrainPerSec: 0.0,
-          bladderCapacity: 50.0,
-          maxMessDrops: 999999,
-          targetBowlDrops: 999999,
-        ),
+      GameMode.sandbox => () {
+          final template = LevelCatalog.forCampaignIndex(_sandboxWorldIndex);
+          return LevelConfig(
+            index: template.index,
+            title: 'Lab • ${LevelCatalog.worldLabelForLevel(template.index)}',
+            subtitle: 'Experiment freely across all 16 worlds!',
+            scene: template.scene,
+            targetKind: template.targetKind,
+            outfit: template.outfit,
+            stance: template.stance,
+            toiletX: template.toiletX,
+            bowlRimY: template.bowlRimY,
+            bowlHalfWidth: template.bowlHalfWidth,
+            deflectors: template.deflectors,
+            physics: _sandboxParams,
+            patienceDrainPerSec: 0.0,
+            bladderCapacity: 50.0,
+            maxMessDrops: 999999,
+            targetBowlDrops: 999999,
+          );
+        }(),
     };
   }
 
@@ -346,6 +358,14 @@ class _GameScreenState extends State<GameScreen>
     setState(() {});
   }
 
+  void _cycleSandboxWorld() {
+    widget.soundService.playUiTap();
+    _sandboxWorldIndex = (_sandboxWorldIndex % LevelCatalog.campaign.length) + 1;
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasNext = widget.mode == GameMode.endless ||
@@ -460,6 +480,7 @@ class _GameScreenState extends State<GameScreen>
                             _SandboxTopControls(
                               sightOn: _sandboxSightOn,
                               panelOpen: _sandboxOpen,
+                              onCycleWorld: _cycleSandboxWorld,
                               onToggleSight: () => setState(
                                 () => _sandboxSightOn = !_sandboxSightOn,
                               ),
@@ -477,8 +498,9 @@ class _GameScreenState extends State<GameScreen>
                               patience: _engine.patience,
                               isFlowing: _engine.isFlowing,
                               lidOpen: _engine.lidOpen,
-                              onFlipLid: _currentLevel.startsWithLidClosed ||
-                                      !_engine.lidOpen
+                              onFlipLid: (_currentLevel.hasLiftableLid &&
+                                      (_currentLevel.startsWithLidClosed ||
+                                          !_engine.lidOpen))
                                   ? () {
                                       _engine.toggleLid();
                                       setState(() {});
@@ -570,6 +592,7 @@ class _GameScreenState extends State<GameScreen>
                             messRatio: _engine.messRatio,
                             angleDeg: _engine.aimAngleDeg,
                             force: _engine.aimForce,
+                            targetLabel: _currentLevel.targetKind.gaugeLabel,
                           ),
                           FlowButton(
                             isFlowing: _engine.isFlowing,
@@ -622,6 +645,7 @@ class _SandboxTopControls extends StatelessWidget {
   const _SandboxTopControls({
     required this.sightOn,
     required this.panelOpen,
+    required this.onCycleWorld,
     required this.onToggleSight,
     required this.onTogglePanel,
     required this.onResetBowl,
@@ -630,6 +654,7 @@ class _SandboxTopControls extends StatelessWidget {
 
   final bool sightOn;
   final bool panelOpen;
+  final VoidCallback onCycleWorld;
   final VoidCallback onToggleSight;
   final VoidCallback onTogglePanel;
   final VoidCallback onResetBowl;
@@ -640,6 +665,13 @@ class _SandboxTopControls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        _SmallChipButton(
+          icon: Icons.public_rounded,
+          label: 'WORLD',
+          active: false,
+          onTap: onCycleWorld,
+        ),
+        const SizedBox(width: 6),
         _SmallChipButton(
           icon: sightOn ? Icons.visibility_rounded : Icons.visibility_off_rounded,
           label: 'SIGHT',

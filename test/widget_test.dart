@@ -43,9 +43,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Morning Warmup'), findsOneWidget);
+    expect(find.text('Morning Bathroom'), findsOneWidget);
+    expect(find.text('Park Hedge Bush'), findsOneWidget);
 
-    await tester.tap(find.text('Morning Warmup'));
+    await tester.tap(find.text('Morning Bathroom'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

@@ -1,0 +1,439 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+
+import '../engine/physics_engine.dart';
+import '../models/game_models.dart';
+import '../theme/app_theme.dart';
+
+/// Draws the character with dynamic outfits (astronaut, hiker, chef, king, etc.)
+/// and dynamic stances (crouched, tiptoe crate, rocking plank, floating zero-G).
+class CharacterRenderer {
+  const CharacterRenderer._();
+
+  static void paintCharacter(
+    Canvas canvas, {
+    required PhysicsEngine engine,
+    required RoomThemePalette palette,
+    required double ambientTime,
+    required bool reducedMotion,
+  }) {
+    final foot = engine.characterFootPosition;
+    final stance = engine.level.stance;
+    final outfit = engine.level.outfit;
+
+    // Platform prop beneath character for tiptoe or balancing stances!
+    if (stance == CharacterStance.tiptoe) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(foot.dx - 32, foot.dy, 64, 38),
+          const Radius.circular(6),
+        ),
+        Paint()..color = const Color(0xFFB45309),
+      );
+      canvas.drawLine(
+        Offset(foot.dx - 28, foot.dy + 19),
+        Offset(foot.dx + 28, foot.dy + 19),
+        Paint()
+          ..color = const Color(0xFF78350F)
+          ..strokeWidth = 3,
+      );
+    } else if (stance == CharacterStance.balancing) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(foot.dx, foot.dy + 4), width: 76, height: 10),
+          const Radius.circular(5),
+        ),
+        Paint()..color = const Color(0xFF78350F),
+      );
+    }
+
+    final leanDeg = (engine.effectiveAngleDeg - 28.0) * 0.22;
+    final leanRad = leanDeg * math.pi / 180.0;
+    final urgentHop =
+        (!reducedMotion && engine.patience < 0.34 && !engine.isFlowing)
+            ? math.sin(ambientTime * 16.0).abs() * 5.0
+            : 0.0;
+    final breathe = reducedMotion ? 0.0 : math.sin(ambientTime * 2.4) * 1.8;
+
+    final baseX = foot.dx;
+    final footY = foot.dy - urgentHop;
+    final legH = stance == CharacterStance.crouching ? 50.0 : 82.0;
+
+    final colors = _outfitColors(outfit, palette);
+    final pantColor = colors.$1;
+    final shirtColor = colors.$2;
+    final shoeColor = colors.$3;
+
+    // Legs (bent forward when crouching!)
+    if (stance == CharacterStance.crouching) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(baseX - 18, footY - 46, 18, 42),
+          const Radius.circular(7),
+        ),
+        Paint()..color = pantColor,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(baseX + 2, footY - 48, 18, 44),
+          const Radius.circular(7),
+        ),
+        Paint()..color = pantColor,
+      );
+    } else {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(baseX - 18, footY - legH, 16, legH - 6),
+          const Radius.circular(7),
+        ),
+        Paint()..color = pantColor,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(baseX + 2, footY - legH, 16, legH - 6),
+          const Radius.circular(7),
+        ),
+        Paint()..color = pantColor,
+      );
+    }
+
+    // Shoes / Boots
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(baseX - 20, footY - 12, 26, 12),
+        const Radius.circular(6),
+      ),
+      Paint()..color = shoeColor,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(baseX + 2, footY - 12, 28, 12),
+        const Radius.circular(6),
+      ),
+      Paint()..color = shoeColor,
+    );
+
+    canvas.save();
+    canvas.translate(baseX, footY - legH + 2);
+    canvas.rotate(-leanRad);
+
+    // Royal King Cape behind torso
+    if (outfit == CharacterOutfit.king) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(-16, -70 + breathe)
+          ..lineTo(-36, 12)
+          ..lineTo(6, 12)
+          ..close(),
+        Paint()..color = const Color(0xFF9333EA),
+      );
+    }
+    // Hiker Backpack behind torso
+    if (outfit == CharacterOutfit.hiker || outfit == CharacterOutfit.astronaut) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(-34, -68 + breathe, 16, 48),
+          const Radius.circular(7),
+        ),
+        Paint()
+          ..color = outfit == CharacterOutfit.astronaut
+              ? const Color(0xFFCBD5E1)
+              : const Color(0xFF15803D),
+      );
+    }
+
+    // Torso
+    final shirtRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(-22, -74 + breathe, 44, 78),
+      const Radius.circular(14),
+    );
+    canvas.drawRRect(shirtRect, Paint()..color = shirtColor);
+
+    if (outfit == CharacterOutfit.worker) {
+      // High-vis vest stripes
+      canvas.drawRect(
+        Rect.fromLTWH(-18, -42 + breathe, 36, 10),
+        Paint()..color = const Color(0xFFFDE047),
+      );
+    }
+
+    // Arm
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(8, -56 + breathe, 24, 13),
+        const Radius.circular(6),
+      ),
+      Paint()..color = shirtColor,
+    );
+    canvas.drawCircle(
+      Offset(33, -49 + breathe),
+      6.5,
+      Paint()
+        ..color = outfit == CharacterOutfit.astronaut
+            ? Colors.white
+            : const Color(0xFFF3C3A1),
+    );
+
+    // Head
+    final headCenter = Offset(2, -110 + breathe);
+    canvas.drawCircle(
+      headCenter,
+      27,
+      Paint()..color = const Color(0xFFF5C6A5),
+    );
+
+    if (outfit == CharacterOutfit.astronaut) {
+      // Space helmet bubble + reflective blue visor
+      canvas.drawCircle(
+        headCenter,
+        32,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: headCenter + const Offset(8, -2),
+            width: 28,
+            height: 20,
+          ),
+          const Radius.circular(10),
+        ),
+        Paint()..color = const Color(0xFF0EA5E9),
+      );
+    } else {
+      _paintHeadgearAndFace(
+        canvas,
+        headCenter: headCenter,
+        outfit: outfit,
+        engine: engine,
+      );
+    }
+
+    canvas.restore();
+  }
+
+  static (Color pant, Color shirt, Color shoe) _outfitColors(
+    CharacterOutfit outfit,
+    RoomThemePalette palette,
+  ) {
+    return switch (outfit) {
+      CharacterOutfit.pajamas => (
+          palette.pajamaSecondary,
+          palette.pajamaPrimary,
+          palette.pajamaPrimary,
+        ),
+      CharacterOutfit.hiker => (
+          const Color(0xFF78350F),
+          const Color(0xFFEA580C),
+          const Color(0xFF451A03),
+        ),
+      CharacterOutfit.camper => (
+          const Color(0xFF1E3A8A),
+          const Color(0xFFDC2626),
+          const Color(0xFF334155),
+        ),
+      CharacterOutfit.hoodie => (
+          const Color(0xFF334155),
+          const Color(0xFF6366F1),
+          const Color(0xFF0F172A),
+        ),
+      CharacterOutfit.sailor => (
+          const Color(0xFF1E40AF),
+          const Color(0xFFF8FAFC),
+          const Color(0xFF1E293B),
+        ),
+      CharacterOutfit.worker => (
+          const Color(0xFF1D4ED8),
+          const Color(0xFFF97316),
+          const Color(0xFF451A03),
+        ),
+      CharacterOutfit.casual => (
+          const Color(0xFF475569),
+          const Color(0xFF10B981),
+          const Color(0xFF1E293B),
+        ),
+      CharacterOutfit.chef => (
+          const Color(0xFF0F172A),
+          const Color(0xFFFFFFFF),
+          const Color(0xFF334155),
+        ),
+      CharacterOutfit.festival => (
+          const Color(0xFFEC4899),
+          const Color(0xFFFACC15),
+          const Color(0xFF7C3AED),
+        ),
+      CharacterOutfit.astronaut => (
+          const Color(0xFFE2E8F0),
+          const Color(0xFFF8FAFC),
+          const Color(0xFF64748B),
+        ),
+      CharacterOutfit.king => (
+          const Color(0xFF4C1D95),
+          const Color(0xFF7C3AED),
+          const Color(0xFFD97706),
+        ),
+    };
+  }
+
+  static void _paintHeadgearAndFace(
+    Canvas canvas, {
+    required Offset headCenter,
+    required CharacterOutfit outfit,
+    required PhysicsEngine engine,
+  }) {
+    // Hair
+    canvas.drawPath(
+      Path()
+        ..moveTo(headCenter.dx - 26, headCenter.dy - 4)
+        ..quadraticBezierTo(
+          headCenter.dx - 22,
+          headCenter.dy - 36,
+          headCenter.dx + 4,
+          headCenter.dy - 34,
+        )
+        ..lineTo(headCenter.dx + 22, headCenter.dy - 22)
+        ..quadraticBezierTo(
+          headCenter.dx + 14,
+          headCenter.dy - 14,
+          headCenter.dx - 8,
+          headCenter.dy - 16,
+        )
+        ..close(),
+      Paint()..color = const Color(0xFF282038),
+    );
+
+    // Distinct Hat/Gear per outfit
+    switch (outfit) {
+      case CharacterOutfit.worker:
+        canvas.drawArc(
+          Rect.fromCenter(center: headCenter + const Offset(0, -16), width: 58, height: 42),
+          math.pi,
+          math.pi,
+          true,
+          Paint()..color = AppColors.gold,
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(headCenter.dx - 30, headCenter.dy - 18, 66, 7),
+          Paint()..color = AppColors.goldLip,
+        );
+      case CharacterOutfit.chef:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(headCenter.dx - 20, headCenter.dy - 50, 40, 32),
+            const Radius.circular(12),
+          ),
+          Paint()..color = Colors.white,
+        );
+      case CharacterOutfit.king:
+        canvas.drawPath(
+          Path()
+            ..moveTo(headCenter.dx - 20, headCenter.dy - 22)
+            ..lineTo(headCenter.dx - 16, headCenter.dy - 44)
+            ..lineTo(headCenter.dx - 4, headCenter.dy - 32)
+            ..lineTo(headCenter.dx + 2, headCenter.dy - 48)
+            ..lineTo(headCenter.dx + 10, headCenter.dy - 32)
+            ..lineTo(headCenter.dx + 20, headCenter.dy - 44)
+            ..lineTo(headCenter.dx + 22, headCenter.dy - 22)
+            ..close(),
+          Paint()..color = AppColors.gold,
+        );
+      case CharacterOutfit.camper:
+        canvas.drawArc(
+          Rect.fromCenter(center: headCenter + const Offset(0, -14), width: 52, height: 38),
+          math.pi,
+          math.pi,
+          true,
+          Paint()..color = AppColors.coral,
+        );
+      case CharacterOutfit.hiker || CharacterOutfit.festival:
+        canvas.drawRect(
+          Rect.fromLTWH(headCenter.dx - 34, headCenter.dy - 22, 68, 7),
+          Paint()..color = const Color(0xFFB45309),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(headCenter.dx - 20, headCenter.dy - 38, 40, 18),
+            const Radius.circular(6),
+          ),
+          Paint()..color = const Color(0xFFD97706),
+        );
+      case CharacterOutfit.sailor:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(headCenter.dx - 22, headCenter.dy - 36, 44, 16),
+            const Radius.circular(6),
+          ),
+          Paint()..color = Colors.white,
+        );
+      default:
+        break;
+    }
+
+    // Face
+    final eyeCenter = Offset(headCenter.dx + 11, headCenter.dy - 2);
+    if (engine.isWon) {
+      canvas.drawArc(
+        Rect.fromCenter(center: eyeCenter, width: 11, height: 8),
+        math.pi,
+        math.pi,
+        false,
+        Paint()
+          ..color = const Color(0xFF1F1930)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6,
+      );
+      canvas.drawArc(
+        Rect.fromCenter(
+          center: Offset(headCenter.dx + 10, headCenter.dy + 10),
+          width: 14,
+          height: 10,
+        ),
+        0,
+        math.pi,
+        false,
+        Paint()
+          ..color = const Color(0xFF8C3B3B)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6,
+      );
+    } else if (engine.failReason != FailReason.none) {
+      canvas.drawCircle(eyeCenter, 5.0, Paint()..color = Colors.white);
+      canvas.drawCircle(eyeCenter, 2.2, Paint()..color = const Color(0xFF1F1930));
+      canvas.drawCircle(
+        Offset(headCenter.dx + 6, headCenter.dy + 8),
+        5.5,
+        Paint()..color = AppColors.coral.withValues(alpha: 0.45),
+      );
+    } else {
+      canvas.drawCircle(eyeCenter, 4.5, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        eyeCenter + const Offset(1.5, 0),
+        2.1,
+        Paint()..color = const Color(0xFF1F1930),
+      );
+      if (outfit == CharacterOutfit.festival) {
+        // Cool festival shades!
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: eyeCenter + const Offset(2, 0), width: 18, height: 10),
+            const Radius.circular(3),
+          ),
+          Paint()..color = const Color(0xFF0F172A),
+        );
+      }
+      if (engine.patience < 0.34) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(headCenter.dx - 11, headCenter.dy - 8),
+            width: 5,
+            height: 8,
+          ),
+          Paint()..color = AppColors.waterCyan,
+        );
+      }
+    }
+  }
+}

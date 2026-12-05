@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Bottom-left crisp white Bowl Fill, Tank Remaining, and Mess gauges.
+/// Bottom-left crisp white Target Fill, Tank Remaining, and Mess gauges.
 class BottomMetersHud extends StatelessWidget {
   const BottomMetersHud({
     super.key,
@@ -10,6 +10,7 @@ class BottomMetersHud extends StatelessWidget {
     required this.messRatio,
     required this.angleDeg,
     required this.force,
+    this.targetLabel = 'BOWL',
   });
 
   final double bowlFill;
@@ -17,6 +18,7 @@ class BottomMetersHud extends StatelessWidget {
   final double messRatio;
   final double angleDeg;
   final double force;
+  final String targetLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,7 @@ class BottomMetersHud extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _GaugeChip(
-            label: 'BOWL',
+            label: targetLabel,
             percent: bowlFill,
             color: AppColors.azure,
           ),

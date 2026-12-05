@@ -234,9 +234,7 @@ class _LevelTile extends StatelessWidget {
                     child: Text(
                       bestAcc != null
                           ? 'Best ${(bestAcc! * 100).round()}%'
-                          : (unlocked
-                              ? LevelCatalog.chapterNameForLevel(level.index)
-                              : 'Locked'),
+                          : LevelCatalog.worldLabelForLevel(level.index),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -244,7 +242,7 @@ class _LevelTile extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: bestAcc != null
                             ? AppColors.azureLip
-                            : AppColors.inkMuted,
+                            : (unlocked ? AppColors.inkSecondary : AppColors.inkMuted),
                       ),
                     ),
                   ),

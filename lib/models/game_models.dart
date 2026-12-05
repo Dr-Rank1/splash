@@ -11,19 +11,10 @@ class PhysicsParams {
     this.grogginess = 0.0,
   });
 
-  /// Gravity multiplier (0.5 = floaty, 1.0 = normal, 2.0 = lead heavy).
   final double density;
-
-  /// Muzzle speed multiplier (0.55 = gentle trickle, 1.0 = normal, 1.8 = firehose).
   final double thrust;
-
-  /// Dispersion/scatter amount (0.0 = laser tight, 1.0 = sprinkler chaos).
   final double spread;
-
-  /// Horizontal exhaust-fan wind (-1.0 = blowing left/back, +1.0 = blowing right/forward).
   final double draft;
-
-  /// Rhythmic sway applied to aim angle (0.0 = steady, 1.0 = heavy wobble).
   final double grogginess;
 
   PhysicsParams copyWith({
@@ -43,7 +34,75 @@ class PhysicsParams {
   }
 }
 
-/// Optional angled deflector or blocking surface (mirror, shelf, shower curtain).
+/// Distinct visual environment for each level.
+enum LevelScene {
+  bathroom,
+  park,
+  forestPond,
+  campfire,
+  roadside,
+  pier,
+  construction,
+  restroom,
+  desert,
+  courtyard,
+  snow,
+  kitchen,
+  festival,
+  moon,
+  alley,
+  palace,
+}
+
+/// Distinct physical target object to hit/fill.
+enum TargetKind {
+  toilet('BOWL'),
+  bush('BUSH'),
+  pond('POND'),
+  campfire('FIRE'),
+  bottle('BOTTLE'),
+  rowboat('BOAT'),
+  bucket('BUCKET'),
+  urinal('URINAL'),
+  oasis('OASIS'),
+  fountain('BASIN'),
+  snowPile('SNOW'),
+  sink('SINK'),
+  trough('TROUGH'),
+  crater('CRATER'),
+  drain('DRAIN'),
+  goldenThrone('THRONE');
+
+  const TargetKind(this.gaugeLabel);
+  final String gaugeLabel;
+}
+
+/// Distinct character outfit/gear.
+enum CharacterOutfit {
+  pajamas,
+  hiker,
+  camper,
+  hoodie,
+  sailor,
+  worker,
+  casual,
+  chef,
+  festival,
+  astronaut,
+  king,
+}
+
+/// Distinct character posture & movement behavior that affects aim origin!
+enum CharacterStance {
+  standing,
+  crouching,
+  tiptoe,
+  balancing,
+  wobbly,
+  floating,
+}
+
+/// Optional angled deflector or blocking surface.
 class BounceSurface {
   const BounceSurface({
     required this.start,
@@ -67,13 +126,17 @@ class BounceSurface {
   bool get isCurtain => label.toLowerCase().contains('curtain');
 }
 
-/// Configuration for a single handcrafted or procedural level.
+/// Configuration for a single level with unique world, target, outfit, & stance.
 class LevelConfig {
   const LevelConfig({
     required this.index,
     required this.title,
     required this.subtitle,
     required this.physics,
+    this.scene = LevelScene.bathroom,
+    this.targetKind = TargetKind.toilet,
+    this.outfit = CharacterOutfit.pajamas,
+    this.stance = CharacterStance.standing,
     this.toiletX = 720.0,
     this.bowlRimY = 382.0,
     this.bowlHalfWidth = 46.0,
@@ -95,6 +158,10 @@ class LevelConfig {
   final String title;
   final String subtitle;
   final PhysicsParams physics;
+  final LevelScene scene;
+  final TargetKind targetKind;
+  final CharacterOutfit outfit;
+  final CharacterStance stance;
   final double toiletX;
   final double bowlRimY;
   final double bowlHalfWidth;
@@ -110,6 +177,11 @@ class LevelConfig {
   final double surgeIntervalSec;
   final List<BounceSurface> deflectors;
   final String? hint;
+
+  bool get hasLiftableLid =>
+      targetKind == TargetKind.toilet ||
+      targetKind == TargetKind.goldenThrone ||
+      startsWithLidClosed;
 }
 
 enum GameMode {

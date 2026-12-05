@@ -1,0 +1,653 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import '../models/game_models.dart';
+import '../theme/app_theme.dart';
+
+/// Fixed logical bathroom coordinates (16:9 aspect).
+class WorldMetrics {
+  WorldMetrics._();
+
+  static const double width = 1000.0;
+  static const double height = 560.0;
+  static const double floorY = 470.0;
+  static const double backWallX = 965.0;
+  static const double leftWallX = 30.0;
+  static const double ceilingY = 20.0;
+  static const double characterX = 148.0;
+  static const double hipPivotX = 152.0;
+  static const double hipPivotY = 368.0;
+  static const double minAngleDeg = -18.0;
+  static const double maxAngleDeg = 74.0;
+  static const double minForce = 0.18;
+  static const double maxForce = 1.00;
+}
+
+/// Deterministic, frame-rate independent 2D stream physics with bullseye combos,
+/// moving targets, oscillating obstacles, and bank-shot bonuses.
+class PhysicsEngine {
+  PhysicsEngine({
+    required LevelConfig level,
+    int? randomSeed,
+  })  : _level = level,
+        _rng = math.Random(randomSeed ?? (level.index * 997 + 13)),
+        currentPhysics = level.physics,
+        lidOpen = !level.startsWithLidClosed;
+
+  LevelConfig _level;
+  final math.Random _rng;
+
+  LevelConfig get level => _level;
+  PhysicsParams currentPhysics;
+
+  // Player controls
+  double aimAngleDeg = 32.0;
+  double aimForce = 0.56;
+  bool isFlowing = false;
+  bool lidOpen;
+
+  // Simulation timers & state
+  double elapsedSec = 0.0;
+  double _surgeTimer = 0.0;
+  double _emitAccumulator = 0.0;
+  double _flushAnimProgress = 0.0;
+  int _emissionId = 0;
+  int _seqInEmission = 0;
+  bool _wasFlowing = false;
+
+  // Meters & combo logic
+  double patience = 1.0;
+  double bladder = 1.0;
+  double bowlProgress = 0.0; // Bullseye hits add 1.5, normal clean hits add 1.0
+  int bowlHits = 0;
+  int bullseyeHits = 0;
+  int rimHits = 0;
+  int messHits = 0;
+  int totalEmitted = 0;
+  int comboStreak = 0;
+  int maxCombo = 0;
+  int bonusPoints = 0;
+
+  // Outcome
+  bool isWon = false;
+  FailReason failReason = FailReason.none;
+
+  // Dynamic world collections
+  final List<StreamParticle> particles = [];
+  final List<SplashBurstParticle> bursts = [];
+  final List<FloatingCallout> callouts = [];
+  final List<PuddleDecal> decals = [];
+  final List<WaterRipple> ripples = [];
+  final List<EngineEvent> pendingEvents = [];
+
+  double get bowlFill =>
+      (bowlProgress / _level.targetBowlDrops).clamp(0.0, 1.0);
+
+  double get messRatio =>
+      (messHits / _level.maxMessDrops).clamp(0.0, 1.0);
+
+  double get accuracy {
+    final settled = totalEmitted - particles.length;
+    if (settled <= 0) return 1.0;
+    return (bowlHits / settled).clamp(0.0, 1.0);
+  }
+
+  double get bullseyeRatio =>
+      bowlHits == 0 ? 0.0 : (bullseyeHits / bowlHits).clamp(0.0, 1.0);
+
+  double get flushAnimProgress => _flushAnimProgress;
+
+  /// Current horizontal toilet center when sliding tracks are active.
+  double get currentToiletX {
+    if (_level.toiletSlideAmplitude <= 0) return _level.toiletX;
+    return (_level.toiletX +
+            math.sin(elapsedSec * _level.toiletSlideSpeed) *
+                _level.toiletSlideAmplitude)
+        .clamp(560.0, 860.0);
+  }
+
+  /// Current toilet vertical rim Y when bobbing is active.
+  double get currentBowlRimY {
+    if (_level.toiletBobAmplitude <= 0) return _level.bowlRimY;
+    return _level.bowlRimY +
+        math.sin(elapsedSec * _level.toiletBobSpeed) *
+            _level.toiletBobAmplitude;
+  }
+
+  /// Resolves active start/end positions for oscillating obstacles/deflectors.
+  List<(BounceSurface, Offset, Offset)> get activeDeflectors {
+    return [
+      for (final s in _level.deflectors)
+        () {
+          final dx = s.oscillateX == 0
+              ? 0.0
+              : math.sin(elapsedSec * s.oscillateSpeed) * s.oscillateX;
+          final dy = s.oscillateY == 0
+              ? 0.0
+              : math.sin(elapsedSec * s.oscillateSpeed) * s.oscillateY;
+          final delta = Offset(dx, dy);
+          return (s, s.start + delta, s.end + delta);
+        }(),
+    ];
+  }
+
+  double get effectiveAngleDeg {
+    final sway = currentPhysics.grogginess * 10.5 * math.sin(elapsedSec * 2.5);
+    return (aimAngleDeg + sway).clamp(-25.0, 82.0);
+  }
+
+  Offset get nozzleOrigin {
+    final rad = effectiveAngleDeg * math.pi / 180.0;
+    return Offset(
+      WorldMetrics.hipPivotX + math.cos(rad * 0.35) * 26.0,
+      WorldMetrics.hipPivotY - 12.0 - math.sin(rad * 0.35) * 10.0,
+    );
+  }
+
+  double get muzzleSpeed =>
+      (285.0 + aimForce * 575.0) * currentPhysics.thrust;
+
+  double get gravity => 560.0 * currentPhysics.density;
+
+  double get windAccelX => currentPhysics.draft * 340.0;
+
+  void setAim({double? angleDeg, double? force}) {
+    if (angleDeg != null) {
+      aimAngleDeg = angleDeg.clamp(
+        WorldMetrics.minAngleDeg,
+        WorldMetrics.maxAngleDeg,
+      );
+    }
+    if (force != null) {
+      aimForce = force.clamp(
+        WorldMetrics.minForce,
+        WorldMetrics.maxForce,
+      );
+    }
+  }
+
+  void toggleLid() {
+    if (isWon || failReason != FailReason.none) return;
+    lidOpen = !lidOpen;
+    pendingEvents.add(EngineEvent.lidFlipped);
+  }
+
+  void resetForLevel(LevelConfig newLevel) {
+    _level = newLevel;
+    currentPhysics = newLevel.physics;
+    lidOpen = !newLevel.startsWithLidClosed;
+    isFlowing = false;
+    _wasFlowing = false;
+    elapsedSec = 0.0;
+    _surgeTimer = 0.0;
+    _emitAccumulator = 0.0;
+    _flushAnimProgress = 0.0;
+    _emissionId = 0;
+    _seqInEmission = 0;
+    patience = 1.0;
+    bladder = 1.0;
+    bowlProgress = 0.0;
+    bowlHits = 0;
+    bullseyeHits = 0;
+    rimHits = 0;
+    messHits = 0;
+    totalEmitted = 0;
+    comboStreak = 0;
+    maxCombo = 0;
+    bonusPoints = 0;
+    isWon = false;
+    failReason = FailReason.none;
+    particles.clear();
+    bursts.clear();
+    callouts.clear();
+    decals.clear();
+    ripples.clear();
+    pendingEvents.clear();
+  }
+
+  void step(double dt) {
+    final clampedDt = dt.clamp(0.0, 0.05);
+    if (clampedDt <= 0) return;
+
+    if (isWon) {
+      _flushAnimProgress =
+          (_flushAnimProgress + clampedDt * 1.1).clamp(0.0, 1.0);
+      _stepVisualEffects(clampedDt);
+      return;
+    }
+
+    if (failReason != FailReason.none) {
+      _stepVisualEffects(clampedDt);
+      return;
+    }
+
+    const subStepMax = 1 / 120;
+    var remaining = clampedDt;
+    while (remaining > 1e-6) {
+      final h = remaining > subStepMax ? subStepMax : remaining;
+      _stepSingle(h);
+      remaining -= h;
+      if (isWon || failReason != FailReason.none) break;
+    }
+  }
+
+  void _stepSingle(double dt) {
+    elapsedSec += dt;
+
+    if (_level.surgeIntervalSec > 0) {
+      _surgeTimer += dt;
+      if (_surgeTimer >= _level.surgeIntervalSec) {
+        _surgeTimer = 0.0;
+        _triggerPhysicsSurge();
+      }
+    }
+
+    final activelyStreaming = isFlowing && bladder > 0.0;
+    if (activelyStreaming) {
+      patience = (patience + 0.018 * dt).clamp(0.0, 1.0);
+    } else {
+      patience = (patience - (_level.patienceDrainPerSec / 100.0) * dt)
+          .clamp(0.0, 1.0);
+      if (patience <= 0.0) {
+        _fail(FailReason.patienceOut);
+        return;
+      }
+    }
+
+    if (activelyStreaming) {
+      if (!_wasFlowing) {
+        _emissionId++;
+        _seqInEmission = 0;
+      }
+      _wasFlowing = true;
+      const emitRate = 44.0;
+      _emitAccumulator += dt * emitRate;
+      while (_emitAccumulator >= 1.0 && bladder > 0.0) {
+        _emitAccumulator -= 1.0;
+        _emitDroplet();
+      }
+    } else {
+      _wasFlowing = false;
+      _emitAccumulator = 0.0;
+    }
+
+    final g = gravity;
+    final wx = windAccelX;
+    final rimY = currentBowlRimY;
+    final tx = currentToiletX;
+    final hw = _level.bowlHalfWidth;
+    final deflectors = activeDeflectors;
+
+    for (final p in particles) {
+      if (!p.alive) continue;
+      final prevX = p.x;
+      final prevY = p.y;
+
+      p.vx += wx * dt;
+      p.vy += g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      for (final item in deflectors) {
+        final s = item.$1;
+        if (_collideSegment(p, prevX, prevY, item.$2, item.$3, s.restitution)) {
+          p.bounced = true;
+          pendingEvents.add(EngineEvent.rimClink);
+          _spawnBurst(p.x, p.y, 3, AppColors.waterCyan);
+        }
+      }
+
+      // Tank collision
+      final tankLeft = tx + hw + 6.0;
+      final tankRight = tankLeft + 44.0;
+      final tankTop = rimY - 88.0;
+      if (p.x >= tankLeft &&
+          p.x <= tankRight &&
+          p.y >= tankTop &&
+          p.y <= WorldMetrics.floorY) {
+        p.alive = false;
+        _registerMess(p.x, p.y, isWall: true, color: AppColors.streamEdge);
+        continue;
+      }
+
+      // Closed lid deflection
+      if (!lidOpen &&
+          p.vy > 0 &&
+          prevY <= rimY - 4.0 &&
+          p.y >= rimY - 4.0 &&
+          p.x >= tx - hw - 6.0 &&
+          p.x <= tx + hw + 6.0) {
+        p.y = rimY - 5.0;
+        p.vy = -p.vy.abs() * 0.42;
+        p.vx = (p.vx * 0.45) + (_rng.nextDouble() - 0.5) * 190.0;
+        pendingEvents.add(EngineEvent.rimClink);
+        _spawnBurst(p.x, p.y, 4, AppColors.streamCore);
+        continue;
+      }
+
+      // Open bowl catch check
+      if (lidOpen &&
+          p.vy > 0 &&
+          prevY <= rimY + 6.0 &&
+          p.y >= rimY + 2.0 &&
+          p.x >= tx - hw - 10.0 &&
+          p.x <= tx + hw + 10.0) {
+        final distFromCenter = (p.x - tx).abs();
+        if (distFromCenter <= hw - 4.0) {
+          p.alive = false;
+          bowlHits++;
+          comboStreak++;
+          if (comboStreak > maxCombo) maxCombo = comboStreak;
+
+          final isBullseye = distFromCenter <= hw * 0.44;
+          if (isBullseye) {
+            bullseyeHits++;
+            bowlProgress += 1.5;
+            bonusPoints += 25 + (p.bounced ? 35 : 0);
+            pendingEvents.add(EngineEvent.bullseyeHit);
+            _spawnBurst(p.x, rimY + 6.0, 5, AppColors.gold);
+            if (bullseyeHits == 1 || bullseyeHits % 12 == 0) {
+              _spawnCallout(
+                tx,
+                rimY - 18,
+                p.bounced ? 'BANK BULLSEYE!' : 'BULLSEYE 1.5x',
+                AppColors.gold,
+              );
+            }
+          } else {
+            bowlProgress += 1.0;
+            bonusPoints += p.bounced ? 30 : 10;
+            pendingEvents.add(EngineEvent.splashIn);
+            _spawnBurst(p.x, rimY + 6.0, 4, AppColors.waterCyan);
+            if (p.bounced && bowlHits % 10 == 1) {
+              _spawnCallout(tx, rimY - 16, 'BANK SHOT!', AppColors.azure);
+            }
+          }
+
+          ripples.add(
+            WaterRipple(xOffset: p.x - tx, isBullseye: isBullseye),
+          );
+          if (ripples.length > 10) ripples.removeAt(0);
+
+          if (bowlProgress >= _level.targetBowlDrops) {
+            isWon = true;
+            isFlowing = false;
+            pendingEvents.add(EngineEvent.levelWon);
+            return;
+          }
+          continue;
+        } else {
+          // Rim clink
+          rimHits++;
+          comboStreak = 0;
+          p.y = rimY - 2.0;
+          p.vy = -p.vy.abs() * 0.36;
+          p.vx = (p.x < tx ? -1.0 : 1.0) * (75.0 + _rng.nextDouble() * 85.0);
+          pendingEvents.add(EngineEvent.rimClink);
+          _spawnBurst(p.x, rimY, 3, const Color(0xFFFFFFFF));
+          continue;
+        }
+      }
+
+      // Pedestal side collision
+      if (p.y > rimY + 8.0 &&
+          p.y < WorldMetrics.floorY &&
+          p.x >= tx - hw + 4.0 &&
+          p.x <= tx + hw + 4.0) {
+        p.alive = false;
+        _registerMess(p.x, p.y, isWall: false, color: AppColors.streamEdge);
+        continue;
+      }
+
+      if (p.x >= WorldMetrics.backWallX) {
+        p.alive = false;
+        _registerMess(
+          WorldMetrics.backWallX - 2.0,
+          p.y.clamp(60.0, WorldMetrics.floorY - 4.0),
+          isWall: true,
+          color: AppColors.streamEdge,
+        );
+        continue;
+      }
+
+      if (p.x <= WorldMetrics.leftWallX || p.y <= WorldMetrics.ceilingY) {
+        p.alive = false;
+        _spawnBurst(p.x, p.y, 3, AppColors.streamEdge);
+        continue;
+      }
+
+      if (p.y >= WorldMetrics.floorY) {
+        p.alive = false;
+        _registerMess(
+          p.x.clamp(WorldMetrics.leftWallX + 10.0, WorldMetrics.backWallX - 10.0),
+          WorldMetrics.floorY,
+          isWall: false,
+          color: AppColors.streamEdge,
+        );
+      }
+    }
+
+    particles.removeWhere((p) => !p.alive);
+
+    if (bladder <= 0.0 && particles.isEmpty && !isWon) {
+      _fail(FailReason.bladderEmpty);
+      return;
+    }
+
+    if (messHits >= _level.maxMessDrops && !isWon) {
+      _fail(FailReason.messOverflow);
+      return;
+    }
+
+    _stepVisualEffects(dt);
+  }
+
+  void _emitDroplet() {
+    final perDropCost = 1.0 / (_level.targetBowlDrops * _level.bladderCapacity);
+    bladder = (bladder - perDropCost).clamp(0.0, 1.0);
+    totalEmitted++;
+
+    final origin = nozzleOrigin;
+    final spreadAngleDeg =
+        _gaussianApprox() * (currentPhysics.spread * 12.5);
+    final angleRad = (effectiveAngleDeg + spreadAngleDeg) * math.pi / 180.0;
+    final speedJitter =
+        1.0 + _gaussianApprox() * (currentPhysics.spread * 0.09);
+    final speed = muzzleSpeed * speedJitter.clamp(0.7, 1.35);
+
+    particles.add(
+      StreamParticle(
+        x: origin.dx,
+        y: origin.dy,
+        vx: math.cos(angleRad) * speed,
+        vy: -math.sin(angleRad) * speed,
+        radius: 3.5 + (1.0 - currentPhysics.spread * 0.35) * 1.4,
+        emissionId: _emissionId,
+        seq: _seqInEmission++,
+      ),
+    );
+  }
+
+  double _gaussianApprox() {
+    return (_rng.nextDouble() + _rng.nextDouble() + _rng.nextDouble()) - 1.5;
+  }
+
+  bool _collideSegment(
+    StreamParticle p,
+    double prevX,
+    double prevY,
+    Offset start,
+    Offset end,
+    double restitution,
+  ) {
+    final ax = start.dx;
+    final ay = start.dy;
+    final bx = end.dx;
+    final by = end.dy;
+
+    final abx = bx - ax;
+    final aby = by - ay;
+    final abLenSq = abx * abx + aby * aby;
+    if (abLenSq < 1e-4) return false;
+
+    final t = (((p.x - ax) * abx + (p.y - ay) * aby) / abLenSq).clamp(0.0, 1.0);
+    final closestX = ax + t * abx;
+    final closestY = ay + t * aby;
+    final dx = p.x - closestX;
+    final dy = p.y - closestY;
+    final distSq = dx * dx + dy * dy;
+    final hitRadius = p.radius + 5.0;
+
+    if (distSq <= hitRadius * hitRadius) {
+      final len = math.sqrt(abLenSq);
+      var nx = -aby / len;
+      var ny = abx / len;
+      if ((prevX - closestX) * nx + (prevY - closestY) * ny < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      final dot = p.vx * nx + p.vy * ny;
+      if (dot < 0) {
+        p.vx = (p.vx - 2.0 * dot * nx) * restitution;
+        p.vy = (p.vy - 2.0 * dot * ny) * restitution;
+        p.x = closestX + nx * (hitRadius + 1.5);
+        p.y = closestY + ny * (hitRadius + 1.5);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void _registerMess(
+    double x,
+    double y, {
+    required bool isWall,
+    required Color color,
+  }) {
+    messHits++;
+    comboStreak = 0;
+    _spawnBurst(x, y, 4, color);
+    pendingEvents.add(EngineEvent.floorSplat);
+    if (decals.length < 48) {
+      decals.add(
+        PuddleDecal(
+          x: x,
+          y: y,
+          radiusX: isWall ? 4.0 : 8.0 + _rng.nextDouble() * 9.0,
+          radiusY: isWall ? 9.0 + _rng.nextDouble() * 6.0 : 2.8,
+          isWall: isWall,
+        ),
+      );
+    }
+  }
+
+  void _spawnBurst(double x, double y, int count, Color color) {
+    for (var i = 0; i < count; i++) {
+      final a = -math.pi * _rng.nextDouble();
+      final sp = 45.0 + _rng.nextDouble() * 115.0;
+      bursts.add(
+        SplashBurstParticle(
+          x: x,
+          y: y,
+          vx: math.cos(a) * sp,
+          vy: math.sin(a) * sp - 25.0,
+          radius: 1.8 + _rng.nextDouble() * 2.2,
+          color: color,
+        ),
+      );
+    }
+    if (bursts.length > 90) {
+      bursts.removeRange(0, bursts.length - 90);
+    }
+  }
+
+  void _spawnCallout(double x, double y, String text, Color color) {
+    callouts.add(FloatingCallout(x: x, y: y, text: text, color: color));
+    if (callouts.length > 5) {
+      callouts.removeAt(0);
+    }
+  }
+
+  void _stepVisualEffects(double dt) {
+    for (final b in bursts) {
+      b.vy += 420.0 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= b.decay * dt;
+    }
+    bursts.removeWhere((b) => b.life <= 0);
+
+    for (final c in callouts) {
+      c.y -= 28.0 * dt;
+      c.life -= 1.2 * dt;
+    }
+    callouts.removeWhere((c) => c.life <= 0);
+
+    for (final r in ripples) {
+      r.progress += dt * 1.9;
+    }
+    ripples.removeWhere((r) => r.progress >= 1.0);
+  }
+
+  void _triggerPhysicsSurge() {
+    final base = _level.physics;
+    currentPhysics = PhysicsParams(
+      density: (base.density + (_rng.nextDouble() - 0.5) * 0.45).clamp(0.55, 1.95),
+      thrust: (base.thrust + (_rng.nextDouble() - 0.5) * 0.35).clamp(0.65, 1.75),
+      spread: (base.spread + (_rng.nextDouble() - 0.4) * 0.25).clamp(0.05, 0.85),
+      draft: (base.draft + (_rng.nextDouble() - 0.5) * 0.65).clamp(-0.9, 0.9),
+      grogginess: base.grogginess,
+    );
+    pendingEvents.add(EngineEvent.physicsShifted);
+  }
+
+  void _fail(FailReason reason) {
+    failReason = reason;
+    isFlowing = false;
+    pendingEvents.add(EngineEvent.attemptFailed);
+  }
+
+  List<Offset> computeSightStub({int steps = 10, double totalTime = 0.22}) {
+    final pts = <Offset>[];
+    final origin = nozzleOrigin;
+    final angleRad = effectiveAngleDeg * math.pi / 180.0;
+    final vx0 = math.cos(angleRad) * muzzleSpeed;
+    final vy0 = -math.sin(angleRad) * muzzleSpeed;
+    final g = gravity;
+    final wx = windAccelX;
+
+    for (var i = 0; i <= steps; i++) {
+      final t = (i / steps) * totalTime;
+      final px = origin.dx + vx0 * t + 0.5 * wx * t * t;
+      final py = origin.dy + vy0 * t + 0.5 * g * t * t;
+      pts.add(Offset(px, py));
+    }
+    return pts;
+  }
+
+  LevelResult buildWinResult() {
+    final acc = accuracy;
+    final messPct = messRatio;
+    var stars = 1;
+    if (acc >= 0.68 && messPct <= 0.45) stars = 2;
+    if (acc >= 0.82 && messPct <= 0.24 && elapsedSec <= 18.0) stars = 3;
+
+    final score = (900 * stars +
+            (acc * 700).round() +
+            ((1.0 - messPct) * 400).round() +
+            (patience * 350).round() +
+            bonusPoints)
+        .clamp(100, 9999);
+
+    return LevelResult(
+      levelIndex: _level.index,
+      stars: stars,
+      accuracy: acc,
+      messPercent: messPct,
+      elapsedSec: elapsedSec,
+      score: score,
+      maxCombo: maxCombo,
+      bullseyeRatio: bullseyeRatio,
+    );
+  }
+}

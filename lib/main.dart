@@ -1,0 +1,95 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'models/game_models.dart';
+import 'screens/home_screen.dart';
+import 'services/progress_repository.dart';
+import 'services/sound_service.dart';
+import 'theme/app_theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+
+  final repo = ProgressRepository();
+  final initialProgress = await repo.load();
+  final soundService = SoundService();
+  await soundService.init();
+
+  runApp(
+    SplashApp(
+      repository: repo,
+      initialProgress: initialProgress,
+      soundService: soundService,
+    ),
+  );
+}
+
+class SplashApp extends StatefulWidget {
+  const SplashApp({
+    super.key,
+    required this.repository,
+    required this.initialProgress,
+    required this.soundService,
+  });
+
+  final ProgressRepository repository;
+  final PlayerProgress initialProgress;
+  final SoundService soundService;
+
+  @override
+  State<SplashApp> createState() => _SplashAppState();
+}
+
+class _SplashAppState extends State<SplashApp> {
+  late PlayerProgress _progress;
+
+  @override
+  void initState() {
+    super.initState();
+    _progress = widget.initialProgress;
+    _syncSoundSettings();
+  }
+
+  void _syncSoundSettings() {
+    widget.soundService.sfxEnabled = _progress.sfxEnabled;
+    widget.soundService.hapticsEnabled = _progress.hapticsEnabled;
+  }
+
+  void _updateProgress(PlayerProgress next) {
+    setState(() {
+      _progress = next;
+      _syncSoundSettings();
+    });
+    unawaited(widget.repository.save(next));
+  }
+
+  Future<void> _resetStats() async {
+    final reset = await widget.repository.resetStatsKeepSettings(_progress);
+    if (!mounted) return;
+    setState(() {
+      _progress = reset;
+      _syncSoundSettings();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Splash!',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.build(),
+      home: HomeScreen(
+        progress: _progress,
+        soundService: widget.soundService,
+        onProgressChanged: _updateProgress,
+        onResetStats: _resetStats,
+      ),
+    );
+  }
+}

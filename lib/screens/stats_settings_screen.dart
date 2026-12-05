@@ -1,0 +1,294 @@
+import 'package:flutter/material.dart';
+
+import '../data/levels.dart';
+import '../models/game_models.dart';
+import '../services/sound_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/tactile_ui.dart';
+
+/// Bright white Trophy Case, Theme Picker, and Control Preferences screen.
+class StatsSettingsScreen extends StatelessWidget {
+  const StatsSettingsScreen({
+    super.key,
+    required this.progress,
+    required this.soundService,
+    required this.onProgressChanged,
+    required this.onResetStats,
+  });
+
+  final PlayerProgress progress;
+  final SoundService soundService;
+  final ValueChanged<PlayerProgress> onProgressChanged;
+  final Future<void> Function() onResetStats;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      appBar: AppBar(
+        title: const Text(
+          'STATS & SETTINGS',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+        ),
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 620;
+            final statsCol = _buildStatsCard(context);
+            final settingsCol = _buildSettingsCard(context);
+
+            if (wide) {
+              return Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: SingleChildScrollView(child: statsCol)),
+                    const SizedBox(width: 14),
+                    Expanded(child: SingleChildScrollView(child: settingsCol)),
+                  ],
+                ),
+              );
+            }
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                children: [
+                  statsCol,
+                  const SizedBox(height: 14),
+                  settingsCol,
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatsCard(BuildContext context) {
+    return CleanCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'TROPHY CASE',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.8,
+              color: AppColors.azure,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _StatRow(
+            icon: Icons.star_rounded,
+            color: AppColors.gold,
+            label: 'Campaign Stars',
+            value: '${progress.totalStars} / ${LevelCatalog.maxStars}',
+          ),
+          _StatRow(
+            icon: Icons.flag_rounded,
+            color: AppColors.azure,
+            label: 'Highest Level Unlocked',
+            value: 'Level ${progress.highestUnlockedLevel}',
+          ),
+          _StatRow(
+            icon: Icons.water_drop_rounded,
+            color: AppColors.mint,
+            label: 'Total Clean Flushes',
+            value: '${progress.totalFlushes}',
+          ),
+          _StatRow(
+            icon: Icons.all_inclusive_rounded,
+            color: AppColors.violet,
+            label: 'Endless Best Score',
+            value: '${progress.endlessBestScore}',
+          ),
+          _StatRow(
+            icon: Icons.local_fire_department_rounded,
+            color: AppColors.coral,
+            label: 'Endless Best Streak',
+            value: '${progress.endlessBestStreak} Rounds',
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: TactileButton(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    backgroundColor: AppColors.surface,
+                    title: const Text('Reset Campaign & Scores?'),
+                    content: const Text(
+                      'This clears your unlocked levels, stars, and Endless high scores while keeping your settings.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                        child: const Text('Cancel'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.coral,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                        child: const Text('Reset'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  await onResetStats();
+                }
+              },
+              backgroundColor: AppColors.surfaceAlt,
+              lipColor: AppColors.borderLip,
+              foregroundColor: AppColors.coral,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: const Center(child: Text('Reset Stats')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSettingsCard(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.border, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'CONTROLS & THEME',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.8,
+                color: AppColors.azure,
+              ),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('One-Thumb Auto-Flow'),
+              subtitle:
+                  const Text('Stream automatically while dragging to aim'),
+              value: progress.autoFlowOnAim,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(autoFlowOnAim: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Tap-to-Toggle Flow'),
+              subtitle: const Text('Tap FLOW once to start/stop instead of holding'),
+              value: progress.toggleFlowMode,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(toggleFlowMode: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Training Sight Dots'),
+              subtitle: const Text('Show initial 0.22s arc dots from nozzle'),
+              value: progress.showTrajectoryHint,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(showTrajectoryHint: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Sound Effects'),
+              subtitle: const Text('Splashes, porcelain clinks & flush chimes'),
+              value: progress.sfxEnabled,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(sfxEnabled: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Haptic Feedback'),
+              subtitle: const Text('Subtle vibrations on rim hits & lid snaps'),
+              value: progress.hapticsEnabled,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(hapticsEnabled: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Reduced Motion'),
+              subtitle: const Text('Minimize ambient clouds, fan spin & pulses'),
+              value: progress.reducedMotion,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(reducedMotion: v));
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  const _StatRow({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 19),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.inkSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -35,14 +35,20 @@ void main() {
 
   testWidgets('Home -> Supply Bag purchase -> Stages -> Level 1',
       (tester) async {
+    final semHandle = tester.ensureSemantics();
     await pumpLandscapeApp(tester);
 
     expect(find.text('SPLASH!'), findsOneWidget);
     expect(find.text('PLAY'), findsOneWidget);
-    expect(find.text('30 Coins'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_coins_pill')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('home_coins_pill'))).label,
+      contains('30 Coins'),
+    );
+    semHandle.dispose();
 
     // Open Supply Bag and buy Extra Time (25 coins -> 5 coins left)
-    await tester.tap(find.text('30 Coins'));
+    await tester.tap(find.byKey(const ValueKey('home_coins_pill')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Supply Bag'), findsOneWidget);
@@ -99,6 +105,13 @@ void main() {
     expect(find.text('+Duck'), findsOneWidget);
     expect(find.text('+Cups'), findsOneWidget);
     expect(find.text('Copy Code'), findsOneWidget);
+    await tester.tap(find.text('Copy Code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Share Lab Course'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byTooltip('Exit Lab'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
@@ -136,7 +149,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
 
     // Open Supply Bag tabs (Wardrobe + Loadout Kits, Themes, Stickers)
-    await tester.tap(find.text('30 Coins'));
+    await tester.tap(find.byKey(const ValueKey('home_coins_pill')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.text('Wardrobe'));

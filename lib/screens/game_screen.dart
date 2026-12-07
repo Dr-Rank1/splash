@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:newton_particles/newton_particles.dart';
+import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/level_code.dart';
 import '../data/levels.dart';
@@ -125,6 +128,11 @@ class _GameScreenState extends State<GameScreen>
     _restoreLastAimIfSaved(_currentLevel.index);
     _ticker = createTicker(_onTick)..start();
     _initTiltControlIfEnabled();
+    unawaited(() async {
+      try {
+        await WakelockPlus.enable();
+      } catch (_) {}
+    }());
   }
 
   void _restoreLastAimIfSaved(int levelIndex) {
@@ -174,6 +182,11 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   void dispose() {
+    unawaited(() async {
+      try {
+        await WakelockPlus.disable();
+      } catch (_) {}
+    }());
     widget.soundService.stopStreamFlow();
     _engine.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -911,36 +924,46 @@ class _GameScreenState extends State<GameScreen>
       bumpers: _sandboxBumpers,
       mirrors: _sandboxMirrors,
     );
-    await Clipboard.setData(ClipboardData(text: code));
+    unawaited(Clipboard.setData(ClipboardData(text: code)).catchError((_) {}));
     if (!mounted) return;
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Share Lab Course'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Visual shareable binary code pattern
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+        titlePadding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+        contentPadding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+        actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        title: const Text('Share Lab Course', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Real scannable QR code for the course share string
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: SizedBox(
+                  width: 96,
+                  height: 96,
+                  child: PrettyQrView.data(
+                    data: code,
+                    decoration: const PrettyQrDecoration(
+                      shape: PrettyQrSmoothSymbol(color: AppColors.ink),
+                    ),
+                  ),
+                ),
               ),
-              child: SizedBox(
-                width: 112,
-                height: 112,
-                child: CustomPaint(painter: _ShareMatrixPainter(code)),
+              const SizedBox(height: 6),
+              SelectableText(
+                code,
+                style: const TextStyle(fontSize: 10, fontFamily: 'monospace'),
               ),
-            ),
-            const SizedBox(height: 8),
-            SelectableText(
-              code,
-              style: const TextStyle(fontSize: 10, fontFamily: 'monospace'),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -1101,6 +1124,41 @@ class _GameScreenState extends State<GameScreen>
                     size: _canvasSize,
                   ),
                 ),
+
+                if (!_localProgress.reducedMotion &&
+                    (_currentLevel.scene == LevelScene.snow ||
+                        _currentLevel.scene == LevelScene.alley ||
+                        _currentLevel.scene == LevelScene.volcano))
+                  IgnorePointer(
+                    child: Newton(
+                      key: ValueKey(_currentLevel.scene),
+                      activeEffects: [
+                        RainEffect(
+                          particleConfiguration: ParticleConfiguration(
+                            shape: CircleShape(),
+                            size: _currentLevel.scene == LevelScene.alley
+                                ? const Size(3, 9)
+                                : const Size(6, 6),
+                            color: SingleParticleColor(
+                              color: _currentLevel.scene == LevelScene.snow
+                                  ? Colors.white.withValues(alpha: 0.78)
+                                  : _currentLevel.scene == LevelScene.volcano
+                                      ? const Color(0xFFF97316).withValues(alpha: 0.65)
+                                      : AppColors.azure.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          effectConfiguration: const EffectConfiguration(
+                            emitDuration: 95,
+                            particlesPerEmit: 1,
+                            minDuration: 1900,
+                            maxDuration: 3400,
+                            minFadeOutThreshold: 0.75,
+                            maxFadeOutThreshold: 0.95,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
 
                 Positioned(
                   top: 0,
@@ -1552,11 +1610,11 @@ class _SandboxPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 255),
+      constraints: const BoxConstraints(maxHeight: 280),
       child: SingleChildScrollView(
         child: Container(
-          width: 240,
-          padding: const EdgeInsets.all(10),
+          width: 244,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
             color: AppColors.surface.withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(16),
@@ -1600,7 +1658,7 @@ class _SandboxPanel extends StatelessWidget {
                 color: AppColors.mint,
                 onChanged: (v) => onChanged(params.copyWith(draft: v)),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Expanded(
@@ -1608,9 +1666,10 @@ class _SandboxPanel extends StatelessWidget {
                       onPressed: onAddBumper,
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Bumper', style: TextStyle(fontSize: 10.5)),
+                      child: const Text('+Bumper', style: TextStyle(fontSize: 10)),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -1619,17 +1678,19 @@ class _SandboxPanel extends StatelessWidget {
                       onPressed: onAddMirror,
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Mirror', style: TextStyle(fontSize: 10.5)),
+                      child: const Text('+Mirror', style: TextStyle(fontSize: 10)),
                     ),
                   ),
                   const SizedBox(width: 4),
                   IconButton(
                     onPressed: onClearProps,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
                     tooltip: 'Clear props',
-                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   ),
                 ],
               ),
@@ -1641,9 +1702,10 @@ class _SandboxPanel extends StatelessWidget {
                       onPressed: onAddDuck,
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Duck', style: TextStyle(fontSize: 10.5)),
+                      child: const Text('+Duck', style: TextStyle(fontSize: 10)),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -1652,13 +1714,15 @@ class _SandboxPanel extends StatelessWidget {
                       onPressed: onAddCups,
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Cups', style: TextStyle(fontSize: 10.5)),
+                      child: const Text('+Cups', style: TextStyle(fontSize: 10)),
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 2),
               Row(
                 children: [
                   Expanded(
@@ -1666,7 +1730,8 @@ class _SandboxPanel extends StatelessWidget {
                       onPressed: onExportCode,
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
-                        visualDensity: VisualDensity.compact,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: const Text(
                         'Copy Code',
@@ -1681,7 +1746,8 @@ class _SandboxPanel extends StatelessWidget {
                       onPressed: onImportCode,
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
-                        visualDensity: VisualDensity.compact,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: const Text(
                         'Load Code',
@@ -1720,79 +1786,51 @@ class _SliderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 48,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              color: AppColors.inkSecondary,
+    return SizedBox(
+      height: 26,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 48,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.inkSecondary,
+              ),
             ),
           ),
-        ),
-        Expanded(
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 3,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
-            ),
-            child: Slider(
-              value: value.clamp(min, max),
-              min: min,
-              max: max,
-              activeColor: color,
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 30,
-          child: Text(
-            value.toStringAsFixed(1),
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              color: color,
+          Expanded(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 3,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.5),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 9),
+              ),
+              child: Slider(
+                value: value.clamp(min, max),
+                min: min,
+                max: max,
+                activeColor: color,
+                onChanged: onChanged,
+              ),
             ),
           ),
-        ),
-      ],
+          SizedBox(
+            width: 28,
+            child: Text(
+              value.toStringAsFixed(1),
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
-}
-
-class _ShareMatrixPainter extends CustomPainter {
-  _ShareMatrixPainter(this.code);
-  final String code;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const n = 9;
-    final cell = size.width / n;
-    final paint = Paint()..color = AppColors.ink;
-    final units = code.codeUnits;
-    for (var r = 0; r < n; r++) {
-      for (var c = 0; c < n; c++) {
-        final corner =
-            (r < 3 && c < 3) || (r < 3 && c >= n - 3) || (r >= n - 3 && c < 3);
-        final v = corner
-            ? (r % 2 == 0 || c % 2 == 0)
-            : ((units[(r * n + c) % units.length] >> ((r + c) % 6)) & 1) == 1;
-        if (v) {
-          canvas.drawRect(
-            Rect.fromLTWH(c * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1),
-            paint,
-          );
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ShareMatrixPainter old) => old.code != code;
 }

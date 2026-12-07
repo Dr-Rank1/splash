@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'package:animated_flip_counter/animated_flip_counter.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -334,19 +335,22 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _StatPill(
+                    _AnimatedStatPill(
                       label: 'ACCURACY',
-                      value: '${(res.accuracy * 100).round()}%',
+                      value: (res.accuracy * 100).round(),
+                      suffix: '%',
                       color: AppColors.azure,
                     ),
-                    _StatPill(
+                    _AnimatedStatPill(
                       label: 'BULLSEYE',
-                      value: '${(res.bullseyeRatio * 100).round()}%',
+                      value: (res.bullseyeRatio * 100).round(),
+                      suffix: '%',
                       color: AppColors.gold,
                     ),
-                    _StatPill(
+                    _AnimatedStatPill(
                       label: 'COINS',
-                      value: '+${res.coinsEarned}',
+                      value: res.coinsEarned,
+                      prefix: '+',
                       color: AppColors.goldLip,
                     ),
                   ],
@@ -745,16 +749,20 @@ class _MiniReplayPainter extends CustomPainter {
   bool shouldRepaint(covariant _MiniReplayPainter old) => true;
 }
 
-class _StatPill extends StatelessWidget {
-  const _StatPill({
+class _AnimatedStatPill extends StatelessWidget {
+  const _AnimatedStatPill({
     required this.label,
     required this.value,
     required this.color,
+    this.prefix,
+    this.suffix,
   });
 
   final String label;
-  final String value;
+  final int value;
   final Color color;
+  final String? prefix;
+  final String? suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -776,9 +784,13 @@ class _StatPill extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
+          AnimatedFlipCounter(
+            value: value,
+            prefix: prefix,
+            suffix: suffix,
+            duration: const Duration(milliseconds: 520),
+            curve: Curves.easeOutCubic,
+            textStyle: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w900,
               color: color,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
+import 'package:vibration/vibration.dart';
 
 import '../models/game_models.dart';
 
@@ -20,6 +21,8 @@ class SoundService {
   final math.Random _rng = math.Random(42);
   SoundHandle? _streamHandle;
   bool _initialized = false;
+  bool _hasVibrator = false;
+  bool _hasAmplitude = false;
 
   static const List<String> _preloadKeys = [
     'assets/sfx/ui_tap.wav',
@@ -64,6 +67,10 @@ class SoundService {
         await SoLoud.instance.init();
       }
       _initialized = true;
+      try {
+        _hasVibrator = await Vibration.hasVibrator();
+        _hasAmplitude = await Vibration.hasAmplitudeControl();
+      } catch (_) {}
       for (final key in _preloadKeys) {
         try {
           _sources[key] = await SoLoud.instance.loadAsset(key);
@@ -163,7 +170,7 @@ class SoundService {
       case EngineEvent.levelWon:
         stopStreamFlow();
         _playThrottled('assets/sfx/flush_win.wav', minGapMs: 300, volume: 0.85);
-        _hapticDoubleSnap();
+        _hapticWinPattern();
       case EngineEvent.attemptFailed:
         stopStreamFlow();
         _playThrottled('assets/sfx/fail_buzz.wav', minGapMs: 300, volume: 0.75);
@@ -257,12 +264,35 @@ class SoundService {
 
   void _hapticDoubleSnap() {
     if (testMode || !hapticsEnabled) return;
+    if (_hasVibrator) {
+      unawaited(
+        Vibration.vibrate(
+          pattern: const [0, 22, 42, 28],
+          intensities: _hasAmplitude ? const [0, 140, 0, 220] : const [],
+        ),
+      );
+      return;
+    }
     HapticFeedback.mediumImpact();
     Future.delayed(const Duration(milliseconds: 55), () {
       if (hapticsEnabled && !testMode) {
         HapticFeedback.lightImpact();
       }
     });
+  }
+
+  void _hapticWinPattern() {
+    if (testMode || !hapticsEnabled) return;
+    if (_hasVibrator) {
+      unawaited(
+        Vibration.vibrate(
+          pattern: const [0, 25, 35, 35, 40, 55],
+          intensities: _hasAmplitude ? const [0, 140, 0, 195, 0, 255] : const [],
+        ),
+      );
+      return;
+    }
+    _hapticDoubleSnap();
   }
 
   void playUiTap() {
@@ -313,6 +343,15 @@ class SoundService {
 
   void _hapticHeavy() {
     if (testMode || !hapticsEnabled) return;
+    if (_hasVibrator) {
+      unawaited(
+        Vibration.vibrate(
+          duration: 90,
+          amplitude: _hasAmplitude ? 230 : -1,
+        ),
+      );
+      return;
+    }
     HapticFeedback.heavyImpact();
   }
 

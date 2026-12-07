@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:fast_noise/fast_noise.dart';
+
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'rigid_prop_world.dart';
@@ -36,6 +38,18 @@ class PhysicsEngine {
     this.activeModifiers = const {},
   })  : _level = level,
         _rng = math.Random(randomSeed ?? (level.index * 997 + 13)),
+        _swayNoise = PerlinFractalNoise(
+          seed: (randomSeed ?? (level.index * 997 + 13)),
+          frequency: 0.9,
+          interp: Interp.quintic,
+          octaves: 2,
+        ),
+        _windNoise = PerlinFractalNoise(
+          seed: (randomSeed ?? (level.index * 997 + 13)) + 503,
+          frequency: 0.45,
+          interp: Interp.quintic,
+          octaves: 2,
+        ),
         currentPhysics = level.physics,
         lidOpen = !level.startsWithLidClosed {
     _initLevelProps(level);
@@ -43,6 +57,8 @@ class PhysicsEngine {
 
   LevelConfig _level;
   final math.Random _rng;
+  final PerlinFractalNoise _swayNoise;
+  final PerlinFractalNoise _windNoise;
   final bool stealthMode;
   final bool splitDuelMode;
   final bool burstMode;
@@ -311,9 +327,10 @@ class PhysicsEngine {
     final stanceSway = _level.stance == CharacterStance.balancing
         ? math.sin(elapsedSec * 2.1) * (steadyBoostActive ? 2.0 : 4.5)
         : 0.0;
+    final organicTremor =
+        _swayNoise.getNoise2(elapsedSec * 1.4, _level.index.toDouble());
     final sway =
-        currentPhysics.grogginess * 10.5 * math.sin(elapsedSec * 2.5) +
-            stanceSway;
+        currentPhysics.grogginess * 12.5 * organicTremor + stanceSway;
     return (aimAngleDeg + sway).clamp(-25.0, 82.0);
   }
 
@@ -341,7 +358,10 @@ class PhysicsEngine {
   double get windAccelX {
     final modMult = activeModifiers.contains(ChallengeModifier.monsoon) ? 2.0 : 1.0;
     final baseDraft = draftInverted ? -currentPhysics.draft : currentPhysics.draft;
-    return baseDraft * 340.0 * modMult;
+    if (baseDraft.abs() < 0.02) return 0.0;
+    final gust = 1.0 +
+        0.18 * _windNoise.getNoise2(elapsedSec * 0.75, _level.index * 3.1);
+    return baseDraft * 340.0 * modMult * gust;
   }
 
   double get effectiveHalfWidth =>

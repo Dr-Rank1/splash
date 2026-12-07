@@ -1,3 +1,4 @@
+import 'package:animated_flip_counter/animated_flip_counter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -136,50 +137,48 @@ class _HomeScreenState extends State<HomeScreen>
 
   void _openSupplyBag() {
     widget.soundService.playUiTap();
+    var dialogProgress = widget.progress;
     showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           return SupplyShopDialog(
-            progress: widget.progress,
+            progress: dialogProgress,
             onWatchRewardedCoins: widget.adService != null
                 ? () async {
                     final ok = await widget.adService!.showRewardedAd();
                     if (!ok || !mounted) return;
                     widget.soundService.handleEngineEvent(EngineEvent.coinPickup);
-                    final updated = widget.progress.copyWith(
-                      coins: widget.progress.coins + 25,
+                    final updated = dialogProgress.copyWith(
+                      coins: dialogProgress.coins + 25,
                     );
                     widget.onProgressChanged(updated);
                     if (ctx.mounted) {
-                      Navigator.of(ctx).pop();
-                      _openSupplyBag();
+                      setDialogState(() => dialogProgress = updated);
                     }
                   }
                 : null,
             onProgressUpdated: (updated) {
               widget.soundService.playUiTap();
               widget.onProgressChanged(updated);
-              Navigator.of(ctx).pop();
-              _openSupplyBag();
+              setDialogState(() => dialogProgress = updated);
             },
             onPurchase: (kind) {
-              final curStock = widget.progress.stockOf(kind);
-              if (widget.progress.coins < kind.cost ||
+              final curStock = dialogProgress.stockOf(kind);
+              if (dialogProgress.coins < kind.cost ||
                   curStock >= kind.maxStock) {
                 return;
               }
               widget.soundService.playUiTap();
-              final updated = widget.progress.copyWith(
-                coins: widget.progress.coins - kind.cost,
+              final updated = dialogProgress.copyWith(
+                coins: dialogProgress.coins - kind.cost,
                 supplies: {
-                  ...widget.progress.supplies,
+                  ...dialogProgress.supplies,
                   kind: curStock + 1,
                 },
               );
               widget.onProgressChanged(updated);
-              Navigator.of(ctx).pop();
-              _openSupplyBag();
+              setDialogState(() => dialogProgress = updated);
             },
           );
         },
@@ -375,10 +374,8 @@ class _HomeScreenState extends State<HomeScreen>
 
     return Row(
       children: [
-        _MinimalPill(
-          icon: Icons.monetization_on_rounded,
-          iconColor: AppColors.goldLip,
-          label: '${widget.progress.coins} Coins',
+        _CoinsPill(
+          coins: widget.progress.coins,
           onTap: _openSupplyBag,
         ),
         const SizedBox(width: 8),
@@ -490,9 +487,10 @@ class _HomeScreenState extends State<HomeScreen>
                           const Icon(Icons.star_rounded,
                               size: 16, color: AppColors.gold),
                           const SizedBox(width: 4),
-                          Text(
-                            '${widget.progress.totalStars}',
-                            style: const TextStyle(
+                          AnimatedFlipCounter(
+                            value: widget.progress.totalStars,
+                            duration: const Duration(milliseconds: 420),
+                            textStyle: const TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,
                               color: AppColors.inkSecondary,
@@ -721,6 +719,63 @@ class _ModeSheetTile extends StatelessWidget {
         icon: icon,
         color: color,
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _CoinsPill extends StatelessWidget {
+  const _CoinsPill({
+    required this.coins,
+    required this.onTap,
+  });
+
+  final int coins;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: '$coins Coins',
+      child: Material(
+        key: const ValueKey('home_coins_pill'),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.monetization_on_rounded,
+                  size: 15,
+                  color: AppColors.goldLip,
+                ),
+                const SizedBox(width: 5),
+                AnimatedFlipCounter(
+                  value: coins,
+                  suffix: ' Coins',
+                  duration: const Duration(milliseconds: 380),
+                  curve: Curves.easeOutCubic,
+                  textStyle: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

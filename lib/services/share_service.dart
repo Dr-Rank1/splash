@@ -1,16 +1,14 @@
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
-/// Native Android Share Sheet bridge for Trick-Shot Postcard PNGs and Lab Codes.
+/// Cross-platform share sheet bridge (`share_plus`) for Postcard PNGs and Lab Codes.
 class ShareService {
   ShareService._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.drrank1.splash/share');
-
   static Future<bool> shareText(String text) async {
     try {
-      final res = await _channel.invokeMethod<bool>('shareText', {'text': text});
-      return res ?? true;
+      await SharePlus.instance.share(ShareParams(text: text));
+      return true;
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
       return false;
@@ -19,11 +17,19 @@ class ShareService {
 
   static Future<bool> sharePng(Uint8List bytes, String caption) async {
     try {
-      final res = await _channel.invokeMethod<bool>(
-        'sharePng',
-        {'bytes': bytes, 'text': caption},
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              bytes,
+              mimeType: 'image/png',
+              name: 'splash_postcard.png',
+            ),
+          ],
+          text: caption,
+        ),
       );
-      return res ?? true;
+      return true;
     } catch (_) {
       return false;
     }

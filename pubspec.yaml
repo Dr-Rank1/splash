@@ -43,6 +43,13 @@ dependencies:
   flutter_physics: ^0.2.3
   forge2d: ^0.15.3
   flutter_soloud: ^5.5.1
+  fast_noise: ^2.0.0
+  pretty_qr_code: ^3.6.0
+  animated_flip_counter: ^0.3.4
+  newton_particles: ^0.1.8
+  share_plus: ^13.3.1
+  wakelock_plus: ^1.8.2
+  vibration: ^3.3.0
 
 dev_dependencies:
   flutter_test:

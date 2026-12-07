@@ -33,12 +33,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  testWidgets('Home -> Supply Bag purchase -> 24-Level Campaign -> Level 1',
+  testWidgets('Home -> Supply Bag purchase -> Stages -> Level 1',
       (tester) async {
     await pumpLandscapeApp(tester);
 
     expect(find.text('SPLASH!'), findsOneWidget);
-    expect(find.text('24-LEVEL CAMPAIGN'), findsOneWidget);
+    expect(find.text('PLAY'), findsOneWidget);
     expect(find.text('30 Coins'), findsOneWidget);
 
     // Open Supply Bag and buy Extra Time (25 coins -> 5 coins left)
@@ -46,7 +46,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Supply Bag'), findsOneWidget);
-    await tester.tap(find.text('25 🪙').first);
+    await tester.tap(find.text('25').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('5 Coins'), findsOneWidget);
@@ -54,8 +54,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    // Open Campaign & switch chapters cleanly
-    await tester.tap(find.text('24-LEVEL CAMPAIGN'));
+    // Open Stage selector & switch chapters cleanly
+    await tester.tap(find.text('PLAY'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -96,6 +96,8 @@ void main() {
     expect(find.text('WORLD'), findsOneWidget);
     expect(find.text('SIGHT'), findsOneWidget);
     expect(find.text('+Bumper'), findsOneWidget);
+    expect(find.text('+Duck'), findsOneWidget);
+    expect(find.text('+Cups'), findsOneWidget);
     expect(find.text('Copy Code'), findsOneWidget);
     await tester.tap(find.byTooltip('Exit Lab'));
     await tester.pump();
@@ -104,7 +106,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('TROPHY CASE'), findsOneWidget);
+    expect(find.text('STATS'), findsOneWidget);
     expect(find.text('One-Thumb Auto-Flow'), findsOneWidget);
     expect(find.text('Tilt Phone to Aim'), findsOneWidget);
     expect(find.text('Remember Last Aim'), findsOneWidget);
@@ -114,14 +116,24 @@ void main() {
       (tester) async {
     await pumpLandscapeApp(tester);
 
-    // Home top-bar shows Daily & mode pills
+    // Home top-bar & minimal mode actions
     expect(find.text('Daily'), findsOneWidget);
+    expect(find.text('Endless'), findsOneWidget);
+    expect(find.text('Lab'), findsOneWidget);
+    expect(find.text('2P Duel'), findsOneWidget);
+    expect(find.text('Modes'), findsOneWidget);
+
+    await tester.tap(find.text('Modes'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Stealth'), findsOneWidget);
     expect(find.text('60s Blitz'), findsOneWidget);
     expect(find.text('2P Party'), findsOneWidget);
     expect(find.text('Boss Rush'), findsOneWidget);
     expect(find.text('Burst'), findsOneWidget);
-    expect(find.text('2P Duel'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
 
     // Open Supply Bag tabs (Wardrobe + Loadout Kits, Themes, Stickers)
     await tester.tap(find.text('30 Coins'));
@@ -131,7 +143,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('+ Save 1'), findsOneWidget);
-    expect(find.text('Quack Buddy • 25🪙'), findsOneWidget);
+    expect(find.text('Quack Buddy • 25'), findsOneWidget);
     await tester.tap(find.text('Stickers'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));

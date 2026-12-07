@@ -5,15 +5,16 @@ import 'package:splash_arcade/engine/physics_engine.dart';
 import 'package:splash_arcade/models/game_models.dart';
 
 void main() {
-  group('PhysicsEngine & 24-Level Catalog', () {
-    test('all 24 campaign levels have unique scenes, targets & valid physics', () {
-      expect(LevelCatalog.campaign.length, 24);
+  group('PhysicsEngine & Stage Catalog', () {
+    test('all campaign stages have unique scenes, targets & valid physics', () {
+      expect(LevelCatalog.allCampaignAndPuzzles.length, greaterThanOrEqualTo(36));
+      expect(LevelCatalog.maxStars, LevelCatalog.allCampaignAndPuzzles.length * 3);
       final scenes = LevelCatalog.campaign.map((l) => l.scene).toSet();
       final targets = LevelCatalog.campaign.map((l) => l.targetKind).toSet();
-      expect(scenes.length, 24);
-      expect(targets.length, 24);
-      for (var i = 0; i < LevelCatalog.campaign.length; i++) {
-        final lvl = LevelCatalog.campaign[i];
+      expect(scenes.length, LevelCatalog.campaign.length);
+      expect(targets.length, LevelCatalog.campaign.length);
+      for (var i = 0; i < LevelCatalog.allCampaignAndPuzzles.length; i++) {
+        final lvl = LevelCatalog.allCampaignAndPuzzles[i];
         expect(lvl.index, i + 1);
         expect(lvl.title, isNotEmpty);
         expect(lvl.physics.density, greaterThan(0.35));
@@ -299,6 +300,22 @@ void main() {
       }
       expect(e35.sensorStunTimer, greaterThan(0));
       expect(e35.lidOpen, isTrue);
+    });
+
+    test('Box2D RigidPropWorld props react dynamically to stream impacts', () {
+      final lvl1 = LevelCatalog.forCampaignIndex(1);
+      final engine = PhysicsEngine(level: lvl1, randomSeed: 7);
+      addTearDown(engine.dispose);
+      expect(engine.rigidProps.length, 1);
+      final startCenter = engine.rigidProps.first.center;
+      engine.solveAimForWorldPoint(startCenter);
+      engine.isFlowing = true;
+      for (var i = 0; i < 150; i++) {
+        engine.step(1 / 60);
+      }
+      final endCenter = engine.rigidProps.first.center;
+      expect((endCenter - startCenter).distance, greaterThan(20.0));
+      expect(engine.collectedBonusCoins, greaterThan(0));
     });
   });
 }

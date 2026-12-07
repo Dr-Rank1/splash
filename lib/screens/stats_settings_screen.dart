@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/levels.dart';
 import '../models/game_models.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
@@ -74,7 +73,7 @@ class StatsSettingsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'TROPHY CASE',
+            'STATS',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w900,
@@ -92,8 +91,8 @@ class StatsSettingsScreen extends StatelessWidget {
           _StatRow(
             icon: Icons.star_rounded,
             color: AppColors.gold,
-            label: 'Campaign Stars',
-            value: '${progress.totalStars} / ${LevelCatalog.maxStars}',
+            label: 'Stars Earned',
+            value: '${progress.totalStars}',
           ),
           _StatRow(
             icon: Icons.flag_rounded,

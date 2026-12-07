@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../data/levels.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
+import '../services/shader_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/route_transitions.dart';
@@ -17,12 +18,14 @@ class LevelSelectScreen extends StatefulWidget {
     required this.soundService,
     required this.onProgressChanged,
     this.adService,
+    this.shaderService,
   });
 
   final PlayerProgress progress;
   final SoundService soundService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final AdService? adService;
+  final ShaderService? shaderService;
 
   @override
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
@@ -111,7 +114,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       appBar: AppBar(
         toolbarHeight: 46,
         title: const Text(
-          'Campaign',
+          'Stages',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
         ),
         actions: [
@@ -135,7 +138,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: Text(
-                '${widget.progress.totalStars} / ${LevelCatalog.maxStars} ★',
+                '★ ${widget.progress.totalStars}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w900,
                   color: AppColors.inkSecondary,
@@ -254,6 +257,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                                           progress: widget.progress,
                                           soundService: widget.soundService,
                                           adService: widget.adService,
+                                          shaderService: widget.shaderService,
                                           onProgressChanged:
                                               widget.onProgressChanged,
                                         ),

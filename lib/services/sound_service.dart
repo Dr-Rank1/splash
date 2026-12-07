@@ -1,10 +1,13 @@
 import 'dart:async';
-import 'package:audioplayers/audioplayers.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
+import 'package:flutter_soloud/flutter_soloud.dart';
+
 import '../models/game_models.dart';
 
-/// Plays synthesized WAV sound effects and Android haptic feedback with throttling
-/// so rapid droplet collisions sound smooth and never flood the audio mixer.
+/// Low-latency C++ SoLoud audio engine (`flutter_soloud`) with pitch-reactive
+/// continuous flow sound, combo chimes, pitch micro-variation, and haptics.
 class SoundService {
   SoundService({this.testMode = false});
 
@@ -12,23 +15,107 @@ class SoundService {
   bool sfxEnabled = true;
   bool hapticsEnabled = true;
 
-  final List<AudioPlayer> _pool = [];
-  int _poolIndex = 0;
+  final Map<String, AudioSource> _sources = {};
   final Map<String, DateTime> _lastPlayed = {};
+  final math.Random _rng = math.Random(42);
+  SoundHandle? _streamHandle;
   bool _initialized = false;
+
+  static const List<String> _preloadKeys = [
+    'assets/sfx/ui_tap.wav',
+    'assets/sfx/splash_in.wav',
+    'assets/sfx/rim_clink.wav',
+    'assets/sfx/floor_splat.wav',
+    'assets/sfx/lid_flip.wav',
+    'assets/sfx/shift_alert.wav',
+    'assets/sfx/flush_win.wav',
+    'assets/sfx/fail_buzz.wav',
+    'assets/sfx/bumper_boing.wav',
+    'assets/sfx/coin_ping.wav',
+    'assets/sfx/wheel_tick.wav',
+    'assets/sfx/quiet_shh.wav',
+    'assets/sfx/wake_alarm.wav',
+    'assets/sfx/metal_clang.wav',
+    'assets/sfx/portal_warp.wav',
+    'assets/sfx/ice_crack.wav',
+    'assets/sfx/bubble_pop.wav',
+    'assets/sfx/sensor_zap.wav',
+    'assets/sfx/sponge_squish.wav',
+    'assets/sfx/fan_whoosh.wav',
+    'assets/sfx/mop_swipe.wav',
+    'assets/sfx/fire_hiss.wav',
+    'assets/sfx/bottle_glug.wav',
+    'assets/sfx/bush_rustle.wav',
+    'assets/sfx/swish_net.wav',
+    'assets/sfx/quip_relief.wav',
+    'assets/sfx/quip_woah.wav',
+    'assets/sfx/chime_0.wav',
+    'assets/sfx/chime_1.wav',
+    'assets/sfx/chime_2.wav',
+    'assets/sfx/chime_3.wav',
+    'assets/sfx/chime_4.wav',
+    'assets/sfx/chime_5.wav',
+  ];
 
   Future<void> init() async {
     if (testMode || _initialized) return;
-    _initialized = true;
     try {
-      for (var i = 0; i < 8; i++) {
-        final player = AudioPlayer();
-        await player.setReleaseMode(ReleaseMode.stop);
-        _pool.add(player);
+      if (!SoLoud.instance.isInitialized) {
+        await SoLoud.instance.init();
+      }
+      _initialized = true;
+      for (final key in _preloadKeys) {
+        try {
+          _sources[key] = await SoLoud.instance.loadAsset(key);
+        } catch (_) {
+          // Skip missing or unloadable optional asset cleanly
+        }
       }
     } catch (_) {
-      // Safe no-op on unsupported test/headless environments
+      _initialized = false;
     }
+  }
+
+  /// Dynamically modulates continuous pressurized stream sound with pitch & pressure.
+  void updateStreamFlow(
+    bool active, {
+    double pressure = 1.0,
+    int combo = 0,
+  }) {
+    if (testMode || !_initialized || !sfxEnabled || !active) {
+      stopStreamFlow();
+      return;
+    }
+    final source = _sources['assets/sfx/quiet_shh.wav'];
+    if (source == null) return;
+    try {
+      if (_streamHandle == null ||
+          !SoLoud.instance.getIsValidVoiceHandle(_streamHandle!)) {
+        _streamHandle = SoLoud.instance.play(
+          source,
+          volume: 0.12,
+          looping: true,
+        );
+      }
+      final pitch = (0.78 + pressure * 0.34 + (combo.clamp(0, 15) * 0.015))
+          .clamp(0.70, 1.55);
+      final vol = (0.08 + pressure * 0.11).clamp(0.05, 0.24);
+      SoLoud.instance.setRelativePlaySpeed(_streamHandle!, pitch);
+      SoLoud.instance.setVolume(_streamHandle!, vol);
+    } catch (_) {
+      _streamHandle = null;
+    }
+  }
+
+  void stopStreamFlow() {
+    final handle = _streamHandle;
+    _streamHandle = null;
+    if (testMode || !_initialized || handle == null) return;
+    try {
+      if (SoLoud.instance.getIsValidVoiceHandle(handle)) {
+        unawaited(SoLoud.instance.stop(handle));
+      }
+    } catch (_) {}
   }
 
   void handleEngineEvent(
@@ -42,68 +129,111 @@ class SoundService {
       case EngineEvent.bullseyeHit:
         if (comboStreak >= 3) {
           final noteIdx = ((comboStreak - 3) ~/ 2).clamp(0, 5);
-          _playThrottled('sfx/chime_$noteIdx.wav', minGapMs: 75, volume: 0.45);
+          _playThrottled(
+            'assets/sfx/chime_$noteIdx.wav',
+            minGapMs: 70,
+            volume: 0.48,
+            pitch: 1.0 + (comboStreak.clamp(0, 12) * 0.012),
+          );
         } else {
           _playTargetHit(targetKind, isBullseye: true);
         }
         _hapticLight();
       case EngineEvent.rimClink:
-        _playThrottled('sfx/rim_clink.wav', minGapMs: 85, volume: 0.55);
+        _playThrottled(
+          'assets/sfx/rim_clink.wav',
+          minGapMs: 80,
+          volume: 0.52,
+          jitterPitch: true,
+        );
         _hapticLight();
       case EngineEvent.floorSplat:
-        _playThrottled('sfx/floor_splat.wav', minGapMs: 110, volume: 0.45);
+        _playThrottled(
+          'assets/sfx/floor_splat.wav',
+          minGapMs: 105,
+          volume: 0.42,
+          jitterPitch: true,
+        );
       case EngineEvent.lidFlipped:
-        _playThrottled('sfx/lid_flip.wav', minGapMs: 80, volume: 0.78);
+        _playThrottled('assets/sfx/lid_flip.wav', minGapMs: 80, volume: 0.78);
         _hapticDoubleSnap();
       case EngineEvent.physicsShifted:
-        _playThrottled('sfx/shift_alert.wav', minGapMs: 400, volume: 0.7);
+        _playThrottled('assets/sfx/shift_alert.wav', minGapMs: 400, volume: 0.7);
         _hapticMedium();
       case EngineEvent.levelWon:
-        _playThrottled('sfx/flush_win.wav', minGapMs: 300, volume: 0.85);
+        stopStreamFlow();
+        _playThrottled('assets/sfx/flush_win.wav', minGapMs: 300, volume: 0.85);
         _hapticDoubleSnap();
       case EngineEvent.attemptFailed:
-        _playThrottled('sfx/fail_buzz.wav', minGapMs: 300, volume: 0.75);
+        stopStreamFlow();
+        _playThrottled('assets/sfx/fail_buzz.wav', minGapMs: 300, volume: 0.75);
         _hapticHeavy();
       case EngineEvent.bumperHit:
-        _playThrottled('sfx/bumper_boing.wav', minGapMs: 85, volume: 0.62);
+        _playThrottled(
+          'assets/sfx/bumper_boing.wav',
+          minGapMs: 75,
+          volume: 0.62,
+          jitterPitch: true,
+        );
         _hapticMedium();
       case EngineEvent.coinPickup:
-        _playThrottled('sfx/coin_ping.wav', minGapMs: 120, volume: 0.78);
+        _playThrottled('assets/sfx/coin_ping.wav', minGapMs: 110, volume: 0.78);
         _hapticDoubleSnap();
       case EngineEvent.wheelSpun:
-        _playThrottled('sfx/wheel_tick.wav', minGapMs: 90, volume: 0.5);
+        _playThrottled(
+          'assets/sfx/wheel_tick.wav',
+          minGapMs: 85,
+          volume: 0.5,
+          jitterPitch: true,
+        );
         _hapticLight();
       case EngineEvent.stealthQuiet:
-        _playThrottled('sfx/quiet_shh.wav', minGapMs: 95, volume: 0.34);
+        _playThrottled('assets/sfx/quiet_shh.wav', minGapMs: 95, volume: 0.34);
         _hapticLight();
       case EngineEvent.sleeperWoke:
-        _playThrottled('sfx/wake_alarm.wav', minGapMs: 400, volume: 0.85);
+        stopStreamFlow();
+        _playThrottled('assets/sfx/wake_alarm.wav', minGapMs: 400, volume: 0.85);
         _hapticHeavy();
       case EngineEvent.blockerHit:
-        _playThrottled('sfx/metal_clang.wav', minGapMs: 110, volume: 0.55);
+        _playThrottled(
+          'assets/sfx/metal_clang.wav',
+          minGapMs: 100,
+          volume: 0.55,
+          jitterPitch: true,
+        );
         _hapticMedium();
       case EngineEvent.portalWarp:
-        _playThrottled('sfx/portal_warp.wav', minGapMs: 120, volume: 0.65);
+        _playThrottled('assets/sfx/portal_warp.wav', minGapMs: 110, volume: 0.65);
         _hapticLight();
       case EngineEvent.iceCrack:
-        _playThrottled('sfx/ice_crack.wav', minGapMs: 85, volume: 0.62);
+        _playThrottled(
+          'assets/sfx/ice_crack.wav',
+          minGapMs: 80,
+          volume: 0.62,
+          jitterPitch: true,
+        );
         _hapticLight();
       case EngineEvent.bubblePop:
-        _playThrottled('sfx/bubble_pop.wav', minGapMs: 90, volume: 0.68);
+        _playThrottled(
+          'assets/sfx/bubble_pop.wav',
+          minGapMs: 80,
+          volume: 0.68,
+          jitterPitch: true,
+        );
         _hapticLight();
       case EngineEvent.sensorZap:
-        _playThrottled('sfx/sensor_zap.wav', minGapMs: 180, volume: 0.72);
+        _playThrottled('assets/sfx/sensor_zap.wav', minGapMs: 180, volume: 0.72);
         _hapticDoubleSnap();
       case EngineEvent.spongeSquish:
-        _playThrottled('sfx/sponge_squish.wav', minGapMs: 90, volume: 0.48);
+        _playThrottled('assets/sfx/sponge_squish.wav', minGapMs: 90, volume: 0.48);
       case EngineEvent.fanWhoosh:
-        _playThrottled('sfx/fan_whoosh.wav', minGapMs: 260, volume: 0.45);
+        _playThrottled('assets/sfx/fan_whoosh.wav', minGapMs: 260, volume: 0.45);
       case EngineEvent.mopSwipe:
-        _playThrottled('sfx/mop_swipe.wav', minGapMs: 120, volume: 0.5);
+        _playThrottled('assets/sfx/mop_swipe.wav', minGapMs: 120, volume: 0.5);
       case EngineEvent.quipRelief:
-        _playThrottled('sfx/quip_relief.wav', minGapMs: 500, volume: 0.6);
+        _playThrottled('assets/sfx/quip_relief.wav', minGapMs: 500, volume: 0.6);
       case EngineEvent.quipWoah:
-        _playThrottled('sfx/quip_woah.wav', minGapMs: 220, volume: 0.6);
+        _playThrottled('assets/sfx/quip_woah.wav', minGapMs: 220, volume: 0.6);
     }
   }
 
@@ -111,17 +241,17 @@ class SoundService {
     final vol = isBullseye ? 0.54 : 0.42;
     switch (kind) {
       case TargetKind.campfire || TargetKind.hotSpring:
-        _playThrottled('sfx/fire_hiss.wav', minGapMs: 95, volume: vol);
+        _playThrottled('assets/sfx/fire_hiss.wav', minGapMs: 90, volume: vol, jitterPitch: true);
       case TargetKind.bottle:
-        _playThrottled('sfx/bottle_glug.wav', minGapMs: 85, volume: vol);
+        _playThrottled('assets/sfx/bottle_glug.wav', minGapMs: 80, volume: vol, jitterPitch: true);
       case TargetKind.bush:
-        _playThrottled('sfx/bush_rustle.wav', minGapMs: 85, volume: vol);
+        _playThrottled('assets/sfx/bush_rustle.wav', minGapMs: 80, volume: vol, jitterPitch: true);
       case TargetKind.bucket || TargetKind.trough:
-        _playThrottled('sfx/metal_clang.wav', minGapMs: 85, volume: vol * 0.85);
+        _playThrottled('assets/sfx/metal_clang.wav', minGapMs: 80, volume: vol * 0.85, jitterPitch: true);
       case TargetKind.basketballHoop:
-        _playThrottled('sfx/swish_net.wav', minGapMs: 95, volume: vol);
+        _playThrottled('assets/sfx/swish_net.wav', minGapMs: 90, volume: vol);
       default:
-        _playThrottled('sfx/splash_in.wav', minGapMs: 70, volume: vol);
+        _playThrottled('assets/sfx/splash_in.wav', minGapMs: 65, volume: vol, jitterPitch: true);
     }
   }
 
@@ -136,35 +266,39 @@ class SoundService {
   }
 
   void playUiTap() {
-    _playThrottled('sfx/ui_tap.wav', minGapMs: 45, volume: 0.5);
+    _playThrottled('assets/sfx/ui_tap.wav', minGapMs: 40, volume: 0.5, jitterPitch: true);
     if (hapticsEnabled && !testMode) {
       HapticFeedback.selectionClick();
     }
   }
 
   void _playThrottled(
-    String assetPath, {
+    String assetKey, {
     required int minGapMs,
     double volume = 0.7,
+    double pitch = 1.0,
+    bool jitterPitch = false,
   }) {
-    if (testMode || !sfxEnabled || _pool.isEmpty) return;
+    if (testMode || !sfxEnabled || !_initialized) return;
     final now = DateTime.now();
-    final prev = _lastPlayed[assetPath];
+    final prev = _lastPlayed[assetKey];
     if (prev != null && now.difference(prev).inMilliseconds < minGapMs) {
       return;
     }
-    _lastPlayed[assetPath] = now;
+    _lastPlayed[assetKey] = now;
 
-    final player = _pool[_poolIndex % _pool.length];
-    _poolIndex++;
-    unawaited(() async {
-      try {
-        await player.setVolume(volume);
-        await player.play(AssetSource(assetPath));
-      } catch (_) {
-        // Ignore audio device errors gracefully
+    final source = _sources[assetKey];
+    if (source == null) return;
+    try {
+      final handle = SoLoud.instance.play(source, volume: volume);
+      final effectivePitch =
+          jitterPitch ? pitch * (0.93 + _rng.nextDouble() * 0.14) : pitch;
+      if ((effectivePitch - 1.0).abs() > 0.01) {
+        SoLoud.instance.setRelativePlaySpeed(handle, effectivePitch);
       }
-    }());
+    } catch (_) {
+      // Ignore audio device errors gracefully
+    }
   }
 
   void _hapticLight() {
@@ -183,11 +317,13 @@ class SoundService {
   }
 
   Future<void> dispose() async {
-    for (final p in _pool) {
-      try {
-        await p.dispose();
-      } catch (_) {}
-    }
-    _pool.clear();
+    stopStreamFlow();
+    if (!_initialized) return;
+    try {
+      for (final s in _sources.values) {
+        await SoLoud.instance.disposeSource(s);
+      }
+      _sources.clear();
+    } catch (_) {}
   }
 }

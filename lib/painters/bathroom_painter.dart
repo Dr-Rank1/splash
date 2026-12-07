@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../engine/physics_engine.dart';
+import '../engine/rigid_prop_world.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'character_renderer.dart';
@@ -65,6 +67,8 @@ class BathroomPainter extends CustomPainter {
     this.streamStyle = StreamStyle.classic,
     this.ghostArc,
     this.realClockSky = false,
+    this.streamShader,
+    this.rippleShader,
   });
 
   final PhysicsEngine engine;
@@ -79,6 +83,8 @@ class BathroomPainter extends CustomPainter {
   final StreamStyle streamStyle;
   final List<List<double>>? ghostArc;
   final bool realClockSky;
+  final ui.FragmentShader? streamShader;
+  final ui.FragmentShader? rippleShader;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -164,6 +170,7 @@ class BathroomPainter extends CustomPainter {
     }
     _paintSoapBubbles(canvas);
     _paintMovingBlocker(canvas);
+    _paintRigidProps(canvas);
     CharacterRenderer.paintCharacter(
       canvas,
       engine: engine,
@@ -177,7 +184,9 @@ class BathroomPainter extends CustomPainter {
       _paintSplitDuelP2Character(canvas);
     }
     _paintAimGizmo(canvas);
-    _paintStreamAndParticles(canvas);
+    if (streamShader == null || streamStyle == StreamStyle.rainbowPrism) {
+      _paintStreamAndParticles(canvas);
+    }
     _paintAmbientMotes(canvas);
     _paintBursts(canvas);
     _paintCallouts(canvas);
@@ -187,6 +196,254 @@ class BathroomPainter extends CustomPainter {
     }
 
     canvas.restore();
+
+    if (streamShader != null && streamStyle != StreamStyle.rainbowPrism) {
+      _paintShaderStream(canvas, size, worldRect);
+    }
+    if (rippleShader != null && engine.ripples.isNotEmpty) {
+      _paintShaderRipples(canvas, size, worldRect);
+    }
+  }
+
+  void _paintRigidProps(Canvas canvas) {
+    final List<RigidPropSnapshot> props = engine.rigidProps;
+    if (props.isEmpty) return;
+
+    for (final prop in props) {
+      canvas.save();
+      canvas.translate(prop.center.dx, prop.center.dy);
+      canvas.rotate(prop.angleRad);
+
+      switch (prop.kind) {
+        case PhysicsPropKind.rubberDuck:
+          final r = prop.radius;
+          // Duck body + head + wing + orange beak
+          canvas.drawOval(
+            Rect.fromCenter(center: Offset(0, r * 0.2), width: r * 1.9, height: r * 1.25),
+            Paint()..color = const Color(0xFFFACC15),
+          );
+          canvas.drawCircle(
+            Offset(r * 0.42, -r * 0.42),
+            r * 0.56,
+            Paint()..color = const Color(0xFFFDE047),
+          );
+          canvas.drawPath(
+            Path()
+              ..moveTo(r * 0.9, -r * 0.46)
+              ..lineTo(r * 1.32, -r * 0.34)
+              ..lineTo(r * 0.88, -r * 0.22)
+              ..close(),
+            Paint()..color = const Color(0xFFF97316),
+          );
+          canvas.drawCircle(
+            Offset(r * 0.56, -r * 0.52),
+            2.2,
+            Paint()..color = AppColors.ink,
+          );
+        case PhysicsPropKind.cup:
+          final hw = prop.halfWidth;
+          final hh = prop.halfHeight;
+          final path = Path()
+            ..moveTo(-hw * 0.96, -hh)
+            ..lineTo(hw * 0.96, -hh)
+            ..lineTo(hw * 0.72, hh)
+            ..lineTo(-hw * 0.72, hh)
+            ..close();
+          canvas.drawPath(
+            path,
+            Paint()..color = const Color(0xFFEF4444),
+          );
+          canvas.drawRect(
+            Rect.fromLTWH(-hw, -hh - 2, hw * 2, 4),
+            Paint()..color = Colors.white,
+          );
+          canvas.drawRect(
+            Rect.fromLTWH(-hw * 0.72, -hh * 0.2, hw * 1.44, 4),
+            Paint()..color = Colors.white.withValues(alpha: 0.75),
+          );
+        case PhysicsPropKind.beachBall:
+          final r = prop.radius;
+          canvas.drawCircle(
+            Offset.zero,
+            r,
+            Paint()..color = Colors.white,
+          );
+          canvas.drawArc(
+            Rect.fromCircle(center: Offset.zero, radius: r),
+            0,
+            math.pi * 0.65,
+            true,
+            Paint()..color = AppColors.coral,
+          );
+          canvas.drawArc(
+            Rect.fromCircle(center: Offset.zero, radius: r),
+            math.pi * 1.05,
+            math.pi * 0.65,
+            true,
+            Paint()..color = AppColors.azure,
+          );
+          canvas.drawCircle(
+            Offset.zero,
+            r * 0.28,
+            Paint()..color = AppColors.gold,
+          );
+          canvas.drawCircle(
+            Offset.zero,
+            r,
+            Paint()
+              ..color = AppColors.ink.withValues(alpha: 0.16)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.6,
+          );
+        case PhysicsPropKind.seesaw:
+          final hw = prop.halfWidth;
+          final hh = prop.halfHeight;
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset.zero, width: hw * 2, height: hh * 2),
+              Radius.circular(hh),
+            ),
+            Paint()..color = const Color(0xFFF59E0B),
+          );
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset(0, -hh * 0.25), width: hw * 1.92, height: hh * 0.7),
+              Radius.circular(hh * 0.4),
+            ),
+            Paint()..color = const Color(0xFFFDE68A),
+          );
+          canvas.drawCircle(
+            Offset.zero,
+            5.0,
+            Paint()..color = AppColors.ink,
+          );
+      }
+
+      canvas.restore();
+    }
+  }
+
+  void _paintShaderStream(Canvas canvas, Size size, Rect worldRect) {
+    final pts = engine.particles;
+    if (pts.isEmpty) return;
+    final shader = streamShader!;
+    final scale = worldRect.width / WorldMetrics.width;
+
+    void renderOwner(int owner, Color edgeColor, Color coreColor) {
+      final segs = <(double, double, double, double)>[];
+      final ownerPts = [
+        for (final p in pts)
+          if (p.owner == owner) p,
+      ];
+      if (ownerPts.isEmpty) return;
+
+      final step = ownerPts.length <= 28
+          ? 1
+          : ((ownerPts.length - 1) / 27).ceil().clamp(1, 4);
+      for (var i = 0; i < ownerPts.length && segs.length < 28; i += step) {
+        final cur = ownerPts[i];
+        final prevIdx = i - step;
+        if (prevIdx >= 0) {
+          final prev = ownerPts[prevIdx];
+          final distSq = (cur.x - prev.x) * (cur.x - prev.x) +
+              (cur.y - prev.y) * (cur.y - prev.y);
+          if (cur.emissionId == prev.emissionId &&
+              (cur.seq - prev.seq).abs() <= step * 2 + 1 &&
+              distSq < 3600.0 * step) {
+            segs.add((prev.x, prev.y, cur.x, cur.y));
+            continue;
+          }
+        }
+        final tailX = cur.x - cur.vx * 0.016;
+        final tailY = cur.y - cur.vy * 0.016;
+        segs.add((tailX, tailY, cur.x, cur.y));
+      }
+      if (segs.isEmpty) return;
+
+      var idx = 0;
+      // uSize (vec2)
+      shader.setFloat(idx++, size.width);
+      shader.setFloat(idx++, size.height);
+      // uWorldRect (vec4)
+      shader.setFloat(idx++, worldRect.left);
+      shader.setFloat(idx++, worldRect.top);
+      shader.setFloat(idx++, worldRect.width);
+      shader.setFloat(idx++, worldRect.height);
+      // uTime, uCount, uThickness
+      shader.setFloat(idx++, ambientTime);
+      shader.setFloat(idx++, segs.length.toDouble());
+      shader.setFloat(idx++, 4.2 + (scale > 0 ? 0.0 : 0.0));
+      // uEdgeColor (vec4)
+      shader.setFloat(idx++, edgeColor.r);
+      shader.setFloat(idx++, edgeColor.g);
+      shader.setFloat(idx++, edgeColor.b);
+      shader.setFloat(idx++, edgeColor.a);
+      // uCoreColor (vec4)
+      shader.setFloat(idx++, coreColor.r);
+      shader.setFloat(idx++, coreColor.g);
+      shader.setFloat(idx++, coreColor.b);
+      shader.setFloat(idx++, coreColor.a);
+      // uSegs[28] (vec4 * 28 = 112 floats)
+      for (var i = 0; i < 28; i++) {
+        if (i < segs.length) {
+          final s = segs[i];
+          shader.setFloat(idx++, s.$1);
+          shader.setFloat(idx++, s.$2);
+          shader.setFloat(idx++, s.$3);
+          shader.setFloat(idx++, s.$4);
+        } else {
+          shader.setFloat(idx++, -9999.0);
+          shader.setFloat(idx++, -9999.0);
+          shader.setFloat(idx++, -9999.0);
+          shader.setFloat(idx++, -9999.0);
+        }
+      }
+
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..shader = shader,
+      );
+    }
+
+    final (edge, core) = _streamColors(0);
+    renderOwner(1, edge, core);
+    if (engine.splitDuelMode) {
+      renderOwner(2, AppColors.violetLip, AppColors.violet);
+    }
+  }
+
+  void _paintShaderRipples(Canvas canvas, Size size, Rect worldRect) {
+    final shader = rippleShader;
+    if (shader == null) return;
+    final scale = worldRect.width / WorldMetrics.width;
+
+    for (final rip in engine.ripples) {
+      final rx = engine.currentToiletX + rip.xOffset;
+      final ry = engine.currentBowlRimY + 6.0;
+      final ox = worldRect.left + rx * scale;
+      final oy = worldRect.top + ry * scale;
+      final progress = rip.progress.clamp(0.0, 1.0);
+      final col = rip.isBullseye ? AppColors.gold : AppColors.waterCyan;
+      final rad = 52.0 * scale;
+
+      var idx = 0;
+      shader.setFloat(idx++, size.width);
+      shader.setFloat(idx++, size.height);
+      shader.setFloat(idx++, ox);
+      shader.setFloat(idx++, oy);
+      shader.setFloat(idx++, rad);
+      shader.setFloat(idx++, progress);
+      shader.setFloat(idx++, col.r);
+      shader.setFloat(idx++, col.g);
+      shader.setFloat(idx++, col.b);
+      shader.setFloat(idx++, 0.65);
+
+      canvas.drawCircle(
+        Offset(ox, oy),
+        rad * (progress + 0.12),
+        Paint()..shader = shader,
+      );
+    }
   }
 
   void _paintAmbientMotes(Canvas canvas) {

@@ -11,6 +11,7 @@ import '../engine/physics_engine.dart';
 import '../models/game_models.dart';
 import '../painters/bathroom_painter.dart';
 import '../services/ad_service.dart';
+import '../services/shader_service.dart';
 import '../services/share_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
@@ -29,6 +30,7 @@ class GameScreen extends StatefulWidget {
     required this.soundService,
     required this.onProgressChanged,
     this.adService,
+    this.shaderService,
     this.onLevelWon,
   });
 
@@ -37,6 +39,7 @@ class GameScreen extends StatefulWidget {
   final PlayerProgress progress;
   final SoundService soundService;
   final AdService? adService;
+  final ShaderService? shaderService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final ValueChanged<LevelResult>? onLevelWon;
 
@@ -91,6 +94,7 @@ class _GameScreenState extends State<GameScreen>
   );
   final List<BumpCircle> _sandboxBumpers = [];
   final List<BounceSurface> _sandboxMirrors = [];
+  final List<PhysicsPropSpec> _sandboxProps = [];
   bool _sandboxSightOn = true;
 
   bool _draggingAim = false;
@@ -170,6 +174,8 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   void dispose() {
+    widget.soundService.stopStreamFlow();
+    _engine.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
     _ticker.dispose();
@@ -195,7 +201,7 @@ class _GameScreenState extends State<GameScreen>
           return LevelConfig(
             index: template.index,
             title: 'Lab • ${LevelCatalog.worldLabelForLevel(template.index)}',
-            subtitle: 'Experiment & share courses across all 30 worlds!',
+            subtitle: 'Custom course & physics lab',
             scene: template.scene,
             targetKind: template.targetKind,
             outfit: template.outfit,
@@ -206,6 +212,7 @@ class _GameScreenState extends State<GameScreen>
             deflectors: [...template.deflectors, ..._sandboxMirrors],
             bumpers: [...template.bumpers, ..._sandboxBumpers],
             coinRings: template.coinRings,
+            physicsProps: [...template.physicsProps, ..._sandboxProps],
             physics: _sandboxParams,
             patienceDrainPerSec: 0.0,
             bladderCapacity: 50.0,
@@ -256,6 +263,11 @@ class _GameScreenState extends State<GameScreen>
 
       _applyKeyboardAim(dt);
       _engine.step(dt);
+      widget.soundService.updateStreamFlow(
+        _engine.isFlowing && _engine.bladder > 0.0 && !_engine.isWon,
+        pressure: _engine.flowPressure,
+        combo: _engine.comboStreak,
+      );
 
       for (final evt in _engine.pendingEvents) {
         widget.soundService.handleEngineEvent(
@@ -426,12 +438,11 @@ class _GameScreenState extends State<GameScreen>
       }
 
       final prevAcc = updated.bestAccuracyByLevel[res.levelIndex] ?? 0.0;
-      final nextUnlocked = res.levelIndex <= 24
-          ? math.max(
-              updated.highestUnlockedLevel,
-              (res.levelIndex + 1).clamp(1, LevelCatalog.campaign.length),
-            )
-          : updated.highestUnlockedLevel;
+      final maxStage = LevelCatalog.allCampaignAndPuzzles.length;
+      final nextUnlocked = math.max(
+        updated.highestUnlockedLevel,
+        (res.levelIndex + 1).clamp(1, maxStage),
+      );
       updated = updated.copyWith(
         highestUnlockedLevel: nextUnlocked,
         starsByLevel: {
@@ -528,7 +539,8 @@ class _GameScreenState extends State<GameScreen>
     award(AchievementId.dailyVictor, widget.mode == GameMode.daily);
     award(
       AchievementId.campaignChampion,
-      res.levelIndex == 24 || updated.totalStars >= 36,
+      res.levelIndex >= LevelCatalog.allCampaignAndPuzzles.length ||
+          updated.totalStars >= 36,
     );
 
     updated = updated.copyWith(
@@ -858,8 +870,37 @@ class _GameScreenState extends State<GameScreen>
     widget.soundService.playUiTap();
     _sandboxBumpers.clear();
     _sandboxMirrors.clear();
+    _sandboxProps.clear();
     _currentLevel = _buildLevel(1);
     _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _addSandboxDuck() {
+    widget.soundService.playUiTap();
+    final idx = _sandboxProps.length;
+    final spec = PhysicsPropSpec(
+      kind: PhysicsPropKind.rubberDuck,
+      center: Offset(430.0 + (idx % 4) * 58.0, 260.0),
+      radius: 17.0,
+    );
+    _sandboxProps.add(spec);
+    _engine.addSandboxProp(spec);
+    setState(() {});
+  }
+
+  void _addSandboxCupStack() {
+    widget.soundService.playUiTap();
+    final baseX = 520.0 + (_sandboxProps.length % 3) * 45.0;
+    final specs = [
+      PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(baseX - 15, 454)),
+      PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(baseX + 15, 454)),
+      PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(baseX, 422)),
+    ];
+    for (final s in specs) {
+      _sandboxProps.add(s);
+      _engine.addSandboxProp(s);
+    }
     setState(() {});
   }
 
@@ -977,9 +1018,8 @@ class _GameScreenState extends State<GameScreen>
         widget.mode == GameMode.bossRush ||
         widget.mode == GameMode.partyPass ||
         (_currentLevel.index < LevelCatalog.allCampaignAndPuzzles.length &&
-            widget.mode == GameMode.campaignSingle) ||
-        (_currentLevel.index < LevelCatalog.campaign.length &&
-            widget.mode == GameMode.classicSurvival);
+            (widget.mode == GameMode.campaignSingle ||
+                widget.mode == GameMode.classicSurvival));
     final showHintBanner = _currentLevel.hint != null &&
         _engine.elapsedSec < 4.5 &&
         _engine.totalEmitted == 0 &&
@@ -1052,6 +1092,8 @@ class _GameScreenState extends State<GameScreen>
                       equippedPet: _localProgress.equippedPet,
                       streamStyle: _localProgress.equippedStream,
                       realClockSky: _localProgress.realClockSky,
+                      streamShader: widget.shaderService?.streamShader,
+                      rippleShader: widget.shaderService?.rippleShader,
                       ghostArc: widget.mode == GameMode.campaignSingle
                           ? _localProgress.bestArcByLevel[_currentLevel.index]
                           : null,
@@ -1199,6 +1241,8 @@ class _GameScreenState extends State<GameScreen>
                         onChanged: _updateSandboxPhysics,
                         onAddBumper: _addSandboxBumper,
                         onAddMirror: _addSandboxMirror,
+                        onAddDuck: _addSandboxDuck,
+                        onAddCups: _addSandboxCupStack,
                         onClearProps: _clearSandboxProps,
                         onExportCode: _exportSandboxCode,
                         onImportCode: _importSandboxCode,
@@ -1488,6 +1532,8 @@ class _SandboxPanel extends StatelessWidget {
     required this.onChanged,
     required this.onAddBumper,
     required this.onAddMirror,
+    required this.onAddDuck,
+    required this.onAddCups,
     required this.onClearProps,
     required this.onExportCode,
     required this.onImportCode,
@@ -1497,120 +1543,159 @@ class _SandboxPanel extends StatelessWidget {
   final ValueChanged<PhysicsParams> onChanged;
   final VoidCallback onAddBumper;
   final VoidCallback onAddMirror;
+  final VoidCallback onAddDuck;
+  final VoidCallback onAddCups;
   final VoidCallback onClearProps;
   final VoidCallback onExportCode;
   final VoidCallback onImportCode;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 240,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 1.5),
-        boxShadow: const [
-          BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _SliderRow(
-            label: 'Gravity',
-            value: params.density,
-            min: 0.4,
-            max: 2.0,
-            color: AppColors.gold,
-            onChanged: (v) => onChanged(params.copyWith(density: v)),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 255),
+      child: SingleChildScrollView(
+        child: Container(
+          width: 240,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.surface.withValues(alpha: 0.96),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border, width: 1.5),
+            boxShadow: const [
+              BoxShadow(color: AppColors.border, offset: Offset(0, 2)),
+            ],
           ),
-          _SliderRow(
-            label: 'Pressure',
-            value: params.thrust,
-            min: 0.6,
-            max: 1.8,
-            color: AppColors.azure,
-            onChanged: (v) => onChanged(params.copyWith(thrust: v)),
-          ),
-          _SliderRow(
-            label: 'Spray',
-            value: params.spread,
-            min: 0.0,
-            max: 0.9,
-            color: AppColors.coral,
-            onChanged: (v) => onChanged(params.copyWith(spread: v)),
-          ),
-          _SliderRow(
-            label: 'Draft',
-            value: params.draft,
-            min: -0.9,
-            max: 0.9,
-            color: AppColors.mint,
-            onChanged: (v) => onChanged(params.copyWith(draft: v)),
-          ),
-          const SizedBox(height: 6),
-          Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onAddBumper,
-                  style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                  child: const Text('+Bumper', style: TextStyle(fontSize: 10.5)),
-                ),
+              _SliderRow(
+                label: 'Gravity',
+                value: params.density,
+                min: 0.4,
+                max: 2.0,
+                color: AppColors.gold,
+                onChanged: (v) => onChanged(params.copyWith(density: v)),
               ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onAddMirror,
-                  style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                  child: const Text('+Mirror', style: TextStyle(fontSize: 10.5)),
-                ),
+              _SliderRow(
+                label: 'Pressure',
+                value: params.thrust,
+                min: 0.6,
+                max: 1.8,
+                color: AppColors.azure,
+                onChanged: (v) => onChanged(params.copyWith(thrust: v)),
               ),
-              const SizedBox(width: 4),
-              IconButton(
-                onPressed: onClearProps,
-                icon: const Icon(Icons.delete_outline_rounded, size: 17),
-                tooltip: 'Clear props',
-                visualDensity: VisualDensity.compact,
+              _SliderRow(
+                label: 'Spray',
+                value: params.spread,
+                min: 0.0,
+                max: 0.9,
+                color: AppColors.coral,
+                onChanged: (v) => onChanged(params.copyWith(spread: v)),
+              ),
+              _SliderRow(
+                label: 'Draft',
+                value: params.draft,
+                min: -0.9,
+                max: 0.9,
+                color: AppColors.mint,
+                onChanged: (v) => onChanged(params.copyWith(draft: v)),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddBumper,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text('+Bumper', style: TextStyle(fontSize: 10.5)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddMirror,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text('+Mirror', style: TextStyle(fontSize: 10.5)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    onPressed: onClearProps,
+                    icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                    tooltip: 'Clear props',
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddDuck,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text('+Duck', style: TextStyle(fontSize: 10.5)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddCups,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text('+Cups', style: TextStyle(fontSize: 10.5)),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: onExportCode,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text(
+                        'Copy Code',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10.5),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: onImportCode,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text(
+                        'Load Code',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10.5),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          Row(
-            children: [
-              Expanded(
-                child: TextButton(
-                  onPressed: onExportCode,
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  child: const Text(
-                    'Copy Code',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10.5),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: TextButton(
-                  onPressed: onImportCode,
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  child: const Text(
-                    'Load Code',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10.5),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

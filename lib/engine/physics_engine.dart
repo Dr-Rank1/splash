@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
+import 'rigid_prop_world.dart';
 
 /// Fixed logical world coordinates (16:9 aspect).
 class WorldMetrics {
@@ -96,8 +97,35 @@ class PhysicsEngine {
   int carouselActiveSlot = 0;
   double _carouselTimer = 0.0;
   double fanSfxCooldown = 0.0;
+  RigidPropWorld? propWorld;
+
+  List<RigidPropSnapshot> get rigidProps =>
+      propWorld?.snapshots ?? const [];
+
+  void addSandboxProp(PhysicsPropSpec spec) {
+    propWorld ??= RigidPropWorld(
+      specs: const [],
+      floorY: WorldMetrics.floorY,
+      gravityY: 12.5 * currentPhysics.density,
+    );
+    propWorld!.addProp(spec);
+  }
+
+  void dispose() {
+    propWorld?.dispose();
+    propWorld = null;
+  }
 
   void _initLevelProps(LevelConfig lvl) {
+    propWorld?.dispose();
+    propWorld = null;
+    if (lvl.physicsProps.isNotEmpty) {
+      propWorld = RigidPropWorld(
+        specs: lvl.physicsProps,
+        floorY: WorldMetrics.floorY,
+        gravityY: 12.5 * lvl.physics.density,
+      );
+    }
     iceBlockHp.clear();
     for (var i = 0; i < lvl.iceBlocks.length; i++) {
       iceBlockHp[i] = lvl.iceBlocks[i].maxHp;
@@ -526,6 +554,7 @@ class PhysicsEngine {
       remaining -= h;
       if (isWon || failReason != FailReason.none) break;
     }
+    propWorld?.step(clampedDt);
   }
 
   void _stepSingle(double dt) {
@@ -856,6 +885,44 @@ class PhysicsEngine {
             '+${ring.coins} COINS!',
             AppColors.goldLip,
           );
+        }
+      }
+
+      // Box2D Rigid Props (forge2d: knockable cups, rubber ducks, beach balls & seesaws)
+      final propWorldActive = propWorld;
+      if (propWorldActive != null) {
+        final hit = propWorldActive.applyStreamHit(
+          x: p.x,
+          y: p.y,
+          vx: p.vx,
+          vy: p.vy,
+        );
+        if (hit != null) {
+          final nx = hit.normal.dx;
+          final ny = hit.normal.dy;
+          final dot = p.vx * nx + p.vy * ny;
+          if (dot < 0) {
+            p.vx = (p.vx - 2.0 * dot * nx) * 0.52;
+            p.vy = (p.vy - 2.0 * dot * ny) * 0.52;
+            p.x += nx * 5.0;
+            p.y += ny * 5.0;
+            p.bounced = true;
+          }
+          if (hit.hit) {
+            pendingEvents.add(EngineEvent.bumperHit);
+            _spawnBurst(p.x, p.y, 3, AppColors.waterCyan);
+          }
+          if (hit.freshlyKnocked) {
+            collectedBonusCoins += 2;
+            bonusPoints += 80;
+            pendingEvents.add(EngineEvent.coinPickup);
+            _spawnCallout(
+              hit.propCenter.dx,
+              hit.propCenter.dy - 24,
+              '+2 KNOCK!',
+              AppColors.goldLip,
+            );
+          }
         }
       }
 

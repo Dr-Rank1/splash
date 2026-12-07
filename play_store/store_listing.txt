@@ -2,7 +2,7 @@
 SPLASH! — GOOGLE PLAY STORE SUBMISSION KIT
 Package ID : com.drrank1.splash
 Version    : 1.0.0+1 (versionCode 1, versionName 1.0.0)
-Release AAB: play_store/app-release.aab (also build/app/outputs/bundle/release/app-release.aab)
+Release AAB: Build with `flutter build appbundle --release` when ready
 ======================================================================
 
 1. STORE LISTING COPY
@@ -10,47 +10,40 @@ Release AAB: play_store/app-release.aab (also build/app/outputs/bundle/release/a
 App Name (max 30 chars):
 Splash!
 
-Short Description (80 chars — exact count: 78 chars):
-Aim the arc, beat tricky drafts, portals & bosses in a crisp physics arcade!
+Short Description (80 chars — exact count: 72 chars):
+Dial in your aim, ride the wind, bounce bank shots & master every stage!
 
 Full Description:
-Welcome to Splash! — a bright, fast, surprisingly deep precision stream physics arcade game!
+Welcome to Splash! — a crisp physics target arcade game.
 
-Drag to dial in your aim, hold FLOW to launch a live parabolic water arc, read air drafts and bouncy bank-shot surfaces, and nail the golden bullseye without making a mess.
+Drag to aim, hold FLOW to curve a live liquid arc through wind drafts, rubber ducks, cup stacks, spinning waterwheels, linked portals, and pinball bumpers straight into the gold center.
 
-WHAT MAKES SPLASH! FUN
-• 36 Handcrafted Worlds Across 6 Chapters
-  From Sunny Bathroom and Pine Camp to Moon Crater, Portal Vault, Turbine & Soap Bubbles, Weathervane & Sponge, and mechanical Contraption Bosses.
-• Multi-Mode Arcade Action
-  Play 24-Level Campaign + 12 Trick, Gadget & Boss stages, Endurance Survival, Endless wave generator, Daily Seeded Challenge, 60s Blitz, Boss Rush, Stealth Night Mode, and Tap-Burst Puzzles.
-• Couch Multiplayer (Pass & Split)
-  Challenge friends side-by-side in 2P Party or simultaneous 2P Dual on one screen!
-• Physics Lab & Shareable Custom Levels
-  Tune Gravity, Pressure, Spray & Air Draft sliders, drop extra Bumpers and Mirrors, and copy/load custom stage codes to share with friends.
-• Crisp Procedural Audio & Haptics
-  Synthesized water splashes, crisp UI chimes, custom outfits & unlockable visual themes — all without intrusive paywalls.
+FEATURES
+• Handcrafted Chapters & Infinite Endless Play
+  Master stages across Sunny Bathroom, City Park, Moon Crater, Portal Vault, Turbine Wash, Cryo Crater, Weathervane & Sponge, and Boss arenas — then chase endless high scores.
+• Real Physics & Interactive Props
+  Splash knockable rubber ducks, scatter cup stacks, bounce beach balls, deflect off seesaws and bank mirrors, shatter ice blocks, and ride upward fans.
+• Play Your Way
+  Compete in Campaign Stages, Endless, Stealth, 60s Blitz, Daily Challenge, Boss Rush, Burst Puzzles, local 2P Party, and simultaneous split-screen 2P Duel.
+• Physics Lab & Shareable Codes
+  Tweak Gravity, Pressure, Spray, and Draft sliders, drop extra bumpers, mirrors, ducks, and cup stacks, and share `SPLASH1:` custom stage codes.
+• Unlockable Gear & Clean Sound
+  Collect coins to unlock hats, liquid stream styles, sidekicks, and bright daylight or cozy moonlight themes.
 
 Category        : Game -> Arcade
 Tags            : Physics, Arcade, Casual, Offline, Single player, Local multiplayer
-Content Humor   : Cartoon / Bathroom slapstick arcade humor (Teen / PEGI 12 recommended)
+Content Humor   : Cartoon / Bathroom slapstick humor (Teen / PEGI 12 recommended)
 
 
 2. UPLOAD ART & ASSETS CHECKLIST
 ----------------------------------------------------------------------
 [x] App Icon (512x512 PNG)          : play_store/icon_512x512.png
 [x] Feature Graphic (1024x500 PNG)   : play_store/feature_graphic_1024x500.png
-[x] Phone Screenshots (2160x1080 PNG):
-      1. play_store/screenshots/01_home.png           (Main hub & modes)
-      2. play_store/screenshots/02_portal_vault.png   (Portal Vault 13x combo arc)
-      3. play_store/screenshots/03_gameplay_splash.png (Morning Bathroom physics shot)
-      4. play_store/screenshots/04_chapters_bosses.png (Ch.6 Gadgets & Bosses selector)
-      5. play_store/screenshots/05_physics_lab.png    (Physics Lab live tuning sandbox)
-      6. play_store/screenshots/06_2p_duel.png        (2-Player simultaneous split Duel)
-      7. play_store/screenshots/07_supply_bag.png     (Supply Bag, Wardrobe & +25 Coins)
-[x] Signed Android App Bundle (.aab) : play_store/app-release.aab
+[x] Phone Screenshots (2160x1080 PNG): play_store/screenshots/
 [x] Privacy Policy (Markdown & HTML) : play_store/privacy_policy.md / privacy_policy.html
       -> Tip: Host privacy_policy.html on GitHub Pages (Settings -> Pages) and paste
          the HTTPS URL into Play Console -> App Content -> Privacy Policy.
+[ ] Signed Android App Bundle (.aab) : Run `flutter build appbundle --release` when ready to upload
 
 
 3. UNITY ADS CONFIGURATION (INTEGRATED IN CODE)
@@ -60,9 +53,9 @@ Android Game ID : 6239442
 iOS Game ID     : 6239443
 
 Placements wired in lib/services/ad_service.dart (verify exact IDs in Unity Dashboard):
-- Rewarded_Android     / Rewarded_iOS     -> Supply Bag "+25 Coins" & Game Over "Free +1 Heart"
-- Interstitial_Android / Interstitial_iOS -> Gentle transition once every 3 level advances
-- Banner_Android       / Banner_iOS       -> Campaign / Level Select footer only
+- Rewarded_Android     / Rewarded_iOS     -> Supply Bag "+25 Coins" & Game Over "Free +1 Life"
+- Interstitial_Android / Interstitial_iOS -> Gentle transition once every 3 stage advances
+- Banner_Android       / Banner_iOS       -> Stage Selector footer only
 
 
 4. GOOGLE PLAY CONSOLE -> APP CONTENT DECLARATIONS

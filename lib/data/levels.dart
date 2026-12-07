@@ -3,12 +3,12 @@ import 'dart:ui';
 
 import '../models/game_models.dart';
 
-/// 24 handcrafted levels across 4 themed chapters—every stage features a
-/// distinct scene, target object, outfit, and stance!
+/// Handcrafted stage catalog spanning 6 themed chapters plus procedural endless
+/// stages, bosses, trick puzzles, and physics props.
 class LevelCatalog {
   LevelCatalog._();
 
-  static const int maxStars = 72; // 24 campaign levels * 3 stars
+  static int get maxStars => allCampaignAndPuzzles.length * 3;
 
   static const List<String> chapterTitles = [
     'Ch.1 Outdoors',
@@ -74,6 +74,13 @@ class LevelCatalog {
       physics: PhysicsParams(density: 1.0, thrust: 1.0, spread: 0.08),
       toiletX: 700.0,
       patienceDrainPerSec: 4.2,
+      physicsProps: [
+        PhysicsPropSpec(
+          kind: PhysicsPropKind.rubberDuck,
+          center: Offset(475, 456),
+          radius: 14.0,
+        ),
+      ],
       hint: 'Drag to aim, hold FLOW, hit the gold center!',
     ),
     LevelConfig(
@@ -320,6 +327,11 @@ class LevelCatalog {
         ),
       ],
       patienceDrainPerSec: 6.0,
+      physicsProps: [
+        PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(335, 454)),
+        PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(367, 454)),
+        PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(351, 422)),
+      ],
       hint: 'Bounce off the kitchen Mirror or clear the counter!',
     ),
 
@@ -485,6 +497,13 @@ class LevelCatalog {
       toiletSlideAmplitude: 75.0,
       toiletSlideSpeed: 1.45,
       patienceDrainPerSec: 6.4,
+      physicsProps: [
+        PhysicsPropSpec(
+          kind: PhysicsPropKind.beachBall,
+          center: Offset(500, 444),
+          radius: 22.0,
+        ),
+      ],
       hint: 'Track the pink floatie gliding across the pool!',
     ),
     LevelConfig(
@@ -641,6 +660,17 @@ class LevelCatalog {
       ],
       coinRings: [
         CoinRing(center: Offset(535, 130), radius: 28, coins: 4),
+      ],
+      physicsProps: [
+        PhysicsPropSpec(
+          kind: PhysicsPropKind.seesaw,
+          center: Offset(525, 340),
+          halfWidth: 52,
+          halfHeight: 7,
+        ),
+        PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(595, 454)),
+        PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(627, 454)),
+        PhysicsPropSpec(kind: PhysicsPropKind.cup, center: Offset(611, 422)),
       ],
       patienceDrainPerSec: 4.5,
       hint: 'Bounce off bumpers for combo points—or lob high through the coin ring!',

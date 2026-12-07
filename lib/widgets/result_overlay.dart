@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../data/levels.dart';
 import '../models/game_models.dart';
 import '../services/share_service.dart';
 import '../theme/app_theme.dart';
@@ -268,21 +269,21 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
 
   Widget _buildWon() {
     final res = widget.result!;
-    final isFinale =
-        widget.mode == GameMode.campaignSingle && res.levelIndex == 24;
+    final isFinale = widget.mode == GameMode.campaignSingle &&
+        res.levelIndex >= LevelCatalog.allCampaignAndPuzzles.length;
     final hasReplay = res.replayFrames.length >= 2;
     final headline = switch (widget.mode) {
       GameMode.partyPass || GameMode.splitDuel =>
-        res.partySummary ?? '2P Match Complete!',
-      GameMode.blitz => 'Blitz Complete! (${res.blitzCleared} Targets)',
-      GameMode.daily => 'Daily Challenge Cleared!',
-      GameMode.stealth => 'Silent Ninja Clear!',
-      GameMode.burstPuzzle => 'Trick-Burst Complete!',
-      GameMode.bossRush => 'Boss Defeated!',
-      GameMode.endless => 'Clean Splash!',
+        res.partySummary ?? '2P Match Complete',
+      GameMode.blitz => 'Blitz Complete (${res.blitzCleared})',
+      GameMode.daily => 'Daily Cleared',
+      GameMode.stealth => 'Stealth Clear',
+      GameMode.burstPuzzle => 'Burst Complete',
+      GameMode.bossRush => 'Boss Defeated',
+      GameMode.endless => 'Clean Splash',
       _ => isFinale
-          ? 'All 24 Campaign Stages Mastered!'
-          : 'Level ${res.levelIndex} Clear!',
+          ? 'All Stages Mastered'
+          : 'Stage ${res.levelIndex} Clear',
     };
 
     return Column(
@@ -386,7 +387,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               child: Column(
                 children: [
                   Text(
-                    'Quick Mop Bonus: Swipe to clean spills (${(_mopProgress * 100).round()}%) -> +5🪙',
+                    'Swipe to mop spills (${(_mopProgress * 100).round()}%)  +5',
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -449,7 +450,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                     avatar: const Icon(Icons.verified_rounded,
                         size: 14, color: AppColors.mint),
                     label: Text(
-                      '${a.title} (+${a.rewardCoins}🪙)',
+                      '${a.title} (+${a.rewardCoins})',
                       style: const TextStyle(
                           fontSize: 10.5, fontWeight: FontWeight.w800),
                     ),
@@ -618,7 +619,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 child: Text(
                   hasChanceToken
                       ? 'Use Extra Chance (${widget.extraChanceStock} in bag)'
-                      : 'Continue (+1 Life • ${SupplyKind.extraChance.cost} 🪙)',
+                      : 'Continue (+1 Life • ${SupplyKind.extraChance.cost})',
                 ),
               ),
             ),

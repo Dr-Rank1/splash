@@ -1,9 +1,18 @@
 # Splash!
 
-A bright, crisp daylight physics target arcade game built with Flutter (`com.drrank1.splash`).
+A clean daylight target physics arcade game built with Flutter (`com.drrank1.splash`).
 
-## Features
-- **36 Handcrafted Worlds Across 6 Chapters**: From *Morning Bathroom*, *Park Hedge Bush*, *Forest Duck Pond*, *Douse the Campfire*, *Bobbing Rowboat*, and *Streetball Hoop* to **Ch.5 Trick & Dual Puzzles** (pinball bumpers, coin rings, waterwheel gates, twin basins, patrolling cat) and **Ch.6 Gadgets & Bosses** (linked portals, upward turbines, gravity vortexes, breakable ice, weathervane, sponges, Sensor-Lid Bot, and Dish Carousel Boss).
-- **8+ Modes**: Campaign, Survival, Endless, Physics Lab (+ shareable `SPLASH1:` course codes), Stealth, 60s Blitz, Daily Challenge, 2P Party, Boss Rush, Trick-Burst, and Simultaneous 2P Fountain Duel.
-- **Customization & Replayability**: Balanced Coin + Supply Bag boosts, 3-slot Loadout Kits, Hats, Stream Styles, Sidekick Pets, 9 Themes, 8 Stickers, Instant Replay Scrubber, Postcard PNG Share, and Unity Ads integration (`6239442` Android / `6239443` iOS).
-- **Google Play Production Assets**: Prepared inside [play_store/](play_store/) with `512x512` icon, `1024x500` feature graphic, live screenshots, Privacy Policy, and store metadata.
+## Tech Stack & Architecture
+- **Rigid-Body Physics**: Powered by [`forge2d`](https://github.com/flame-engine/forge2d) (Box2D v3 native physics) for dynamic ducks, stacked cups, beach balls, and hinged seesaws alongside custom ballistic stream & bank-shot solvers.
+- **GPU Shaders**: Custom GLSL fragment shaders (`shaders/liquid_stream.frag` metaball ribbon + `shaders/water_ripple.frag` impact caustics) compiled via [`flutter_shaders`](https://github.com/jonahwilliams/flutter_shaders).
+- **Audio**: Low-latency C++ sound mixing & pitch-modulated stream flow audio via [`flutter_soloud`](https://github.com/alnitak/flutter_soloud).
+- **Spring UI Motion**: Velocity-preserving spring buttons and playful UI motion powered by [`flutter_physics`](https://github.com/sangddn/flutter_physics).
+- **Monetization**: Integrated Unity Ads (`unity_ads_plugin` — Android `6239442` / iOS `6239443`).
+
+## Game Modes
+- **Stages Campaign**: 6 progressive chapters spanning bathroom classics, parks, Trick Pinball, Dual targets, Portals, Weathervanes, Ice barriers, and Contraption Bosses.
+- **Endless & Survival**: Procedural generating rounds that scale continuously.
+- **Modes**: Stealth, 60s Blitz, Daily Challenge, 2P Party, Boss Rush, Trick Burst, Simultaneous 2P Duel, and **Physics Lab** with shareable `SPLASH1:` course codes.
+
+## Google Play Assets
+Store graphics, metadata, Privacy Policy (`play_store/privacy_policy.html`), and screenshots live in [play_store/](play_store/).

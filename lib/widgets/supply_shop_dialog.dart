@@ -163,29 +163,25 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Earn coins naturally by playing. Every level is balanced cleanly without boosts.',
-                style: TextStyle(fontSize: 11.5, color: AppColors.inkSecondary),
-              ),
-            ),
-            if (widget.onWatchRewardedCoins != null) ...[
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
+        if (widget.onWatchRewardedCoins != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
                 onPressed: () => widget.onWatchRewardedCoins?.call(),
                 icon: const Icon(Icons.ondemand_video_rounded, size: 15),
-                label: const Text('+25🪙', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
+                label: const Text(
+                  '+25 Coins',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 ),
               ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 10),
+            ),
+          ),
         ...SupplyKind.values.map((kind) {
           final stock = p.stockOf(kind);
           final canAfford = p.coins >= kind.cost;
@@ -261,7 +257,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                         horizontal: 12, vertical: 8),
                     lipHeight: 3,
                     child: Text(
-                      full ? 'Full' : '${kind.cost} 🪙',
+                      full ? 'Full' : '${kind.cost}',
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
@@ -527,7 +523,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                   ),
                 ),
                 Text(
-                  unlocked ? 'Earned' : '+${a.rewardCoins} 🪙',
+                  unlocked ? 'Earned' : '+${a.rewardCoins}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
@@ -596,7 +592,7 @@ class _CosmeticChip extends StatelessWidget {
         child: Text(
           owned
               ? (equipped ? '✓ $title' : title)
-              : '$title • $cost🪙',
+              : '$title • $cost',
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w800,

@@ -57,9 +57,9 @@ class HowToPlayDialog extends StatelessWidget {
               const _TipTile(
                 color: AppColors.mint,
                 icon: Icons.tune_rounded,
-                title: 'Watch Stage Conditions',
+                title: 'Stage Physics',
                 body:
-                    'Each stage varies Gravity, Pressure, Spray, Air Drafts, Moving Targets & Contraption Gadgets.',
+                    'Watch for Gravity, Pressure, Spray, Air Drafts, Portals, and Physics Props.',
               ),
               const _TipTile(
                 color: AppColors.coral,

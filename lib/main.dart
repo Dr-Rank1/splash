@@ -6,6 +6,7 @@ import 'models/game_models.dart';
 import 'screens/home_screen.dart';
 import 'services/ad_service.dart';
 import 'services/progress_repository.dart';
+import 'services/shader_service.dart';
 import 'services/sound_service.dart';
 import 'theme/app_theme.dart';
 
@@ -23,6 +24,8 @@ Future<void> main() async {
   await soundService.init();
   final adService = AdService();
   unawaited(adService.init());
+  final shaderService = ShaderService();
+  unawaited(shaderService.init());
 
   String? initialShortcut;
   try {
@@ -39,6 +42,7 @@ Future<void> main() async {
       initialProgress: initialProgress,
       soundService: soundService,
       adService: adService,
+      shaderService: shaderService,
       initialShortcut: initialShortcut,
     ),
   );
@@ -51,6 +55,7 @@ class SplashApp extends StatefulWidget {
     required this.initialProgress,
     required this.soundService,
     this.adService,
+    this.shaderService,
     this.initialShortcut,
   });
 
@@ -58,6 +63,7 @@ class SplashApp extends StatefulWidget {
   final PlayerProgress initialProgress;
   final SoundService soundService;
   final AdService? adService;
+  final ShaderService? shaderService;
   final String? initialShortcut;
 
   @override
@@ -126,6 +132,7 @@ class _SplashAppState extends State<SplashApp> {
         progress: _progress,
         soundService: widget.soundService,
         adService: widget.adService,
+        shaderService: widget.shaderService,
         onProgressChanged: _updateProgress,
         onResetStats: _resetStats,
         initialShortcut: widget.initialShortcut,

@@ -34,7 +34,7 @@ class PhysicsParams {
   }
 }
 
-/// 24 distinct visual environments.
+/// Distinct visual environments.
 enum LevelScene {
   bathroom,
   park,
@@ -62,7 +62,7 @@ enum LevelScene {
   stadium,
 }
 
-/// 24 distinct physical target objects.
+/// Distinct physical target objects.
 enum TargetKind {
   toilet('BOWL'),
   bush('BUSH'),
@@ -205,7 +205,7 @@ enum AchievementId {
   stealthGhost('stealth', 'Silent Ninja', 'Clear a Stealth round under 40% noise.', rewardCoins: 20),
   blitzRunner('blitz', 'Blitz Sprinter', 'Clear 4+ targets in one 60s Blitz.', rewardCoins: 20),
   dailyVictor('daily', 'Daily Regular', 'Beat any Daily Seed Challenge.', rewardCoins: 20),
-  campaignChampion('champion', 'Grand Champion', 'Master Level 24 or earn 36+ stars.', rewardCoins: 25);
+  campaignChampion('champion', 'Grand Champion', 'Earn 36+ stars across stages.', rewardCoins: 25);
 
   const AchievementId(
     this.id,
@@ -374,6 +374,28 @@ class SpongePad {
 
   final Rect rect;
   final int capacity;
+}
+
+/// Interactive Box2D rigid-body prop kinds simulated by forge2d.
+enum PhysicsPropKind { rubberDuck, cup, beachBall, seesaw }
+
+/// Placement specification for a live Box2D rigid-body prop in a stage.
+class PhysicsPropSpec {
+  const PhysicsPropSpec({
+    required this.kind,
+    required this.center,
+    this.halfWidth = 14.0,
+    this.halfHeight = 16.0,
+    this.radius = 16.0,
+    this.angle = 0.0,
+  });
+
+  final PhysicsPropKind kind;
+  final Offset center;
+  final double halfWidth;
+  final double halfHeight;
+  final double radius;
+  final double angle;
 }
 
 /// Optional challenge modifiers ("Heat Cards") granting +30% coin bonus.
@@ -551,6 +573,7 @@ class LevelConfig {
     this.isSensorBoss = false,
     this.sensorCenter,
     this.isCarouselBoss = false,
+    this.physicsProps = const [],
     this.hint,
   });
 
@@ -596,6 +619,7 @@ class LevelConfig {
   final bool isSensorBoss;
   final Offset? sensorCenter;
   final bool isCarouselBoss;
+  final List<PhysicsPropSpec> physicsProps;
   final String? hint;
 
   bool get hasDualTarget =>

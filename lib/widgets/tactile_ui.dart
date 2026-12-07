@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_physics/flutter_physics.dart';
 import '../theme/app_theme.dart';
 
-/// Clean tactile 3D arcade push-button (no dark AI glow borders).
+/// Tactile push-button driven by spring physics (`flutter_physics`).
 class TactileButton extends StatefulWidget {
   const TactileButton({
     super.key,
@@ -37,7 +38,7 @@ class _TactileButtonState extends State<TactileButton> {
     final bg = enabled ? widget.backgroundColor : AppColors.surfaceAlt;
     final lip = enabled ? widget.lipColor : AppColors.border;
     final fg = enabled ? widget.foregroundColor : AppColors.inkMuted;
-    final drop = (_pressed && enabled) ? widget.lipHeight : 0.0;
+    final targetPress = (_pressed && enabled) ? 1.0 : 0.0;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -49,23 +50,38 @@ class _TactileButtonState extends State<TactileButton> {
             }
           : null,
       onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 65),
-        margin: EdgeInsets.only(top: drop),
-        padding: widget.padding,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-          border: Border.all(color: lip, width: 1.5),
-          boxShadow: [
-            if (!_pressed || !enabled)
-              BoxShadow(
-                color: lip,
-                offset: Offset(0, widget.lipHeight),
-                blurRadius: 0,
+      child: PhysicsBuilder(
+        value: targetPress,
+        lowerBound: -0.25,
+        upperBound: 1.25,
+        physics: _pressed ? Spring.snap : Spring.playful,
+        builder: (context, t, child) {
+          final clamped = t.clamp(0.0, 1.0);
+          final drop = clamped * widget.lipHeight;
+          final shadowLift = (1.0 - clamped) * widget.lipHeight;
+          final scale = 1.0 - t * 0.025;
+          return Transform.scale(
+            scale: scale,
+            child: Container(
+              margin: EdgeInsets.only(top: drop),
+              padding: widget.padding,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(widget.borderRadius),
+                border: Border.all(color: lip, width: 1.5),
+                boxShadow: [
+                  if (enabled && shadowLift > 0.2)
+                    BoxShadow(
+                      color: lip,
+                      offset: Offset(0, shadowLift),
+                      blurRadius: 0,
+                    ),
+                ],
               ),
-          ],
-        ),
+              child: child,
+            ),
+          );
+        },
         child: DefaultTextStyle.merge(
           style: TextStyle(
             color: fg,

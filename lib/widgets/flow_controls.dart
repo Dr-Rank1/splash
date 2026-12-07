@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_progress_indicator_v2/liquid_progress_indicator.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -108,6 +109,18 @@ class BottomMetersHud extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: LiquidCircularProgressIndicator(
+                      value: bowlFill.clamp(0.04, 1.0),
+                      backgroundColor: AppColors.surfaceAlt,
+                      valueColor: const AlwaysStoppedAnimation(AppColors.azure),
+                      borderWidth: 1.5,
+                      borderColor: AppColors.border,
+                    ),
+                  ),
+                  const SizedBox(width: 9),
                   _SlenderMeter(
                     label: targetLabel,
                     percent: bowlFill,

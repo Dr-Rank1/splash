@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../data/levels.dart';
 import '../models/game_models.dart';
@@ -280,6 +281,29 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     },
                   );
                 },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 6),
+              child: SmoothPageIndicator(
+                controller: _pageController,
+                count: chapterCount,
+                onDotClicked: (index) {
+                  widget.soundService.playUiTap();
+                  _pageController.animateToPage(
+                    index,
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+                effect: ExpandingDotsEffect(
+                  dotWidth: 6,
+                  dotHeight: 6,
+                  spacing: 6,
+                  expansionFactor: 3.0,
+                  activeDotColor: _chapterColor(_chapterIndex),
+                  dotColor: AppColors.borderLip,
+                ),
               ),
             ),
             if (widget.adService != null) widget.adService!.buildBannerAd(),

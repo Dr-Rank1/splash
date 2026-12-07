@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:newton_particles/newton_particles.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:toastification/toastification.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/level_code.dart';
@@ -128,6 +129,7 @@ class _GameScreenState extends State<GameScreen>
     _restoreLastAimIfSaved(_currentLevel.index);
     _ticker = createTicker(_onTick)..start();
     _initTiltControlIfEnabled();
+    widget.soundService.setRoomAcoustics(_currentLevel.scene);
     unawaited(() async {
       try {
         await WakelockPlus.enable();
@@ -188,6 +190,7 @@ class _GameScreenState extends State<GameScreen>
       } catch (_) {}
     }());
     widget.soundService.stopStreamFlow();
+    widget.soundService.setRoomAcoustics(null);
     _engine.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
@@ -570,6 +573,23 @@ class _GameScreenState extends State<GameScreen>
     _phase = GamePhase.won;
     _localProgress = updated;
     widget.onProgressChanged(updated);
+    if (newlyUnlocked.isNotEmpty && !widget.soundService.testMode && mounted) {
+      final names = newlyUnlocked.map((a) => a.title).join(', ');
+      toastification.show(
+        context: context,
+        type: ToastificationType.info,
+        style: ToastificationStyle.minimal,
+        title: Text(
+          newlyUnlocked.length == 1
+              ? 'Sticker Unlocked: $names'
+              : '${newlyUnlocked.length} Stickers Unlocked',
+        ),
+        description: newlyUnlocked.length == 1
+            ? Text(newlyUnlocked.first.description)
+            : Text(names),
+        autoCloseDuration: const Duration(seconds: 2),
+      );
+    }
     widget.onLevelWon?.call(res);
   }
 
@@ -670,6 +690,7 @@ class _GameScreenState extends State<GameScreen>
     }
     _engine.resetForLevel(_currentLevel);
     _restoreLastAimIfSaved(_currentLevel.index);
+    widget.soundService.setRoomAcoustics(_currentLevel.scene);
     _lastResult = null;
     _surgeBannerSec = 0.0;
     _phase = GamePhase.playing;
@@ -709,6 +730,7 @@ class _GameScreenState extends State<GameScreen>
     }
     _engine.resetForLevel(_currentLevel);
     _restoreLastAimIfSaved(_currentLevel.index);
+    widget.soundService.setRoomAcoustics(_currentLevel.scene);
     _lastResult = null;
     _surgeBannerSec = 0.0;
     _phase = GamePhase.playing;

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:toastification/toastification.dart';
 
 import 'models/game_models.dart';
 import 'screens/home_screen.dart';
@@ -124,18 +125,20 @@ class _SplashAppState extends State<SplashApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Splash!',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(),
-      home: HomeScreen(
-        progress: _progress,
-        soundService: widget.soundService,
-        adService: widget.adService,
-        shaderService: widget.shaderService,
-        onProgressChanged: _updateProgress,
-        onResetStats: _resetStats,
-        initialShortcut: widget.initialShortcut,
+    return ToastificationWrapper(
+      child: MaterialApp(
+        title: 'Splash!',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.build(),
+        home: HomeScreen(
+          progress: _progress,
+          soundService: widget.soundService,
+          adService: widget.adService,
+          shaderService: widget.shaderService,
+          onProgressChanged: _updateProgress,
+          onResetStats: _resetStats,
+          initialShortcut: widget.initialShortcut,
+        ),
       ),
     );
   }

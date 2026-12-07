@@ -125,6 +125,36 @@ class SoundService {
     } catch (_) {}
   }
 
+  /// Applies subtle C++ SoLoud Freeverb spatial room acoustics per stage scene.
+  void setRoomAcoustics(LevelScene? scene) {
+    if (testMode || !_initialized) return;
+    final reverberant = switch (scene) {
+      LevelScene.bathroom ||
+      LevelScene.restroom ||
+      LevelScene.palace ||
+      LevelScene.aquarium ||
+      LevelScene.submarine ||
+      LevelScene.stadium ||
+      LevelScene.courtyard =>
+        true,
+      _ => false,
+    };
+    try {
+      final reverb = SoLoud.instance.filters.freeverbFilter;
+      if (reverberant) {
+        if (!reverb.isActive) reverb.activate();
+        reverb.wet.value = 0.24;
+        reverb.roomSize.value = scene == LevelScene.palace ||
+                scene == LevelScene.stadium
+            ? 0.78
+            : 0.48;
+        reverb.damp.value = 0.52;
+      } else {
+        if (reverb.isActive) reverb.deactivate();
+      }
+    } catch (_) {}
+  }
+
   void handleEngineEvent(
     EngineEvent event, {
     TargetKind? targetKind,

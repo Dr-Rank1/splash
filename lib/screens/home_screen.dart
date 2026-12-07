@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:animated_flip_counter/animated_flip_counter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_physics/flutter_physics.dart';
+import 'package:mesh/mesh.dart';
+import 'package:toastification/toastification.dart';
 
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
@@ -155,6 +159,18 @@ class _HomeScreenState extends State<HomeScreen>
                     widget.onProgressChanged(updated);
                     if (ctx.mounted) {
                       setDialogState(() => dialogProgress = updated);
+                    }
+                    if (!widget.soundService.testMode && mounted) {
+                      toastification.show(
+                        context: context,
+                        type: ToastificationType.success,
+                        style: ToastificationStyle.minimal,
+                        title: const Text('+25 Coins'),
+                        description: const Text(
+                          'Reward added to your supply bag.',
+                        ),
+                        autoCloseDuration: const Duration(seconds: 2),
+                      );
                     }
                   }
                 : null,
@@ -340,6 +356,55 @@ class _HomeScreenState extends State<HomeScreen>
                   AppColors.canvas.withValues(alpha: 0.94),
                 ],
               ),
+            ),
+          ),
+          IgnorePointer(
+            child: Builder(
+              builder: (context) {
+                final scheme = Theme.of(context).colorScheme;
+                final motion = widget.progress.reducedMotion ? 0.0 : 1.0;
+                final driftX = math.sin(_ambientTime * 0.42) * 0.08 * motion;
+                final driftY = math.cos(_ambientTime * 0.35) * 0.08 * motion;
+                final base = AppColors.canvas.withValues(alpha: 0.25);
+                final primaryTint = scheme.primary.withValues(
+                  alpha: palette.isNight ? 0.14 : 0.09,
+                );
+                final secondaryTint = scheme.secondary.withValues(
+                  alpha: palette.isNight ? 0.12 : 0.08,
+                );
+                final tertiaryTint = scheme.tertiary.withValues(
+                  alpha: palette.isNight ? 0.10 : 0.07,
+                );
+                return OMeshGradient(
+                  mesh: OMeshRect(
+                    width: 3,
+                    height: 3,
+                    smoothColors: true,
+                    vertices: [
+                      OVertex(0.0, 0.0),
+                      OVertex(0.5 + driftX, 0.0),
+                      OVertex(1.0, 0.0),
+                      OVertex(0.0, 0.5 - driftY),
+                      OVertex(0.5 - driftX, 0.5 + driftY),
+                      OVertex(1.0, 0.5 + driftY),
+                      OVertex(0.0, 1.0),
+                      OVertex(0.5 - driftX, 1.0),
+                      OVertex(1.0, 1.0),
+                    ],
+                    colors: [
+                      primaryTint,
+                      base,
+                      secondaryTint,
+                      base,
+                      tertiaryTint,
+                      base,
+                      secondaryTint,
+                      base,
+                      primaryTint,
+                    ],
+                  ),
+                );
+              },
             ),
           ),
           SafeArea(

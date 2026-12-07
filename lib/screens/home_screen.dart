@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_physics/flutter_physics.dart';
+import 'package:flutter_tilt/flutter_tilt.dart';
 import 'package:mesh/mesh.dart';
 import 'package:toastification/toastification.dart';
 
@@ -93,7 +94,11 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  void _openGame(GameMode mode, int initialLevel) {
+  void _openGame(
+    GameMode mode,
+    int initialLevel, {
+    bool startTour = false,
+  }) {
     widget.soundService.playUiTap();
     Navigator.of(context).push(
       splashPageRoute<void>(
@@ -105,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen>
           adService: widget.adService,
           shaderService: widget.shaderService,
           onProgressChanged: widget.onProgressChanged,
+          startTour: startTour,
         ),
       ),
     );
@@ -174,6 +180,44 @@ class _HomeScreenState extends State<HomeScreen>
                     }
                   }
                 : null,
+            onUnlockAdScratch: widget.adService != null
+                ? () async {
+                    final ok = await widget.adService!.showRewardedAd();
+                    if (!ok || !mounted) return false;
+                    widget.soundService.playUiTap();
+                    return true;
+                  }
+                : null,
+            onClaimScratchPrize: (prize) {
+              final now = DateTime.now();
+              final today = '${now.year}-${now.month}-${now.day}';
+              final nextSupplies = {...dialogProgress.supplies};
+              final supply = prize.bonusSupply;
+              if (supply != null) {
+                final cur = nextSupplies[supply] ?? 0;
+                nextSupplies[supply] = (cur + 1).clamp(0, supply.maxStock);
+              }
+              widget.soundService.handleEngineEvent(EngineEvent.coinPickup);
+              final updated = dialogProgress.copyWith(
+                coins: dialogProgress.coins + prize.bonusCoins,
+                supplies: nextSupplies,
+                dailyScratchDate: today,
+              );
+              widget.onProgressChanged(updated);
+              if (ctx.mounted) {
+                setDialogState(() => dialogProgress = updated);
+              }
+              if (!widget.soundService.testMode && mounted) {
+                toastification.show(
+                  context: context,
+                  type: ToastificationType.success,
+                  style: ToastificationStyle.minimal,
+                  title: const Text('Ticket Scratched!'),
+                  description: Text(prize.title),
+                  autoCloseDuration: const Duration(seconds: 2),
+                );
+              }
+            },
             onProgressUpdated: (updated) {
               widget.soundService.playUiTap();
               widget.onProgressChanged(updated);
@@ -466,7 +510,12 @@ class _HomeScreenState extends State<HomeScreen>
             widget.soundService.playUiTap();
             showDialog<void>(
               context: context,
-              builder: (_) => const HowToPlayDialog(),
+              builder: (ctx) => HowToPlayDialog(
+                onStartTour: () {
+                  Navigator.of(ctx).pop();
+                  _openGame(GameMode.campaignSingle, 1, startTour: true);
+                },
+              ),
             );
           },
         ),
@@ -481,7 +530,16 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildInteractiveLogo() {
-    final raw = ClipRRect(
+    final raw = Tilt.base(
+      disable: widget.progress.reducedMotion,
+      tiltConfig: const TiltConfig(
+        angle: 9.0,
+        enableGestureSensors: false,
+      ),
+      lightConfig: LightConfig(
+        disable: widget.progress.reducedMotion,
+        maxIntensity: 0.22,
+      ),
       borderRadius: BorderRadius.circular(18),
       child: Image.asset(
         'assets/icon/app_icon.png',

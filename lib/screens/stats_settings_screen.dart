@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../models/game_models.dart';
@@ -142,6 +143,23 @@ class StatsSettingsScreen extends StatelessWidget {
             label: 'Stickers Earned',
             value: '${progress.earnedAchievements.length} / ${AchievementId.values.length}',
           ),
+          const SizedBox(height: 8),
+          const Text(
+            'CHAPTER ACCURACY',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              color: AppColors.inkMuted,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 118,
+            child: _ChapterAccuracyChart(
+              bestAccuracyByLevel: progress.bestAccuracyByLevel,
+            ),
+          ),
           if (progress.hitsByTarget.isNotEmpty) ...[
             const SizedBox(height: 6),
             const Text(
@@ -264,6 +282,17 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
+              title: const Text('Virtual Thumbstick'),
+              subtitle:
+                  const Text('Show on-screen analog stick for fine aim & force'),
+              value: progress.joystickAim,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(joystickAim: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
               title: const Text('Tap-to-Toggle Flow'),
               subtitle: const Text('Tap FLOW once to start/stop instead of holding'),
               value: progress.toggleFlowMode,
@@ -363,6 +392,132 @@ class StatsSettingsScreen extends StatelessWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChapterAccuracyChart extends StatelessWidget {
+  const _ChapterAccuracyChart({required this.bestAccuracyByLevel});
+
+  final Map<int, double> bestAccuracyByLevel;
+
+  static const List<Color> _chapterColors = [
+    AppColors.azure,
+    AppColors.mint,
+    AppColors.coral,
+    AppColors.violet,
+    AppColors.goldLip,
+    AppColors.azureLip,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = List.generate(6, (ch) {
+      var sum = 0.0;
+      var count = 0;
+      for (var offset = 1; offset <= 6; offset++) {
+        final acc = bestAccuracyByLevel[ch * 6 + offset];
+        if (acc != null) {
+          sum += acc;
+          count++;
+        }
+      }
+      final avgPct = count == 0 ? 0.0 : (sum / count) * 100.0;
+      return BarChartGroupData(
+        x: ch,
+        barRods: [
+          BarChartRodData(
+            toY: avgPct.clamp(0.0, 100.0),
+            width: 15,
+            color: _chapterColors[ch % _chapterColors.length],
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+            backDrawRodData: BackgroundBarChartRodData(
+              show: true,
+              toY: 100,
+              color: AppColors.surfaceAlt,
+            ),
+          ),
+        ],
+      );
+    });
+
+    return BarChart(
+      BarChartData(
+        minY: 0,
+        maxY: 100,
+        barGroups: groups,
+        borderData: FlBorderData(show: false),
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: 50,
+          getDrawingHorizontalLine: (_) => const FlLine(
+            color: AppColors.border,
+            strokeWidth: 1,
+          ),
+        ),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 32,
+              interval: 50,
+              getTitlesWidget: (value, meta) => SideTitleWidget(
+                meta: meta,
+                space: 4,
+                child: Text(
+                  '${value.toInt()}%',
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.inkMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 22,
+              getTitlesWidget: (value, meta) => SideTitleWidget(
+                meta: meta,
+                space: 4,
+                child: Text(
+                  'C${value.toInt() + 1}',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        barTouchData: BarTouchData(
+          enabled: true,
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipColor: (_) => AppColors.ink,
+            getTooltipItem: (group, groupIndex, rod, rodIndex) {
+              return BarTooltipItem(
+                'Ch.${group.x + 1}: ${rod.toY.round()}%',
+                const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

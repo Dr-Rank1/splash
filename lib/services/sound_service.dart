@@ -125,7 +125,7 @@ class SoundService {
     } catch (_) {}
   }
 
-  /// Applies subtle C++ SoLoud Freeverb spatial room acoustics per stage scene.
+  /// Applies subtle C++ SoLoud Freeverb & underwater Biquad DSP per stage scene.
   void setRoomAcoustics(LevelScene? scene) {
     if (testMode || !_initialized) return;
     final reverberant = switch (scene) {
@@ -139,6 +139,8 @@ class SoundService {
         true,
       _ => false,
     };
+    final underwater =
+        scene == LevelScene.aquarium || scene == LevelScene.submarine;
     try {
       final reverb = SoLoud.instance.filters.freeverbFilter;
       if (reverberant) {
@@ -151,6 +153,16 @@ class SoundService {
         reverb.damp.value = 0.52;
       } else {
         if (reverb.isActive) reverb.deactivate();
+      }
+      final biquad = SoLoud.instance.filters.biquadResonantFilter;
+      if (underwater) {
+        if (!biquad.isActive) biquad.activate();
+        biquad.type.value = 0.0; // Lowpass muffled aquatic audio
+        biquad.frequency.value = 950.0;
+        biquad.resonance.value = 1.6;
+        biquad.wet.value = 0.72;
+      } else {
+        if (biquad.isActive) biquad.deactivate();
       }
     } catch (_) {}
   }

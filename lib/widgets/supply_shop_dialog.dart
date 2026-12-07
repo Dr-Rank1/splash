@@ -1,9 +1,45 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:scratcher/scratcher.dart';
+
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
 
-/// Minimalist tabbed Supply Bag, Wardrobe, Themes & Sticker Album modal.
+enum ScratchPrizeKind {
+  coins20,
+  coins35,
+  jackpotCoins50,
+  extraTimePack,
+  steadyHandPack,
+  reserveTankPack;
+
+  String get title => switch (this) {
+        ScratchPrizeKind.coins20 => '+20 Coins',
+        ScratchPrizeKind.coins35 => '+35 Coins',
+        ScratchPrizeKind.jackpotCoins50 => '+50 Coins Jackpot!',
+        ScratchPrizeKind.extraTimePack => '+1 Extra Time & +10 Coins',
+        ScratchPrizeKind.steadyHandPack => '+1 Steady Hand & +10 Coins',
+        ScratchPrizeKind.reserveTankPack => '+1 Reserve Tank & +10 Coins',
+      };
+
+  int get bonusCoins => switch (this) {
+        ScratchPrizeKind.coins20 => 20,
+        ScratchPrizeKind.coins35 => 35,
+        ScratchPrizeKind.jackpotCoins50 => 50,
+        _ => 10,
+      };
+
+  SupplyKind? get bonusSupply => switch (this) {
+        ScratchPrizeKind.extraTimePack => SupplyKind.extraTime,
+        ScratchPrizeKind.steadyHandPack => SupplyKind.steadyHand,
+        ScratchPrizeKind.reserveTankPack => SupplyKind.reserveTank,
+        _ => null,
+      };
+}
+
+/// Minimalist tabbed Supply Bag, Wardrobe, Themes, Stickers & Bonus Scratch modal.
 class SupplyShopDialog extends StatefulWidget {
   const SupplyShopDialog({
     super.key,
@@ -11,19 +47,49 @@ class SupplyShopDialog extends StatefulWidget {
     required this.onPurchase,
     this.onProgressUpdated,
     this.onWatchRewardedCoins,
+    this.onClaimScratchPrize,
+    this.onUnlockAdScratch,
   });
 
   final PlayerProgress progress;
   final ValueChanged<SupplyKind> onPurchase;
   final ValueChanged<PlayerProgress>? onProgressUpdated;
   final Future<void> Function()? onWatchRewardedCoins;
+  final ValueChanged<ScratchPrizeKind>? onClaimScratchPrize;
+  final Future<bool> Function()? onUnlockAdScratch;
 
   @override
   State<SupplyShopDialog> createState() => _SupplyShopDialogState();
 }
 
 class _SupplyShopDialogState extends State<SupplyShopDialog> {
-  int _tabIndex = 0; // 0: Supplies, 1: Wardrobe, 2: Themes, 3: Stickers
+  int _tabIndex = 0; // 0: Supplies, 1: Wardrobe, 2: Themes, 3: Stickers, 4: Scratch
+  final GlobalKey<ScratcherState> _scratcherKey = GlobalKey<ScratcherState>();
+  bool _scratchClaimedThisCard = false;
+  int _adTicketCredits = 0;
+  late ScratchPrizeKind _currentPrize;
+  final math.Random _rng = math.Random();
+
+  @override
+  void initState() {
+    super.initState();
+    _currentPrize = _rollPrize();
+  }
+
+  ScratchPrizeKind _rollPrize() {
+    final roll = _rng.nextInt(100);
+    if (roll < 30) return ScratchPrizeKind.coins20;
+    if (roll < 52) return ScratchPrizeKind.coins35;
+    if (roll < 64) return ScratchPrizeKind.jackpotCoins50;
+    if (roll < 76) return ScratchPrizeKind.extraTimePack;
+    if (roll < 88) return ScratchPrizeKind.steadyHandPack;
+    return ScratchPrizeKind.reserveTankPack;
+  }
+
+  String _todayKey() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month}-${now.day}';
+  }
 
   IconData _iconFor(SupplyKind kind) {
     return switch (kind) {
@@ -50,7 +116,8 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
   @override
   Widget build(BuildContext context) {
     final p = widget.progress;
-    const tabs = ['Supplies', 'Wardrobe', 'Themes', 'Stickers'];
+    final hasFreeScratch = p.dailyScratchDate != _todayKey();
+    const tabs = ['Supplies', 'Wardrobe', 'Themes', 'Stickers', 'Scratch'];
 
     return Dialog(
       backgroundColor: AppColors.surface,
@@ -112,30 +179,50 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                 ],
               ),
               const SizedBox(height: 6),
-              Row(
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
                 children: List.generate(tabs.length, (i) {
                   final active = _tabIndex == i;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: InkWell(
-                      onTap: () => setState(() => _tabIndex = i),
-                      borderRadius: BorderRadius.circular(14),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: active ? AppColors.azure : AppColors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          tabs[i],
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: active ? Colors.white : AppColors.inkSecondary,
+                  final showDot = i == 4 && hasFreeScratch;
+                  return InkWell(
+                    onTap: () => setState(() => _tabIndex = i),
+                    borderRadius: BorderRadius.circular(14),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active ? AppColors.azure : AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            tabs[i],
+                            style: TextStyle(
+                              fontSize: 11.2,
+                              fontWeight: FontWeight.w800,
+                              color: active
+                                  ? Colors.white
+                                  : AppColors.inkSecondary,
+                            ),
                           ),
-                        ),
+                          if (showDot) ...[
+                            const SizedBox(width: 5),
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: active ? Colors.white : AppColors.gold,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   );
@@ -148,7 +235,8 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                     0 => _buildSuppliesTab(p),
                     1 => _buildWardrobeTab(p),
                     2 => _buildThemesTab(p),
-                    _ => _buildStickersTab(p),
+                    3 => _buildStickersTab(p),
+                    _ => _buildScratchTab(p, hasFreeScratch),
                   },
                 ),
               ),
@@ -535,6 +623,171 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
           ),
         );
       }).toList(),
+    );
+  }
+
+  Widget _buildScratchTab(PlayerProgress p, bool hasFreeDaily) {
+    final canScratch = hasFreeDaily || _adTicketCredits > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hasFreeDaily
+                        ? 'FREE DAILY BONUS TICKET'
+                        : _adTicketCredits > 0
+                            ? 'BONUS SCRATCH TICKET READY'
+                            : 'DAILY TICKET CLAIMED',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.7,
+                      color: AppColors.azure,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    canScratch
+                        ? 'Rub the metallic foil to reveal your reward.'
+                        : 'Unlock another ticket or check back tomorrow.',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.inkSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (canScratch && !_scratchClaimedThisCard) ...[
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: () {
+                  _scratcherKey.currentState?.reveal(
+                    duration: const Duration(milliseconds: 200),
+                  );
+                },
+                icon: const Icon(Icons.auto_awesome_rounded, size: 15),
+                label: const Text(
+                  'Quick Scratch',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                ),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                ),
+              ),
+            ] else if (!canScratch && widget.onUnlockAdScratch != null) ...[
+              const SizedBox(width: 8),
+              TactileButton(
+                onPressed: () async {
+                  final ok = await widget.onUnlockAdScratch!.call();
+                  if (!ok || !mounted) return;
+                  setState(() {
+                    _currentPrize = _rollPrize();
+                    _scratchClaimedThisCard = false;
+                    _adTicketCredits++;
+                  });
+                  _scratcherKey.currentState?.reset();
+                },
+                backgroundColor: AppColors.goldLip,
+                lipColor: AppColors.gold,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.ondemand_video_rounded, size: 15),
+                    SizedBox(width: 5),
+                    Text(
+                      'New Ticket',
+                      style: TextStyle(fontSize: 11.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.goldLip, width: 1.5),
+            ),
+            child: Scratcher(
+              key: _scratcherKey,
+              enabled: canScratch && !_scratchClaimedThisCard,
+              brushSize: 34,
+              threshold: 42,
+              accuracy: ScratchAccuracy.medium,
+              color: const Color(0xFF94A3B8),
+              onThreshold: () {
+                if (_scratchClaimedThisCard || !canScratch) return;
+                setState(() {
+                  _scratchClaimedThisCard = true;
+                  if (!hasFreeDaily && _adTicketCredits > 0) {
+                    _adTicketCredits--;
+                  }
+                });
+                _scratcherKey.currentState?.reveal(
+                  duration: const Duration(milliseconds: 220),
+                );
+                widget.onClaimScratchPrize?.call(_currentPrize);
+              },
+              child: Container(
+                height: 112,
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.gold.withValues(alpha: 0.16),
+                      AppColors.azure.withValues(alpha: 0.10),
+                    ],
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _currentPrize.bonusSupply != null
+                          ? Icons.inventory_2_rounded
+                          : Icons.monetization_on_rounded,
+                      size: 32,
+                      color: AppColors.goldLip,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      canScratch || _scratchClaimedThisCard
+                          ? _currentPrize.title
+                          : 'Next ticket awaits!',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

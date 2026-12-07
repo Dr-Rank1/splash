@@ -120,8 +120,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('STATS'), findsOneWidget);
+    expect(find.text('CHAPTER ACCURACY'), findsOneWidget);
     expect(find.text('One-Thumb Auto-Flow'), findsOneWidget);
     expect(find.text('Tilt Phone to Aim'), findsOneWidget);
+    expect(find.text('Virtual Thumbstick'), findsOneWidget);
     expect(find.text('Remember Last Aim'), findsOneWidget);
   });
 
@@ -161,6 +163,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Sniper Clean'), findsOneWidget);
+    await tester.tap(find.text('Scratch'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('FREE DAILY BONUS TICKET'), findsOneWidget);
+    await tester.tap(find.text('Quick Scratch'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('DAILY TICKET CLAIMED'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));

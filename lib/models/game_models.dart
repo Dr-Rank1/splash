@@ -928,6 +928,8 @@ class PlayerProgress {
     this.hitsByTarget = const {},
     this.loadouts = const [],
     this.activeModifiers = const {},
+    this.joystickAim = false,
+    this.dailyScratchDate,
   });
 
   factory PlayerProgress.initial() {
@@ -996,6 +998,8 @@ class PlayerProgress {
   final Map<String, int> hitsByTarget;
   final List<LoadoutPreset> loadouts;
   final Set<ChallengeModifier> activeModifiers;
+  final bool joystickAim;
+  final String? dailyScratchDate;
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -1054,6 +1058,8 @@ class PlayerProgress {
     Map<String, int>? hitsByTarget,
     List<LoadoutPreset>? loadouts,
     Set<ChallengeModifier>? activeModifiers,
+    bool? joystickAim,
+    String? dailyScratchDate,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1096,6 +1102,8 @@ class PlayerProgress {
       hitsByTarget: hitsByTarget ?? this.hitsByTarget,
       loadouts: loadouts ?? this.loadouts,
       activeModifiers: activeModifiers ?? this.activeModifiers,
+      joystickAim: joystickAim ?? this.joystickAim,
+      dailyScratchDate: dailyScratchDate ?? this.dailyScratchDate,
     );
   }
 }

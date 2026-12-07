@@ -4,7 +4,9 @@ import 'tactile_ui.dart';
 
 /// Clean bright visual guide explaining aiming, bullseye combos, themes & controls.
 class HowToPlayDialog extends StatelessWidget {
-  const HowToPlayDialog({super.key});
+  const HowToPlayDialog({super.key, this.onStartTour});
+
+  final VoidCallback? onStartTour;
 
   @override
   Widget build(BuildContext context) {
@@ -69,14 +71,24 @@ class HowToPlayDialog extends StatelessWidget {
                     'Tap a closed toilet lid to flip it up first. On trick levels, bounce off angled Bank Mirrors for bonus points!',
               ),
               const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TactileButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: const Text('Got It'),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (onStartTour != null) ...[
+                    OutlinedButton.icon(
+                      onPressed: onStartTour,
+                      icon: const Icon(Icons.explore_rounded, size: 17),
+                      label: const Text('Live Tour'),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  TactileButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
+                    child: const Text('Got It'),
+                  ),
+                ],
               ),
             ],
           ),

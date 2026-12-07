@@ -4,6 +4,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_tilt/flutter_tilt.dart';
 
 import '../data/levels.dart';
 import '../models/game_models.dart';
@@ -290,81 +291,93 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        RepaintBoundary(
-          key: _postcardKey,
-          child: Container(
-            color: AppColors.surface,
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isFinale ||
-                    widget.mode == GameMode.partyPass ||
-                    widget.mode == GameMode.splitDuel) ...[
-                  const Icon(Icons.emoji_events_rounded,
-                      size: 38, color: AppColors.gold),
-                  const SizedBox(height: 4),
-                ],
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(3, (i) {
-                    final earned = i < res.stars;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        earned
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        size: 34,
-                        color: earned ? AppColors.gold : AppColors.borderLip,
-                      ),
-                    );
-                  }),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  headline,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.mintLip,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _AnimatedStatPill(
-                      label: 'ACCURACY',
-                      value: (res.accuracy * 100).round(),
-                      suffix: '%',
-                      color: AppColors.azure,
-                    ),
-                    _AnimatedStatPill(
-                      label: 'BULLSEYE',
-                      value: (res.bullseyeRatio * 100).round(),
-                      suffix: '%',
-                      color: AppColors.gold,
-                    ),
-                    _AnimatedStatPill(
-                      label: 'COINS',
-                      value: res.coinsEarned,
-                      prefix: '+',
-                      color: AppColors.goldLip,
-                    ),
+        Tilt.base(
+          disable: widget.reducedMotion,
+          borderRadius: BorderRadius.circular(18),
+          tiltConfig: const TiltConfig(
+            angle: 7.0,
+            enableGestureSensors: false,
+          ),
+          lightConfig: LightConfig(
+            disable: widget.reducedMotion,
+            maxIntensity: 0.16,
+          ),
+          child: RepaintBoundary(
+            key: _postcardKey,
+            child: Container(
+              color: AppColors.surface,
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isFinale ||
+                      widget.mode == GameMode.partyPass ||
+                      widget.mode == GameMode.splitDuel) ...[
+                    const Icon(Icons.emoji_events_rounded,
+                        size: 38, color: AppColors.gold),
+                    const SizedBox(height: 4),
                   ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${res.bullseyeHits} Bullseye • ${res.normalHits} In • ${res.rimHits} Rim • ${res.messHits} Spill',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.inkMuted,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(3, (i) {
+                      final earned = i < res.stars;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(
+                          earned
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          size: 34,
+                          color: earned ? AppColors.gold : AppColors.borderLip,
+                        ),
+                      );
+                    }),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 6),
+                  Text(
+                    headline,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.mintLip,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _AnimatedStatPill(
+                        label: 'ACCURACY',
+                        value: (res.accuracy * 100).round(),
+                        suffix: '%',
+                        color: AppColors.azure,
+                      ),
+                      _AnimatedStatPill(
+                        label: 'BULLSEYE',
+                        value: (res.bullseyeRatio * 100).round(),
+                        suffix: '%',
+                        color: AppColors.gold,
+                      ),
+                      _AnimatedStatPill(
+                        label: 'COINS',
+                        value: res.coinsEarned,
+                        prefix: '+',
+                        color: AppColors.goldLip,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${res.bullseyeHits} Bullseye • ${res.normalHits} In • ${res.rimHits} Rim • ${res.messHits} Spill',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

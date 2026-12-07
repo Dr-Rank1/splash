@@ -27,6 +27,8 @@ void main() {
       starsByLevel: {1: 3, 2: 2, 20: 3},
       autoFlowOnAim: true,
       tiltToAim: true,
+      joystickAim: true,
+      dailyScratchDate: '2026-12-07',
       equippedHat: CharacterHat.wizardHat,
       equippedStream: StreamStyle.rainbowPrism,
       equippedPet: CompanionPet.rubberDuck,
@@ -69,6 +71,8 @@ void main() {
     expect(loaded.totalStars, 8);
     expect(loaded.autoFlowOnAim, isTrue);
     expect(loaded.tiltToAim, isTrue);
+    expect(loaded.joystickAim, isTrue);
+    expect(loaded.dailyScratchDate, '2026-12-07');
     expect(loaded.equippedHat, CharacterHat.wizardHat);
     expect(loaded.equippedStream, StreamStyle.rainbowPrism);
     expect(loaded.equippedPet, CompanionPet.rubberDuck);
@@ -88,5 +92,7 @@ void main() {
     expect(afterReset.coins, 30);
     expect(afterReset.autoFlowOnAim, isTrue);
     expect(afterReset.tiltToAim, isTrue);
+    expect(afterReset.joystickAim, isTrue);
+    expect(afterReset.dailyScratchDate, isNull);
   });
 }

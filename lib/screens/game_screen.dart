@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_joystick/flutter_joystick.dart';
+import 'package:gamepads/gamepads.dart';
 import 'package:newton_particles/newton_particles.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -113,6 +115,9 @@ class _GameScreenState extends State<GameScreen>
   final Set<LogicalKeyboardKey> _heldKeys = {};
   final FocusNode _focusNode = FocusNode();
   Offset _joystickDelta = Offset.zero;
+  StreamSubscription<NormalizedGamepadEvent>? _gamepadSub;
+  Offset _gamepadStick = Offset.zero;
+  double _gamepadPressureAxis = 0.0;
 
   bool _tourRegistered = false;
   final GlobalKey _tourTelemetryKey = GlobalKey();
@@ -158,6 +163,7 @@ class _GameScreenState extends State<GameScreen>
     _restoreLastAimIfSaved(_currentLevel.index);
     _ticker = createTicker(_onTick)..start();
     _initTiltControlIfEnabled();
+    _initGamepadSupport();
     widget.soundService.setRoomAcoustics(_currentLevel.scene);
     if (widget.startTour && !widget.soundService.testMode) {
       _tourRegistered = true;
@@ -218,6 +224,84 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
+  void _initGamepadSupport() {
+    if (widget.soundService.testMode) return;
+    try {
+      _gamepadSub = Gamepads.normalizedEvents.listen(
+        _handleGamepadEvent,
+        onError: (_) {},
+      );
+    } catch (_) {
+      // Ignore platforms or sandboxes without controller bridge
+    }
+  }
+
+  void _handleGamepadEvent(NormalizedGamepadEvent event) {
+    if (!mounted) return;
+    if (event.axis != null) {
+      final v = event.value.abs() < 0.14 ? 0.0 : event.value;
+      switch (event.axis!) {
+        case GamepadAxis.leftStickX:
+          _gamepadStick = Offset(v, _gamepadStick.dy);
+        case GamepadAxis.leftStickY:
+          _gamepadStick = Offset(_gamepadStick.dx, v);
+        case GamepadAxis.rightStickY:
+          _gamepadPressureAxis = v;
+        case GamepadAxis.rightTrigger:
+          if (_phase == GamePhase.playing) {
+            final active = event.value > 0.28;
+            if (_engine.burstMode) {
+              _engine.isChargingBurst = active;
+            } else {
+              _engine.isFlowing = active;
+            }
+          }
+        case GamepadAxis.rightStickX:
+        case GamepadAxis.leftTrigger:
+          break;
+      }
+      return;
+    }
+
+    final pressed = event.value > 0.5;
+    switch (event.button!) {
+      case GamepadButton.a:
+      case GamepadButton.rightTrigger:
+        if (_phase == GamePhase.playing) {
+          setState(() {
+            if (_engine.burstMode) {
+              if (!pressed && _engine.isChargingBurst) {
+                _engine.fireChargedBurst();
+              } else {
+                _engine.isChargingBurst = pressed;
+              }
+            } else {
+              _engine.isFlowing = pressed;
+            }
+          });
+        }
+      case GamepadButton.x:
+      case GamepadButton.y:
+        if (pressed && _phase == GamePhase.playing) {
+          _engine.toggleLid();
+        }
+      case GamepadButton.b:
+        if (pressed && _phase == GamePhase.playing) {
+          _retryAttempt();
+        }
+      case GamepadButton.start:
+        if (pressed && widget.mode != GameMode.sandbox) {
+          setState(() {
+            _phase = _phase == GamePhase.playing
+                ? GamePhase.paused
+                : GamePhase.playing;
+          });
+        }
+      default:
+        break;
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if ((state == AppLifecycleState.paused ||
@@ -248,6 +332,7 @@ class _GameScreenState extends State<GameScreen>
     _engine.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
+    _gamepadSub?.cancel();
     _ticker.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -336,6 +421,17 @@ class _GameScreenState extends State<GameScreen>
         _engine.setAim(
           angleDeg: _engine.aimAngleDeg + (-_joystickDelta.dy) * 46.0 * dt,
           force: _engine.aimForce + _joystickDelta.dx * 0.55 * dt,
+        );
+      }
+      if (_gamepadStick != Offset.zero) {
+        _engine.setAim(
+          angleDeg: _engine.aimAngleDeg + _gamepadStick.dy * 48.0 * dt,
+          force: _engine.aimForce + _gamepadStick.dx * 0.55 * dt,
+        );
+      }
+      if (_gamepadPressureAxis != 0.0 && _localProgress.pressureFlowEnabled) {
+        _engine.setAim(
+          pressure: _engine.flowPressure + _gamepadPressureAxis * 0.9 * dt,
         );
       }
       _engine.step(dt);
@@ -971,6 +1067,36 @@ class _GameScreenState extends State<GameScreen>
     setState(() {});
   }
 
+  Future<void> _pickSandboxStreamDye() async {
+    widget.soundService.playUiTap();
+    final picked = await showColorPickerDialog(
+      context,
+      Color(_localProgress.customStreamColorValue),
+      pickersEnabled: const <ColorPickerType, bool>{
+        ColorPickerType.wheel: true,
+        ColorPickerType.primary: true,
+        ColorPickerType.accent: true,
+      },
+      title: const Text(
+        'Lab Stream Dye',
+        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+      ),
+      constraints: const BoxConstraints(
+        minHeight: 340,
+        minWidth: 300,
+        maxWidth: 340,
+      ),
+    );
+    if (!mounted) return;
+    final updated = _localProgress.copyWith(
+      equippedStream: StreamStyle.custom,
+      unlockedStreams: {..._localProgress.unlockedStreams, StreamStyle.custom},
+      customStreamColorValue: picked.toARGB32(),
+    );
+    setState(() => _localProgress = updated);
+    widget.onProgressChanged(updated);
+  }
+
   void _addSandboxDuck() {
     widget.soundService.playUiTap();
     final idx = _sandboxProps.length;
@@ -1196,6 +1322,8 @@ class _GameScreenState extends State<GameScreen>
                       equippedHat: _localProgress.equippedHat,
                       equippedPet: _localProgress.equippedPet,
                       streamStyle: _localProgress.equippedStream,
+                      customStreamColor:
+                          Color(_localProgress.customStreamColorValue),
                       realClockSky: _localProgress.realClockSky,
                       streamShader: widget.shaderService?.streamShader,
                       rippleShader: widget.shaderService?.rippleShader,
@@ -1396,6 +1524,9 @@ class _GameScreenState extends State<GameScreen>
                         onAddDuck: _addSandboxDuck,
                         onAddCups: _addSandboxCupStack,
                         onClearProps: _clearSandboxProps,
+                        customDyeColor:
+                            Color(_localProgress.customStreamColorValue),
+                        onPickDye: _pickSandboxStreamDye,
                         onExportCode: _exportSandboxCode,
                         onImportCode: _importSandboxCode,
                       ),
@@ -1567,6 +1698,38 @@ class _GameScreenState extends State<GameScreen>
                     waitingPartyPassMessage: _partyWaitingMsg,
                     onStartPartyTurn2: _startPartyTurn2,
                     onClaimMopBonus: _claimMopBonus,
+                    onUnlockBonusWheelAd: widget.adService != null
+                        ? () async {
+                            final ok = await widget.adService!.showRewardedAd();
+                            return ok && mounted;
+                          }
+                        : null,
+                    onClaimBonusWheelPrize: (prize) {
+                      final nextSupplies = {..._localProgress.supplies};
+                      if (prize.supply != null) {
+                        final cur = nextSupplies[prize.supply!] ?? 0;
+                        nextSupplies[prize.supply!] =
+                            (cur + 1).clamp(0, prize.supply!.maxStock);
+                      }
+                      widget.soundService
+                          .handleEngineEvent(EngineEvent.coinPickup);
+                      final updated = _localProgress.copyWith(
+                        coins: _localProgress.coins + prize.coins,
+                        supplies: nextSupplies,
+                      );
+                      setState(() => _localProgress = updated);
+                      widget.onProgressChanged(updated);
+                      if (!widget.soundService.testMode && mounted) {
+                        toastification.show(
+                          context: context,
+                          type: ToastificationType.success,
+                          style: ToastificationStyle.minimal,
+                          title: const Text('Wheel Bonus!'),
+                          description: Text(prize.label),
+                          autoCloseDuration: const Duration(seconds: 2),
+                        );
+                      }
+                    },
                     onUseExtraChance: _useExtraChanceContinue,
                     onWatchAdContinue: widget.adService != null
                         ? () async {
@@ -1738,6 +1901,8 @@ class _SandboxPanel extends StatelessWidget {
     required this.onAddDuck,
     required this.onAddCups,
     required this.onClearProps,
+    required this.customDyeColor,
+    required this.onPickDye,
     required this.onExportCode,
     required this.onImportCode,
   });
@@ -1749,6 +1914,8 @@ class _SandboxPanel extends StatelessWidget {
   final VoidCallback onAddDuck;
   final VoidCallback onAddCups;
   final VoidCallback onClearProps;
+  final Color customDyeColor;
+  final VoidCallback onPickDye;
   final VoidCallback onExportCode;
   final VoidCallback onImportCode;
 
@@ -1830,6 +1997,21 @@ class _SandboxPanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
+                  IconButton(
+                    onPressed: onPickDye,
+                    tooltip: 'Stream Color Dye',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                    icon: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: customDyeColor,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.ink, width: 1.2),
+                      ),
+                    ),
+                  ),
                   IconButton(
                     onPressed: onClearProps,
                     icon: const Icon(Icons.delete_outline_rounded, size: 16),

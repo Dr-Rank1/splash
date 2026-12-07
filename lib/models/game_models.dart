@@ -150,7 +150,8 @@ enum StreamStyle {
   frostSlush('frost', 'Frost Slush', cost: 35, description: 'Chilled ice-blue shimmer.'),
   stardust('stardust', 'Azure Stardust', cost: 45, description: 'Cobalt & gold comet sparkles.'),
   goldenChampagne('champagne', 'Champagne', cost: 55, description: 'Rich warm fizz with sparkle rings.'),
-  rainbowPrism('rainbow', 'Pastel Prism', cost: 65, description: 'Clean cycling pastel rainbow drops.');
+  rainbowPrism('rainbow', 'Pastel Prism', cost: 65, description: 'Clean cycling pastel rainbow drops.'),
+  custom('custom', 'Custom Dye', cost: 40, description: 'Pick any custom liquid color.');
 
   const StreamStyle(
     this.id,
@@ -930,6 +931,7 @@ class PlayerProgress {
     this.activeModifiers = const {},
     this.joystickAim = false,
     this.dailyScratchDate,
+    this.customStreamColorValue = 0xFF38BDF8,
   });
 
   factory PlayerProgress.initial() {
@@ -1000,6 +1002,7 @@ class PlayerProgress {
   final Set<ChallengeModifier> activeModifiers;
   final bool joystickAim;
   final String? dailyScratchDate;
+  final int customStreamColorValue;
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -1060,6 +1063,7 @@ class PlayerProgress {
     Set<ChallengeModifier>? activeModifiers,
     bool? joystickAim,
     String? dailyScratchDate,
+    int? customStreamColorValue,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1104,6 +1108,8 @@ class PlayerProgress {
       activeModifiers: activeModifiers ?? this.activeModifiers,
       joystickAim: joystickAim ?? this.joystickAim,
       dailyScratchDate: dailyScratchDate ?? this.dailyScratchDate,
+      customStreamColorValue:
+          customStreamColorValue ?? this.customStreamColorValue,
     );
   }
 }

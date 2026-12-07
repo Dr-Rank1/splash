@@ -30,7 +30,8 @@ void main() {
       joystickAim: true,
       dailyScratchDate: '2026-12-07',
       equippedHat: CharacterHat.wizardHat,
-      equippedStream: StreamStyle.rainbowPrism,
+      equippedStream: StreamStyle.custom,
+      customStreamColorValue: 0xFF10B981,
       equippedPet: CompanionPet.rubberDuck,
       unlockedHats: {CharacterHat.stageDefault, CharacterHat.wizardHat},
       unlockedStreams: {StreamStyle.classic, StreamStyle.rainbowPrism},
@@ -74,7 +75,8 @@ void main() {
     expect(loaded.joystickAim, isTrue);
     expect(loaded.dailyScratchDate, '2026-12-07');
     expect(loaded.equippedHat, CharacterHat.wizardHat);
-    expect(loaded.equippedStream, StreamStyle.rainbowPrism);
+    expect(loaded.equippedStream, StreamStyle.custom);
+    expect(loaded.customStreamColorValue, 0xFF10B981);
     expect(loaded.equippedPet, CompanionPet.rubberDuck);
     expect(loaded.earnedAchievements, contains(AchievementId.sniper));
     expect(loaded.blitzBestCount, 6);
@@ -94,5 +96,6 @@ void main() {
     expect(afterReset.tiltToAim, isTrue);
     expect(afterReset.joystickAim, isTrue);
     expect(afterReset.dailyScratchDate, isNull);
+    expect(afterReset.customStreamColorValue, 0xFF10B981);
   });
 }

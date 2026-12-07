@@ -147,6 +147,8 @@ class ProgressRepository {
         activeModifiers: activeModifiers,
         joystickAim: (decoded['joystickAim'] as bool?) ?? false,
         dailyScratchDate: decoded['dailyScratchDate'] as String?,
+        customStreamColorValue:
+            (decoded['customStreamColorValue'] as int?) ?? 0xFF38BDF8,
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -214,6 +216,7 @@ class ProgressRepository {
       'activeModifiers': progress.activeModifiers.map((m) => m.id).toList(),
       'joystickAim': progress.joystickAim,
       'dailyScratchDate': progress.dailyScratchDate,
+      'customStreamColorValue': progress.customStreamColorValue,
     });
     await prefs.setString(_keyProgress, payload);
   }
@@ -235,6 +238,7 @@ class ProgressRepository {
       realClockSky: current.realClockSky,
       allowPortrait: current.allowPortrait,
       joystickAim: current.joystickAim,
+      customStreamColorValue: current.customStreamColorValue,
     );
     await save(reset);
     return reset;

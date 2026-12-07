@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:scratcher/scratcher.dart';
 
@@ -488,7 +489,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
               owned: owned,
               equipped: equipped,
               canAfford: p.coins >= st.cost,
-              onTap: () {
+              onTap: () async {
                 if (owned) {
                   _update(p.copyWith(equippedStream: st));
                 } else if (p.coins >= st.cost) {
@@ -502,6 +503,73 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
             );
           }).toList(),
         ),
+        if (p.unlockedStreams.contains(StreamStyle.custom) ||
+            p.equippedStream == StreamStyle.custom) ...[
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () async {
+              final picked = await showColorPickerDialog(
+                context,
+                Color(p.customStreamColorValue),
+                pickersEnabled: const <ColorPickerType, bool>{
+                  ColorPickerType.wheel: true,
+                  ColorPickerType.primary: true,
+                  ColorPickerType.accent: true,
+                },
+                enableShadesSelection: true,
+                showMaterialName: false,
+                showColorName: false,
+                title: const Text(
+                  'Pick Custom Stream Color',
+                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+                ),
+                constraints: const BoxConstraints(
+                  minHeight: 340,
+                  minWidth: 300,
+                  maxWidth: 340,
+                ),
+              );
+              _update(
+                p.copyWith(
+                  equippedStream: StreamStyle.custom,
+                  customStreamColorValue: picked.toARGB32(),
+                ),
+              );
+            },
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: Color(p.customStreamColorValue),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.ink, width: 1.2),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Customize Dye Color',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         _sectionTitle('SIDEKICK PETS'),
         Wrap(

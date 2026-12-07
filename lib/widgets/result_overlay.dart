@@ -1,9 +1,12 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:animated_flip_counter/animated_flip_counter.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
 
 import '../data/levels.dart';
@@ -11,6 +14,21 @@ import '../models/game_models.dart';
 import '../services/share_service.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
+
+enum BonusWheelPrize {
+  coins15('coins_15', '+15 Coins', coins: 15),
+  coins30('coins_30', '+30 Coins', coins: 30),
+  coins50('coins_50', '+50 Jackpot', coins: 50),
+  extraTime('extra_time', '+1 Extra Time', coins: 5, supply: SupplyKind.extraTime),
+  steadyHand('steady_hand', '+1 Steady Hand', coins: 5, supply: SupplyKind.steadyHand),
+  reserveTank('reserve_tank', '+1 Reserve Tank', coins: 5, supply: SupplyKind.reserveTank);
+
+  const BonusWheelPrize(this.id, this.label, {required this.coins, this.supply});
+  final String id;
+  final String label;
+  final int coins;
+  final SupplyKind? supply;
+}
 
 /// Minimal clean Victory (with confetti, Breakdown Strip, Stickers, Quick Mop, Postcard Share & Replay Scrubber),
 /// Attempt Failed, Game Over, and Pause modal overlay.
@@ -35,6 +53,8 @@ class GameOverlayModal extends StatefulWidget {
     this.waitingPartyPassMessage,
     this.onStartPartyTurn2,
     this.onClaimMopBonus,
+    this.onClaimBonusWheelPrize,
+    this.onUnlockBonusWheelAd,
   });
 
   final GamePhase phase;
@@ -55,6 +75,8 @@ class GameOverlayModal extends StatefulWidget {
   final String? waitingPartyPassMessage;
   final VoidCallback? onStartPartyTurn2;
   final VoidCallback? onClaimMopBonus;
+  final ValueChanged<BonusWheelPrize>? onClaimBonusWheelPrize;
+  final Future<bool> Function()? onUnlockBonusWheelAd;
 
   @override
   State<GameOverlayModal> createState() => _GameOverlayModalState();
@@ -67,6 +89,23 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   int _replayIndex = 0;
   double _mopProgress = 0.0;
   bool _mopClaimed = false;
+  bool _wheelClaimed = false;
+
+  Future<void> _openBonusWheel({required bool freeSpin}) async {
+    if (_wheelClaimed || widget.onClaimBonusWheelPrize == null) return;
+    if (!freeSpin) {
+      if (widget.onUnlockBonusWheelAd == null) return;
+      final ok = await widget.onUnlockBonusWheelAd!.call();
+      if (!ok || !mounted) return;
+    }
+    final prize = await showDialog<BonusWheelPrize>(
+      context: context,
+      builder: (_) => const _BonusWheelDialog(),
+    );
+    if (prize == null || !mounted) return;
+    setState(() => _wheelClaimed = true);
+    widget.onClaimBonusWheelPrize!(prize);
+  }
 
   Future<void> _sharePostcard(LevelResult res) async {
     try {
@@ -432,8 +471,9 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
             ),
           ),
         ],
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 4,
           children: [
             if (hasReplay)
               TextButton.icon(
@@ -455,6 +495,38 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
               ),
             ),
+            if (!_wheelClaimed && widget.onClaimBonusWheelPrize != null) ...[
+              if (res.stars >= 3 ||
+                  widget.mode == GameMode.daily ||
+                  widget.mode == GameMode.bossRush)
+                TextButton.icon(
+                  onPressed: () => _openBonusWheel(freeSpin: true),
+                  icon: const Icon(Icons.casino_rounded,
+                      size: 15, color: AppColors.goldLip),
+                  label: const Text(
+                    'Lucky Spin',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.goldLip,
+                    ),
+                  ),
+                )
+              else if (widget.onUnlockBonusWheelAd != null)
+                TextButton.icon(
+                  onPressed: () => _openBonusWheel(freeSpin: false),
+                  icon: const Icon(Icons.ondemand_video_rounded,
+                      size: 15, color: AppColors.azure),
+                  label: const Text(
+                    'Ad Spin',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.azure,
+                    ),
+                  ),
+                ),
+            ],
           ],
         ),
         if (res.newlyUnlockedAchievements.isNotEmpty) ...[
@@ -810,6 +882,150 @@ class _AnimatedStatPill extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _BonusWheelDialog extends StatefulWidget {
+  const _BonusWheelDialog();
+
+  @override
+  State<_BonusWheelDialog> createState() => _BonusWheelDialogState();
+}
+
+class _BonusWheelDialogState extends State<_BonusWheelDialog> {
+  final StreamController<int> _selected = StreamController<int>.broadcast();
+  final int _rolledIndex =
+      math.Random().nextInt(BonusWheelPrize.values.length);
+  bool _spinning = false;
+  bool _finished = false;
+
+  static const List<Color> _sliceColors = [
+    AppColors.azure,
+    AppColors.mint,
+    AppColors.goldLip,
+    AppColors.coral,
+    AppColors.violet,
+    AppColors.azureLip,
+  ];
+
+  @override
+  void dispose() {
+    _selected.close();
+    super.dispose();
+  }
+
+  void _spinNow() {
+    if (_spinning || _finished) return;
+    setState(() => _spinning = true);
+    _selected.add(_rolledIndex);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prize = BonusWheelPrize.values[_rolledIndex];
+    return Dialog(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppColors.border, width: 1.5),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Bonus Prize Wheel',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 196,
+                width: 196,
+                child: FortuneWheel(
+                  selected: _selected.stream,
+                  animateFirst: false,
+                  hapticImpact: HapticImpact.light,
+                  duration: const Duration(milliseconds: 2200),
+                  onAnimationEnd: () {
+                    if (mounted) {
+                      setState(() {
+                        _spinning = false;
+                        _finished = true;
+                      });
+                    }
+                  },
+                  items: [
+                    for (var i = 0; i < BonusWheelPrize.values.length; i++)
+                      FortuneItem(
+                        style: FortuneItemStyle(
+                          color: _sliceColors[i % _sliceColors.length],
+                          borderColor: Colors.white,
+                          borderWidth: 2,
+                          textStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        child: Text(BonusWheelPrize.values[i].label),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (_finished) ...[
+                Text(
+                  'Won ${prize.label}!',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.mintLip,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TactileButton(
+                  onPressed: () => Navigator.of(context).pop(prize),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 10,
+                  ),
+                  child: const Text('Claim Reward'),
+                ),
+              ] else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: _spinning
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: const Text('Skip'),
+                    ),
+                    const SizedBox(width: 8),
+                    TactileButton(
+                      onPressed: _spinning ? null : _spinNow,
+                      backgroundColor: AppColors.goldLip,
+                      lipColor: AppColors.gold,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 10,
+                      ),
+                      child: Text(_spinning ? 'Spinning...' : 'Spin!'),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

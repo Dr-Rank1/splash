@@ -141,6 +141,14 @@ class SoundService {
     };
     final underwater =
         scene == LevelScene.aquarium || scene == LevelScene.submarine;
+    final cosmicEcho = switch (scene) {
+      LevelScene.moon ||
+      LevelScene.alley ||
+      LevelScene.volcano ||
+      LevelScene.stadium =>
+        true,
+      _ => false,
+    };
     try {
       final reverb = SoLoud.instance.filters.freeverbFilter;
       if (reverberant) {
@@ -163,6 +171,15 @@ class SoundService {
         biquad.wet.value = 0.72;
       } else {
         if (biquad.isActive) biquad.deactivate();
+      }
+      final echo = SoLoud.instance.filters.echoFilter;
+      if (cosmicEcho) {
+        if (!echo.isActive) echo.activate();
+        echo.delay.value = 0.16;
+        echo.decay.value = 0.28;
+        echo.wet.value = 0.22;
+      } else {
+        if (echo.isActive) echo.deactivate();
       }
     } catch (_) {}
   }

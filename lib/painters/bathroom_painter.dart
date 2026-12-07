@@ -65,6 +65,7 @@ class BathroomPainter extends CustomPainter {
     this.equippedHat = CharacterHat.stageDefault,
     this.equippedPet = CompanionPet.none,
     this.streamStyle = StreamStyle.classic,
+    this.customStreamColor,
     this.ghostArc,
     this.realClockSky = false,
     this.streamShader,
@@ -81,6 +82,7 @@ class BathroomPainter extends CustomPainter {
   final CharacterHat equippedHat;
   final CompanionPet equippedPet;
   final StreamStyle streamStyle;
+  final Color? customStreamColor;
   final List<List<double>>? ghostArc;
   final bool realClockSky;
   final ui.FragmentShader? streamShader;
@@ -1334,6 +1336,12 @@ class BathroomPainter extends CustomPainter {
           HSLColor.fromAHSL(1.0, (seq * 22.0) % 360.0, 0.85, 0.58).toColor(),
           HSLColor.fromAHSL(1.0, (seq * 22.0) % 360.0, 0.90, 0.82).toColor(),
         ),
+      StreamStyle.custom => () {
+          final base = customStreamColor ?? const Color(0xFF38BDF8);
+          final edge = Color.lerp(base, Colors.black, 0.24) ?? base;
+          final core = Color.lerp(base, Colors.white, 0.42) ?? base;
+          return (edge, core);
+        }(),
     };
   }
 

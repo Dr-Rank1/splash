@@ -104,6 +104,7 @@ void main() {
     expect(find.text('+Bumper'), findsOneWidget);
     expect(find.text('+Duck'), findsOneWidget);
     expect(find.text('+Cups'), findsOneWidget);
+    expect(find.byTooltip('Stream Color Dye'), findsOneWidget);
     expect(find.text('Copy Code'), findsOneWidget);
     await tester.tap(find.text('Copy Code'));
     await tester.pump();
@@ -158,6 +159,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('+ Save 1'), findsOneWidget);
+    expect(find.text('Custom Dye • 40'), findsOneWidget);
     expect(find.text('Quack Buddy • 25'), findsOneWidget);
     await tester.tap(find.text('Stickers'));
     await tester.pump();

@@ -8,6 +8,7 @@ import 'package:flutter_physics/flutter_physics.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
 import 'package:mesh/mesh.dart';
 import 'package:toastification/toastification.dart';
+import 'package:wave/wave.dart';
 
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
@@ -384,6 +385,8 @@ class _HomeScreenState extends State<HomeScreen>
                 equippedHat: widget.progress.equippedHat,
                 equippedPet: widget.progress.equippedPet,
                 streamStyle: widget.progress.equippedStream,
+                customStreamColor:
+                    Color(widget.progress.customStreamColorValue),
                 streamShader: widget.shaderService?.streamShader,
                 rippleShader: widget.shaderService?.rippleShader,
               ),
@@ -451,6 +454,34 @@ class _HomeScreenState extends State<HomeScreen>
               },
             ),
           ),
+          if (!widget.progress.reducedMotion)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 76,
+              child: IgnorePointer(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => WaveWidget(
+                    config: CustomConfig(
+                      colors: [
+                        AppColors.azure.withValues(
+                          alpha: palette.isNight ? 0.14 : 0.10,
+                        ),
+                        AppColors.mint.withValues(
+                          alpha: palette.isNight ? 0.10 : 0.07,
+                        ),
+                      ],
+                      durations: const [7500, 5200],
+                      heightPercentages: const [0.35, 0.55],
+                    ),
+                    size: Size(constraints.maxWidth, 76),
+                    waveAmplitude: 8,
+                    waveFrequency: 1.5,
+                  ),
+                ),
+              ),
+            ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),

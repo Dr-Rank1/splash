@@ -27,6 +27,7 @@ class StageStrip extends StatefulWidget {
     this.badgeLabelOverride,
     this.reducedMotion = false,
     this.titleHoldSec = 3.0,
+    this.timeAttackElapsedSec,
   });
 
   final LevelConfig level;
@@ -44,6 +45,9 @@ class StageStrip extends StatefulWidget {
   final String? badgeLabelOverride;
   final bool reducedMotion;
   final double titleHoldSec;
+
+  /// When set, shows a live Time Attack stopwatch.
+  final double? timeAttackElapsedSec;
 
   @override
   State<StageStrip> createState() => _StageStripState();
@@ -89,7 +93,10 @@ class _StageStripState extends State<StageStrip> {
     final t = context.tokens;
     final l10n = context.l10n;
     final levelTitle = l10n.levelTitle(widget.level.index);
-    final modeLine = widget.badgeLabelOverride ??
+    final ta = widget.timeAttackElapsedSec;
+    final modeLine = ta != null
+        ? 'Time Attack · ${ta.toStringAsFixed(1)}s'
+        : widget.badgeLabelOverride ??
         switch (widget.mode) {
           GameMode.sandbox => levelTitle,
           GameMode.endless =>

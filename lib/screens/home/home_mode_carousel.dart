@@ -5,7 +5,7 @@ import '../../models/game_models.dart';
 import '../../ui/components/splash_badge.dart';
 import '../../ui/tokens/splash_tokens.dart';
 
-enum HomeModeId { stages, endless, daily, arcade, lab, duel }
+enum HomeModeId { stages, endless, daily, arcade, lab, duel, challenge }
 
 /// Horizontally snapping mode cards under PLAY.
 class HomeModeCarousel extends StatelessWidget {
@@ -83,6 +83,13 @@ class HomeModeCarousel extends StatelessWidget {
         description: l10n.modeDuelDesc,
         icon: Icons.sports_kabaddi_rounded,
         gradient: LinearGradient(colors: [t.aqua, t.violet]),
+      ),
+      _ModeCardData(
+        id: HomeModeId.challenge,
+        title: 'Challenge',
+        description: 'Paste a friend’s code and race their seeded run',
+        icon: Icons.groups_rounded,
+        gradient: LinearGradient(colors: [t.mint, t.gold]),
       ),
     ];
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../challenge/challenge_codec.dart';
 import '../../data/levels.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../models/game_models.dart';
@@ -41,6 +42,8 @@ class WinCeremonyPanel extends StatefulWidget {
     this.level,
     this.xpBefore = 0,
     this.xpGained = 0,
+    this.challengeInviteBuilder,
+    this.timeAttackMedal = 0,
   });
 
   final LevelResult result;
@@ -62,6 +65,8 @@ class WinCeremonyPanel extends StatefulWidget {
   final LevelConfig? level;
   final int xpBefore;
   final int xpGained;
+  final ChallengeInvite Function()? challengeInviteBuilder;
+  final int timeAttackMedal;
 
   @override
   State<WinCeremonyPanel> createState() => _WinCeremonyPanelState();
@@ -246,6 +251,27 @@ class _WinCeremonyPanelState extends State<WinCeremonyPanel>
                     isNewBestStars: widget.isNewBestStars,
                   ),
                 ],
+                if (widget.timeAttackMedal > 0) ...[
+                  SizedBox(height: t.space2),
+                  SplashBadge(
+                    label: switch (widget.timeAttackMedal) {
+                      3 => 'Gold · ${res.elapsedSec.toStringAsFixed(1)}s',
+                      2 => 'Silver · ${res.elapsedSec.toStringAsFixed(1)}s',
+                      _ => 'Bronze · ${res.elapsedSec.toStringAsFixed(1)}s',
+                    },
+                    kind: SplashBadgeKind.rare,
+                    icon: Icons.timer_rounded,
+                  ),
+                ],
+                if (res.partySummary != null &&
+                    res.partySummary!.contains('You vs')) ...[
+                  SizedBox(height: t.space2),
+                  Text(
+                    res.partySummary!,
+                    textAlign: TextAlign.center,
+                    style: t.body.copyWith(color: t.azureDeep),
+                  ),
+                ],
                 ResultXpBarSlot(
                   child: ResultXpBar(
                     xpBefore: widget.xpBefore,
@@ -322,6 +348,7 @@ class _WinCeremonyPanelState extends State<WinCeremonyPanel>
                     onDoubleCoins: _doubleCoins,
                     onClaimBonusWheelPrize: widget.onClaimBonusWheelPrize,
                     onDoubleCoinsAd: widget.onDoubleCoinsAd,
+                    challengeInviteBuilder: widget.challengeInviteBuilder,
                   ),
                 ],
               ],

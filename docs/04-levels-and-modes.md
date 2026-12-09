@@ -222,6 +222,14 @@ Roguelite arcade run (up to **12** rounds):
 - Infinite bladder / no mess fail / no patience drain
 - Export/import via `SPLASH1:` codec + QR (`LevelShareCodec`)
 
+### Time Attack (Stage Card toggle)
+
+Campaign stage with patience drain disabled, live timer, bronze/silver/gold pars, best time tracked. Compatible with Race my ghost.
+
+### Challenge-a-Friend
+
+Share `SPLASHC1:` codes after Daily/Endless/Stage/Time Attack. Home mode **Challenge** enters a code and runs the friend’s seeded stage for a local You vs Friend comparison.
+
 ---
 
 ## Procedural Helpers Cheat Sheet

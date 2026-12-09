@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../challenge/challenge_codec.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../models/game_models.dart';
 import '../../ui/ui.dart';
@@ -24,6 +25,7 @@ class WinActionBar extends StatelessWidget {
     required this.onDoubleCoins,
     this.onClaimBonusWheelPrize,
     this.onDoubleCoinsAd,
+    this.challengeInviteBuilder,
   });
 
   final LevelResult result;
@@ -39,6 +41,9 @@ class WinActionBar extends StatelessWidget {
   final VoidCallback onDoubleCoins;
   final ValueChanged<BonusWheelPrize>? onClaimBonusWheelPrize;
   final Future<bool> Function()? onDoubleCoinsAd;
+
+  /// When non-null, shows Challenge — builds the invite to share.
+  final ChallengeInvite Function()? challengeInviteBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +67,21 @@ class WinActionBar extends StatelessWidget {
               icon: Icon(Icons.ios_share_rounded, size: 16, color: t.azure),
               label: Text(l10n.share, style: t.label),
             ),
+            if (challengeInviteBuilder != null)
+              TextButton.icon(
+                key: const ValueKey('challenge_friend_btn'),
+                onPressed: () {
+                  final invite = challengeInviteBuilder!();
+                  shareChallengeCard(
+                    context: context,
+                    boundaryKey: shareKey,
+                    result: result,
+                    invite: invite,
+                  );
+                },
+                icon: Icon(Icons.groups_rounded, size: 16, color: t.mint),
+                label: Text('Challenge', style: t.label),
+              ),
             if (!wheelClaimed && onClaimBonusWheelPrize != null)
               TextButton.icon(
                 onPressed: onBonusSpin,

@@ -271,6 +271,17 @@ Prefix `SPLASH1:` + URL-safe Base64 JSON:
 
 Rendered as scannable QR via `pretty_qr_code` inside sandbox UI. Decode rebuilds `CustomLabSetup` clamped to safe ranges.
 
+### Challenge-a-Friend codec (`ChallengeInvite` / `SPLASHC1:`)
+
+After Daily / Endless / Stage / Time Attack wins, **Challenge** builds:
+
+```
+SPLASHC1: + URL-safe Base64 JSON
+{ v, mode, level, seed, score, time, acc, name }
+```
+
+Shared with the postcard PNG via `share_plus` (WhatsApp-friendly caption). Home → Challenge pastes a code (QR via `pretty_qr_code`), launches the same seeded stage, and shows a You vs Friend comparison. Last 20 entries live in `PlayerProgress.challengeHistoryJson`. Decode clamps fields and rejects unknown versions with a friendly message.
+
 ---
 
 ## Sensors & Devices

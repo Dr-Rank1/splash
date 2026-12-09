@@ -118,6 +118,19 @@ class ProgressCodec {
       'notificationsEnabled': progress.notificationsEnabled,
       'notificationHour': progress.notificationHour,
       'notificationMinute': progress.notificationMinute,
+      'ghostTapesByLevel': {
+        for (final e in progress.ghostTapesByLevel.entries)
+          e.key.toString(): e.value,
+      },
+      'bestTimeByLevel': {
+        for (final e in progress.bestTimeByLevel.entries)
+          e.key.toString(): e.value,
+      },
+      'timeAttackMedalByLevel': {
+        for (final e in progress.timeAttackMedalByLevel.entries)
+          e.key.toString(): e.value,
+      },
+      'challengeHistoryJson': progress.challengeHistoryJson,
     };
   }
 
@@ -377,6 +390,30 @@ class ProgressCodec {
           ((decoded['notificationHour'] as num?)?.toInt() ?? 18).clamp(0, 23),
       notificationMinute:
           ((decoded['notificationMinute'] as num?)?.toInt() ?? 0).clamp(0, 59),
+      ghostTapesByLevel: {
+        for (final entry
+            in ((decoded['ghostTapesByLevel'] as Map<String, dynamic>?) ?? {})
+                .entries)
+          if (int.tryParse(entry.key) != null && entry.value is String)
+            int.parse(entry.key): entry.value as String,
+      },
+      bestTimeByLevel: {
+        for (final entry
+            in ((decoded['bestTimeByLevel'] as Map<String, dynamic>?) ?? {})
+                .entries)
+          if (int.tryParse(entry.key) != null)
+            int.parse(entry.key):
+                (entry.value as num).toDouble().clamp(0.0, 600.0),
+      },
+      timeAttackMedalByLevel: {
+        for (final entry in ((decoded['timeAttackMedalByLevel']
+                    as Map<String, dynamic>?) ??
+                {})
+            .entries)
+          if (int.tryParse(entry.key) != null)
+            int.parse(entry.key): (entry.value as num).toInt().clamp(0, 3),
+      },
+      challengeHistoryJson: _missionMaps(decoded['challengeHistoryJson']),
     );
   }
 
@@ -494,6 +531,29 @@ class ProgressCodec {
       loginStreak: math.max(current.loginStreak, incoming.loginStreak),
       loginFreezeCharges:
           math.max(current.loginFreezeCharges, incoming.loginFreezeCharges),
+      ghostTapesByLevel: {
+        ...incoming.ghostTapesByLevel,
+        ...current.ghostTapesByLevel,
+      },
+      bestTimeByLevel: () {
+        final m = <int, double>{...current.bestTimeByLevel};
+        for (final e in incoming.bestTimeByLevel.entries) {
+          final cur = m[e.key];
+          m[e.key] = cur == null ? e.value : math.min(cur, e.value);
+        }
+        return m;
+      }(),
+      timeAttackMedalByLevel: () {
+        final m = <int, int>{...current.timeAttackMedalByLevel};
+        for (final e in incoming.timeAttackMedalByLevel.entries) {
+          m[e.key] = math.max(m[e.key] ?? 0, e.value);
+        }
+        return m;
+      }(),
+      challengeHistoryJson: [
+        ...current.challengeHistoryJson,
+        ...incoming.challengeHistoryJson,
+      ].take(20).toList(),
     );
   }
 

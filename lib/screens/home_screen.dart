@@ -28,6 +28,7 @@ import 'home/home_mode_carousel.dart';
 import 'home/home_play_panel.dart';
 import 'home/home_shop_actions.dart';
 import 'home/home_top_bar.dart';
+import 'challenge_enter_screen.dart';
 import 'level_select_screen.dart';
 import 'shop/shop_tabs.dart';
 import 'stats_settings_screen.dart';
@@ -296,7 +297,27 @@ class _HomeScreenState extends State<HomeScreen>
         _openGame(GameMode.sandbox, 1, origin: origin);
       case HomeModeId.duel:
         _openGame(GameMode.splitDuel, 1, origin: origin);
+      case HomeModeId.challenge:
+        _openChallengeEnter(origin: origin);
     }
+  }
+
+  void _openChallengeEnter({Offset? origin}) {
+    widget.soundService.playUiTap();
+    Navigator.of(context).push(
+      waterWipePageRoute<void>(
+        ChallengeEnterScreen(
+          progress: widget.progress,
+          soundService: widget.soundService,
+          musicService: widget.musicService,
+          adService: widget.adService,
+          shaderService: widget.shaderService,
+          onProgressChanged: widget.onProgressChanged,
+        ),
+        origin: origin,
+        reducedMotion: _reducedMotion,
+      ),
+    );
   }
 
   void _playContinue(Offset origin) {

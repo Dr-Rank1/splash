@@ -2,6 +2,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../challenge/challenge_codec.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../ui/ui.dart';
@@ -48,6 +49,8 @@ class GameOverlayModal extends StatefulWidget {
     this.unlockedChapterIndex,
     this.xpBefore = 0,
     this.xpGained = 0,
+    this.challengeInviteBuilder,
+    this.timeAttackMedal = 0,
   });
 
   final GamePhase phase;
@@ -81,6 +84,8 @@ class GameOverlayModal extends StatefulWidget {
   final int? unlockedChapterIndex;
   final int xpBefore;
   final int xpGained;
+  final ChallengeInvite Function()? challengeInviteBuilder;
+  final int timeAttackMedal;
 
   @override
   State<GameOverlayModal> createState() => _GameOverlayModalState();
@@ -142,6 +147,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 level: widget.level,
                 xpBefore: widget.xpBefore,
                 xpGained: widget.xpGained,
+                challengeInviteBuilder: widget.challengeInviteBuilder,
+                timeAttackMedal: widget.timeAttackMedal,
               ),
             GamePhase.lostAttempt => LostAttemptPanel(
                 failReason: widget.failReason,

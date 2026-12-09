@@ -18,8 +18,10 @@ import '../aim/assist_profile.dart';
 import '../aim/slingshot_math.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
+import '../challenge/challenge_codec.dart';
 import '../gauntlet/gauntlet_perks.dart';
 import '../gauntlet/gauntlet_run.dart';
+import '../ghost/input_tape.dart';
 import '../engine/physics_engine.dart';
 import '../feel/character_mood.dart';
 import '../feel/game_feel.dart';
@@ -75,6 +77,10 @@ class GameScreen extends StatefulWidget {
     this.onTutorialFinished,
     this.onTutorialSkipped,
     this.gauntletWeekly = false,
+    this.raceGhost = false,
+    this.timeAttack = false,
+    this.challengeInvite,
+    this.forcedSeed,
   });
 
   final GameMode mode;
@@ -97,6 +103,18 @@ class GameScreen extends StatefulWidget {
 
   /// When [mode] is gauntlet, use the ISO-week shared seed.
   final bool gauntletWeekly;
+
+  /// Race a saved input-tape ghost (Medium/High quality only).
+  final bool raceGhost;
+
+  /// No patience drain; track best time + par medals.
+  final bool timeAttack;
+
+  /// Active Challenge-a-Friend invite (same seeded stage comparison).
+  final ChallengeInvite? challengeInvite;
+
+  /// Override physics RNG seed (challenge / taped ghost).
+  final int? forcedSeed;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -158,6 +176,14 @@ class _GameScreenState extends State<GameScreen>
   bool _coachWasActive = false;
 
   int _failsOnCurrentStage = 0;
+
+  InputRecorder? _inputRecorder;
+  PhysicsEngine? _ghostEngine;
+  GhostDriver? _ghostDriver;
+  bool? _recFlow;
+  bool? _recLid;
+  int _runSeed = 0;
+  int _timeAttackMedalEarned = 0;
   bool _assistPromptShown = false;
   bool _showHintChip = false;
   List<Offset>? _hintArc;
@@ -295,24 +321,14 @@ class _GameScreenState extends State<GameScreen>
       _lives = widget.mode == GameMode.bossRush ? 5 : _maxLives;
     }
     _hud.setLives(_lives);
-    _currentLevel = _buildLevel(widget.initialLevelIndex);
-    _engine = PhysicsEngine(
-      level: _currentLevel,
-      stealthMode: widget.mode == GameMode.stealth,
-      splitDuelMode: widget.mode == GameMode.splitDuel,
-      burstMode: widget.mode == GameMode.burstPuzzle,
-      activeModifiers: (widget.mode == GameMode.campaignSingle ||
-              widget.mode == GameMode.endless)
-          ? _localProgress.activeModifiers
-          : const {},
-      gauntletMods: _gauntlet?.mods ?? GauntletMods.none,
-      randomSeed: widget.mode == GameMode.gauntlet
-          ? (_gauntlet!.seed + _gauntlet!.round * 17)
-          : null,
-    );
+    _currentLevel = _prepareLevel(_buildLevel(widget.initialLevelIndex));
+    _runSeed = _resolveRunSeed(_currentLevel);
+    _engine = _createEngine(_currentLevel, seed: _runSeed);
     _applyQualityCaps();
     _quality.beginRoundSample();
     _restoreLastAimIfSaved(_currentLevel.index);
+    _beginInputRecording();
+    _setupRaceGhost();
     _refreshGadgetTip();
     _ticker = createTicker(_onTick)..start();
     _initTiltControlIfEnabled();
@@ -725,6 +741,118 @@ class _GameScreenState extends State<GameScreen>
     return _applyAssist(raw);
   }
 
+  LevelConfig _prepareLevel(LevelConfig level) {
+    var next = level;
+    if (widget.timeAttack ||
+        widget.challengeInvite?.mode == 'timeAttack') {
+      next = next.copyWith(patienceDrainPerSec: 0);
+    }
+    return next;
+  }
+
+  int _resolveRunSeed(LevelConfig level) {
+    if (widget.forcedSeed != null) return widget.forcedSeed!;
+    if (widget.challengeInvite != null) return widget.challengeInvite!.seed;
+    if (widget.mode == GameMode.gauntlet && _gauntlet != null) {
+      return _gauntlet!.seed + _gauntlet!.round * 17;
+    }
+    return level.index * 997 + 13;
+  }
+
+  PhysicsEngine _createEngine(LevelConfig level, {required int seed}) {
+    return PhysicsEngine(
+      level: level,
+      stealthMode: widget.mode == GameMode.stealth,
+      splitDuelMode: widget.mode == GameMode.splitDuel,
+      burstMode: widget.mode == GameMode.burstPuzzle,
+      activeModifiers: (widget.mode == GameMode.campaignSingle ||
+              widget.mode == GameMode.endless)
+          ? _localProgress.activeModifiers
+          : const {},
+      gauntletMods: _gauntlet?.mods ?? GauntletMods.none,
+      randomSeed: seed,
+    );
+  }
+
+  void _beginInputRecording() {
+    _inputRecorder = InputRecorder(seed: _runSeed);
+    _recFlow = _engine.isFlowing;
+    _recLid = _engine.lidOpen;
+    _inputRecorder!.aim(
+      tSec: 0,
+      angleDeg: _engine.aimAngleDeg,
+      force: _engine.aimForce,
+    );
+    _inputRecorder!.flow(tSec: 0, on: _engine.isFlowing);
+    _inputRecorder!.lid(tSec: 0, open: _engine.lidOpen);
+  }
+
+  void _setupRaceGhost() {
+    _ghostEngine = null;
+    _ghostDriver = null;
+    if (!widget.raceGhost) return;
+    if (!_quality.allows(Fx.raceGhost)) return;
+    final encoded = _localProgress.ghostTapesByLevel[_currentLevel.index];
+    final tape = GhostTape.tryDecode(encoded);
+    if (tape == null || tape.events.isEmpty) return;
+    final ghostLevel = _prepareLevel(
+      LevelCatalog.forCampaignIndex(_currentLevel.index),
+    );
+    final ghost = _createEngine(ghostLevel, seed: tape.seed);
+    ghost.burstCap = 0;
+    ghost.rippleCap = 0;
+    ghost.decalCap = 0;
+    _ghostEngine = ghost;
+    _ghostDriver = GhostDriver(
+      tape: tape,
+      applyAim: (a, f) => ghost.setAim(angleDeg: a, force: f),
+      applyFlow: (on) => ghost.isFlowing = on,
+      applyLid: (open) {
+        if (ghost.lidOpen != open) ghost.toggleLid();
+      },
+      applySupply: (idx) {
+        if (idx < 0 || idx >= SupplyKind.values.length) return;
+        ghost.applySupplyBoost(SupplyKind.values[idx]);
+      },
+      step: ghost.step,
+    );
+  }
+
+  void _sampleRecorder() {
+    final rec = _inputRecorder;
+    if (rec == null) return;
+    final t = _engine.elapsedSec;
+    rec.aim(
+      tSec: t,
+      angleDeg: _engine.aimAngleDeg,
+      force: _engine.aimForce,
+    );
+    if (_recFlow != _engine.isFlowing) {
+      _recFlow = _engine.isFlowing;
+      rec.flow(tSec: t, on: _engine.isFlowing);
+    }
+    if (_recLid != _engine.lidOpen) {
+      _recLid = _engine.lidOpen;
+      rec.lid(tSec: t, open: _engine.lidOpen);
+    }
+  }
+
+  String _challengeModeId() {
+    if (widget.timeAttack) return 'timeAttack';
+    return switch (widget.mode) {
+      GameMode.daily => 'daily',
+      GameMode.endless => 'endless',
+      _ => 'stage',
+    };
+  }
+
+  bool get _canChallengeFriend =>
+      widget.mode == GameMode.daily ||
+      widget.mode == GameMode.endless ||
+      widget.mode == GameMode.campaignSingle ||
+      widget.timeAttack ||
+      widget.challengeInvite != null;
+
   void _onTick(Duration elapsed) {
     final prev = _lastTick;
     _lastTick = elapsed;
@@ -807,6 +935,8 @@ class _GameScreenState extends State<GameScreen>
       }
       final simDt = _feel.scaleDt(dt, reducedMotion: reduced);
       _engine.step(simDt);
+      _sampleRecorder();
+      _ghostDriver?.update(simDt);
       final streaming =
           _engine.isFlowing && _engine.bladder > 0.0 && !_engine.isWon;
       widget.soundService.updateStreamFlow(
@@ -1312,6 +1442,83 @@ class _GameScreenState extends State<GameScreen>
     _xpBefore = meta.xpBefore;
     _xpGained = meta.xpGained;
 
+    // Persist best input tape for ghost racing (campaign / TA).
+    final recorder = _inputRecorder;
+    if (recorder != null &&
+        (widget.mode == GameMode.campaignSingle || widget.timeAttack)) {
+      final tape = recorder.finish(
+        levelIndex: _currentLevel.index,
+        elapsedSec: res.elapsedSec,
+        won: true,
+        accuracy: res.accuracy,
+        score: res.score,
+      );
+      final prevTape =
+          GhostTape.tryDecode(updated.ghostTapesByLevel[_currentLevel.index]);
+      final better = prevTape == null ||
+          tape.elapsedSec < prevTape.elapsedSec - 1e-6 ||
+          ((tape.elapsedSec - prevTape.elapsedSec).abs() < 1e-6 &&
+              tape.accuracy > prevTape.accuracy);
+      if (better) {
+        updated = updated.copyWith(
+          ghostTapesByLevel: GhostTape.storeEncoded(
+            updated.ghostTapesByLevel,
+            tape,
+          ),
+        );
+      }
+    }
+
+    if (widget.timeAttack || widget.challengeInvite?.mode == 'timeAttack') {
+      final medal = TimeAttackPar.medalFor(res.elapsedSec);
+      _timeAttackMedalEarned = medal;
+      final prevBest = updated.bestTimeByLevel[_currentLevel.index];
+      final prevMedal =
+          updated.timeAttackMedalByLevel[_currentLevel.index] ?? 0;
+      updated = updated.copyWith(
+        bestTimeByLevel: {
+          ...updated.bestTimeByLevel,
+          if (prevBest == null || res.elapsedSec < prevBest)
+            _currentLevel.index: res.elapsedSec,
+        },
+        timeAttackMedalByLevel: {
+          ...updated.timeAttackMedalByLevel,
+          _currentLevel.index: math.max(prevMedal, medal),
+        },
+      );
+    }
+
+    final invite = widget.challengeInvite;
+    if (invite != null) {
+      final iWon = res.score > invite.score ||
+          (res.score == invite.score && res.elapsedSec < invite.timeSec);
+      final entry = ChallengeHistoryEntry(
+        invite: invite,
+        myScore: res.score,
+        myTimeSec: res.elapsedSec,
+        myAccuracy: res.accuracy,
+        playedAtMs: DateTime.now().millisecondsSinceEpoch,
+        iWon: iWon,
+      );
+      final hist = [
+        for (final m in updated.challengeHistoryJson)
+          ChallengeHistoryEntry.fromJson(m),
+      ].whereType<ChallengeHistoryEntry>().toList();
+      updated = updated.copyWith(
+        challengeHistoryJson: [
+          for (final e in ChallengeHistoryEntry.push(hist, entry)) e.toJson(),
+        ],
+      );
+      final vs = iWon
+          ? 'You beat ${invite.displayName}!'
+          : '${invite.displayName} still leads.';
+      res = res.copyWith(
+        partySummary: res.partySummary == null
+            ? 'You vs ${invite.displayName}: $vs'
+            : '${res.partySummary}\nYou vs ${invite.displayName}: $vs',
+      );
+    }
+
     _lastResult = res;
     _phase = GamePhase.won;
     _localProgress = updated;
@@ -1516,6 +1723,10 @@ class _GameScreenState extends State<GameScreen>
 
     if (_engine.applySupplyBoost(kind)) {
       widget.soundService.playUiTap();
+      _inputRecorder?.supply(
+        tSec: _engine.elapsedSec,
+        kindIndex: SupplyKind.values.indexOf(kind),
+      );
       final updated = _localProgress.copyWith(
         supplies: {
           ..._localProgress.supplies,
@@ -1645,9 +1856,12 @@ class _GameScreenState extends State<GameScreen>
       _engine.resetForLevel(_currentLevel);
     }
     _restoreLastAimIfSaved(_currentLevel.index);
+    _beginInputRecording();
+    _setupRaceGhost();
     _syncLevelAudio();
     _lastResult = null;
     _surgeBannerSec = 0.0;
+    _timeAttackMedalEarned = 0;
     _refreshGadgetTip();
     _phase = GamePhase.playing;
     setState(() {});
@@ -2337,6 +2551,7 @@ class _GameScreenState extends State<GameScreen>
                               ? _localProgress
                                   .bestArcByLevel[_currentLevel.index]
                               : null,
+                          raceGhostEngine: _ghostEngine,
                           hintArc: _hintArc,
                           slingshotPullPoint: _slingshotPull,
                           streamPalette: ColorModePalette.forMode(
@@ -2516,6 +2731,13 @@ class _GameScreenState extends State<GameScreen>
                                                 widget.mode == GameMode.blitz
                                                     ? _hud.blitzRemaining.value
                                                     : null,
+                                            timeAttackElapsedSec: widget
+                                                        .timeAttack ||
+                                                    widget.challengeInvite
+                                                            ?.mode ==
+                                                        'timeAttack'
+                                                ? _engine.elapsedSec
+                                                : null,
                                             blitzCleared:
                                                 _hud.blitzCleared.value,
                                             partyTurnLabel: widget.mode ==
@@ -3084,6 +3306,19 @@ class _GameScreenState extends State<GameScreen>
                     unlockedChapterIndex: _unlockedChapterIndex,
                     xpBefore: _xpBefore,
                     xpGained: _xpGained,
+                    timeAttackMedal: _timeAttackMedalEarned,
+                    challengeInviteBuilder: _canChallengeFriend &&
+                            _lastResult != null
+                        ? () => ChallengeInvite(
+                              mode: _challengeModeId(),
+                              levelIndex: _currentLevel.index,
+                              seed: _runSeed,
+                              score: _lastResult!.score,
+                              timeSec: _lastResult!.elapsedSec,
+                              accuracy: _lastResult!.accuracy,
+                              displayName: _localProgress.displayName,
+                            )
+                        : null,
                     onProgressChanged: (next) {
                       setState(() => _localProgress = next);
                       widget.onProgressChanged(next);

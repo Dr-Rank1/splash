@@ -1283,6 +1283,10 @@ class PlayerProgress {
     this.notificationsEnabled = false,
     this.notificationHour = 18,
     this.notificationMinute = 0,
+    this.ghostTapesByLevel = const {},
+    this.bestTimeByLevel = const {},
+    this.timeAttackMedalByLevel = const {},
+    this.challengeHistoryJson = const [],
   });
 
   factory PlayerProgress.initial() {
@@ -1456,6 +1460,18 @@ class PlayerProgress {
   final int notificationHour;
   final int notificationMinute;
 
+  /// Compact Base64url ghost input tapes keyed by stage index (≤2 KB each).
+  final Map<int, String> ghostTapesByLevel;
+
+  /// Best Time Attack clear times (seconds) keyed by stage index.
+  final Map<int, double> bestTimeByLevel;
+
+  /// Time Attack medal tier per stage: 0 none, 1 bronze, 2 silver, 3 gold.
+  final Map<int, int> timeAttackMedalByLevel;
+
+  /// Last ≤20 Challenge-a-Friend history maps (`ChallengeHistoryEntry.toJson`).
+  final List<Map<String, dynamic>> challengeHistoryJson;
+
   static const _unset = Object();
   static const int dailyHistoryCap = 56;
   static const int displayNameMaxLen = 16;
@@ -1601,6 +1617,10 @@ class PlayerProgress {
     bool? notificationsEnabled,
     int? notificationHour,
     int? notificationMinute,
+    Map<int, String>? ghostTapesByLevel,
+    Map<int, double>? bestTimeByLevel,
+    Map<int, int>? timeAttackMedalByLevel,
+    List<Map<String, dynamic>>? challengeHistoryJson,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1708,6 +1728,12 @@ class PlayerProgress {
           notificationsEnabled ?? this.notificationsEnabled,
       notificationHour: notificationHour ?? this.notificationHour,
       notificationMinute: notificationMinute ?? this.notificationMinute,
+      ghostTapesByLevel: ghostTapesByLevel ?? this.ghostTapesByLevel,
+      bestTimeByLevel: bestTimeByLevel ?? this.bestTimeByLevel,
+      timeAttackMedalByLevel:
+          timeAttackMedalByLevel ?? this.timeAttackMedalByLevel,
+      challengeHistoryJson:
+          challengeHistoryJson ?? this.challengeHistoryJson,
     );
   }
 }

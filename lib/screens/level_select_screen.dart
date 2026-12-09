@@ -177,6 +177,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           adService: widget.adService,
           shaderService: widget.shaderService,
           onProgressChanged: widget.onProgressChanged,
+          raceGhost: raceGhost,
+          timeAttack: timeAttack,
         ),
         reducedMotion: widget.progress.reducedMotion,
       ),

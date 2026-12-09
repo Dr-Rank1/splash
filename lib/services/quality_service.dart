@@ -8,6 +8,8 @@ enum Fx {
   weather,
   streamShader,
   ghostArc,
+  /// Live race-ghost stream + outline (Medium+). Distinct from violet best-shot arc.
+  raceGhost,
   fog,
   highBurstCaps,
   /// Parallax drift, ambient critters, light rays, vignette (Medium+).
@@ -48,6 +50,8 @@ class QualityService {
         return q != GraphicsQuality.low;
       case Fx.ghostArc:
         return q == GraphicsQuality.high;
+      case Fx.raceGhost:
+        return q == GraphicsQuality.high || q == GraphicsQuality.medium;
       case Fx.fog:
         return q != GraphicsQuality.low;
       case Fx.highBurstCaps:

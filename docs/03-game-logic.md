@@ -250,6 +250,19 @@ Prop kinds:
 - First good shot captures `bestShotArc` via short `computeSightStub` for ghost overlay / persistence.
 - `computeSightStub` integrates analytic ballistic path for trajectory hints.
 
+## Input tapes & race ghosts
+
+- `InputRecorder` (`lib/ghost/input_tape.dart`) captures quantized aim (0.5° / 0.01 force), flow, lid, and supply events during an attempt.
+- Best won tape per stage is stored Base64url in `PlayerProgress.ghostTapesByLevel` (≤2 KB each, ~40 KB total, oldest-first eviction).
+- **Race my ghost** (Stage Card) spins a second headless `PhysicsEngine` + `GhostDriver` that re-simulates the tape; `BathroomPainter` draws a translucent stream + outline character when `Fx.raceGhost` allows (Medium/High).
+- Violet best-shot arc (`Fx.ghostArc`) remains High-only.
+
+## Time Attack
+
+- Stage Card toggle: level runs with `patienceDrainPerSec: 0`, HUD shows a live stopwatch.
+- Par medals from the 3★ time gate: gold ≤18s, silver ≤22.5s, bronze ≤28s (`TimeAttackPar`).
+- Persists `bestTimeByLevel` and `timeAttackMedalByLevel` (0–3).
+
 ## Events Emitted
 
 `EngineEvent` values drive audio/haptics/UI:

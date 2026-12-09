@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../challenge/challenge_codec.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../models/game_models.dart';
 import '../../services/share_service.dart';
@@ -220,4 +221,37 @@ Future<void> shareResultCard({
   await ShareService.shareText(
     l10n.shareClearedLevelFallback(result.levelIndex, pct),
   );
+}
+
+/// Share a Challenge-a-Friend code with the postcard image (WhatsApp-friendly).
+Future<void> shareChallengeCard({
+  required BuildContext context,
+  required GlobalKey boundaryKey,
+  required LevelResult result,
+  required ChallengeInvite invite,
+}) async {
+  final code = invite.encode();
+  final pct = (result.accuracy * 100).round();
+  final caption =
+      'Beat my Splash! run — ${invite.displayName} · '
+      'Lv.${invite.levelIndex} · $pct% · ${invite.timeSec.toStringAsFixed(1)}s\n'
+      'Paste this code in Splash! → Challenge:\n$code';
+  try {
+    final boundary =
+        boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary != null) {
+      final img = await boundary.toImage(pixelRatio: 3.0);
+      final data = await img.toByteData(format: ui.ImageByteFormat.png);
+      if (data != null) {
+        final ok = await ShareService.sharePng(
+          data.buffer.asUint8List(),
+          caption,
+        );
+        if (ok) return;
+      }
+    }
+  } catch (_) {
+    // Fall through.
+  }
+  await ShareService.shareText(caption);
 }

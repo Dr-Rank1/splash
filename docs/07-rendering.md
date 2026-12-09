@@ -147,7 +147,7 @@ Result overlay uses `confetti` package for celebration bursts.
 | `smooth_page_indicator` | Chapter dots |
 | `flutter_fortune_wheel` | Post-win jackpot |
 | `scratcher` | Daily foil ticket |
-| `showcaseview` | First-run HUD tour |
+| `showcaseview` | Optional legacy HUD tour (`startTour`; Replay tutorial uses coach marks) |
 | `toastification` | Non-blocking toasts |
 
 All respect reduced-motion where wired.

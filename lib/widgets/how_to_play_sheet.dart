@@ -78,7 +78,7 @@ class HowToPlayDialog extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onStartTour,
                       icon: const Icon(Icons.explore_rounded, size: 17),
-                      label: Text(l10n.liveTour),
+                      label: Text(l10n.replayTutorial),
                     ),
                     const SizedBox(width: 10),
                   ],

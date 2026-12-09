@@ -1123,6 +1123,8 @@ class PlayerProgress {
     this.musicVolume = 1.0,
     this.sfxVolume = 1.0,
     this.ambienceVolume = 1.0,
+    this.onboardingVersion = 0,
+    this.onboardingStep = 0,
   });
 
   factory PlayerProgress.initial() {
@@ -1258,6 +1260,12 @@ class PlayerProgress {
   final double sfxVolume;
   final double ambienceVolume;
 
+  /// Completed onboarding script version (0 = not finished).
+  final int onboardingVersion;
+
+  /// Resume index within the current onboarding script.
+  final int onboardingStep;
+
   static const _unset = Object();
   static const int dailyHistoryCap = 56;
   static const int displayNameMaxLen = 16;
@@ -1383,6 +1391,8 @@ class PlayerProgress {
     double? musicVolume,
     double? sfxVolume,
     double? ambienceVolume,
+    int? onboardingVersion,
+    int? onboardingStep,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1458,6 +1468,8 @@ class PlayerProgress {
       musicVolume: musicVolume ?? this.musicVolume,
       sfxVolume: sfxVolume ?? this.sfxVolume,
       ambienceVolume: ambienceVolume ?? this.ambienceVolume,
+      onboardingVersion: onboardingVersion ?? this.onboardingVersion,
+      onboardingStep: onboardingStep ?? this.onboardingStep,
     );
   }
 }

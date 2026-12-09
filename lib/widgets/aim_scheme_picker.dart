@@ -13,11 +13,15 @@ class AimSchemePicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.reducedMotion = false,
+    this.schemes,
   });
 
   final AimScheme value;
   final ValueChanged<AimScheme> onChanged;
   final bool reducedMotion;
+
+  /// Subset of schemes to offer (defaults to all).
+  final List<AimScheme>? schemes;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,7 @@ class AimSchemePicker extends StatelessWidget {
         Wrap(
           spacing: t.space2,
           runSpacing: t.space2,
-          children: AimScheme.values.map((s) {
+          children: (schemes ?? AimScheme.values).map((s) {
             final selected = value == s;
             return ChoiceChip(
               label: Text(label(s)),

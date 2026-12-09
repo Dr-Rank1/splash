@@ -23,6 +23,8 @@ import '../hud/hud_logic.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
+import '../onboarding/coach_mark_controller.dart';
+import '../onboarding/coach_mark_layer.dart';
 import '../painters/backdrop_cache.dart';
 import '../painters/bathroom_painter.dart';
 import '../services/ad_service.dart';
@@ -34,7 +36,6 @@ import '../theme/app_theme.dart';
 import '../widgets/game_hud_bus.dart';
 import '../widgets/hud/conditions_strip.dart';
 import '../widgets/hud/flow_cluster.dart';
-import '../widgets/hud/gadget_tip_card.dart';
 import '../widgets/hud/hud_glass.dart';
 import '../widgets/hud/meters_cluster.dart';
 import '../widgets/hud/pause_lid_controls.dart';
@@ -57,6 +58,9 @@ class GameScreen extends StatefulWidget {
     this.shaderService,
     this.onLevelWon,
     this.startTour = false,
+    this.tutorialMode = false,
+    this.onTutorialFinished,
+    this.onTutorialSkipped,
   });
 
   final GameMode mode;
@@ -67,7 +71,14 @@ class GameScreen extends StatefulWidget {
   final ShaderService? shaderService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final ValueChanged<LevelResult>? onLevelWon;
+
+  /// Legacy ShowcaseView HUD tour (How to Play kept Replay on the new path).
   final bool startTour;
+
+  /// First-run / replay interactive coach-mark tutorial on stage 1.
+  final bool tutorialMode;
+  final VoidCallback? onTutorialFinished;
+  final VoidCallback? onTutorialSkipped;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -115,6 +126,10 @@ class _GameScreenState extends State<GameScreen>
   SupplyKind? _flyingSupply;
   final GlobalKey _metersKey = GlobalKey();
   final GlobalKey _pouchKey = GlobalKey();
+  final CoachMarkController _coach = CoachMarkController();
+  double _aimBaselineAngle = 0;
+  double _aimBaselineForce = 0.5;
+  bool _coachWasActive = false;
 
   int _failsOnCurrentStage = 0;
   bool _assistPromptShown = false;
@@ -177,6 +192,47 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
+  void _startTutorialCoach() {
+    final l10n = context.l10n;
+    final hand = switch (_localProgress.aimScheme) {
+      AimScheme.tapToAim => CoachMarkHandGesture.tap,
+      AimScheme.slingshot => CoachMarkHandGesture.aimPull,
+      AimScheme.knob => CoachMarkHandGesture.aimPull,
+      AimScheme.joystick => CoachMarkHandGesture.aimPull,
+    };
+    _aimBaselineAngle = _engine.aimAngleDeg;
+    _aimBaselineForce = _engine.aimForce;
+    _coach.start([
+      CoachMarkStep(
+        id: 'aim',
+        title: l10n.onboardingCoachAimTitle,
+        body: l10n.onboardingCoachAimBody,
+        handGesture: hand,
+        advanceOn: CoachMarkEvent.aimChanged,
+      ),
+      CoachMarkStep(
+        id: 'flow',
+        title: l10n.onboardingCoachFlowTitle,
+        body: l10n.onboardingCoachFlowBody,
+        targetKey: _tourFlowKey,
+        handGesture: CoachMarkHandGesture.tap,
+        advanceOn: CoachMarkEvent.flowStarted,
+      ),
+      CoachMarkStep(
+        id: 'bullseye',
+        title: l10n.onboardingCoachBullseyeTitle,
+        body: l10n.onboardingCoachBullseyeBody,
+        advanceOn: CoachMarkEvent.bullseyeHit,
+      ),
+      CoachMarkStep(
+        id: 'success',
+        title: l10n.onboardingCoachSuccessTitle,
+        body: l10n.onboardingCoachSuccessBody,
+        advanceOn: CoachMarkEvent.levelWon,
+      ),
+    ]);
+  }
+
   void _flushPlayTime() {
     final secs = _playStopwatch.elapsed.inSeconds;
     if (secs <= 0) return;
@@ -221,7 +277,9 @@ class _GameScreenState extends State<GameScreen>
     _initTiltControlIfEnabled();
     _initGamepadSupport();
     widget.soundService.setRoomAcoustics(_currentLevel.scene);
-    if (widget.startTour && !widget.soundService.testMode) {
+    if (widget.startTour &&
+        !widget.tutorialMode &&
+        !widget.soundService.testMode) {
       _tourRegistered = true;
       ShowcaseView.register(
         scope: 'game_tour',
@@ -239,6 +297,13 @@ class _GameScreenState extends State<GameScreen>
             _tourFlowKey,
           ]);
         } catch (_) {}
+      });
+    }
+    _coach.addListener(_onCoachChanged);
+    if (widget.tutorialMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _startTutorialCoach();
       });
     }
     unawaited(() async {
@@ -405,7 +470,27 @@ class _GameScreenState extends State<GameScreen>
     _ticker.dispose();
     _focusNode.dispose();
     _hintTimer?.cancel();
+    _coach.removeListener(_onCoachChanged);
+    _coach.dispose();
     super.dispose();
+  }
+
+  void _onCoachChanged() {
+    final active = _coach.isActive;
+    if (_coachWasActive &&
+        !active &&
+        !widget.tutorialMode &&
+        _activeGadgetTip != null) {
+      final tip = _activeGadgetTip!;
+      final updated = _localProgress.copyWith(
+        seenGadgetTips: {..._localProgress.seenGadgetTips, tip},
+      );
+      _localProgress = updated;
+      widget.onProgressChanged(updated);
+      _activeGadgetTip = null;
+      _refreshGadgetTip();
+    }
+    _coachWasActive = active;
   }
 
   void _applyQualityCaps() {
@@ -523,6 +608,14 @@ class _GameScreenState extends State<GameScreen>
   }
 
   LevelConfig _applyAssist(LevelConfig base) {
+    if (widget.tutorialMode) {
+      return base.copyWith(
+        patienceDrainPerSec: 0,
+        bowlHalfWidth: base.bowlHalfWidth * 1.2,
+        maxMessDrops: base.maxMessDrops * 4,
+        secondaryTargetHalfWidth: base.secondaryTargetHalfWidth * 1.2,
+      );
+    }
     if (!_localProgress.assistMode) return base;
     return AssistProfile.relaxed.applyTo(base);
   }
@@ -647,12 +740,33 @@ class _GameScreenState extends State<GameScreen>
         combo: _engine.comboStreak,
       );
 
+      if (widget.tutorialMode && _coach.isActive) {
+        final aimDelta =
+            (_engine.aimAngleDeg - _aimBaselineAngle).abs();
+        final forceDelta =
+            (_engine.aimForce - _aimBaselineForce).abs();
+        if (aimDelta > 8 || forceDelta > 0.08) {
+          _coach.onEvent(CoachMarkEvent.aimChanged);
+        }
+        if (_engine.isFlowing) {
+          _coach.onEvent(CoachMarkEvent.flowStarted);
+        }
+      }
+
       for (final evt in _engine.pendingEvents) {
         widget.soundService.handleEngineEvent(
           evt,
           targetKind: _currentLevel.targetKind,
           comboStreak: _engine.comboStreak,
         );
+        if (widget.tutorialMode) {
+          if (evt == EngineEvent.bullseyeHit) {
+            _coach.onEvent(CoachMarkEvent.bullseyeHit);
+          }
+          if (evt == EngineEvent.levelWon) {
+            _coach.onEvent(CoachMarkEvent.levelWon);
+          }
+        }
         if (evt == EngineEvent.physicsShifted) {
           _surgeBannerSec = 1.6;
           _hud.cameraShake = 4.0;
@@ -1004,6 +1118,13 @@ class _GameScreenState extends State<GameScreen>
       );
     }
     widget.onLevelWon?.call(res);
+    if (widget.tutorialMode) {
+      _coach.onEvent(CoachMarkEvent.levelWon);
+      // Skip result ceremony — onboarding continues immediately.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onTutorialFinished?.call();
+      });
+    }
   }
 
   void _clearHintArc() {
@@ -1105,6 +1226,12 @@ class _GameScreenState extends State<GameScreen>
 
   void _handleAttemptFail() {
     if (widget.mode == GameMode.sandbox) return;
+    if (widget.tutorialMode) {
+      _engine.resetForLevel(_currentLevel);
+      _aimBaselineAngle = _engine.aimAngleDeg;
+      _aimBaselineForce = _engine.aimForce;
+      return;
+    }
     _failsOnCurrentStage++;
     _refreshHintChipVisibility();
     _maybeSuggestAssist();
@@ -1155,11 +1282,36 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _refreshGadgetTip() {
+    if (widget.tutorialMode) {
+      _activeGadgetTip = null;
+      return;
+    }
     final unseen = unseenGadgetTipsFor(
       _currentLevel,
       _localProgress.seenGadgetTips,
     );
     _activeGadgetTip = unseen.isEmpty ? null : unseen.first;
+    if (_activeGadgetTip != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _activeGadgetTip == null || widget.tutorialMode) {
+          return;
+        }
+        _presentGadgetCoach(_activeGadgetTip!);
+      });
+    }
+  }
+
+  void _presentGadgetCoach(String tipId) {
+    if (!mounted || widget.tutorialMode) return;
+    final l10n = context.l10n;
+    _coach.start([
+      CoachMarkStep(
+        id: tipId,
+        title: l10n.gadgetTipTitle(tipId),
+        body: l10n.gadgetTipBody(tipId),
+        advanceOn: CoachMarkEvent.dismissed,
+      ),
+    ]);
   }
 
   void _dismissGadgetTip() {
@@ -1170,6 +1322,7 @@ class _GameScreenState extends State<GameScreen>
     );
     _localProgress = updated;
     widget.onProgressChanged(updated);
+    _coach.onEvent(CoachMarkEvent.dismissed);
     _refreshGadgetTip();
     setState(() {});
   }
@@ -2025,23 +2178,25 @@ class _GameScreenState extends State<GameScreen>
                   ),
                 ),
 
-                if (_activeGadgetTip != null && _phase == GamePhase.playing)
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    top: compact ? 72 : 88,
-                    child: SafeArea(
-                      bottom: false,
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: GadgetTipCard(
-                          tipId: _activeGadgetTip!,
-                          reducedMotion: _localProgress.reducedMotion,
-                          onDismiss: _dismissGadgetTip,
-                        ),
-                      ),
-                    ),
-                  ),
+                // Tutorial + gadget tips share the non-blocking coach-mark layer.
+                ListenableBuilder(
+                  listenable: _coach,
+                  builder: (context, _) {
+                    if (!_coach.isActive) return const SizedBox.shrink();
+                    return CoachMarkLayer(
+                      controller: _coach,
+                      reducedMotion: _localProgress.reducedMotion,
+                      onSkipAll: () {
+                        if (widget.tutorialMode) {
+                          widget.onTutorialSkipped?.call();
+                        } else {
+                          _dismissGadgetTip();
+                          _coach.skipAll();
+                        }
+                      },
+                    );
+                  },
+                ),
 
                 if (_showHintChip &&
                     _phase == GamePhase.playing &&
@@ -2407,7 +2562,7 @@ class _GameScreenState extends State<GameScreen>
                 if (kDebugMode || PerfDebugGate.enabled)
                   PerfOverlay(particleCountListenable: _particleCount),
 
-                if (_phase != GamePhase.playing)
+                if (_phase != GamePhase.playing && !widget.tutorialMode)
                   GameOverlayModal(
                     phase: _phase,
                     failReason: _engine.failReason,

@@ -68,7 +68,8 @@ Bottom: How to Play + feature-flag `HomeEventBanner` (off by default). Theme cyc
 | Arcade | full-screen `ArcadeModeScreen` grid (rules, difficulty, How it works sheet) |
 | Shop / chest | `ShopScreen` (Free tab for chest) / `LockerScreen` |
 | Settings | `StatsSettingsScreen` |
-| How to Play | `HowToPlayDialog` (+ optional Live Tour) |
+| How to Play | `HowToPlayDialog` (+ Replay tutorial coach marks) |
+| First-run | `OnboardingFlow` when `onboardingVersion` < current |
 
 Android shortcuts: `initialShortcut` `daily` / `endless` still auto-launch on first frame.
 
@@ -165,9 +166,22 @@ Full-screen Shop replaces the old supply dialog. Left rail tabs:
 
 Coin costs, supply caps and reward amounts live in `EconomyConfig` (legacy values preserved). Scratch prize types: `lib/widgets/shop/scratch_prize.dart`.
 
+### First-run onboarding (`OnboardingFlow`)
+
+Shown when `PlayerProgress.onboardingVersion` < `OnboardingConfig.currentVersion`. Existing saves without the key migrate as already complete.
+
+1. Animated logo splash  
+2. Three swipe cards (Aim / Flow / Score) with Skip  
+3. Interactive tutorial in real `GameScreen` (`tutorialMode`) with non-blocking `CoachMarkLayer` (aim → FLOW → bullseye → win). Relaxed patience; cannot fail.  
+4. Control-scheme picker (Slingshot / Knob / Tap) with live preview  
+5. Accessibility quick picks (reduced motion, larger HUD, haptics)  
+6. Home with pulsing PLAY  
+
+`CoachMarkController` is shared with first-time HUD gadget tips. Steps are skippable; `onboardingStep` resumes mid-flow. How to Play → **Replay tutorial** reopens the interactive coach tutorial.
+
 ### How To Play
 
-Four tip tiles: Aim & Force, Bullseye 1.5×, Stage Physics, Lids & Bank Mirrors. Optional **Live Tour** launches ShowcaseView on GameScreen HUD elements.
+Four tip tiles: Aim & Force, Bullseye 1.5×, Stage Physics, Lids & Bank Mirrors. **Replay tutorial** launches the coach-mark GameScreen tutorial (replaces ShowcaseView as the default new-player path).
 
 ---
 

@@ -61,6 +61,8 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `dailyHistory` — compact capped list of daily date keys (max 56) for the Profile heat-map
 - `analyticsConsent` — stored now; analytics wiring later
 - `masterVolume` / `musicVolume` / `sfxVolume` / `ambienceVolume` (0–1; music/ambience wired in the audio prompt)
+- `onboardingVersion` — completed onboarding script version (`0` = not finished; missing key on load ⇒ treat as current for legacy saves)
+- `onboardingStep` — resume index within the script (`OnboardingConfig` phase constants)
 
 ### Export / import
 

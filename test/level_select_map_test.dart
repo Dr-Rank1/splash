@@ -129,7 +129,10 @@ void main() {
     await tester.pumpWidget(
       SplashApp(
         repository: ProgressRepository(),
-        initialProgress: PlayerProgress.initial().copyWith(reducedMotion: true),
+        initialProgress: PlayerProgress.initial().copyWith(
+          reducedMotion: true,
+          onboardingVersion: 1,
+        ),
         soundService: SoundService(testMode: true),
         adService: AdService(testMode: true),
       ),

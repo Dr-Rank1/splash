@@ -16,12 +16,14 @@ class HomePlayPanel extends StatelessWidget {
     required this.onPlay,
     required this.onModeSelected,
     this.compact = false,
+    this.pulsePlay = false,
   });
 
   final PlayerProgress progress;
   final void Function(Offset globalOrigin) onPlay;
   final void Function(HomeModeId id, Offset? origin) onModeSelected;
   final bool compact;
+  final bool pulsePlay;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,8 @@ class HomePlayPanel extends StatelessWidget {
 
     Widget play = Semantics(
       button: true,
-      label: '${l10n.play}. ${l10n.playStageSubtitle(stageIndex, l10n.levelTitle(stage.index))}',
+      label:
+          '${l10n.play}. ${l10n.playStageSubtitle(stageIndex, l10n.levelTitle(stage.index))}',
       child: Builder(
         builder: (ctx) {
           return SplashButton(
@@ -74,16 +77,17 @@ class HomePlayPanel extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.caption.copyWith(
-                          color: const Color(0xFF0F2A47).withValues(alpha: 0.78),
+                          color:
+                              const Color(0xFF0F2A47).withValues(alpha: 0.78),
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(
+                const Icon(
                   Icons.play_arrow_rounded,
                   size: 34,
-                  color: const Color(0xFF0F2A47),
+                  color: Color(0xFF0F2A47),
                 ),
               ],
             ),
@@ -91,6 +95,17 @@ class HomePlayPanel extends StatelessWidget {
         },
       ),
     );
+
+    if (pulsePlay && !reduced) {
+      play = play
+          .animate(onPlay: (c) => c.repeat(reverse: true))
+          .scale(
+            begin: const Offset(1, 1),
+            end: const Offset(1.04, 1.04),
+            duration: 700.ms,
+            curve: Curves.easeInOut,
+          );
+    }
 
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,6 +126,11 @@ class HomePlayPanel extends StatelessWidget {
     return column
         .animate()
         .fadeIn(delay: 80.ms, duration: 280.ms)
-        .slideX(begin: 0.05, end: 0, duration: 320.ms, curve: Curves.easeOutCubic);
+        .slideX(
+          begin: 0.05,
+          end: 0,
+          duration: 320.ms,
+          curve: Curves.easeOutCubic,
+        );
   }
 }

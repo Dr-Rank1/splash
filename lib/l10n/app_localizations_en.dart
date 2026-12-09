@@ -2953,4 +2953,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoAdvanceHint => 'Jump to the next stage after a clear';
+
+  @override
+  String get onboardingSkipAll => 'Skip all';
+
+  @override
+  String get onboardingLogoTagline => 'Aim. Flow. Splash!';
+
+  @override
+  String get onboardingCardAimTitle => 'Aim';
+
+  @override
+  String get onboardingCardAimBody =>
+      'Pull, drag, or tap to set your shot angle and power.';
+
+  @override
+  String get onboardingCardFlowTitle => 'Flow';
+
+  @override
+  String get onboardingCardFlowBody =>
+      'Hold FLOW to pour. Ease off to stop. Timing is everything.';
+
+  @override
+  String get onboardingCardScoreTitle => 'Score';
+
+  @override
+  String get onboardingCardScoreBody =>
+      'Hit the gold center for bullseyes, stars, and clean flushes.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Let\'s play';
+
+  @override
+  String get onboardingCoachAimTitle => 'Aim your shot';
+
+  @override
+  String get onboardingCoachAimBody => 'Move the aim to line up with the bowl.';
+
+  @override
+  String get onboardingCoachFlowTitle => 'Start the flow';
+
+  @override
+  String get onboardingCoachFlowBody =>
+      'Press and hold FLOW to pour into the target.';
+
+  @override
+  String get onboardingCoachBullseyeTitle => 'Hit the gold center';
+
+  @override
+  String get onboardingCoachBullseyeBody =>
+      'Steer into the bright gold bullseye for bonus score.';
+
+  @override
+  String get onboardingCoachSuccessTitle => 'Nice flush!';
+
+  @override
+  String get onboardingCoachSuccessBody =>
+      'Fill the bowl to clear the stage. You\'ve got this.';
+
+  @override
+  String get onboardingControlsTitle => 'Pick your aim style';
+
+  @override
+  String get onboardingControlsBody =>
+      'Try the one that feels natural. You can change this later in Settings.';
+
+  @override
+  String get onboardingA11yTitle => 'Make it comfortable';
+
+  @override
+  String get onboardingA11yBody =>
+      'Quick picks you can tweak anytime in Settings.';
+
+  @override
+  String get onboardingA11yLargerHud => 'Larger HUD';
+
+  @override
+  String get onboardingA11yLargerHudHint => 'Scale meters and buttons up a bit';
+
+  @override
+  String get onboardingA11yHaptics => 'Haptics';
+
+  @override
+  String get onboardingA11yHapticsHint => 'Feel soft taps when you score';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get replayTutorial => 'Replay tutorial';
 }

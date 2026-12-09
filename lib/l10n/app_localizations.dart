@@ -5347,6 +5347,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jump to the next stage after a clear'**
   String get autoAdvanceHint;
+
+  /// No description provided for @onboardingSkipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip all'**
+  String get onboardingSkipAll;
+
+  /// No description provided for @onboardingLogoTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim. Flow. Splash!'**
+  String get onboardingLogoTagline;
+
+  /// No description provided for @onboardingCardAimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim'**
+  String get onboardingCardAimTitle;
+
+  /// No description provided for @onboardingCardAimBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull, drag, or tap to set your shot angle and power.'**
+  String get onboardingCardAimBody;
+
+  /// No description provided for @onboardingCardFlowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get onboardingCardFlowTitle;
+
+  /// No description provided for @onboardingCardFlowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold FLOW to pour. Ease off to stop. Timing is everything.'**
+  String get onboardingCardFlowBody;
+
+  /// No description provided for @onboardingCardScoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get onboardingCardScoreTitle;
+
+  /// No description provided for @onboardingCardScoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the gold center for bullseyes, stars, and clean flushes.'**
+  String get onboardingCardScoreBody;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingCoachAimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim your shot'**
+  String get onboardingCoachAimTitle;
+
+  /// No description provided for @onboardingCoachAimBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the aim to line up with the bowl.'**
+  String get onboardingCoachAimBody;
+
+  /// No description provided for @onboardingCoachFlowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the flow'**
+  String get onboardingCoachFlowTitle;
+
+  /// No description provided for @onboardingCoachFlowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold FLOW to pour into the target.'**
+  String get onboardingCoachFlowBody;
+
+  /// No description provided for @onboardingCoachBullseyeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the gold center'**
+  String get onboardingCoachBullseyeTitle;
+
+  /// No description provided for @onboardingCoachBullseyeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Steer into the bright gold bullseye for bonus score.'**
+  String get onboardingCoachBullseyeBody;
+
+  /// No description provided for @onboardingCoachSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice flush!'**
+  String get onboardingCoachSuccessTitle;
+
+  /// No description provided for @onboardingCoachSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the bowl to clear the stage. You\'ve got this.'**
+  String get onboardingCoachSuccessBody;
+
+  /// No description provided for @onboardingControlsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your aim style'**
+  String get onboardingControlsTitle;
+
+  /// No description provided for @onboardingControlsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the one that feels natural. You can change this later in Settings.'**
+  String get onboardingControlsBody;
+
+  /// No description provided for @onboardingA11yTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it comfortable'**
+  String get onboardingA11yTitle;
+
+  /// No description provided for @onboardingA11yBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick picks you can tweak anytime in Settings.'**
+  String get onboardingA11yBody;
+
+  /// No description provided for @onboardingA11yLargerHud.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger HUD'**
+  String get onboardingA11yLargerHud;
+
+  /// No description provided for @onboardingA11yLargerHudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale meters and buttons up a bit'**
+  String get onboardingA11yLargerHudHint;
+
+  /// No description provided for @onboardingA11yHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get onboardingA11yHaptics;
+
+  /// No description provided for @onboardingA11yHapticsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel soft taps when you score'**
+  String get onboardingA11yHapticsHint;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// No description provided for @replayTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay tutorial'**
+  String get replayTutorial;
 }
 
 class _AppLocalizationsDelegate

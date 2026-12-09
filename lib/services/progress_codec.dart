@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import '../aim/aim_scheme.dart';
 import '../models/game_models.dart';
+import '../onboarding/onboarding_config.dart';
 import '../theme/app_theme.dart';
 
 /// Encode / decode / merge helpers for [PlayerProgress] JSON (v3).
@@ -96,6 +97,8 @@ class ProgressCodec {
       'musicVolume': progress.musicVolume,
       'sfxVolume': progress.sfxVolume,
       'ambienceVolume': progress.ambienceVolume,
+      'onboardingVersion': progress.onboardingVersion,
+      'onboardingStep': progress.onboardingStep,
     };
   }
 
@@ -317,6 +320,12 @@ class ProgressCodec {
           ((decoded['sfxVolume'] as num?)?.toDouble() ?? 1.0).clamp(0.0, 1.0),
       ambienceVolume: ((decoded['ambienceVolume'] as num?)?.toDouble() ?? 1.0)
           .clamp(0.0, 1.0),
+      // Missing key ⇒ existing save → treat as already onboarded.
+      onboardingVersion: decoded.containsKey('onboardingVersion')
+          ? ((decoded['onboardingVersion'] as num?)?.toInt() ?? 0)
+          : OnboardingConfig.currentVersion,
+      onboardingStep: ((decoded['onboardingStep'] as num?)?.toInt() ?? 0)
+          .clamp(0, 32),
     );
   }
 
@@ -441,6 +450,8 @@ class ProgressCodec {
       musicVolume: current.musicVolume,
       sfxVolume: current.sfxVolume,
       ambienceVolume: current.ambienceVolume,
+      onboardingVersion: current.onboardingVersion,
+      onboardingStep: current.onboardingStep,
     );
   }
 }

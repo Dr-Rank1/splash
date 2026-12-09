@@ -38,6 +38,8 @@ class HomeScreen extends StatefulWidget {
     this.adService,
     this.shaderService,
     this.initialShortcut,
+    this.pulsePlay = false,
+    this.onPulsePlayConsumed,
   });
 
   final PlayerProgress progress;
@@ -47,6 +49,10 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<PlayerProgress> onProgressChanged;
   final Future<void> Function() onResetStats;
   final String? initialShortcut;
+
+  /// Soft pulse on PLAY after first-run onboarding.
+  final bool pulsePlay;
+  final VoidCallback? onPulsePlayConsumed;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -142,39 +148,32 @@ class _HomeScreenState extends State<HomeScreen>
     GameMode mode,
     int initialLevel, {
     bool startTour = false,
+    bool tutorialMode = false,
     Offset? origin,
   }) {
     widget.soundService.playUiTap();
+    widget.onPulsePlayConsumed?.call();
     final useWipe = mode == GameMode.campaignSingle ||
         mode == GameMode.classicSurvival ||
         origin != null;
+    final game = GameScreen(
+      mode: mode,
+      initialLevelIndex: initialLevel,
+      progress: widget.progress,
+      soundService: widget.soundService,
+      adService: widget.adService,
+      shaderService: widget.shaderService,
+      onProgressChanged: widget.onProgressChanged,
+      startTour: startTour && !tutorialMode,
+      tutorialMode: tutorialMode,
+    );
     final route = useWipe
         ? waterWipePageRoute<void>(
-            GameScreen(
-              mode: mode,
-              initialLevelIndex: initialLevel,
-              progress: widget.progress,
-              soundService: widget.soundService,
-              adService: widget.adService,
-              shaderService: widget.shaderService,
-              onProgressChanged: widget.onProgressChanged,
-              startTour: startTour,
-            ),
+            game,
             origin: origin,
             reducedMotion: _reducedMotion,
           )
-        : splashPageRoute<void>(
-            GameScreen(
-              mode: mode,
-              initialLevelIndex: initialLevel,
-              progress: widget.progress,
-              soundService: widget.soundService,
-              adService: widget.adService,
-              shaderService: widget.shaderService,
-              onProgressChanged: widget.onProgressChanged,
-              startTour: startTour,
-            ),
-          );
+        : splashPageRoute<void>(game);
     Navigator.of(context).push(route);
   }
 
@@ -250,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen>
       builder: (ctx) => HowToPlayDialog(
         onStartTour: () {
           Navigator.of(ctx).pop();
-          _openGame(GameMode.campaignSingle, 1, startTour: true);
+          _openGame(GameMode.campaignSingle, 1, tutorialMode: true);
         },
       ),
     );
@@ -341,6 +340,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   progress: widget.progress,
                                   onPlay: _playContinue,
                                   onModeSelected: _onModeSelected,
+                                  pulsePlay: widget.pulsePlay,
                                 ),
                               ),
                             ],
@@ -365,6 +365,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   onPlay: _playContinue,
                                   onModeSelected: _onModeSelected,
                                   compact: true,
+                                  pulsePlay: widget.pulsePlay,
                                 ),
                               ],
                             ),

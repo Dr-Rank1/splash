@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:splash_arcade/l10n/app_localizations.dart';
 import 'package:splash_arcade/main.dart';
 import 'package:splash_arcade/models/game_models.dart';
+import 'package:splash_arcade/onboarding/onboarding_config.dart';
 import 'package:splash_arcade/screens/game_screen.dart';
 import 'package:splash_arcade/services/ad_service.dart';
 import 'package:splash_arcade/services/progress_repository.dart';
@@ -28,7 +29,10 @@ void main() {
     await tester.pumpWidget(
       SplashApp(
         repository: repo,
-        initialProgress: PlayerProgress.initial().copyWith(reducedMotion: true),
+        initialProgress: PlayerProgress.initial().copyWith(
+          reducedMotion: true,
+          onboardingVersion: OnboardingConfig.currentVersion,
+        ),
         soundService: sound,
         adService: ads,
       ),
@@ -205,6 +209,7 @@ void main() {
             repository: repo,
             initialProgress: PlayerProgress.initial().copyWith(
               reducedMotion: true,
+              onboardingVersion: OnboardingConfig.currentVersion,
             ),
             soundService: SoundService(testMode: true),
             adService: AdService(testMode: true),

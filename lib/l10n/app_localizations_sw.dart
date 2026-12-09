@@ -2929,4 +2929,96 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get autoAdvanceHint => 'Nenda hatua ifuatayo baada ya kufanikiwa';
+
+  @override
+  String get onboardingSkipAll => 'Ruka zote';
+
+  @override
+  String get onboardingLogoTagline => 'Lenga. Miminika. Splash!';
+
+  @override
+  String get onboardingCardAimTitle => 'Lenga';
+
+  @override
+  String get onboardingCardAimBody =>
+      'Vuta, buruta, au gusa kuweka pembe na nguvu ya risasi.';
+
+  @override
+  String get onboardingCardFlowTitle => 'Miminika';
+
+  @override
+  String get onboardingCardFlowBody =>
+      'Shikilia FLOW kumimina. Achilia kuacha. Muda ni muhimu.';
+
+  @override
+  String get onboardingCardScoreTitle => 'Alama';
+
+  @override
+  String get onboardingCardScoreBody =>
+      'Gonga katikati ya dhahabu kwa bullseye, nyota, na flushes safi.';
+
+  @override
+  String get onboardingNext => 'Endelea';
+
+  @override
+  String get onboardingStart => 'Tucheze';
+
+  @override
+  String get onboardingCoachAimTitle => 'Lenga risasi yako';
+
+  @override
+  String get onboardingCoachAimBody => 'Sogeza lengo ili kuoanisha na bakuli.';
+
+  @override
+  String get onboardingCoachFlowTitle => 'Anza miminiko';
+
+  @override
+  String get onboardingCoachFlowBody =>
+      'Bonyeza na ushikilie FLOW kumimina kwenye shabaha.';
+
+  @override
+  String get onboardingCoachBullseyeTitle => 'Gonga katikati ya dhahabu';
+
+  @override
+  String get onboardingCoachBullseyeBody =>
+      'Elekeza kwenye bullseye angavu kwa alama za ziada.';
+
+  @override
+  String get onboardingCoachSuccessTitle => 'Flush nzuri!';
+
+  @override
+  String get onboardingCoachSuccessBody =>
+      'Jaza bakuli ili kufuta hatua. Unaweza!';
+
+  @override
+  String get onboardingControlsTitle => 'Chagua mtindo wa kulenga';
+
+  @override
+  String get onboardingControlsBody =>
+      'Jaribu unaohisi asili. Unaweza kubadilisha baadaye kwenye Mipangilio.';
+
+  @override
+  String get onboardingA11yTitle => 'Fanya iwe rahisi';
+
+  @override
+  String get onboardingA11yBody =>
+      'Chaguzi za haraka unazoweza kurekebisha wakati wowote.';
+
+  @override
+  String get onboardingA11yLargerHud => 'HUD kubwa';
+
+  @override
+  String get onboardingA11yLargerHudHint => 'Panua mita na vitufe kidogo';
+
+  @override
+  String get onboardingA11yHaptics => 'Mitetemo';
+
+  @override
+  String get onboardingA11yHapticsHint => 'Hisia tap laini unapopata alama';
+
+  @override
+  String get onboardingContinue => 'Endelea';
+
+  @override
+  String get replayTutorial => 'Rudia mafunzo';
 }

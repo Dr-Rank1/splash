@@ -6,7 +6,9 @@ import 'package:splash_arcade/l10n/app_localizations.dart';
 import 'package:toastification/toastification.dart';
 
 import 'models/game_models.dart';
+import 'onboarding/onboarding_config.dart';
 import 'screens/home_screen.dart';
+import 'screens/onboarding/onboarding_flow.dart';
 import 'services/ad_service.dart';
 import 'services/progress_repository.dart';
 import 'services/shader_service.dart';
@@ -78,6 +80,10 @@ class SplashApp extends StatefulWidget {
 
 class _SplashAppState extends State<SplashApp> {
   late PlayerProgress _progress;
+  bool _pulsePlay = false;
+
+  bool get _needsOnboarding =>
+      _progress.onboardingVersion < OnboardingConfig.currentVersion;
 
   @override
   void initState() {
@@ -153,15 +159,30 @@ class _SplashAppState extends State<SplashApp> {
         theme: AppTheme.buildLight(),
         darkTheme: AppTheme.buildDark(),
         themeMode: _themeMode,
-        home: HomeScreen(
-          progress: _progress,
-          soundService: widget.soundService,
-          adService: widget.adService,
-          shaderService: widget.shaderService,
-          onProgressChanged: _updateProgress,
-          onResetStats: _resetStats,
-          initialShortcut: widget.initialShortcut,
-        ),
+        home: _needsOnboarding
+            ? OnboardingFlow(
+                progress: _progress,
+                onProgressChanged: _updateProgress,
+                soundService: widget.soundService,
+                adService: widget.adService,
+                shaderService: widget.shaderService,
+                onFinished: () {
+                  setState(() => _pulsePlay = true);
+                },
+              )
+            : HomeScreen(
+                progress: _progress,
+                soundService: widget.soundService,
+                adService: widget.adService,
+                shaderService: widget.shaderService,
+                onProgressChanged: _updateProgress,
+                onResetStats: _resetStats,
+                initialShortcut: widget.initialShortcut,
+                pulsePlay: _pulsePlay,
+                onPulsePlayConsumed: () {
+                  if (_pulsePlay) setState(() => _pulsePlay = false);
+                },
+              ),
       ),
     );
   }

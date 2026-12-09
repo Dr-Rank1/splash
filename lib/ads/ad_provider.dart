@@ -43,3 +43,36 @@ class NoopAdProvider implements AdProvider {
   @override
   void dispose() {}
 }
+
+/// Offline stand-in until real AdMob / Unity IDs are wired.
+///
+/// Rewarded and interstitial calls succeed after a short delay so shop,
+/// revive, and win flows keep working without a live ad SDK.
+class PlaceholderAdProvider implements AdProvider {
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> loadRewarded() async {}
+
+  @override
+  Future<void> loadInterstitial() async {}
+
+  @override
+  Future<bool> showRewarded() async {
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    return true;
+  }
+
+  @override
+  Future<bool> showInterstitial() async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    return true;
+  }
+
+  @override
+  Widget buildBanner() => const SizedBox.shrink();
+
+  @override
+  void dispose() {}
+}

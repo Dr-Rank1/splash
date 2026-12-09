@@ -39,6 +39,11 @@ android {
         targetSdk = maxOf(flutter.targetSdkVersion, 35)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Kept for tooling; APPLICATION_ID is hardcoded to Google's sample in
+        // AndroidManifest until real AdMob credentials are provided.
+        manifestPlaceholders["admobAppId"] =
+            (project.findProperty("ADMOB_APP_ID") as String?)
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     signingConfigs {

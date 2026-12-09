@@ -8,7 +8,8 @@ import '../models/game_models.dart';
 
 /// Facade over [AdProvider] with [AdPolicy] gating and preload-after-show.
 ///
-/// Select backend with `--dart-define=AD_PROVIDER=unity|admob` (default unity).
+/// Select backend with `--dart-define=AD_PROVIDER=placeholder|unity|admob|noop`
+/// (default **placeholder** until real ad credentials are provided).
 /// Remote Config can flip this later. All ads no-op when [testMode] is true.
 class AdService {
   AdService({
@@ -26,15 +27,19 @@ class AdService {
   static const String noAdMessage = 'No ad available, try again soon';
 
   static String _providerFromDefine() =>
-      const String.fromEnvironment('AD_PROVIDER', defaultValue: 'unity');
+      const String.fromEnvironment('AD_PROVIDER', defaultValue: 'placeholder');
 
   static AdProvider _createProvider(String id) {
     switch (id.toLowerCase()) {
       case 'admob':
         return AdMobAdProvider();
       case 'unity':
-      default:
         return UnityAdProvider();
+      case 'noop':
+        return NoopAdProvider();
+      case 'placeholder':
+      default:
+        return PlaceholderAdProvider();
     }
   }
 

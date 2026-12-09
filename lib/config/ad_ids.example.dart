@@ -20,9 +20,11 @@ class AdIds {
   static const String unityBannerAndroid = 'Banner_Android';
   static const String unityBannerIos = 'Banner_iOS';
 
-  // --- AdMob (app IDs also belong in AndroidManifest / Info.plist) ---
-  static const String admobAndroidAppId = 'ca-app-pub-xxxxxxxx~yyyyyyyyyy';
-  static const String admobIosAppId = 'ca-app-pub-xxxxxxxx~yyyyyyyyyy';
+  // --- AdMob (AndroidManifest APPLICATION_ID must match; sample until live) ---
+  static const String admobAndroidAppId =
+      'ca-app-pub-3940256099942544~3347511713'; // Google sample App ID
+  static const String admobIosAppId =
+      'ca-app-pub-3940256099942544~1458002511'; // Google sample App ID
   static const String admobRewardedAndroid =
       'ca-app-pub-3940256099942544/5224354917'; // Google sample rewarded
   static const String admobRewardedIos =

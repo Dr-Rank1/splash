@@ -1,8 +1,30 @@
 # 05 — UI, Screens & Controls
 
-Splash! uses a bright whitespace-first Material theme (`AppTheme` / `AppColors`) with springy tactile buttons (`flutter_physics` via `TactileButton`), mesh gradients on home, and a clean HUD that avoids cluttering the playfield.
+Splash! uses the **Splash Glass** design system: aqua-to-azure gradients, frosted-glass cards, gel buttons, Fredoka + Nunito type, and soft colored shadows. Screens still compose via Theme / `AppColors` / `TactileButton` (which now delegates to `SplashButton`).
 
 Default layout assumption: **landscape**. Portrait can be enabled in settings.
+
+---
+
+## Design system (Splash Glass)
+
+| Piece | Location |
+|-------|----------|
+| Tokens (`ThemeExtension`) | `lib/ui/tokens/splash_tokens.dart` — access via `context.tokens` |
+| Components | `lib/ui/components/*` (barrel: `lib/ui/ui.dart`) |
+| ThemeData light/dark | `AppTheme.buildLight()` / `buildDark()` |
+| Legacy color aliases | `AppColors` (light Splash Glass palette) |
+| App theme mode | `PlayerProgress.uiThemeMode` (`system` / `light` / `dark`) |
+| In-game room palettes | `BathroomTheme` / `RoomThemePalette` — **unchanged**, separate from UI theme |
+| Debug gallery | `lib/screens/dev/design_gallery_screen.dart` — long-press version text in Settings (debug only) |
+
+**Tokens:** canvas/surface/glass/ink/accents, hero/reward/night/danger gradients, 4pt spacing, radii sm/md/lg/pill, motion 120/200/320/500 ms (honor `reducedMotion` / `MediaQuery.disableAnimations`).
+
+**Components:** `SplashButton` (primary gel / secondary glass / danger / ghost), `SplashIconButton`, `GlassCard`, `SplashDialog` (scale+fade scrim, no playfield blur), `SplashBottomSheet`, `CurrencyPill`, `StarRow`, `FancyProgressBar`, `SectionHeader`, `SplashBadge`, `SegmentedTabs`, `SettingTile`, `EmptyState`, `ShimmerSkeleton`, `SplashToast`.
+
+**Typography:** Fredoka (display/headings/buttons), Nunito (body); tabular figures on captions/currency.
+
+Individual screen redesigns onto these components come in later tasks; this pass wires ThemeData + aliases so existing screens inherit the new look.
 
 ---
 

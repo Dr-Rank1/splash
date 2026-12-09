@@ -151,6 +151,7 @@ class ProgressRepository {
             (decoded['customStreamColorValue'] as int?) ?? 0xFF38BDF8,
         graphicsQuality:
             GraphicsQuality.fromId(decoded['graphicsQuality'] as String?),
+        uiThemeMode: AppUiThemeMode.fromId(decoded['uiThemeMode'] as String?),
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -220,6 +221,7 @@ class ProgressRepository {
       'dailyScratchDate': progress.dailyScratchDate,
       'customStreamColorValue': progress.customStreamColorValue,
       'graphicsQuality': progress.graphicsQuality.id,
+      'uiThemeMode': progress.uiThemeMode.id,
     });
     await prefs.setString(_keyProgress, payload);
   }
@@ -243,6 +245,7 @@ class ProgressRepository {
       joystickAim: current.joystickAim,
       customStreamColorValue: current.customStreamColorValue,
       graphicsQuality: current.graphicsQuality,
+      uiThemeMode: current.uiThemeMode,
     );
     await save(reset);
     return reset;

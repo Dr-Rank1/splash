@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_physics/flutter_physics.dart';
-import '../theme/app_theme.dart';
 
-/// Tactile push-button driven by spring physics (`flutter_physics`).
-class TactileButton extends StatefulWidget {
+import '../theme/app_theme.dart';
+import '../ui/components/glass_card.dart';
+import '../ui/components/splash_button.dart';
+
+/// Legacy tactile button — delegates to [SplashButton] so old call sites
+/// inherit Splash Glass styling while keeping the familiar API.
+class TactileButton extends StatelessWidget {
   const TactileButton({
     super.key,
     required this.onPressed,
@@ -25,79 +28,39 @@ class TactileButton extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final double lipHeight;
 
-  @override
-  State<TactileButton> createState() => _TactileButtonState();
-}
-
-class _TactileButtonState extends State<TactileButton> {
-  bool _pressed = false;
+  SplashButtonVariant get _variant {
+    if (backgroundColor == AppColors.coral ||
+        backgroundColor == AppColors.coralLip) {
+      return SplashButtonVariant.danger;
+    }
+    if (backgroundColor == AppColors.gold ||
+        backgroundColor == AppColors.goldLip ||
+        lipColor == AppColors.goldLip) {
+      return SplashButtonVariant.primary;
+    }
+    if (backgroundColor == Colors.transparent) {
+      return SplashButtonVariant.ghost;
+    }
+    return SplashButtonVariant.secondary;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget.onPressed != null;
-    final bg = enabled ? widget.backgroundColor : AppColors.surfaceAlt;
-    final lip = enabled ? widget.lipColor : AppColors.border;
-    final fg = enabled ? widget.foregroundColor : AppColors.inkMuted;
-    final targetPress = (_pressed && enabled) ? 1.0 : 0.0;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
-      onTapUp: enabled
-          ? (_) {
-              setState(() => _pressed = false);
-              widget.onPressed?.call();
-            }
-          : null,
-      onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-      child: PhysicsBuilder(
-        value: targetPress,
-        lowerBound: -0.25,
-        upperBound: 1.25,
-        physics: _pressed ? Spring.snap : Spring.playful,
-        builder: (context, t, child) {
-          final clamped = t.clamp(0.0, 1.0);
-          final drop = clamped * widget.lipHeight;
-          final shadowLift = (1.0 - clamped) * widget.lipHeight;
-          final scale = 1.0 - t * 0.025;
-          return Transform.scale(
-            scale: scale,
-            child: Container(
-              margin: EdgeInsets.only(top: drop),
-              padding: widget.padding,
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(widget.borderRadius),
-                border: Border.all(color: lip, width: 1.5),
-                boxShadow: [
-                  if (enabled && shadowLift > 0.2)
-                    BoxShadow(
-                      color: lip,
-                      offset: Offset(0, shadowLift),
-                      blurRadius: 0,
-                    ),
-                ],
-              ),
-              child: child,
-            ),
-          );
-        },
-        child: DefaultTextStyle.merge(
-          style: TextStyle(
-            color: fg,
-            fontWeight: FontWeight.w800,
-          ),
-          child: IconTheme.merge(
-            data: IconThemeData(color: fg),
-            child: widget.child,
-          ),
+    return SplashButton(
+      onPressed: onPressed,
+      variant: _variant,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: foregroundColor, fontWeight: FontWeight.w800),
+        child: IconTheme.merge(
+          data: IconThemeData(color: foregroundColor),
+          child: child,
         ),
       ),
     );
   }
 }
 
-/// Crisp white surface card with clean border & subtle tactile bottom lip.
+/// Legacy card — now a thin wrapper around [GlassCard].
 class CleanCard extends StatelessWidget {
   const CleanCard({
     super.key,
@@ -120,33 +83,11 @@ class CleanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = Container(
+    return GlassCard(
+      opaque: true,
       padding: padding,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: borderColor, width: 1.5),
-        boxShadow: [
-          if (lipHeight > 0)
-            BoxShadow(
-              color: borderColor,
-              offset: Offset(0, lipHeight),
-              blurRadius: 0,
-            ),
-        ],
-      ),
+      onTap: onTap,
       child: child,
-    );
-
-    if (onTap == null) return body;
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: body,
-      ),
     );
   }
 }

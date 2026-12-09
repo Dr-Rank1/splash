@@ -126,13 +126,21 @@ class _SplashAppState extends State<SplashApp> {
     });
   }
 
+  ThemeMode get _themeMode => switch (_progress.uiThemeMode) {
+        AppUiThemeMode.system => ThemeMode.system,
+        AppUiThemeMode.light => ThemeMode.light,
+        AppUiThemeMode.dark => ThemeMode.dark,
+      };
+
   @override
   Widget build(BuildContext context) {
     return ToastificationWrapper(
       child: MaterialApp(
         title: 'Splash!',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(),
+        theme: AppTheme.buildLight(),
+        darkTheme: AppTheme.buildDark(),
+        themeMode: _themeMode,
         home: HomeScreen(
           progress: _progress,
           soundService: widget.soundService,

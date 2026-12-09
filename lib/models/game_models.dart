@@ -455,6 +455,22 @@ class LoadoutPreset {
   }
 }
 
+/// App-wide Material theme mode (separate from in-game [BathroomTheme]).
+enum AppUiThemeMode {
+  system('system', 'System'),
+  light('light', 'Light'),
+  dark('dark', 'Dark');
+
+  const AppUiThemeMode(this.id, this.label);
+  final String id;
+  final String label;
+
+  static AppUiThemeMode fromId(String? id) => AppUiThemeMode.values.firstWhere(
+        (m) => m.id == id,
+        orElse: () => AppUiThemeMode.system,
+      );
+}
+
 /// Player-selectable (or auto) graphics tier for budget devices.
 enum GraphicsQuality {
   auto('auto', 'Auto'),
@@ -975,6 +991,7 @@ class PlayerProgress {
     this.dailyScratchDate,
     this.customStreamColorValue = 0xFF38BDF8,
     this.graphicsQuality = GraphicsQuality.auto,
+    this.uiThemeMode = AppUiThemeMode.system,
   });
 
   factory PlayerProgress.initial() {
@@ -1047,6 +1064,7 @@ class PlayerProgress {
   final String? dailyScratchDate;
   final int customStreamColorValue;
   final GraphicsQuality graphicsQuality;
+  final AppUiThemeMode uiThemeMode;
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -1109,6 +1127,7 @@ class PlayerProgress {
     String? dailyScratchDate,
     int? customStreamColorValue,
     GraphicsQuality? graphicsQuality,
+    AppUiThemeMode? uiThemeMode,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1156,6 +1175,7 @@ class PlayerProgress {
       customStreamColorValue:
           customStreamColorValue ?? this.customStreamColorValue,
       graphicsQuality: graphicsQuality ?? this.graphicsQuality,
+      uiThemeMode: uiThemeMode ?? this.uiThemeMode,
     );
   }
 }

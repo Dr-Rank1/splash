@@ -1,11 +1,14 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:flutter/foundation.dart';
+
 import '../models/game_models.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/perf_overlay.dart';
 import '../widgets/tactile_ui.dart';
+import 'dev/design_gallery_screen.dart';
 
 /// Bright white Trophy Case, Theme Picker, and Control Preferences screen.
 class StatsSettingsScreen extends StatelessWidget {
@@ -394,6 +397,30 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
+              'App Theme',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              children: AppUiThemeMode.values.map((m) {
+                final selected = progress.uiThemeMode == m;
+                return ChoiceChip(
+                  label: Text(m.label),
+                  selected: selected,
+                  onSelected: (_) {
+                    soundService.playUiTap();
+                    onProgressChanged(progress.copyWith(uiThemeMode: m));
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+            const Text(
               'Graphics Quality',
               style: TextStyle(
                 fontSize: 14,
@@ -466,6 +493,16 @@ class _VersionTapRowState extends State<_VersionTapRow> {
     }
   }
 
+  void _openGallery() {
+    if (!kDebugMode) return;
+    widget.soundService.playUiTap();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const DesignGalleryScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -474,6 +511,7 @@ class _VersionTapRowState extends State<_VersionTapRow> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _onTap,
+        onLongPress: kDebugMode ? _openGallery : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Text(

@@ -1,38 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-/// Bright daylight porcelain & sky-azure UI design tokens for Splash!
+import '../ui/tokens/splash_tokens.dart';
+
+/// Splash Glass light-palette aliases so existing call sites inherit the new look.
+/// Prefer `context.tokens` for new UI; these statics stay for painters & legacy widgets.
 class AppColors {
   AppColors._();
 
-  // Bright whitespace-first surfaces
-  static const Color canvas = Color(0xFFF3F6FA);
+  // Surfaces (Splash Glass light)
+  static const Color canvas = Color(0xFFEAF6FF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFEAF0F7);
-  static const Color border = Color(0xFFD5DFEC);
-  static const Color borderLip = Color(0xFFBCCAE0);
+  static const Color surfaceAlt = Color(0xFFD4E6F5);
+  static const Color border = Color(0xFFD4E6F5);
+  static const Color borderLip = Color(0xFF0B6FD6);
 
-  // Crisp readable inks
-  static const Color ink = Color(0xFF0F172A);
-  static const Color inkSecondary = Color(0xFF475569);
-  static const Color inkMuted = Color(0xFF8A99B2);
+  // Inks
+  static const Color ink = Color(0xFF0F2A47);
+  static const Color inkSecondary = Color(0xFF54708C);
+  static const Color inkMuted = Color(0xFF54708C);
 
-  // Tactile arcade accents
-  static const Color azure = Color(0xFF0EA5E9);
-  static const Color azureLip = Color(0xFF0284C7);
-  static const Color gold = Color(0xFFF59E0B);
-  static const Color goldLip = Color(0xFFD97706);
-  static const Color mint = Color(0xFF10B981);
-  static const Color mintLip = Color(0xFF059669);
-  static const Color coral = Color(0xFFEF4444);
-  static const Color coralLip = Color(0xFFDC2626);
-  static const Color violet = Color(0xFF6366F1);
-  static const Color violetLip = Color(0xFF4F46E5);
+  // Accents
+  static const Color azure = Color(0xFF1E9BFF);
+  static const Color azureLip = Color(0xFF0B6FD6);
+  static const Color gold = Color(0xFFFFC53D);
+  static const Color goldLip = Color(0xFFE8960C);
+  static const Color mint = Color(0xFF35D399);
+  static const Color mintLip = Color(0xFF27E0D0);
+  static const Color coral = Color(0xFFFF6B6B);
+  static const Color coralLip = Color(0xFFE0445A);
+  static const Color violet = Color(0xFF8B6CFF);
+  static const Color violetLip = Color(0xFF8B6CFF);
 
-  // Stream & water rendering colors
+  // Stream & water rendering colors (gameplay — unchanged feel)
   static const Color streamCore = Color(0xFFFDE047);
-  static const Color streamEdge = Color(0xFFF59E0B);
-  static const Color waterCyan = Color(0xFF38BDF8);
-  static const Color waterDeep = Color(0xFF0284C7);
+  static const Color streamEdge = Color(0xFFFFC53D);
+  static const Color waterCyan = Color(0xFF27E0D0);
+  static const Color waterDeep = Color(0xFF0B6FD6);
 }
 
 /// Selectable visual themes for the bathroom worlds.
@@ -330,71 +334,179 @@ class RoomThemePalette {
 class AppTheme {
   AppTheme._();
 
-  static ThemeData build() {
-    const colorScheme = ColorScheme.light(
-      primary: AppColors.azure,
+  /// Light Splash Glass theme (default).
+  static ThemeData build() => buildLight();
+
+  static ThemeData buildLight() => _build(SplashTokens.light());
+
+  static ThemeData buildDark() => _build(SplashTokens.dark());
+
+  static ThemeData _build(SplashTokens tokens) {
+    final isDark = tokens.isDark;
+    final colorScheme = ColorScheme(
+      brightness: tokens.brightness,
+      primary: tokens.azure,
       onPrimary: Colors.white,
-      secondary: AppColors.gold,
-      onSecondary: Colors.white,
-      surface: AppColors.surface,
-      onSurface: AppColors.ink,
-      error: AppColors.coral,
+      secondary: tokens.gold,
+      onSecondary: isDark ? tokens.ink : const Color(0xFF0F2A47),
+      tertiary: tokens.aqua,
+      onTertiary: Colors.white,
+      error: tokens.coral,
       onError: Colors.white,
+      surface: tokens.surface,
+      onSurface: tokens.ink,
+      surfaceContainerHighest: tokens.line,
+      outline: tokens.line,
+    );
+
+    final textTheme = TextTheme(
+      displayLarge: tokens.display,
+      displayMedium: tokens.h1,
+      displaySmall: tokens.h1,
+      headlineMedium: tokens.h2,
+      headlineSmall: tokens.title,
+      titleLarge: tokens.title,
+      titleMedium: tokens.label,
+      titleSmall: tokens.label,
+      bodyLarge: tokens.body,
+      bodyMedium: tokens.body,
+      bodySmall: tokens.caption,
+      labelLarge: tokens.label,
+      labelMedium: tokens.label,
+      labelSmall: tokens.caption,
+    );
+
+    final rounded = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(tokens.radiusMd),
     );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: tokens.brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.canvas,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.ink,
+      scaffoldBackgroundColor: tokens.canvas,
+      extensions: [tokens],
+      textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      fontFamily: GoogleFonts.nunito().fontFamily,
+      appBarTheme: AppBarTheme(
+        backgroundColor: tokens.surface,
+        foregroundColor: tokens.ink,
         elevation: 0,
+        centerTitle: false,
         surfaceTintColor: Colors.transparent,
-      ),
-      textTheme: const TextTheme(
-        displaySmall: TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.w900,
-          letterSpacing: -0.6,
-          color: AppColors.ink,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.2,
-          color: AppColors.ink,
-        ),
-        titleMedium: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: AppColors.ink,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: AppColors.inkSecondary,
-        ),
-        labelSmall: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-          color: AppColors.inkSecondary,
-        ),
+        titleTextStyle: tokens.title,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.azure,
-          foregroundColor: Colors.white,
+          backgroundColor: tokens.gold,
+          foregroundColor: const Color(0xFF0F2A47),
           elevation: 0,
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.2,
+          shadowColor: tokens.goldDeep.withValues(alpha: 0.22),
+          padding: EdgeInsets.symmetric(
+            horizontal: tokens.space4,
+            vertical: tokens.space3,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+          textStyle: tokens.label.copyWith(fontWeight: FontWeight.w700),
+          minimumSize: const Size(48, 48),
+          shape: rounded,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: tokens.ink,
+          side: BorderSide(color: tokens.line, width: 1.5),
+          minimumSize: const Size(48, 48),
+          shape: rounded,
+          textStyle: tokens.label,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: tokens.azure,
+          minimumSize: const Size(48, 48),
+          textStyle: tokens.label,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: tokens.glass,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusSm),
+          borderSide: BorderSide(color: tokens.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusSm),
+          borderSide: BorderSide(color: tokens.line),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusSm),
+          borderSide: BorderSide(color: tokens.azure, width: 2),
+        ),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: tokens.space4,
+          vertical: tokens.space3,
+        ),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: tokens.azure,
+        inactiveTrackColor: tokens.line,
+        thumbColor: tokens.gold,
+        overlayColor: tokens.azure.withValues(alpha: 0.12),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return tokens.gold;
+          return tokens.surface;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return tokens.azure.withValues(alpha: 0.55);
+          }
+          return tokens.line;
+        }),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: tokens.ink,
+        unselectedLabelColor: tokens.inkSoft,
+        indicatorColor: tokens.azure,
+        labelStyle: tokens.label,
+        unselectedLabelStyle: tokens.caption,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: tokens.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusLg),
+          side: BorderSide(color: tokens.line, width: 1.5),
+        ),
+        titleTextStyle: tokens.h2,
+        contentTextStyle: tokens.body,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: tokens.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(tokens.radiusLg),
           ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: tokens.glass,
+        selectedColor: tokens.azure.withValues(alpha: 0.18),
+        labelStyle: tokens.caption.copyWith(color: tokens.ink),
+        side: BorderSide(color: tokens.line),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusPill),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: tokens.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusMd),
+          side: BorderSide(color: tokens.line),
         ),
       ),
     );

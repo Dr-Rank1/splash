@@ -18,12 +18,14 @@ Splash! targets a steady **60 fps** on budget Android phones (2–4 GB RAM, Andr
 
 ## Graphics Quality Tiers
 
-| Tier | Stream | Weather | Ghost / Fog | Burst/ripple/decal caps | Shader segments |
-|------|--------|---------|-------------|-------------------------|-----------------|
-| **Low** | Canvas only | Off | Off | ~40% of high | 0 |
-| **Medium** | Shader | On | Fog on, ghost off | ~40% of high | 14 |
-| **High** | Shader | On | On | Full (90 / 10 / 48) | 28 |
+| Tier | Stream | Weather | Atmosphere / polish* | Ghost / Fog | Burst/ripple/decal caps | Shader segments |
+|------|--------|---------|----------------------|-------------|-------------------------|-----------------|
+| **Low** | Canvas only | Off | Off | Off | ~40% of high | 0 |
+| **Medium** | Shader | On | On | Fog on, ghost off | ~40% of high | 14 |
+| **High** | Shader | On | On | On | Full (90 / 10 / 48) | 28 |
 | **Auto** | Starts Medium; samples first ~3s of each round via `SchedulerBinding.addTimingsCallback`. Downgrades when p90 frame time stays above ~16–18 ms; upgrades rarely when clearly under budget. |
+
+\*Atmosphere / polish = `Fx.sceneAtmosphere` (parallax, ambient critters, rays, vignette), `Fx.contactShadows`, `Fx.characterPolish`, `Fx.targetPolish`, `Fx.impactPolish`. Static backdrops stay cached via `BackdropCache`; animated layers redraw cheaply without `saveLayer`.
 
 Set the preference in **Stats & Settings → Graphics Quality**. Stored in `PlayerProgress.graphicsQuality` (JSON key `graphicsQuality`, default `auto`).
 
@@ -31,6 +33,7 @@ Later features should gate FX with:
 
 ```dart
 quality.allows(Fx.weather) // etc.
+quality.allows(Fx.sceneAtmosphere)
 ```
 
 ## How to Profile on a Real Device

@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../services/quality_service.dart';
 import 'backdrop_cache.dart';
 import 'character_renderer.dart';
+import 'scene_atmosphere.dart';
 import 'scene_backdrops.dart';
 import 'target_renderer.dart';
 
@@ -134,8 +135,15 @@ class BathroomPainter extends CustomPainter {
     final scale = worldRect.width / WorldMetrics.width;
     final floorScreenY = worldRect.top + WorldMetrics.floorY * scale;
 
-    final minX = -worldRect.left / scale;
-    final maxX = minX + (worldRect.width + worldRect.left * 2) / scale;
+    // Extend past letterbox so 20:9+ devices keep filled sides (no flat bars).
+    final rawMinX = -worldRect.left / scale;
+    final rawMaxX = rawMinX + (worldRect.width + worldRect.left * 2) / scale;
+    final minX = SceneAtmosphere.paddedMinX(rawMinX);
+    final maxX = SceneAtmosphere.paddedMaxX(rawMaxX);
+    final atmosphere = quality == null || quality!.allows(Fx.sceneAtmosphere);
+    final shadowsOn = quality == null || quality!.allows(Fx.contactShadows);
+    final targetPolish = quality == null || quality!.allows(Fx.targetPolish);
+    final charPolish = quality == null || quality!.allows(Fx.characterPolish);
 
     final cache = backdropCache;
     if (cache != null) {
@@ -155,6 +163,7 @@ class BathroomPainter extends CustomPainter {
         engine.level.scene,
         palette,
       );
+      // Full-bleed sky/ground across the entire canvas (ultra-wide safe).
       final fullSkyRect = Rect.fromLTWH(0, 0, size.width, floorScreenY);
       canvas.drawRect(
         fullSkyRect,
@@ -215,6 +224,41 @@ class BathroomPainter extends CustomPainter {
         reducedMotion: reducedMotion,
       );
     }
+    if (atmosphere) {
+      final edge = SceneBackdropRenderer.edgeColorsFor(
+        engine.level.scene,
+        palette,
+      );
+      SceneAtmosphere.paintParallaxLayers(
+        canvas,
+        scene: engine.level.scene,
+        minX: minX,
+        maxX: maxX,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
+        farTint: edge.$1,
+        midTint: edge.$4,
+      );
+      final night = engine.level.scene == LevelScene.campfire ||
+          engine.level.scene == LevelScene.moon ||
+          engine.level.scene == LevelScene.alley;
+      SceneAtmosphere.paintLightRays(
+        canvas,
+        minX: minX,
+        maxX: maxX,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
+        night: night,
+      );
+      SceneAtmosphere.paintAmbientCritters(
+        canvas,
+        scene: engine.level.scene,
+        minX: minX,
+        maxX: maxX,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
+      );
+    }
     if (realClockSky) {
       _paintRealClockSkyTint(canvas, minX, maxX);
     }
@@ -241,12 +285,29 @@ class BathroomPainter extends CustomPainter {
     if (engine.level.isCarouselBoss) {
       _paintCarouselDecoys(canvas);
     }
+    if (shadowsOn) {
+      SceneAtmosphere.paintContactShadow(
+        canvas,
+        center: Offset(engine.currentToiletX + 8, WorldMetrics.floorY + 4),
+        width: engine.level.bowlHalfWidth * 2.6 + 36,
+        height: 16,
+        alpha: 0.14,
+      );
+      SceneAtmosphere.paintContactShadow(
+        canvas,
+        center: Offset(engine.characterFootPosition.dx, WorldMetrics.floorY + 4),
+        width: 72,
+        height: 12,
+        alpha: 0.15,
+      );
+    }
     TargetRenderer.paintTarget(
       canvas,
       engine: engine,
       palette: palette,
       ambientTime: ambientTime,
       reducedMotion: reducedMotion,
+      polish: targetPolish,
       tapToLiftLabel: _painterLabel('tapToLift', 'TAP TO LIFT!'),
     );
     if (engine.level.isSensorBoss) {
@@ -264,6 +325,7 @@ class BathroomPainter extends CustomPainter {
       equippedHat: equippedHat,
       equippedPet: equippedPet,
       mood: characterMood,
+      polish: charPolish,
     );
     if (engine.splitDuelMode) {
       _paintSplitDuelP2Character(canvas);
@@ -293,6 +355,9 @@ class BathroomPainter extends CustomPainter {
     }
     if (rippleShader != null && engine.ripples.isNotEmpty) {
       _paintShaderRipples(canvas, size, worldRect);
+    }
+    if (atmosphere) {
+      SceneAtmosphere.paintVignette(canvas, size);
     }
   }
 
@@ -1212,15 +1277,36 @@ class BathroomPainter extends CustomPainter {
   }
 
   void _paintDecals(Canvas canvas) {
+    final polish = quality == null || quality!.allows(Fx.impactPolish);
+    var i = 0;
     for (final d in engine.decals) {
+      final wobble = polish ? 1.0 + ((i % 3) - 1) * 0.12 : 1.0;
+      final tilt = polish ? ((i % 5) - 2) * 0.08 : 0.0;
+      canvas.save();
+      canvas.translate(d.x, d.y);
+      if (tilt.abs() > 0.001) canvas.rotate(tilt);
       canvas.drawOval(
         Rect.fromCenter(
-          center: Offset(d.x, d.y),
-          width: d.radiusX * 2,
-          height: d.radiusY * 2,
+          center: Offset.zero,
+          width: d.radiusX * 2 * wobble,
+          height: d.radiusY * 2 / wobble,
         ),
-        Paint()..color = AppColors.streamEdge.withValues(alpha: 0.55),
+        Paint()
+          ..color = AppColors.streamEdge
+              .withValues(alpha: polish ? 0.48 + (i % 3) * 0.06 : 0.55),
       );
+      if (polish && i.isEven) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(d.radiusX * 0.2, -d.radiusY * 0.15),
+            width: d.radiusX * 0.7,
+            height: d.radiusY * 0.45,
+          ),
+          Paint()..color = Colors.white.withValues(alpha: 0.12),
+        );
+      }
+      canvas.restore();
+      i++;
     }
   }
 
@@ -1444,6 +1530,17 @@ class BathroomPainter extends CustomPainter {
         ),
         innerDrop,
       );
+      // Length-gradient highlight + refraction sheen (Canvas ≈ shader).
+      final alongT = (i / math.max(1, pts.length - 1)).clamp(0.0, 1.0);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(p.radius * 0.15, -p.radius * 0.35),
+          width: p.radius * (0.7 + alongT * 0.4),
+          height: p.radius * 0.45,
+        ),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.28 + alongT * 0.22),
+      );
       if (streamStyle == StreamStyle.sparklingSoda ||
           streamStyle == StreamStyle.goldenChampagne ||
           streamStyle == StreamStyle.stardust) {
@@ -1456,6 +1553,22 @@ class BathroomPainter extends CustomPainter {
         }
       }
       canvas.restore();
+
+      // Tiny ricochet / foam droplets near impacts.
+      if (p.bounced &&
+          (quality == null || quality!.allows(Fx.impactPolish)) &&
+          i % 3 == 0) {
+        canvas.drawCircle(
+          Offset(p.x + 4, p.y - 5),
+          1.8,
+          Paint()..color = Colors.white.withValues(alpha: 0.55),
+        );
+        canvas.drawCircle(
+          Offset(p.x - 5, p.y - 3),
+          1.3,
+          Paint()..color = colors.$2.withValues(alpha: 0.45),
+        );
+      }
     }
   }
 
@@ -1502,12 +1615,34 @@ class BathroomPainter extends CustomPainter {
   }
 
   void _paintBursts(Canvas canvas) {
+    final polish = quality == null || quality!.allows(Fx.impactPolish);
     for (final b in engine.bursts) {
+      final life = b.life.clamp(0.0, 1.0);
+      final r = b.radius * life.clamp(0.3, 1.0);
       canvas.drawCircle(
         Offset(b.x, b.y),
-        b.radius * b.life.clamp(0.3, 1.0),
-        Paint()..color = b.color.withValues(alpha: b.life.clamp(0.0, 1.0)),
+        r,
+        Paint()..color = b.color.withValues(alpha: life),
       );
+      // Bullseye gold ring pop on warm/gold bursts.
+      if (polish &&
+          life > 0.35 &&
+          (b.color == AppColors.gold ||
+              (b.color.r > 0.85 && b.color.g > 0.65 && b.color.b < 0.45))) {
+        canvas.drawCircle(
+          Offset(b.x, b.y),
+          r * 1.65,
+          Paint()
+            ..color = AppColors.gold.withValues(alpha: life * 0.55)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.2,
+        );
+        canvas.drawCircle(
+          Offset(b.x, b.y),
+          r * 0.45,
+          Paint()..color = Colors.white.withValues(alpha: life * 0.65),
+        );
+      }
     }
   }
 

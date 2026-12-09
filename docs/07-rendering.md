@@ -26,27 +26,30 @@ Also exposes helpers:
 - `WorldViewport.toWorld` / `computeWorldRect`
 - `WorldViewport.arrowKnobWorld` for aim handle position
 
-### SceneBackdrops (`scene_backdrops.dart`)
+### SceneBackdrops (`scene_backdrops.dart`) + `SceneAtmosphere`
 
 Per-`LevelScene` illustrator: walls, skies, props silhouettes, weather cues (snow, volcano glow, stadium lights, lunar surface, etc.). Can respect `realClockSky` for time-of-day tinting. Uses `RoomThemePalette` colors when the scene is bathroom-like; outdoor scenes have their own palettes keyed by scene enum.
+
+Medium/High overlay (`scene_atmosphere.dart`): 3-layer parallax drift, ambient critters (birds / fireflies / bubbles / snow / embers / steam), soft light rays, screen vignette, contact shadows. Backdrops extend past the 1000×560 world via padded `minX`/`maxX` so ultra-wide letterbox sides stay filled. Static props remain in `BackdropCache`; atmosphere redraws each frame without `saveLayer`.
 
 ### CharacterRenderer (`character_renderer.dart`)
 
 Draws the player avatar:
 
-- Outfit skins (`CharacterOutfit`) — pajamas, hiker, camper, hoodie, sailor, worker, casual, chef, festival, astronaut, king
-- Stance pose offsets from engine foot/hip
-- Equipped hat overrides stage-default headgear
-- Companion pet perch with simple idle/react animations (e.g. cat covers eyes on spills)
+- Outfit skins (`CharacterOutfit`) — pajamas, hiker, camper, hoodie, sailor, worker, casual, chef, festival, astronaut, king (detail accents on Medium+)
+- Stance pose offsets from engine foot/hip; squash/stretch when flowing or leaning hard
+- Equipped hat overrides stage-default headgear (layered cleanly over face)
+- Companion pet perch with richer idle sway + cheer/panic reactions
+- `CharacterMood` faces (calm / focused / panic / joy / oops / relief) with blinks + eye tracking
 
-### TargetRenderer (`target_renderer.dart`)
+### TargetRenderer (`target_renderer.dart`) + `LiquidSurface`
 
 Draws each `TargetKind` with:
 
 - Rim / bowl geometry aligned to `currentToiletX` / `currentBowlRimY`
-- Fill level from engine bowl progress
-- Lid open/closed articulation when applicable
-- Bullseye gold ring
+- Animated sine liquid fill + micro-bubbles + fill tint + almost-full gold glow (`LiquidSurface`)
+- Hit squash + rim shine; hinged lid articulation; richer flush swirl on win
+- Bullseye gold ring + foam flecks on ripples
 - Dual secondary target
 - Boss-specific overlays (sensor eye, carousel bowls)
 
@@ -63,15 +66,15 @@ Uniforms:
 - `uCount`, `uSegs[28]` — up to 28 segment endpoints from consecutive particles
 - `uThickness`, `uEdgeColor`, `uCoreColor` — style from equipped stream / custom dye
 
-Algorithm: distance-to-segment metaball field → body / glow / core masks → specular caustic → premultiplied alpha.
+Algorithm: distance-to-segment metaball field → body / glow / core masks → length gradient → refraction-like highlight → specular caustic / foam → premultiplied alpha.
 
 ### Ripples — `shaders/water_ripple.frag`
 
-Short expanding caustic rings at splash points (`WaterRipple` list on engine), stronger for bullseyes.
+Expanding multi-ring caustic + soft foam disk at splash points (`WaterRipple` list on engine), stronger for bullseyes.
 
 ### CPU fallback
 
-If shaders unavailable: circles/paths along particles with stream style colors (classic gold, soda clear, frost blue, rainbow cycling, etc.).
+If shaders unavailable: stretched ovals along particles with stream style colors, length-gradient sheen, and tiny ricochet foam flecks on bounced droplets — kept visually close to the GPU path.
 
 ### Stream styles mapping
 

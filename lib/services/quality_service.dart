@@ -10,6 +10,16 @@ enum Fx {
   ghostArc,
   fog,
   highBurstCaps,
+  /// Parallax drift, ambient critters, light rays, vignette (Medium+).
+  sceneAtmosphere,
+  /// Contact shadows under character / target / props (Medium+).
+  contactShadows,
+  /// Character squash, richer pets / outfits (Medium+).
+  characterPolish,
+  /// Liquid sine fill, almost-full glow, lid hinge polish (Medium+).
+  targetPolish,
+  /// Foam ripples, splat variation, bullseye gold burst (Medium+).
+  impactPolish,
 }
 
 /// Samples frame timings and resolves an effective quality tier.
@@ -42,6 +52,12 @@ class QualityService {
         return q != GraphicsQuality.low;
       case Fx.highBurstCaps:
         return q == GraphicsQuality.high;
+      case Fx.sceneAtmosphere:
+      case Fx.contactShadows:
+      case Fx.characterPolish:
+      case Fx.targetPolish:
+      case Fx.impactPolish:
+        return q != GraphicsQuality.low;
     }
   }
 

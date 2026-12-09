@@ -26,13 +26,19 @@ void main() {
   );
 
   float field = 0.0;
+  float along = 0.0;
+  float alongW = 0.0;
   float r = max(uThickness, 3.5);
   for (int i = 0; i < 28; i++) {
     if (float(i) >= uCount) break;
     vec4 s = uSegs[i];
     float d = sdSegment(worldP, s.xy, s.zw);
     float nd = d / r;
-    field += exp(-nd * nd * 2.15);
+    float w = exp(-nd * nd * 2.15);
+    field += w;
+    // Gradient along stream length via segment index.
+    along += w * (float(i) / max(uCount, 1.0));
+    alongW += w;
   }
 
   if (field < 0.22) {
@@ -45,10 +51,22 @@ void main() {
   float coreMask = smoothstep(0.90, 1.55, field);
 
   float caustic = 0.5 + 0.5 * sin(worldP.x * 0.085 - uTime * 19.0 + worldP.y * 0.045);
+  // Refraction-like highlight band offset from core.
+  float refract = smoothstep(0.75, 1.35, field) *
+      (0.35 + 0.40 * sin(worldP.y * 0.11 - uTime * 14.0 + worldP.x * 0.05));
   float specular = smoothstep(1.30, 2.25, field) * (0.42 + 0.36 * caustic);
 
-  vec3 color = mix(uEdgeColor.rgb, uCoreColor.rgb, coreMask);
+  float tAlong = alongW > 0.001 ? clamp(along / alongW, 0.0, 1.0) : 0.0;
+  vec3 gradedEdge = mix(uEdgeColor.rgb, uCoreColor.rgb * 0.85, tAlong * 0.55);
+  vec3 gradedCore = mix(uCoreColor.rgb, vec3(1.0, 0.98, 0.90), tAlong * 0.35);
+
+  vec3 color = mix(gradedEdge, gradedCore, coreMask);
+  color = mix(color, vec3(0.92, 0.97, 1.0), clamp(refract * 0.55, 0.0, 0.55));
   color = mix(color, vec3(1.0, 0.99, 0.94), clamp(specular, 0.0, 0.82));
+
+  // Foam flecks near thicker field peaks (impact-adjacent brightness).
+  float foam = smoothstep(1.45, 2.1, field) * (0.25 + 0.25 * caustic);
+  color = mix(color, vec3(1.0), clamp(foam, 0.0, 0.4));
 
   float alpha = clamp(bodyMask + glowMask * (1.0 - bodyMask), 0.0, 0.95);
   fragColor = vec4(color * alpha, alpha);

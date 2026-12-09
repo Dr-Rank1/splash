@@ -20,6 +20,7 @@ class CharacterRenderer {
     CharacterHat equippedHat = CharacterHat.stageDefault,
     CompanionPet equippedPet = CompanionPet.none,
     CharacterMood mood = CharacterMood.calm,
+    bool polish = true,
   }) {
     final foot = engine.characterFootPosition;
     final stance = engine.level.stance;
@@ -33,6 +34,7 @@ class CharacterRenderer {
         engine: engine,
         ambientTime: ambientTime,
         reducedMotion: reducedMotion,
+        polish: polish,
       );
     }
 
@@ -97,7 +99,19 @@ class CharacterRenderer {
     final shirtColor = colors.$2;
     final shoeColor = colors.$3;
 
-    // Legs (bent forward when crouching!)
+    // Squash / stretch on flow start or hard lean (Medium+ polish).
+    final aimLeanAbs = leanDeg.abs();
+    final flowSquash = (!reducedMotion && polish && engine.isFlowing) ? 1.0 : 0.0;
+    final squashX = 1.0 + flowSquash * 0.06 + (polish ? aimLeanAbs * 0.002 : 0.0);
+    final squashY = 1.0 - flowSquash * 0.05 - (polish ? aimLeanAbs * 0.0015 : 0.0);
+    if (polish && (squashX - 1.0).abs() > 0.002) {
+      canvas.save();
+      canvas.translate(baseX, footY);
+      canvas.scale(squashX, squashY);
+      canvas.translate(-baseX, -footY);
+    }
+
+    // Legs (bent forward when crouching!) — smoother rounded limbs.
     if (stance == CharacterStance.crouching) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -181,6 +195,22 @@ class CharacterRenderer {
       const Radius.circular(14),
     );
     canvas.drawRRect(shirtRect, Paint()..color = shirtColor);
+    if (polish) {
+      // Soft shirt sheen
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(-16, -68 + breathe, 14, 40),
+          const Radius.circular(8),
+        ),
+        Paint()..color = Colors.white.withValues(alpha: 0.12),
+      );
+      _paintOutfitDetails(
+        canvas,
+        outfit: outfit,
+        breathe: breathe,
+        shirtColor: shirtColor,
+      );
+    }
 
     if (outfit == CharacterOutfit.worker) {
       // High-vis vest stripes
@@ -250,7 +280,98 @@ class CharacterRenderer {
       );
     }
 
-    canvas.restore();
+    canvas.restore(); // lean
+
+    if (polish && (squashX - 1.0).abs() > 0.002) {
+      canvas.restore(); // squash
+    }
+  }
+
+  static void _paintOutfitDetails(
+    Canvas canvas, {
+    required CharacterOutfit outfit,
+    required double breathe,
+    required Color shirtColor,
+  }) {
+    switch (outfit) {
+      case CharacterOutfit.pajamas:
+        canvas.drawCircle(
+          Offset(-8, -50 + breathe),
+          3.5,
+          Paint()..color = Colors.white.withValues(alpha: 0.7),
+        );
+        canvas.drawCircle(
+          Offset(6, -38 + breathe),
+          3.0,
+          Paint()..color = Colors.white.withValues(alpha: 0.55),
+        );
+      case CharacterOutfit.hiker:
+        canvas.drawRect(
+          Rect.fromLTWH(-10, -30 + breathe, 20, 4),
+          Paint()..color = const Color(0xFFD97706),
+        );
+      case CharacterOutfit.camper:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(-18, -58 + breathe, 12, 8),
+            const Radius.circular(2),
+          ),
+          Paint()..color = const Color(0xFF166534),
+        );
+      case CharacterOutfit.hoodie:
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(0, -78 + breathe),
+            width: 36,
+            height: 14,
+          ),
+          Paint()..color = Color.lerp(shirtColor, Colors.black, 0.18)!,
+        );
+      case CharacterOutfit.sailor:
+        canvas.drawRect(
+          Rect.fromLTWH(-18, -70 + breathe, 36, 6),
+          Paint()..color = Colors.white,
+        );
+        canvas.drawCircle(
+          Offset(0, -52 + breathe),
+          4,
+          Paint()..color = const Color(0xFFDC2626),
+        );
+      case CharacterOutfit.worker:
+        break; // stripes painted above
+      case CharacterOutfit.casual:
+        canvas.drawRect(
+          Rect.fromLTWH(-6, -48 + breathe, 12, 3),
+          Paint()..color = Colors.white.withValues(alpha: 0.5),
+        );
+      case CharacterOutfit.chef:
+        canvas.drawRect(
+          Rect.fromLTWH(-20, -40 + breathe, 40, 5),
+          Paint()..color = Colors.white,
+        );
+      case CharacterOutfit.festival:
+        for (final dx in [-12.0, 0.0, 12.0]) {
+          canvas.drawCircle(
+            Offset(dx, -46 + breathe),
+            3.2,
+            Paint()
+              ..color = dx == 0
+                  ? const Color(0xFFFACC15)
+                  : const Color(0xFFEC4899),
+          );
+        }
+      case CharacterOutfit.astronaut:
+        canvas.drawCircle(
+          Offset(10, -48 + breathe),
+          4,
+          Paint()..color = const Color(0xFF22D3EE),
+        );
+      case CharacterOutfit.king:
+        canvas.drawRect(
+          Rect.fromLTWH(-14, -36 + breathe, 28, 5),
+          Paint()..color = AppColors.gold,
+        );
+    }
   }
 
   static (Color pant, Color shirt, Color shoe) _outfitColors(
@@ -756,12 +877,18 @@ class CharacterRenderer {
     required PhysicsEngine engine,
     required double ambientTime,
     required bool reducedMotion,
+    bool polish = true,
   }) {
     final exciting = engine.isWon || engine.comboStreak >= 6;
+    final idle = polish && !reducedMotion;
     final hop = reducedMotion
         ? 0.0
-        : (exciting ? math.sin(ambientTime * 11.0).abs() * 10.0 : math.sin(ambientTime * 3.0).abs() * 2.5);
-    final pos = Offset(anchor.dx, anchor.dy - hop);
+        : (exciting
+            ? math.sin(ambientTime * 11.0).abs() * 10.0
+            : math.sin(ambientTime * (idle ? 3.6 : 3.0)).abs() *
+                (idle ? 3.5 : 2.5));
+    final sway = idle ? math.sin(ambientTime * 2.1) * 3.0 : 0.0;
+    final pos = Offset(anchor.dx + sway, anchor.dy - hop);
     final panicked = engine.messHits >= 8;
 
     switch (pet) {

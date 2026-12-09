@@ -88,6 +88,7 @@ class BackdropCache {
       final scale = worldRect.width / 1000.0;
       c.scale(scale, scale);
       // Static pass: reducedMotion=true freezes ambient backdrop animation.
+      // minX/maxX already include ultra-wide padding from the painter.
       SceneBackdropRenderer.paintBackdrop(
         c,
         scene: scene,

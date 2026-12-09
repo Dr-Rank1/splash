@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../engine/physics_engine.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
+import 'liquid_surface.dart';
 
 /// Draws each distinct TargetKind (bush, pond, campfire, bottle, boat, urinal,
 /// crater, golden throne, etc.) with bullseye rings & fill feedback.
@@ -16,17 +17,21 @@ class TargetRenderer {
     required RoomThemePalette palette,
     required double ambientTime,
     required bool reducedMotion,
+    bool polish = true,
     String tapToLiftLabel = 'TAP TO LIFT!',
   }) {
     final tx = engine.currentToiletX;
     final rimY = engine.currentBowlRimY;
     final hw = engine.level.bowlHalfWidth;
 
-    final pulseScale = reducedMotion ? 1.0 : (1.0 + engine.targetHitPulse * 0.045);
+    // Hit squash: briefly widen + shorten on pulse.
+    final pulse = reducedMotion ? 0.0 : engine.targetHitPulse;
+    final sx = 1.0 + pulse * (polish ? 0.07 : 0.045);
+    final sy = 1.0 - pulse * (polish ? 0.05 : 0.02);
     canvas.save();
-    if (pulseScale > 1.001) {
+    if (pulse > 0.01) {
       canvas.translate(tx, rimY);
-      canvas.scale(pulseScale, pulseScale);
+      canvas.scale(sx, sy);
       canvas.translate(-tx, -rimY);
     }
 
@@ -42,6 +47,7 @@ class TargetRenderer {
           hw: hw,
           ambientTime: ambientTime,
           reducedMotion: reducedMotion,
+          polish: polish,
           isRoyalGold: engine.level.targetKind == TargetKind.goldenThrone,
           tapToLiftLabel: tapToLiftLabel,
         );
@@ -126,8 +132,9 @@ class TargetRenderer {
     PhysicsEngine engine,
     double tx,
     double rimY,
-    double hw,
-  ) {
+    double hw, {
+    bool polish = true,
+  }) {
     if (engine.lidOpen && !engine.isWon) {
       canvas.drawOval(
         Rect.fromCenter(
@@ -140,6 +147,24 @@ class TargetRenderer {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.0,
       );
+      // Rim shine tick.
+      if (polish) {
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(tx - hw * 0.25, rimY + 1),
+            width: hw * 0.55,
+            height: 8,
+          ),
+          math.pi * 1.05,
+          math.pi * 0.55,
+          false,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.55)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.0
+            ..strokeCap = StrokeCap.round,
+        );
+      }
     }
 
     for (final r in engine.ripples) {
@@ -156,6 +181,21 @@ class TargetRenderer {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.0,
       );
+      if (polish) {
+        // Foam flecks on the outer ring.
+        final foamR = 10 + r.progress * hw * 0.55;
+        for (var i = 0; i < 3; i++) {
+          final a = r.progress * 6 + i * 2.1;
+          canvas.drawCircle(
+            Offset(
+              tx + r.xOffset * 0.5 + math.cos(a) * foamR,
+              rimY + 4 + math.sin(a) * foamR * 0.35,
+            ),
+            1.6,
+            Paint()..color = Colors.white.withValues(alpha: alpha * 0.55),
+          );
+        }
+      }
     }
   }
 
@@ -214,9 +254,14 @@ class TargetRenderer {
       height: 28,
     );
     canvas.drawOval(pondRect, Paint()..color = const Color(0xFF0EA5E9));
-    canvas.drawOval(
-      pondRect.deflate(6),
-      Paint()..color = const Color(0xFF38BDF8),
+    LiquidSurface.paintBowlLiquid(
+      canvas,
+      basin: pondRect.deflate(4),
+      fill: engine.bowlFill.clamp(0.35, 1.0),
+      ambientTime: ambientTime,
+      reducedMotion: false,
+      polish: true,
+      tint: const Color(0xFF38BDF8),
     );
     // Lilypad + cute duck bobbing!
     canvas.drawOval(
@@ -563,6 +608,7 @@ class TargetRenderer {
     required double hw,
     required double ambientTime,
     required bool reducedMotion,
+    required bool polish,
     required bool isRoyalGold,
     required String tapToLiftLabel,
   }) {
@@ -570,16 +616,6 @@ class TargetRenderer {
     final midColor = isRoyalGold ? AppColors.goldLip : palette.porcelainMid;
     final shadowColor =
         isRoyalGold ? const Color(0xFFB45309) : palette.porcelainShadow;
-
-    // Contact shadow
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(tx + 12, WorldMetrics.floorY + 3),
-        width: hw * 2.4 + 40,
-        height: 16,
-      ),
-      Paint()..color = Colors.black.withValues(alpha: 0.14),
-    );
 
     final pedestal = Path()
       ..moveTo(tx - hw + 10, rimY + 18)
@@ -619,36 +655,42 @@ class TargetRenderer {
     canvas.drawOval(basinRect, Paint()..color = const Color(0xFF0C4A6E));
 
     final fill = engine.bowlFill;
-    final waterColor = Color.lerp(
-      AppColors.waterDeep,
-      AppColors.waterCyan,
-      0.35 + fill * 0.65,
-    )!;
-    canvas.save();
-    canvas.clipPath(Path()..addOval(basinRect));
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(tx, rimY + 7 - fill * 4.5),
-        width: hw * (1.45 + fill * 0.42),
-        height: 14 + fill * 8,
+    LiquidSurface.paintBowlLiquid(
+      canvas,
+      basin: basinRect,
+      fill: fill,
+      ambientTime: ambientTime,
+      reducedMotion: reducedMotion,
+      polish: polish,
+      tint: LiquidSurface.tintForFill(
+        fill,
+        base: isRoyalGold ? const Color(0xFF92400E) : AppColors.waterDeep,
       ),
-      Paint()..color = waterColor.withValues(alpha: 0.90),
     );
-    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+    _paintBullseyeAndRipples(
+      canvas,
+      engine,
+      tx,
+      rimY,
+      hw,
+      polish: polish,
+    );
     if (engine.isWon) {
       final p = engine.flushAnimProgress;
       final swirlPaint = Paint()
-        ..color = Colors.white.withValues(alpha: (1.0 - p * 0.45).clamp(0.0, 1.0))
+        ..color = Colors.white.withValues(alpha: (1.0 - p * 0.4).clamp(0.0, 1.0))
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.8;
-      for (var arm = 0; arm < 3; arm++) {
-        final baseA = p * 12.0 + arm * (2 * math.pi / 3);
+        ..strokeWidth = polish ? 3.2 : 2.8;
+      final arms = polish ? 4 : 3;
+      for (var arm = 0; arm < arms; arm++) {
+        final baseA = p * (polish ? 14.0 : 12.0) + arm * (2 * math.pi / arms);
         final path = Path();
-        for (var step = 0; step <= 10; step++) {
-          final f = step / 10.0;
-          final a = baseA + f * 3.0;
-          final px = tx + math.cos(a) * hw * 0.85 * (1.0 - f);
-          final py = rimY + 4 + math.sin(a) * 8.0 * (1.0 - f);
+        for (var step = 0; step <= 12; step++) {
+          final f = step / 12.0;
+          final a = baseA + f * 3.4;
+          final rad = hw * (0.9 - f * 0.85) * (1.0 - p * 0.15);
+          final px = tx + math.cos(a) * rad;
+          final py = rimY + 4 + math.sin(a) * (8.0 + p * 6) * (1.0 - f * 0.5);
           if (step == 0) {
             path.moveTo(px, py);
           } else {
@@ -657,8 +699,14 @@ class TargetRenderer {
         }
         canvas.drawPath(path, swirlPaint);
       }
+      if (polish) {
+        canvas.drawCircle(
+          Offset(tx, rimY + 6),
+          4 + p * 10,
+          Paint()..color = AppColors.gold.withValues(alpha: (1 - p) * 0.45),
+        );
+      }
     }
-    canvas.restore();
 
     canvas.drawOval(
       basinRect,
@@ -675,14 +723,27 @@ class TargetRenderer {
         ..strokeWidth = 1.6,
     );
 
+    // Lid hinged at the rear of the rim (opens upward behind the bowl).
+    final hinge = Offset(tx + hw * 0.55, rimY - 2);
     if (engine.lidOpen) {
+      canvas.save();
+      canvas.translate(hinge.dx, hinge.dy);
+      canvas.rotate(polish ? -1.05 : -0.15);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(tx + hw - 4, rimY - 76, 11, 76),
+          Rect.fromLTWH(-6, -78, 12, 78),
           const Radius.circular(5),
         ),
         Paint()..color = mainColor,
       );
+      if (polish) {
+        canvas.drawCircle(
+          Offset.zero,
+          4.5,
+          Paint()..color = shadowColor,
+        );
+      }
+      canvas.restore();
     } else {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -695,6 +756,9 @@ class TargetRenderer {
         ),
         Paint()..color = mainColor,
       );
+      if (polish) {
+        canvas.drawCircle(hinge, 4.0, Paint()..color = shadowColor);
+      }
       final bounce = reducedMotion ? 0.0 : math.sin(ambientTime * 6.0) * 5.0;
       final badgeRect = RRect.fromRectAndRadius(
         Rect.fromCenter(

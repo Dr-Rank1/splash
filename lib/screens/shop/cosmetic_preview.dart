@@ -125,11 +125,16 @@ class _PreviewPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Focus on the character column (world ~x148, feet ~y470).
-    final scale = (size.width / 320.0).clamp(0.35, 1.2);
+    // Snap scale to 1/64 steps to avoid shimmering sub-pixel aliasing.
+    final raw = (size.width / 320.0).clamp(0.35, 1.2);
+    final scale = (raw * 64).round() / 64.0;
     canvas.save();
-    canvas.translate(size.width * 0.5 - 148 * scale, size.height * 0.92 - 470 * scale);
+    canvas.translate(
+      (size.width * 0.5 - 148 * scale).roundToDouble(),
+      (size.height * 0.92 - 470 * scale).roundToDouble(),
+    );
     canvas.scale(scale);
-    canvas.translate(0, -lift);
+    canvas.translate(0, -lift.roundToDouble());
 
     canvas.drawOval(
       Rect.fromCenter(center: const Offset(148, 478), width: 160, height: 28),

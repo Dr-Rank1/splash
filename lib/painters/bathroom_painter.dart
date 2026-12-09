@@ -1342,7 +1342,8 @@ class BathroomPainter extends CustomPainter {
   void _paintAimGizmo(Canvas canvas) {
     if (engine.isWon || engine.failReason != FailReason.none) return;
 
-    final origin = engine.nozzleOrigin;
+    // Stable aim origin + knob so the solid arrow and dotted sight stay locked.
+    final origin = engine.aimNozzleOrigin;
     final knob = WorldViewport.arrowKnobWorld(engine);
 
     canvas.drawArc(
@@ -1358,6 +1359,23 @@ class BathroomPainter extends CustomPainter {
 
     if (showTrajectoryHint || isDraggingAim) {
       final pts = engine.computeSightStub(steps: 18, totalTime: 0.85);
+      // Soft guide line through the dots so the arc reads as one path.
+      if (pts.length >= 2) {
+        final guide = Path()..moveTo(pts.first.dx, pts.first.dy);
+        for (var i = 1; i < pts.length; i++) {
+          guide.lineTo(pts[i].dx, pts[i].dy);
+        }
+        canvas.drawPath(
+          guide,
+          Paint()
+            ..color = AppColors.azure.withValues(
+              alpha: isDraggingAim ? 0.35 : 0.22,
+            )
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.0
+            ..strokeCap = StrokeCap.round,
+        );
+      }
       for (var i = 1; i < pts.length; i++) {
         final t = i / (pts.length - 1);
         final alpha = (1.0 - t) * (isDraggingAim ? 0.95 : 0.78);

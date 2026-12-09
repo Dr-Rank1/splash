@@ -131,6 +131,32 @@ void main() {
       expect(a1.dx, closeTo(a2.dx, 1e-9));
       expect(a1.dy, closeTo(a2.dy, 1e-9));
     });
+
+    test('sight stub stays locked across sway steps', () {
+      final engine = PhysicsEngine(
+        level: const LevelConfig(
+          index: 1,
+          title: 'T',
+          subtitle: 'S',
+          physics: PhysicsParams(
+            density: 1,
+            thrust: 1,
+            spread: 0.1,
+            grogginess: 1.0,
+          ),
+        ),
+      );
+      engine.setAim(angleDeg: 42, force: 0.7);
+      engine.step(1 / 60);
+      final s1 = engine.computeSightStub(steps: 10, totalTime: 0.85);
+      engine.step(1 / 20);
+      final s2 = engine.computeSightStub(steps: 10, totalTime: 0.85);
+      expect(s1.length, s2.length);
+      for (var i = 0; i < s1.length; i++) {
+        expect(s1[i].dx, closeTo(s2[i].dx, 1e-6));
+        expect(s1[i].dy, closeTo(s2[i].dy, 1e-6));
+      }
+    });
   });
 
   group('AssistProfile', () {

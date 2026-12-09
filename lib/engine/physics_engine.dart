@@ -1930,12 +1930,15 @@ class PhysicsEngine {
     pendingEvents.add(EngineEvent.attemptFailed);
   }
 
+  /// Predictive aim dots — must use stable [aimAngleDeg] / [aimNozzleOrigin]
+  /// so the dotted path stays locked to the solid aim line (no sway jumps).
   List<Offset> computeSightStub({int steps = 10, double totalTime = 0.22}) {
     final pts = <Offset>[];
-    final origin = nozzleOrigin;
-    final angleRad = effectiveAngleDeg * math.pi / 180.0;
-    final vx0 = math.cos(angleRad) * muzzleSpeed;
-    final vy0 = -math.sin(angleRad) * muzzleSpeed;
+    final origin = aimNozzleOrigin;
+    final angleRad = aimAngleDeg * math.pi / 180.0;
+    final speed = muzzleSpeed;
+    final vx0 = math.cos(angleRad) * speed;
+    final vy0 = -math.sin(angleRad) * speed;
     final g = gravity;
     final wx = windAccelX;
 

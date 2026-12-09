@@ -210,7 +210,6 @@ class _GameScreenState extends State<GameScreen>
   double _lastSlingForceRatio = 0;
   Offset? _gestureStartScreen;
   Offset? _gestureLastScreen;
-  bool _slingshotArmed = false;
   StreamSubscription<AccelerometerEvent>? _accelSub;
   double _tiltBaseline = 0.0;
   bool _hasTiltBaseline = false;
@@ -2141,7 +2140,6 @@ class _GameScreenState extends State<GameScreen>
     final worldPos = WorldViewport.toWorld(screen, _canvasSize);
     _gestureStartScreen = screen;
     _gestureLastScreen = screen;
-    _slingshotArmed = false;
 
     if (widget.mode == GameMode.splitDuel && worldPos.dx > 500.0) {
       _draggingP2Aim = true;
@@ -2218,7 +2216,6 @@ class _GameScreenState extends State<GameScreen>
         nextRatio: result.forceRatio,
       );
       _lastSlingForceRatio = result.forceRatio;
-      if (result.forceRatio > 0.04) _slingshotArmed = true;
       _engine.setAim(angleDeg: result.angleDeg, force: result.force);
       if (ticks.isNotEmpty &&
           _localProgress.hapticIntensity.enabled &&
@@ -2254,7 +2251,6 @@ class _GameScreenState extends State<GameScreen>
     final travel = (start != null && last != null)
         ? (last - start).distance
         : 999.0;
-    final wasSlingArmed = _slingshotArmed;
     final worldAtEnd = last != null
         ? WorldViewport.toWorld(last, _canvasSize)
         : null;
@@ -2265,9 +2261,7 @@ class _GameScreenState extends State<GameScreen>
     _dragLastScreen = null;
     _slingshotStart = null;
     _slingshotPull = null;
-    final slingRatio = _lastSlingForceRatio;
     _lastSlingForceRatio = 0;
-    _slingshotArmed = false;
     _gestureStartScreen = null;
     _gestureLastScreen = null;
 
@@ -2287,15 +2281,7 @@ class _GameScreenState extends State<GameScreen>
       }
     }
 
-    // Slingshot: lift finger to fire the stream.
-    if (wasSlingArmed && slingRatio > 0.04 && _phase == GamePhase.playing) {
-      _engine.isFlowing = true;
-      _syncHudNotifiers();
-      if (_localProgress.hapticIntensity.enabled &&
-          _localProgress.hapticsEnabled) {
-        HapticFeedback.lightImpact();
-      }
-    } else if (_localProgress.autoFlowOnAim) {
+    if (_localProgress.autoFlowOnAim) {
       _engine.isFlowing = false;
     }
     setState(() {});

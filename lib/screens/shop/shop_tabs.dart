@@ -31,12 +31,14 @@ class ShopFeaturedTab extends StatelessWidget {
     required this.progress,
     required this.countdown,
     required this.onSelect,
+    this.selectedId,
   });
 
   final List<CosmeticOffer> offers;
   final PlayerProgress progress;
   final Duration countdown;
   final ValueChanged<CosmeticOffer> onSelect;
+  final String? selectedId;
 
   @override
   Widget build(BuildContext context) {
@@ -45,33 +47,48 @@ class ShopFeaturedTab extends StatelessWidget {
     final hh = countdown.inHours.remainder(24).toString().padLeft(2, '0');
     final mm = countdown.inMinutes.remainder(60).toString().padLeft(2, '0');
     final ss = countdown.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final short = MediaQuery.sizeOf(context).height < 440;
+    final cols = MediaQuery.sizeOf(context).width < 560 ? 2 : 3;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.shopFeaturedTitle, style: t.title.copyWith(color: t.ink)),
-        Text(
-          l10n.shopFeaturedCountdown('$hh:$mm:$ss'),
-          style: t.caption.copyWith(color: t.inkSoft),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.shopFeaturedTitle,
+                style: (short ? t.label : t.title).copyWith(color: t.ink),
+              ),
+            ),
+            Text(
+              l10n.shopFeaturedCountdown('$hh:$mm:$ss'),
+              style: t.caption.copyWith(color: t.goldDeep, fontWeight: FontWeight.w800),
+            ),
+          ],
         ),
-        SizedBox(height: t.space3),
+        SizedBox(height: t.space2),
         Expanded(
-          child: Row(
-            children: [
-              for (var i = 0; i < offers.length; i++) ...[
-                if (i > 0) SizedBox(width: t.space2),
-                Expanded(
-                  child: ShopItemCard(
-                    offer: offers[i],
-                    title: offerTitle(context, offers[i]),
-                    owned: CosmeticCatalog.isOwned(progress, offers[i]),
-                    equipped: CosmeticCatalog.isEquipped(progress, offers[i]),
-                    showNew: _isNewCatalog(offers[i]),
-                    onTap: () => onSelect(offers[i]),
-                  ),
-                ),
-              ],
-            ],
+          child: GridView.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols.clamp(2, offers.isEmpty ? 2 : offers.length),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: short ? 0.88 : 0.92,
+            ),
+            itemCount: offers.length,
+            itemBuilder: (context, i) {
+              final o = offers[i];
+              return ShopItemCard(
+                offer: o,
+                title: offerTitle(context, o),
+                owned: CosmeticCatalog.isOwned(progress, o),
+                equipped: CosmeticCatalog.isEquipped(progress, o),
+                showNew: _isNewCatalog(o),
+                selected: selectedId == o.id,
+                onTap: () => onSelect(o),
+              );
+            },
           ),
         ),
       ],
@@ -199,12 +216,14 @@ class ShopCosmeticsTab extends StatelessWidget {
     required this.subTab,
     required this.onSubTab,
     required this.onSelect,
+    this.selectedId,
   });
 
   final PlayerProgress progress;
   final CosmeticSubTab subTab;
   final ValueChanged<CosmeticSubTab> onSubTab;
   final ValueChanged<CosmeticOffer> onSelect;
+  final String? selectedId;
 
   @override
   Widget build(BuildContext context) {
@@ -253,18 +272,31 @@ class ShopCosmeticsTab extends StatelessWidget {
         ),
         SizedBox(height: t.space2),
         Expanded(
-          child: GridView.builder(
-            gridDelegate: const SpacedGridDelegate(),
-            itemCount: offers.length,
-            itemBuilder: (context, i) {
-              final o = offers[i];
-              return ShopItemCard(
-                offer: o,
-                title: offerTitle(context, o),
-                owned: CosmeticCatalog.isOwned(progress, o),
-                equipped: CosmeticCatalog.isEquipped(progress, o),
-                showNew: _isNewCatalog(o) && !CosmeticCatalog.isOwned(progress, o),
-                onTap: () => onSelect(o),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final short = constraints.maxHeight < 280;
+              final cols = constraints.maxWidth >= 420 ? 3 : 2;
+              return GridView.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: cols,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: short ? 0.85 : 0.92,
+                ),
+                itemCount: offers.length,
+                itemBuilder: (context, i) {
+                  final o = offers[i];
+                  return ShopItemCard(
+                    offer: o,
+                    title: offerTitle(context, o),
+                    owned: CosmeticCatalog.isOwned(progress, o),
+                    equipped: CosmeticCatalog.isEquipped(progress, o),
+                    showNew: _isNewCatalog(o) &&
+                        !CosmeticCatalog.isOwned(progress, o),
+                    selected: selectedId == o.id,
+                    onTap: () => onSelect(o),
+                  );
+                },
               );
             },
           ),
@@ -272,17 +304,6 @@ class ShopCosmeticsTab extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Compact 2-column grid delegate for shop cards.
-class SpacedGridDelegate extends SliverGridDelegateWithFixedCrossAxisCount {
-  const SpacedGridDelegate()
-      : super(
-          crossAxisCount: 2,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 0.95,
-        );
 }
 
 /// Free tab: rewarded coins + daily scratch entry.
@@ -357,6 +378,17 @@ class ShopFreeTab extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Shared shop/locker grid metrics.
+class SpacedGridDelegate extends SliverGridDelegateWithFixedCrossAxisCount {
+  const SpacedGridDelegate()
+      : super(
+          crossAxisCount: 2,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 0.92,
+        );
 }
 
 // Re-export for Free scratch dialog consumers.

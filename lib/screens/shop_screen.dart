@@ -242,11 +242,13 @@ class _ShopScreenState extends State<ShopScreen> {
       onSelect: (tab) => setState(() => _tab = tab),
     );
 
+    final selectedId = _selected?.id;
     final body = switch (_tab) {
       ShopRailTab.featured => ShopFeaturedTab(
           offers: _featured,
           progress: _progress,
           countdown: _countdown,
+          selectedId: selectedId,
           onSelect: _select,
         ),
       ShopRailTab.boosts => ShopBoostsTab(
@@ -256,6 +258,7 @@ class _ShopScreenState extends State<ShopScreen> {
       ShopRailTab.cosmetics => ShopCosmeticsTab(
           progress: _progress,
           subTab: _cosmeticSub,
+          selectedId: selectedId,
           onSubTab: (s) => setState(() => _cosmeticSub = s),
           onSelect: _select,
         ),
@@ -273,70 +276,90 @@ class _ShopScreenState extends State<ShopScreen> {
         ),
     };
 
-    final preview = Column(
-      children: [
-        Expanded(
-          child: CosmeticPreview(
-            progress: _progress,
-            offer: _selected,
-            reducedMotion: _progress.reducedMotion,
+    final short = MediaQuery.sizeOf(context).height < 440;
+    final iconSize = short ? 40.0 : 48.0;
+
+    final previewPane = GlassCard(
+      opaque: true,
+      padding: EdgeInsets.all(short ? t.space2 : t.space3),
+      child: Column(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(t.radiusSm),
+              child: CosmeticPreview(
+                progress: _progress,
+                offer: _selected,
+                reducedMotion: _progress.reducedMotion,
+              ),
+            ),
           ),
-        ),
-        SizedBox(height: t.space2),
-        if (_selected?.stream == StreamStyle.custom ||
-            _progress.equippedStream == StreamStyle.custom)
-          TextButton(
-            onPressed: _pickDye,
-            child: Text(l10n.customizeDyeColor),
+          if (_selected?.stream == StreamStyle.custom ||
+              _progress.equippedStream == StreamStyle.custom) ...[
+            SizedBox(height: t.space1),
+            TextButton(
+              onPressed: _pickDye,
+              child: Text(l10n.customizeDyeColor),
+            ),
+          ],
+          SizedBox(height: t.space2),
+          SplashButton(
+            onPressed: _selected == null ? null : _buyOrEquip,
+            expanded: true,
+            size: short ? SplashButtonSize.m : SplashButtonSize.l,
+            variant: SplashButtonVariant.primary,
+            child: Text(actionLabel),
           ),
-        SplashButton(
-          onPressed: _selected == null ? null : _buyOrEquip,
-          expanded: true,
-          variant: SplashButtonVariant.primary,
-          child: Text(actionLabel),
-        ),
-      ],
+        ],
+      ),
     );
 
     return Scaffold(
       backgroundColor: t.canvas,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(t.space3),
+          padding: EdgeInsets.all(short ? t.space2 : t.space3),
           child: Column(
             children: [
               Row(
                 children: [
                   SplashIconButton(
                     icon: Icons.arrow_back_rounded,
+                    size: iconSize,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   SizedBox(width: t.space2),
-                  Text(l10n.shop, style: t.h2.copyWith(color: t.ink)),
+                  Text(
+                    l10n.shop,
+                    style: (short ? t.title : t.h2).copyWith(color: t.ink),
+                  ),
                   const Spacer(),
                   CurrencyPill(coins: _progress.coins),
                 ],
               ),
-              SizedBox(height: t.space3),
+              SizedBox(height: short ? t.space2 : t.space3),
               Expanded(
                 child: wide
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SizedBox(width: 132, child: rail),
-                          SizedBox(width: t.space3),
-                          Expanded(flex: 3, child: body),
-                          SizedBox(width: t.space3),
-                          Expanded(flex: 2, child: preview),
+                          SizedBox(
+                            width: short ? 108 : 128,
+                            child: rail,
+                          ),
+                          SizedBox(width: t.space2),
+                          Expanded(flex: 5, child: body),
+                          SizedBox(width: t.space2),
+                          Expanded(flex: short ? 3 : 4, child: previewPane),
                         ],
                       )
                     : Column(
                         children: [
-                          SizedBox(height: 52, child: rail),
+                          SizedBox(height: short ? 44 : 48, child: rail),
                           SizedBox(height: t.space2),
-                          Expanded(flex: 3, child: body),
+                          Expanded(flex: short ? 5 : 3, child: body),
                           SizedBox(height: t.space2),
-                          Expanded(flex: 2, child: preview),
+                          Expanded(flex: short ? 4 : 2, child: previewPane),
                         ],
                       ),
               ),

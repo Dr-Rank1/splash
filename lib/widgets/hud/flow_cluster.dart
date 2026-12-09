@@ -184,11 +184,6 @@ class _FlowClusterState extends State<FlowCluster> {
               behavior: HitTestBehavior.opaque,
               onPointerDown: (e) {
                 if (_activePointer == null) {
-                  // Slingshot release latches flow without a hold — tap FLOW to stop.
-                  if (widget.isFlowing) {
-                    widget.onFlowChanged(false);
-                    return;
-                  }
                   _activePointer = e.pointer;
                   _startY = e.position.dy;
                   _startPressure = widget.flowPressure;

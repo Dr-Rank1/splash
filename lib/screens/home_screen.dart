@@ -167,6 +167,7 @@ class _HomeScreenState extends State<HomeScreen>
     int initialLevel, {
     bool startTour = false,
     bool tutorialMode = false,
+    bool gauntletWeekly = false,
     Offset? origin,
   }) {
     widget.soundService.playUiTap();
@@ -185,6 +186,7 @@ class _HomeScreenState extends State<HomeScreen>
       onProgressChanged: widget.onProgressChanged,
       startTour: startTour && !tutorialMode,
       tutorialMode: tutorialMode,
+      gauntletWeekly: gauntletWeekly,
     );
     final route = useWipe
         ? waterWipePageRoute<void>(
@@ -234,7 +236,12 @@ class _HomeScreenState extends State<HomeScreen>
       waterWipePageRoute<void>(
         ArcadeModeScreen(
           progress: widget.progress,
-          onSelect: (mode) => _openGame(mode, 1, origin: origin),
+          onSelect: (mode, {bool gauntletWeekly = false}) => _openGame(
+            mode,
+            1,
+            origin: origin,
+            gauntletWeekly: gauntletWeekly,
+          ),
         ),
         origin: origin,
         reducedMotion: _reducedMotion,

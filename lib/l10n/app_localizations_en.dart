@@ -3424,4 +3424,215 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gaugeDhow => 'DHOW';
+
+  @override
+  String get gauntlet => 'Gauntlet';
+
+  @override
+  String get gauntletWeekly => 'Weekly Gauntlet';
+
+  @override
+  String get arcadeGauntletRules =>
+      '12-round roguelite: 3 lives, pick perks between rounds';
+
+  @override
+  String get arcadeWeeklyGauntletRules =>
+      'Same seed all week — climb the shared ladder';
+
+  @override
+  String get arcadeHowGauntlet =>
+      'Clear endless-style rounds. Every 4th is a boss. Between rounds pick a perk. Risky Deal trades a curse for a legendary perk or double coins. One life pool for the whole run.';
+
+  @override
+  String get arcadeHowWeeklyGauntlet =>
+      'Identical to Gauntlet, but the run seed is fixed to this ISO week so everyone faces the same sequence.';
+
+  @override
+  String gauntletHudBadge(int round, int max) {
+    return 'Gauntlet $round/$max';
+  }
+
+  @override
+  String gauntletRound(int round, int max) {
+    return 'R$round/$max';
+  }
+
+  @override
+  String gauntletBossRound(int round, int max) {
+    return 'BOSS $round/$max';
+  }
+
+  @override
+  String get gauntletPickTitle => 'Choose a Perk';
+
+  @override
+  String get gauntletPickSubtitle =>
+      'Cards reshape the next rounds of your run.';
+
+  @override
+  String get gauntletRiskyTitle => 'Risky Deal';
+
+  @override
+  String gauntletRiskyDesc(String curse) {
+    return 'Accept curse: $curse';
+  }
+
+  @override
+  String get gauntletRiskyLegendary => 'Curse → Legendary';
+
+  @override
+  String get gauntletRiskyDouble => 'Curse → 2× coins';
+
+  @override
+  String get gauntletSkipPerk => 'Skip';
+
+  @override
+  String get gauntletVictoryTitle => 'Gauntlet Cleared!';
+
+  @override
+  String get gauntletDefeatTitle => 'Run Over';
+
+  @override
+  String get gauntletDepthLabel => 'Depth';
+
+  @override
+  String get gauntletScoreLabel => 'Score';
+
+  @override
+  String get gauntletCoinsLabel => 'Coins';
+
+  @override
+  String get gauntletBestLabel => 'Best depth';
+
+  @override
+  String get gauntletWeeklyBestLabel => 'Weekly best';
+
+  @override
+  String get gauntletPerksUsed => 'Perks';
+
+  @override
+  String get gauntletRetry => 'New Run';
+
+  @override
+  String get perkRarityCommon => 'Common';
+
+  @override
+  String get perkRarityRare => 'Rare';
+
+  @override
+  String get perkRarityLegendary => 'Legendary';
+
+  @override
+  String get perk_wide_bowl_title => 'Wide Bowl';
+
+  @override
+  String get perk_wide_bowl_desc => '+12% target width';
+
+  @override
+  String get perk_steady_hands_title => 'Steady Hands';
+
+  @override
+  String get perk_steady_hands_desc => '−25% aim tremor';
+
+  @override
+  String get perk_deep_tank_title => 'Deep Tank';
+
+  @override
+  String get perk_deep_tank_desc => '+20% bladder capacity';
+
+  @override
+  String get perk_bank_bonus_title => 'Bank Bonus';
+
+  @override
+  String get perk_bank_bonus_desc => '+0.5 fill on banked hits';
+
+  @override
+  String get perk_second_wind_title => 'Second Wind';
+
+  @override
+  String get perk_second_wind_desc => '+1 life for the run';
+
+  @override
+  String get perk_lucky_rings_title => 'Lucky Rings';
+
+  @override
+  String get perk_lucky_rings_desc => 'Coin rings pay ×2';
+
+  @override
+  String get perk_slow_drain_title => 'Slow Drain';
+
+  @override
+  String get perk_slow_drain_desc => '−20% patience drain';
+
+  @override
+  String get perk_magnet_mouth_title => 'Magnet Mouth';
+
+  @override
+  String get perk_magnet_mouth_desc => '+8px catch radius';
+
+  @override
+  String get perk_combo_keeper_title => 'Combo Keeper';
+
+  @override
+  String get perk_combo_keeper_desc => 'First miss keeps your combo';
+
+  @override
+  String get perk_big_spender_title => 'Big Spender';
+
+  @override
+  String get perk_big_spender_desc => '×1.2 coins this run';
+
+  @override
+  String get perk_ice_breaker_title => 'Ice Breaker';
+
+  @override
+  String get perk_ice_breaker_desc => 'Ice HP −50%';
+
+  @override
+  String get perk_wind_whisper_title => 'Wind Whisperer';
+
+  @override
+  String get perk_wind_whisper_desc => '−25% wind';
+
+  @override
+  String get perk_bullseye_boost_title => 'Bullseye Boost';
+
+  @override
+  String get perk_bullseye_boost_desc => '+20% bullseye radius';
+
+  @override
+  String get perk_last_drop_title => 'Last Drop';
+
+  @override
+  String get perk_last_drop_desc => 'One free tank refill';
+
+  @override
+  String get perk_fast_fingers_title => 'Fast Fingers';
+
+  @override
+  String get perk_fast_fingers_desc => '+10% flow; bladder cost compensated';
+
+  @override
+  String get perk_lucky_seven_title => 'Lucky Seven';
+
+  @override
+  String get perk_lucky_seven_desc => 'Every 7th droplet counts double';
+
+  @override
+  String get curse_gusty_title => 'Gusty';
+
+  @override
+  String get curse_gusty_desc => 'Wind +25%';
+
+  @override
+  String get curse_leaky_title => 'Leaky Tank';
+
+  @override
+  String get curse_leaky_desc => 'Tank −15%';
+
+  @override
+  String get curse_skinny_title => 'Skinny Rim';
+
+  @override
+  String get curse_skinny_desc => 'Target −10%';
 }

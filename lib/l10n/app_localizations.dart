@@ -6169,6 +6169,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DHOW'**
   String get gaugeDhow;
+
+  /// No description provided for @gauntlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Gauntlet'**
+  String get gauntlet;
+
+  /// No description provided for @gauntletWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Gauntlet'**
+  String get gauntletWeekly;
+
+  /// No description provided for @arcadeGauntletRules.
+  ///
+  /// In en, this message translates to:
+  /// **'12-round roguelite: 3 lives, pick perks between rounds'**
+  String get arcadeGauntletRules;
+
+  /// No description provided for @arcadeWeeklyGauntletRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Same seed all week — climb the shared ladder'**
+  String get arcadeWeeklyGauntletRules;
+
+  /// No description provided for @arcadeHowGauntlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear endless-style rounds. Every 4th is a boss. Between rounds pick a perk. Risky Deal trades a curse for a legendary perk or double coins. One life pool for the whole run.'**
+  String get arcadeHowGauntlet;
+
+  /// No description provided for @arcadeHowWeeklyGauntlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Identical to Gauntlet, but the run seed is fixed to this ISO week so everyone faces the same sequence.'**
+  String get arcadeHowWeeklyGauntlet;
+
+  /// No description provided for @gauntletHudBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Gauntlet {round}/{max}'**
+  String gauntletHudBadge(int round, int max);
+
+  /// No description provided for @gauntletRound.
+  ///
+  /// In en, this message translates to:
+  /// **'R{round}/{max}'**
+  String gauntletRound(int round, int max);
+
+  /// No description provided for @gauntletBossRound.
+  ///
+  /// In en, this message translates to:
+  /// **'BOSS {round}/{max}'**
+  String gauntletBossRound(int round, int max);
+
+  /// No description provided for @gauntletPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Perk'**
+  String get gauntletPickTitle;
+
+  /// No description provided for @gauntletPickSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards reshape the next rounds of your run.'**
+  String get gauntletPickSubtitle;
+
+  /// No description provided for @gauntletRiskyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Risky Deal'**
+  String get gauntletRiskyTitle;
+
+  /// No description provided for @gauntletRiskyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept curse: {curse}'**
+  String gauntletRiskyDesc(String curse);
+
+  /// No description provided for @gauntletRiskyLegendary.
+  ///
+  /// In en, this message translates to:
+  /// **'Curse → Legendary'**
+  String get gauntletRiskyLegendary;
+
+  /// No description provided for @gauntletRiskyDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Curse → 2× coins'**
+  String get gauntletRiskyDouble;
+
+  /// No description provided for @gauntletSkipPerk.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get gauntletSkipPerk;
+
+  /// No description provided for @gauntletVictoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gauntlet Cleared!'**
+  String get gauntletVictoryTitle;
+
+  /// No description provided for @gauntletDefeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Over'**
+  String get gauntletDefeatTitle;
+
+  /// No description provided for @gauntletDepthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get gauntletDepthLabel;
+
+  /// No description provided for @gauntletScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get gauntletScoreLabel;
+
+  /// No description provided for @gauntletCoinsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get gauntletCoinsLabel;
+
+  /// No description provided for @gauntletBestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Best depth'**
+  String get gauntletBestLabel;
+
+  /// No description provided for @gauntletWeeklyBestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly best'**
+  String get gauntletWeeklyBestLabel;
+
+  /// No description provided for @gauntletPerksUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Perks'**
+  String get gauntletPerksUsed;
+
+  /// No description provided for @gauntletRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'New Run'**
+  String get gauntletRetry;
+
+  /// No description provided for @perkRarityCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common'**
+  String get perkRarityCommon;
+
+  /// No description provided for @perkRarityRare.
+  ///
+  /// In en, this message translates to:
+  /// **'Rare'**
+  String get perkRarityRare;
+
+  /// No description provided for @perkRarityLegendary.
+  ///
+  /// In en, this message translates to:
+  /// **'Legendary'**
+  String get perkRarityLegendary;
+
+  /// No description provided for @perk_wide_bowl_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide Bowl'**
+  String get perk_wide_bowl_title;
+
+  /// No description provided for @perk_wide_bowl_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'+12% target width'**
+  String get perk_wide_bowl_desc;
+
+  /// No description provided for @perk_steady_hands_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady Hands'**
+  String get perk_steady_hands_title;
+
+  /// No description provided for @perk_steady_hands_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'−25% aim tremor'**
+  String get perk_steady_hands_desc;
+
+  /// No description provided for @perk_deep_tank_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Tank'**
+  String get perk_deep_tank_title;
+
+  /// No description provided for @perk_deep_tank_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'+20% bladder capacity'**
+  String get perk_deep_tank_desc;
+
+  /// No description provided for @perk_bank_bonus_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Bonus'**
+  String get perk_bank_bonus_title;
+
+  /// No description provided for @perk_bank_bonus_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'+0.5 fill on banked hits'**
+  String get perk_bank_bonus_desc;
+
+  /// No description provided for @perk_second_wind_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Second Wind'**
+  String get perk_second_wind_title;
+
+  /// No description provided for @perk_second_wind_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 life for the run'**
+  String get perk_second_wind_desc;
+
+  /// No description provided for @perk_lucky_rings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky Rings'**
+  String get perk_lucky_rings_title;
+
+  /// No description provided for @perk_lucky_rings_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin rings pay ×2'**
+  String get perk_lucky_rings_desc;
+
+  /// No description provided for @perk_slow_drain_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow Drain'**
+  String get perk_slow_drain_title;
+
+  /// No description provided for @perk_slow_drain_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'−20% patience drain'**
+  String get perk_slow_drain_desc;
+
+  /// No description provided for @perk_magnet_mouth_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Magnet Mouth'**
+  String get perk_magnet_mouth_title;
+
+  /// No description provided for @perk_magnet_mouth_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'+8px catch radius'**
+  String get perk_magnet_mouth_desc;
+
+  /// No description provided for @perk_combo_keeper_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo Keeper'**
+  String get perk_combo_keeper_title;
+
+  /// No description provided for @perk_combo_keeper_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'First miss keeps your combo'**
+  String get perk_combo_keeper_desc;
+
+  /// No description provided for @perk_big_spender_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Spender'**
+  String get perk_big_spender_title;
+
+  /// No description provided for @perk_big_spender_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'×1.2 coins this run'**
+  String get perk_big_spender_desc;
+
+  /// No description provided for @perk_ice_breaker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice Breaker'**
+  String get perk_ice_breaker_title;
+
+  /// No description provided for @perk_ice_breaker_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice HP −50%'**
+  String get perk_ice_breaker_desc;
+
+  /// No description provided for @perk_wind_whisper_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind Whisperer'**
+  String get perk_wind_whisper_title;
+
+  /// No description provided for @perk_wind_whisper_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'−25% wind'**
+  String get perk_wind_whisper_desc;
+
+  /// No description provided for @perk_bullseye_boost_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bullseye Boost'**
+  String get perk_bullseye_boost_title;
+
+  /// No description provided for @perk_bullseye_boost_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'+20% bullseye radius'**
+  String get perk_bullseye_boost_desc;
+
+  /// No description provided for @perk_last_drop_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Drop'**
+  String get perk_last_drop_title;
+
+  /// No description provided for @perk_last_drop_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'One free tank refill'**
+  String get perk_last_drop_desc;
+
+  /// No description provided for @perk_fast_fingers_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Fingers'**
+  String get perk_fast_fingers_title;
+
+  /// No description provided for @perk_fast_fingers_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'+10% flow; bladder cost compensated'**
+  String get perk_fast_fingers_desc;
+
+  /// No description provided for @perk_lucky_seven_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky Seven'**
+  String get perk_lucky_seven_title;
+
+  /// No description provided for @perk_lucky_seven_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 7th droplet counts double'**
+  String get perk_lucky_seven_desc;
+
+  /// No description provided for @curse_gusty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gusty'**
+  String get curse_gusty_title;
+
+  /// No description provided for @curse_gusty_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind +25%'**
+  String get curse_gusty_desc;
+
+  /// No description provided for @curse_leaky_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaky Tank'**
+  String get curse_leaky_title;
+
+  /// No description provided for @curse_leaky_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank −15%'**
+  String get curse_leaky_desc;
+
+  /// No description provided for @curse_skinny_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Skinny Rim'**
+  String get curse_skinny_title;
+
+  /// No description provided for @curse_skinny_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Target −10%'**
+  String get curse_skinny_desc;
 }
 
 class _AppLocalizationsDelegate

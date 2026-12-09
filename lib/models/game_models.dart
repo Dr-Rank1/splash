@@ -887,6 +887,7 @@ enum GameMode {
   burstPuzzle,
   splitDuel,
   bossRush,
+  gauntlet,
 }
 
 enum GamePhase {
@@ -1232,6 +1233,9 @@ class PlayerProgress {
     this.dailyStreakCount = 0,
     this.lastDailyStreakDate,
     this.bossRushBest = 0,
+    this.gauntletBestDepth = 0,
+    this.weeklyGauntletBestDepth = 0,
+    this.weeklyGauntletWeekKey,
     this.hitsByTarget = const {},
     this.loadouts = const [],
     this.activeModifiers = const {},
@@ -1347,6 +1351,12 @@ class PlayerProgress {
   final int dailyStreakCount;
   final String? lastDailyStreakDate;
   final int bossRushBest;
+  /// Best rounds cleared in a classic Gauntlet run.
+  final int gauntletBestDepth;
+  /// Best rounds cleared in the current ISO-week Gauntlet.
+  final int weeklyGauntletBestDepth;
+  /// ISO week key (`2026-W12`) for [weeklyGauntletBestDepth].
+  final String? weeklyGauntletWeekKey;
   final Map<String, int> hitsByTarget;
   final List<LoadoutPreset> loadouts;
   final Set<ChallengeModifier> activeModifiers;
@@ -1541,6 +1551,9 @@ class PlayerProgress {
     int? dailyStreakCount,
     String? lastDailyStreakDate,
     int? bossRushBest,
+    int? gauntletBestDepth,
+    int? weeklyGauntletBestDepth,
+    Object? weeklyGauntletWeekKey = _unset,
     Map<String, int>? hitsByTarget,
     List<LoadoutPreset>? loadouts,
     Set<ChallengeModifier>? activeModifiers,
@@ -1627,6 +1640,12 @@ class PlayerProgress {
       dailyStreakCount: dailyStreakCount ?? this.dailyStreakCount,
       lastDailyStreakDate: lastDailyStreakDate ?? this.lastDailyStreakDate,
       bossRushBest: bossRushBest ?? this.bossRushBest,
+      gauntletBestDepth: gauntletBestDepth ?? this.gauntletBestDepth,
+      weeklyGauntletBestDepth:
+          weeklyGauntletBestDepth ?? this.weeklyGauntletBestDepth,
+      weeklyGauntletWeekKey: identical(weeklyGauntletWeekKey, _unset)
+          ? this.weeklyGauntletWeekKey
+          : weeklyGauntletWeekKey as String?,
       hitsByTarget: hitsByTarget ?? this.hitsByTarget,
       loadouts: loadouts ?? this.loadouts,
       activeModifiers: activeModifiers ?? this.activeModifiers,

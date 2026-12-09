@@ -1,5 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:splash_arcade/l10n/app_localizations.dart';
+import '../gauntlet/gauntlet_perks.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -539,5 +540,74 @@ extension SplashCalloutL10n on AppLocalizations {
         'collectAllRings' => metaSideQuestRings,
         'messUnder10' => metaSideQuestMess,
         _ => kind,
+      };
+
+  String perkRarityLabel(PerkRarity r) => switch (r) {
+        PerkRarity.common => perkRarityCommon,
+        PerkRarity.rare => perkRarityRare,
+        PerkRarity.legendary => perkRarityLegendary,
+      };
+
+  String perkTitle(PerkKind p) => switch (p) {
+        PerkKind.wideBowl => perk_wide_bowl_title,
+        PerkKind.steadyHands => perk_steady_hands_title,
+        PerkKind.deepTank => perk_deep_tank_title,
+        PerkKind.bankBonus => perk_bank_bonus_title,
+        PerkKind.secondWind => perk_second_wind_title,
+        PerkKind.luckyRings => perk_lucky_rings_title,
+        PerkKind.slowDrain => perk_slow_drain_title,
+        PerkKind.magnetMouth => perk_magnet_mouth_title,
+        PerkKind.comboKeeper => perk_combo_keeper_title,
+        PerkKind.bigSpender => perk_big_spender_title,
+        PerkKind.iceBreaker => perk_ice_breaker_title,
+        PerkKind.windWhisperer => perk_wind_whisper_title,
+        PerkKind.bullseyeBoost => perk_bullseye_boost_title,
+        PerkKind.lastDrop => perk_last_drop_title,
+        PerkKind.fastFingers => perk_fast_fingers_title,
+        PerkKind.luckySeven => perk_lucky_seven_title,
+      };
+
+  String perkDesc(PerkKind p) => switch (p) {
+        PerkKind.wideBowl => perk_wide_bowl_desc,
+        PerkKind.steadyHands => perk_steady_hands_desc,
+        PerkKind.deepTank => perk_deep_tank_desc,
+        PerkKind.bankBonus => perk_bank_bonus_desc,
+        PerkKind.secondWind => perk_second_wind_desc,
+        PerkKind.luckyRings => perk_lucky_rings_desc,
+        PerkKind.slowDrain => perk_slow_drain_desc,
+        PerkKind.magnetMouth => perk_magnet_mouth_desc,
+        PerkKind.comboKeeper => perk_combo_keeper_desc,
+        PerkKind.bigSpender => perk_big_spender_desc,
+        PerkKind.iceBreaker => perk_ice_breaker_desc,
+        PerkKind.windWhisperer => perk_wind_whisper_desc,
+        PerkKind.bullseyeBoost => perk_bullseye_boost_desc,
+        PerkKind.lastDrop => perk_last_drop_desc,
+        PerkKind.fastFingers => perk_fast_fingers_desc,
+        PerkKind.luckySeven => perk_lucky_seven_desc,
+      };
+
+  IconData perkIcon(PerkKind p) => switch (p) {
+        PerkKind.wideBowl => Icons.expand_rounded,
+        PerkKind.steadyHands => Icons.pan_tool_alt_rounded,
+        PerkKind.deepTank => Icons.water_drop_rounded,
+        PerkKind.bankBonus => Icons.sports_tennis_rounded,
+        PerkKind.secondWind => Icons.favorite_rounded,
+        PerkKind.luckyRings => Icons.donut_large_rounded,
+        PerkKind.slowDrain => Icons.hourglass_bottom_rounded,
+        PerkKind.magnetMouth => Icons.attractions_rounded,
+        PerkKind.comboKeeper => Icons.link_rounded,
+        PerkKind.bigSpender => Icons.savings_rounded,
+        PerkKind.iceBreaker => Icons.ac_unit_rounded,
+        PerkKind.windWhisperer => Icons.air_rounded,
+        PerkKind.bullseyeBoost => Icons.my_location_rounded,
+        PerkKind.lastDrop => Icons.replay_rounded,
+        PerkKind.fastFingers => Icons.speed_rounded,
+        PerkKind.luckySeven => Icons.filter_7_rounded,
+      };
+
+  String curseTitle(CurseKind c) => switch (c) {
+        CurseKind.gusty => curse_gusty_title,
+        CurseKind.leakyTank => curse_leaky_title,
+        CurseKind.skinnyRim => curse_skinny_title,
       };
 }

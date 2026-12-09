@@ -18,7 +18,7 @@ class ArcadeModeScreen extends StatelessWidget {
   });
 
   final PlayerProgress progress;
-  final void Function(GameMode mode) onSelect;
+  final void Function(GameMode mode, {bool gauntletWeekly}) onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +89,31 @@ class ArcadeModeScreen extends StatelessWidget {
         accent: t.aqua,
         best: null,
       ),
+      _ArcadeEntry(
+        mode: GameMode.gauntlet,
+        title: l10n.gauntlet,
+        rules: l10n.arcadeGauntletRules,
+        how: l10n.arcadeHowGauntlet,
+        difficulty: l10n.difficultyHard,
+        icon: Icons.castle_rounded,
+        accent: t.goldDeep,
+        best: progress.gauntletBestDepth > 0
+            ? l10n.modeBestRecord('${progress.gauntletBestDepth}')
+            : null,
+      ),
+      _ArcadeEntry(
+        mode: GameMode.gauntlet,
+        title: l10n.gauntletWeekly,
+        rules: l10n.arcadeWeeklyGauntletRules,
+        how: l10n.arcadeHowWeeklyGauntlet,
+        difficulty: l10n.difficultyHard,
+        icon: Icons.calendar_month_rounded,
+        accent: t.violet,
+        gauntletWeekly: true,
+        best: progress.weeklyGauntletBestDepth > 0
+            ? l10n.modeBestRecord('${progress.weeklyGauntletBestDepth}')
+            : null,
+      ),
     ];
 
     return Scaffold(
@@ -130,7 +155,10 @@ class ArcadeModeScreen extends StatelessWidget {
                           entry: m,
                           onPlay: () {
                             Navigator.of(context).pop();
-                            onSelect(m.mode);
+                            onSelect(
+                              m.mode,
+                              gauntletWeekly: m.gauntletWeekly,
+                            );
                           },
                           onHow: () => _showHow(context, m),
                         );
@@ -182,6 +210,7 @@ class _ArcadeEntry {
     required this.icon,
     required this.accent,
     required this.best,
+    this.gauntletWeekly = false,
   });
 
   final GameMode mode;
@@ -192,6 +221,7 @@ class _ArcadeEntry {
   final IconData icon;
   final Color accent;
   final String? best;
+  final bool gauntletWeekly;
 }
 
 class _ArcadeCard extends StatelessWidget {

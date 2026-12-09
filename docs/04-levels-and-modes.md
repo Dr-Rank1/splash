@@ -201,7 +201,18 @@ Cycles 3 puzzle templates: Portal Shot, Mirror Bank, Vortex Curve. Charge/releas
 
 ### Boss Rush (`bossRush`)
 
-Order: stages **35 → 36 → 34 → 30** repeating with bump to drain/capacity. **5** starting lives. Tracks `bossRushBest`.
+Order: stages **35 → 36 → 48 → 34 → 30** repeating with bump to drain/capacity. **5** starting lives. Tracks `bossRushBest`.
+
+### Gauntlet (`gauntlet`)
+
+Roguelite arcade run (up to **12** rounds):
+
+- Rounds built from `endlessLevel` with a per-run seed; every **4th** round is a boss (`35 / 36 / 48 / 34 / 30`)
+- **3** lives for the whole run (no per-round reset); `Second Wind` perk can add lives
+- Between rounds: pick 1 of 3 rarity-weighted **Perks**; optional **Risky Deal** accepts a Curse for a Legendary perk or double coins next clear
+- Perks apply via `PerkModifiers` on a **copy** of the level + `GauntletMods` on the engine (same pattern as Heat/`ChallengeModifier`)
+- End-of-run chest coins; persists `gauntletBestDepth`
+- **Weekly Gauntlet**: ISO-week seed (`weeklyGauntletWeekKey` / `weeklyGauntletBestDepth`) so everyone shares the ladder that week
 
 ### Physics Lab / Sandbox (`sandbox`)
 

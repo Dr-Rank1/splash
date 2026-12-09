@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:fast_noise/fast_noise.dart';
 
+import '../gauntlet/gauntlet_perks.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'rigid_prop_world.dart';
@@ -37,6 +38,7 @@ class PhysicsEngine {
     this.splitDuelMode = false,
     this.burstMode = false,
     this.activeModifiers = const {},
+    this.gauntletMods = GauntletMods.none,
   })  : _level = level,
         _rng = rng ??
             math.Random(randomSeed ?? (level.index * 997 + 13)),
@@ -65,6 +67,10 @@ class PhysicsEngine {
   final bool splitDuelMode;
   final bool burstMode;
   final Set<ChallengeModifier> activeModifiers;
+  final GauntletMods gauntletMods;
+  bool _comboKeeperArmed = true;
+  bool _lastDropUsed = false;
+  int _luckySevenCounter = 0;
 
   LevelConfig get level => _level;
   PhysicsParams currentPhysics;
@@ -424,10 +430,14 @@ class PhysicsEngine {
     return baseDraft * 340.0 * modMult * gust;
   }
 
-  double get effectiveHalfWidth =>
-      activeModifiers.contains(ChallengeModifier.microTarget)
-          ? math.max(24.0, _level.bowlHalfWidth * 0.7)
-          : _level.bowlHalfWidth;
+  double get effectiveHalfWidth {
+    final base = activeModifiers.contains(ChallengeModifier.microTarget)
+        ? math.max(24.0, _level.bowlHalfWidth * 0.7)
+        : _level.bowlHalfWidth;
+    return base + gauntletMods.catchRadiusBonus;
+  }
+
+  double get _bullseyeHalfFrac => 0.44 * gauntletMods.bullseyeRadiusMult;
 
   Offset currentBubbleCenter(int index) {
     final b = _level.soapBubbles[index];
@@ -593,6 +603,9 @@ class PhysicsEngine {
     maxCombo = 0;
     bonusPoints = 0;
     winningWasBank = false;
+    _comboKeeperArmed = true;
+    _lastDropUsed = false;
+    _luckySevenCounter = 0;
     collectedCoinRings.clear();
     bumperPulses.clear();
     wheelAngle = 0.0;
@@ -775,7 +788,8 @@ class PhysicsEngine {
         _seqInEmission = 0;
       }
       _wasFlowing = true;
-      final emitRate = 44.0 * (0.72 + 0.28 * flowPressure);
+      final emitRate =
+          44.0 * (0.72 + 0.28 * flowPressure) * gauntletMods.emitRateMult;
       _emitAccumulator += dt * emitRate;
       while (_emitAccumulator >= 1.0 && bladder > 0.0) {
         _emitAccumulator -= 1.0;
@@ -1104,7 +1118,9 @@ class PhysicsEngine {
         final hitR = ring.radius + 6.0;
         if (dx * dx + dy * dy <= hitR * hitR) {
           collectedCoinRings.add(rIdx);
-          collectedBonusCoins += ring.coins;
+          final ringCoins =
+              (ring.coins * gauntletMods.coinRingMult).round().clamp(1, 99);
+          collectedBonusCoins += ringCoins;
           bonusPoints += 120;
           pendingEvents.add(EngineEvent.coinPickup);
           _spawnBurst(ring.center.dx, ring.center.dy, 10, AppColors.gold);
@@ -1319,7 +1335,7 @@ class PhysicsEngine {
           p.vy = -p.vy.abs() * 0.48;
           p.vx = -p.vx * 0.45;
           p.y = blockerPos.dy - 15.0;
-          comboStreak = 0;
+          _breakCombo();
           pendingEvents.add(EngineEvent.blockerHit);
           _addStealthNoise(0.06);
           _spawnBurst(p.x, p.y, 3, AppColors.coral);
@@ -1414,7 +1430,7 @@ class PhysicsEngine {
             bowlHits++;
             comboStreak++;
             if (comboStreak > maxCombo) maxCombo = comboStreak;
-            final isBull = dist <= shw * 0.44;
+            final isBull = dist <= shw * _bullseyeHalfFrac;
             if (isBull) {
               bullseyeHits++;
               secondaryBowlProgress += 1.5;
@@ -1450,7 +1466,7 @@ class PhysicsEngine {
           comboStreak++;
           if (comboStreak > maxCombo) maxCombo = comboStreak;
 
-          final isBullseye = distFromCenter <= hw * 0.44;
+          final isBullseye = distFromCenter <= hw * _bullseyeHalfFrac;
           final burstColor = _targetSplashColor(isBullseye);
           if (p.bounced) bankedHits++;
 
@@ -1496,7 +1512,7 @@ class PhysicsEngine {
 
           if (isBullseye) {
             bullseyeHits++;
-            bowlProgress += 1.5 * p.fillWeight;
+            bowlProgress += _fillGain(isBullseye: true, p: p);
             targetHitPulse = 1.0;
             bonusPoints += 25 + (p.bounced ? 35 : 0);
             if (stealthMode) {
@@ -1519,7 +1535,7 @@ class PhysicsEngine {
             }
           } else {
             normalHits++;
-            bowlProgress += 1.0 * p.fillWeight;
+            bowlProgress += _fillGain(isBullseye: false, p: p);
             bonusPoints += p.bounced ? 30 : 10;
             pendingEvents.add(EngineEvent.splashIn);
             _spawnBurst(p.x, rimY + 4.0, 4, burstColor);
@@ -1547,7 +1563,7 @@ class PhysicsEngine {
             _level.targetKind != TargetKind.maizeRow &&
             _level.targetKind != TargetKind.acacia) {
           rimHits++;
-          comboStreak = 0;
+          _breakCombo();
           p.y = rimY - 2.0;
           p.vy = -p.vy.abs() * (flowPressure > 1.12 ? 0.50 : 0.36);
           p.vx = (p.x < tx ? -1.0 : 1.0) * (75.0 + _rng.nextDouble() * 85.0);
@@ -1601,8 +1617,14 @@ class PhysicsEngine {
     _compactDeadParticles();
 
     if (bladder <= 0.0 && particles.isEmpty && !isWon) {
-      _fail(FailReason.bladderEmpty);
-      return;
+      if (gauntletMods.lastDrop && !_lastDropUsed) {
+        _lastDropUsed = true;
+        bladder = 1.0;
+        pendingEvents.add(EngineEvent.quipRelief);
+      } else {
+        _fail(FailReason.bladderEmpty);
+        return;
+      }
     }
 
     if (messHits >= _level.maxMessDrops && !isWon) {
@@ -1611,6 +1633,24 @@ class PhysicsEngine {
     }
 
     _stepVisualEffects(dt);
+  }
+
+  void _breakCombo() {
+    if (gauntletMods.comboKeeper && _comboKeeperArmed && comboStreak > 0) {
+      _comboKeeperArmed = false;
+      return;
+    }
+    comboStreak = 0;
+  }
+
+  double _fillGain({required bool isBullseye, required StreamParticle p}) {
+    var gain = (isBullseye ? 1.5 : 1.0) * p.fillWeight;
+    if (p.bounced) gain += gauntletMods.bankBonusFill;
+    _luckySevenCounter++;
+    if (gauntletMods.luckySeven && _luckySevenCounter % 7 == 0) {
+      gain *= 2.0;
+    }
+    return gain;
   }
 
   Color _targetSplashColor(bool isBullseye) {
@@ -1625,7 +1665,8 @@ class PhysicsEngine {
   }
 
   void _emitDroplet({double speedMultiplier = 1.0, bool tightSpread = false}) {
-    final perDropCost = 1.0 / (_level.targetBowlDrops * _level.bladderCapacity);
+    final perDropCost = (1.0 / (_level.targetBowlDrops * _level.bladderCapacity)) *
+        gauntletMods.bladderCostMult;
     bladder = (bladder - perDropCost).clamp(0.0, 1.0);
     totalEmitted++;
 
@@ -1730,7 +1771,7 @@ class PhysicsEngine {
     required Color color,
   }) {
     messHits++;
-    comboStreak = 0;
+    _breakCombo();
     _spawnBurst(x, y, 4, color);
     pendingEvents.add(EngineEvent.floorSplat);
     _addStealthNoise(isWall ? 0.08 * flowPressure : 0.068 * flowPressure);

@@ -68,6 +68,9 @@ class ProgressCodec {
       'dailyStreakCount': progress.dailyStreakCount,
       'lastDailyStreakDate': progress.lastDailyStreakDate,
       'bossRushBest': progress.bossRushBest,
+      'gauntletBestDepth': progress.gauntletBestDepth,
+      'weeklyGauntletBestDepth': progress.weeklyGauntletBestDepth,
+      'weeklyGauntletWeekKey': progress.weeklyGauntletWeekKey,
       'hitsByTarget': progress.hitsByTarget,
       'loadouts': progress.loadouts.map((l) => l.toJson()).toList(),
       'activeModifiers': progress.activeModifiers.map((m) => m.id).toList(),
@@ -285,6 +288,10 @@ class ProgressCodec {
       dailyStreakCount: (decoded['dailyStreakCount'] as int?) ?? 0,
       lastDailyStreakDate: decoded['lastDailyStreakDate'] as String?,
       bossRushBest: (decoded['bossRushBest'] as int?) ?? 0,
+      gauntletBestDepth: (decoded['gauntletBestDepth'] as int?) ?? 0,
+      weeklyGauntletBestDepth:
+          (decoded['weeklyGauntletBestDepth'] as int?) ?? 0,
+      weeklyGauntletWeekKey: decoded['weeklyGauntletWeekKey'] as String?,
       hitsByTarget: {
         for (final e in hitsRaw.entries) e.key: (e.value as num).toInt(),
       },
@@ -444,6 +451,26 @@ class ProgressCodec {
       dailyStreakCount:
           math.max(current.dailyStreakCount, incoming.dailyStreakCount),
       bossRushBest: math.max(current.bossRushBest, incoming.bossRushBest),
+      gauntletBestDepth:
+          math.max(current.gauntletBestDepth, incoming.gauntletBestDepth),
+      weeklyGauntletBestDepth: () {
+        final sameWeek = current.weeklyGauntletWeekKey != null &&
+            current.weeklyGauntletWeekKey == incoming.weeklyGauntletWeekKey;
+        if (sameWeek) {
+          return math.max(
+            current.weeklyGauntletBestDepth,
+            incoming.weeklyGauntletBestDepth,
+          );
+        }
+        // Prefer the record that matches the newer week key when present.
+        if (incoming.weeklyGauntletWeekKey != null &&
+            incoming.weeklyGauntletWeekKey != current.weeklyGauntletWeekKey) {
+          return incoming.weeklyGauntletBestDepth;
+        }
+        return current.weeklyGauntletBestDepth;
+      }(),
+      weeklyGauntletWeekKey:
+          incoming.weeklyGauntletWeekKey ?? current.weeklyGauntletWeekKey,
       hitsByTarget: hits,
       claimedChapterChests: {
         ...current.claimedChapterChests,

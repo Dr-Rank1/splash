@@ -3388,4 +3388,214 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get gaugeDhow => 'DAU';
+
+  @override
+  String get gauntlet => 'Gauntlet';
+
+  @override
+  String get gauntletWeekly => 'Gauntlet ya Wiki';
+
+  @override
+  String get arcadeGauntletRules =>
+      'Mzunguko wa raundi 12: maisha 3, chagua perks';
+
+  @override
+  String get arcadeWeeklyGauntletRules => 'Mbegu sawa wiki nzima — panda ngazi';
+
+  @override
+  String get arcadeHowGauntlet =>
+      'Shinda raundi za endless. Kila ya 4 ni boss. Kati ya raundi chagua perk. Risky Deal inabadilisha laana kwa perk ya hadithi au sarafu ×2.';
+
+  @override
+  String get arcadeHowWeeklyGauntlet =>
+      'Kama Gauntlet, lakini mbegu imewekwa kwa wiki hii ya ISO.';
+
+  @override
+  String gauntletHudBadge(int round, int max) {
+    return 'Gauntlet $round/$max';
+  }
+
+  @override
+  String gauntletRound(int round, int max) {
+    return 'R$round/$max';
+  }
+
+  @override
+  String gauntletBossRound(int round, int max) {
+    return 'BOSS $round/$max';
+  }
+
+  @override
+  String get gauntletPickTitle => 'Chagua Perk';
+
+  @override
+  String get gauntletPickSubtitle => 'Kadi zinabadilisha raundi zijazo.';
+
+  @override
+  String get gauntletRiskyTitle => 'Makubaliano Hatari';
+
+  @override
+  String gauntletRiskyDesc(String curse) {
+    return 'Kubali laana: $curse';
+  }
+
+  @override
+  String get gauntletRiskyLegendary => 'Laana → Legendary';
+
+  @override
+  String get gauntletRiskyDouble => 'Laana → Sarafu ×2';
+
+  @override
+  String get gauntletSkipPerk => 'Ruka';
+
+  @override
+  String get gauntletVictoryTitle => 'Gauntlet Imeshinda!';
+
+  @override
+  String get gauntletDefeatTitle => 'Mbio Imekwisha';
+
+  @override
+  String get gauntletDepthLabel => 'Kina';
+
+  @override
+  String get gauntletScoreLabel => 'Alama';
+
+  @override
+  String get gauntletCoinsLabel => 'Sarafu';
+
+  @override
+  String get gauntletBestLabel => 'Kina bora';
+
+  @override
+  String get gauntletWeeklyBestLabel => 'Bora ya wiki';
+
+  @override
+  String get gauntletPerksUsed => 'Perks';
+
+  @override
+  String get gauntletRetry => 'Mbio Mpya';
+
+  @override
+  String get perkRarityCommon => 'Kawaida';
+
+  @override
+  String get perkRarityRare => 'Nadiria';
+
+  @override
+  String get perkRarityLegendary => 'Hadithi';
+
+  @override
+  String get perk_wide_bowl_title => 'Bakuli Panu';
+
+  @override
+  String get perk_wide_bowl_desc => '+12% upana wa shabaha';
+
+  @override
+  String get perk_steady_hands_title => 'Mikono Thabiti';
+
+  @override
+  String get perk_steady_hands_desc => '−25% tetemeko';
+
+  @override
+  String get perk_deep_tank_title => 'Tangi Kubwa';
+
+  @override
+  String get perk_deep_tank_desc => '+20% uwezo wa tanki';
+
+  @override
+  String get perk_bank_bonus_title => 'Bonasi ya Bank';
+
+  @override
+  String get perk_bank_bonus_desc => '+0.5 kujaza kwa bank';
+
+  @override
+  String get perk_second_wind_title => 'Upepo wa Pili';
+
+  @override
+  String get perk_second_wind_desc => '+1 maisha kwa mbio';
+
+  @override
+  String get perk_lucky_rings_title => 'Pete za Bahati';
+
+  @override
+  String get perk_lucky_rings_desc => 'Pete za sarafu ×2';
+
+  @override
+  String get perk_slow_drain_title => 'Mtiririko Pole';
+
+  @override
+  String get perk_slow_drain_desc => '−20% uvujaji wa subira';
+
+  @override
+  String get perk_magnet_mouth_title => 'Mdomo Sumaku';
+
+  @override
+  String get perk_magnet_mouth_desc => '+8px eneo la kukamata';
+
+  @override
+  String get perk_combo_keeper_title => 'Mlinzi wa Combo';
+
+  @override
+  String get perk_combo_keeper_desc => 'Kosa la kwanza halihalifu combo';
+
+  @override
+  String get perk_big_spender_title => 'Mtumiaji Mkubwa';
+
+  @override
+  String get perk_big_spender_desc => '×1.2 sarafu katika mbio';
+
+  @override
+  String get perk_ice_breaker_title => 'Mvunja Barafu';
+
+  @override
+  String get perk_ice_breaker_desc => 'HP ya barafu −50%';
+
+  @override
+  String get perk_wind_whisper_title => 'Mnyenyekevu wa Upepo';
+
+  @override
+  String get perk_wind_whisper_desc => '−25% upepo';
+
+  @override
+  String get perk_bullseye_boost_title => 'Nyongeza Bullseye';
+
+  @override
+  String get perk_bullseye_boost_desc => '+20% eneo la bullseye';
+
+  @override
+  String get perk_last_drop_title => 'Tone la Mwisho';
+
+  @override
+  String get perk_last_drop_desc => 'Kujaza tanki mara moja';
+
+  @override
+  String get perk_fast_fingers_title => 'Vidole Haraka';
+
+  @override
+  String get perk_fast_fingers_desc =>
+      '+10% mtiririko; gharama ya tanki inalipwa';
+
+  @override
+  String get perk_lucky_seven_title => 'Saba ya Bahati';
+
+  @override
+  String get perk_lucky_seven_desc => 'Kila tone la 7 linahesabu mara mbili';
+
+  @override
+  String get curse_gusty_title => 'Upepo Mkali';
+
+  @override
+  String get curse_gusty_desc => 'Upepo +25%';
+
+  @override
+  String get curse_leaky_title => 'Tangi Inavuja';
+
+  @override
+  String get curse_leaky_desc => 'Tangi −15%';
+
+  @override
+  String get curse_skinny_title => 'Rim Nyembamba';
+
+  @override
+  String get curse_skinny_desc => 'Shabaha −10%';
 }

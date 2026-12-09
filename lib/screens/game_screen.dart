@@ -18,6 +18,8 @@ import '../aim/assist_profile.dart';
 import '../aim/slingshot_math.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
+import '../gauntlet/gauntlet_perks.dart';
+import '../gauntlet/gauntlet_run.dart';
 import '../engine/physics_engine.dart';
 import '../feel/character_mood.dart';
 import '../feel/game_feel.dart';
@@ -50,6 +52,9 @@ import '../widgets/juice/combo_announcer.dart';
 import '../widgets/meta/level_up_dialog.dart';
 import '../widgets/perf_overlay.dart';
 import '../widgets/result_overlay.dart';
+import '../widgets/gauntlet/gauntlet_perk_bar.dart';
+import '../widgets/gauntlet/gauntlet_perk_pick.dart';
+import '../widgets/gauntlet/gauntlet_summary.dart';
 import '../ui/components/splash_toast.dart';
 
 /// Main interactive gameplay screen with clean HUD, Supply Pouch, & Coins.
@@ -69,6 +74,7 @@ class GameScreen extends StatefulWidget {
     this.tutorialMode = false,
     this.onTutorialFinished,
     this.onTutorialSkipped,
+    this.gauntletWeekly = false,
   });
 
   final GameMode mode;
@@ -88,6 +94,9 @@ class GameScreen extends StatefulWidget {
   final bool tutorialMode;
   final VoidCallback? onTutorialFinished;
   final VoidCallback? onTutorialSkipped;
+
+  /// When [mode] is gauntlet, use the ISO-week shared seed.
+  final bool gauntletWeekly;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -113,6 +122,8 @@ class _GameScreenState extends State<GameScreen>
   int _lives = _maxLives;
   int _endlessStreak = 0;
   int _endlessScore = 0;
+  GauntletRun? _gauntlet;
+  bool _gauntletNewBest = false;
   double _blitzRemainingSec = 60.0;
   int _blitzCleared = 0;
   int _blitzCoinsEarned = 0;
@@ -275,7 +286,14 @@ class _GameScreenState extends State<GameScreen>
     _hud = GameHudBus();
     _backdropCache = BackdropCache();
     _quality = QualityService(preference: _localProgress.graphicsQuality);
-    _lives = widget.mode == GameMode.bossRush ? 5 : _maxLives;
+    if (widget.mode == GameMode.gauntlet) {
+      _gauntlet = widget.gauntletWeekly
+          ? GauntletRun.weekly()
+          : GauntletRun.fresh();
+      _lives = _gauntlet!.startingLives;
+    } else {
+      _lives = widget.mode == GameMode.bossRush ? 5 : _maxLives;
+    }
     _hud.setLives(_lives);
     _currentLevel = _buildLevel(widget.initialLevelIndex);
     _engine = PhysicsEngine(
@@ -287,6 +305,10 @@ class _GameScreenState extends State<GameScreen>
               widget.mode == GameMode.endless)
           ? _localProgress.activeModifiers
           : const {},
+      gauntletMods: _gauntlet?.mods ?? GauntletMods.none,
+      randomSeed: widget.mode == GameMode.gauntlet
+          ? (_gauntlet!.seed + _gauntlet!.round * 17)
+          : null,
     );
     _applyQualityCaps();
     _quality.beginRoundSample();
@@ -619,6 +641,10 @@ class _GameScreenState extends State<GameScreen>
         }(),
       GameMode.burstPuzzle => l10n.burstHudBadge(level.index),
       GameMode.bossRush => l10n.bossRushHudBadge(level.index),
+      GameMode.gauntlet => l10n.gauntletHudBadge(
+        _gauntlet?.round ?? level.index,
+        _gauntlet?.maxRounds ?? 12,
+      ),
       GameMode.splitDuel => l10n.duelFillLine(
           ((_hud.p1DuelFill.value) * 100).round(),
           ((_hud.p2DuelFill.value) * 100).round(),
@@ -656,6 +682,11 @@ class _GameScreenState extends State<GameScreen>
       GameMode.burstPuzzle => LevelCatalog.burstPuzzleStage(index),
       GameMode.splitDuel => LevelCatalog.splitDuelStage(),
       GameMode.bossRush => LevelCatalog.bossRushStage(index),
+      GameMode.gauntlet =>
+        (_gauntlet ??= widget.gauntletWeekly
+                ? GauntletRun.weekly()
+                : GauntletRun.fresh())
+            .levelForCurrentRound(),
       GameMode.sandbox => () {
           final template = LevelCatalog.forCampaignIndex(_sandboxWorldIndex);
           return LevelConfig(
@@ -1181,6 +1212,12 @@ class _GameScreenState extends State<GameScreen>
           bossRushBest: math.max(updated.bossRushBest, _currentLevel.index),
         );
       }
+    } else if (widget.mode == GameMode.gauntlet) {
+      final g = _gauntlet!;
+      g.onRoundWon(roundScore: res.score);
+      coinsEarned = 0;
+      _lives = g.lives;
+      _hud.setLives(_lives);
     } else if (widget.mode == GameMode.daily) {
       final now = DateTime.now();
       final today = '${now.year}-${now.month}-${now.day}';
@@ -1279,6 +1316,10 @@ class _GameScreenState extends State<GameScreen>
     _phase = GamePhase.won;
     _localProgress = updated;
     widget.onProgressChanged(updated);
+    if (widget.mode == GameMode.gauntlet) {
+      _onGauntletWinFinished();
+      return;
+    }
     if (newlyUnlocked.isNotEmpty && !widget.soundService.testMode && mounted) {
       final toastL10n = context.l10n;
       final names =
@@ -1447,12 +1488,24 @@ class _GameScreenState extends State<GameScreen>
       setState(() {});
       return;
     }
-    _lives--;
-    _hud.setLives(_lives);
-    if (_lives <= 0) {
-      _phase = GamePhase.gameOver;
+    if (widget.mode == GameMode.gauntlet && _gauntlet != null) {
+      _gauntlet!.onRoundFailed();
+      _lives = _gauntlet!.lives;
+      _hud.setLives(_lives);
+      if (_gauntlet!.phase == GauntletPhase.summary) {
+        _persistGauntletSummary();
+        _phase = GamePhase.gameOver;
+      } else {
+        _phase = GamePhase.lostAttempt;
+      }
     } else {
-      _phase = GamePhase.lostAttempt;
+      _lives--;
+      _hud.setLives(_lives);
+      if (_lives <= 0) {
+        _phase = GamePhase.gameOver;
+      } else {
+        _phase = GamePhase.lostAttempt;
+      }
     }
   }
 
@@ -1561,23 +1614,36 @@ class _GameScreenState extends State<GameScreen>
     _xpBefore = 0;
     _xpGained = 0;
     if (_phase == GamePhase.gameOver || widget.mode == GameMode.partyPass) {
-      _lives = _maxLives;
       _partyTurn = 1;
       _partyP1Result = null;
-      if (widget.mode == GameMode.classicSurvival) {
-        _currentLevel = LevelCatalog.forCampaignIndex(1);
-      } else if (widget.mode == GameMode.endless) {
-        _endlessStreak = 0;
-        _endlessScore = 0;
-        _currentLevel = LevelCatalog.endlessLevel(1);
-      } else if (widget.mode == GameMode.blitz) {
-        _blitzRemainingSec = 60.0;
-        _blitzCleared = 0;
-        _blitzCoinsEarned = 0;
-        _currentLevel = LevelCatalog.blitzTarget(1);
+      if (widget.mode == GameMode.gauntlet) {
+        _startFreshGauntlet();
+      } else {
+        _lives = widget.mode == GameMode.bossRush ? 5 : _maxLives;
+        if (widget.mode == GameMode.classicSurvival) {
+          _currentLevel = LevelCatalog.forCampaignIndex(1);
+        } else if (widget.mode == GameMode.endless) {
+          _endlessStreak = 0;
+          _endlessScore = 0;
+          _currentLevel = LevelCatalog.endlessLevel(1);
+        } else if (widget.mode == GameMode.blitz) {
+          _blitzRemainingSec = 60.0;
+          _blitzCleared = 0;
+          _blitzCoinsEarned = 0;
+          _currentLevel = LevelCatalog.blitzTarget(1);
+        }
       }
+    } else if (widget.mode == GameMode.gauntlet) {
+      // Keep run lives; rebuild level with current perks.
+      _currentLevel = _gauntlet!.levelForCurrentRound();
+      _lives = _gauntlet!.lives;
+      _hud.setLives(_lives);
     }
-    _engine.resetForLevel(_currentLevel);
+    if (widget.mode == GameMode.gauntlet) {
+      _rebuildGauntletEngine();
+    } else {
+      _engine.resetForLevel(_currentLevel);
+    }
     _restoreLastAimIfSaved(_currentLevel.index);
     _syncLevelAudio();
     _lastResult = null;
@@ -1598,6 +1664,78 @@ class _GameScreenState extends State<GameScreen>
     setState(() {});
   }
 
+  void _startFreshGauntlet() {
+    _gauntlet = widget.gauntletWeekly
+        ? GauntletRun.weekly()
+        : GauntletRun.fresh();
+    _gauntletNewBest = false;
+    _lives = _gauntlet!.startingLives;
+    _hud.setLives(_lives);
+    _currentLevel = _gauntlet!.levelForCurrentRound();
+    _rebuildGauntletEngine();
+  }
+
+  void _rebuildGauntletEngine() {
+    final g = _gauntlet!;
+    _engine = PhysicsEngine(
+      level: g.levelForCurrentRound(),
+      gauntletMods: g.mods,
+      randomSeed: g.seed + g.round * 17,
+    );
+    _currentLevel = _engine.level;
+    _applyQualityCaps();
+    _quality.beginRoundSample();
+  }
+
+  void _persistGauntletSummary() {
+    final g = _gauntlet!;
+    var updated = _localProgress;
+    final depth = g.clearedRounds;
+    if (g.weekly) {
+      final week = g.weekKey ?? GauntletRun.isoWeekKey(DateTime.now().toUtc());
+      final same = updated.weeklyGauntletWeekKey == week;
+      final prev = same ? updated.weeklyGauntletBestDepth : 0;
+      _gauntletNewBest = depth > prev;
+      updated = updated.copyWith(
+        coins: updated.coins + g.coinsEarned,
+        weeklyGauntletBestDepth: math.max(prev, depth),
+        weeklyGauntletWeekKey: week,
+      );
+    } else {
+      _gauntletNewBest = depth > updated.gauntletBestDepth;
+      updated = updated.copyWith(
+        coins: updated.coins + g.coinsEarned,
+        gauntletBestDepth: math.max(updated.gauntletBestDepth, depth),
+      );
+    }
+    _localProgress = updated;
+    widget.onProgressChanged(updated);
+  }
+
+  void _onGauntletWinFinished() {
+    final g = _gauntlet!;
+    if (g.phase == GauntletPhase.summary) {
+      _persistGauntletSummary();
+    }
+    setState(() {});
+  }
+
+  void _advanceGauntletAfterPerk() {
+    final g = _gauntlet!;
+    _currentLevel = g.levelForCurrentRound();
+    _lives = g.lives;
+    _hud.setLives(_lives);
+    _rebuildGauntletEngine();
+    _restoreLastAimIfSaved(_currentLevel.index);
+    _syncLevelAudio();
+    _lastResult = null;
+    _surgeBannerSec = 0.0;
+    _failsOnCurrentStage = 0;
+    _phase = GamePhase.playing;
+    g.phase = GauntletPhase.playing;
+    setState(() {});
+  }
+
   void _advanceNextLevel() {
     widget.soundService.playUiTap();
     unawaited(widget.adService?.maybeShowInterstitialOnTransition());
@@ -1605,6 +1743,10 @@ class _GameScreenState extends State<GameScreen>
     _suppliesUsedThisRound = false;
     _xpBefore = 0;
     _xpGained = 0;
+    if (widget.mode == GameMode.gauntlet) {
+      _advanceGauntletAfterPerk();
+      return;
+    }
     final nextIdx = _currentLevel.index + 1;
     if (widget.mode == GameMode.endless) {
       _currentLevel = LevelCatalog.endlessLevel(nextIdx);
@@ -2089,7 +2231,8 @@ class _GameScreenState extends State<GameScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hasNext = widget.mode == GameMode.endless ||
+    final hasNext = widget.mode == GameMode.gauntlet ||
+        widget.mode == GameMode.endless ||
         widget.mode == GameMode.stealth ||
         widget.mode == GameMode.burstPuzzle ||
         widget.mode == GameMode.bossRush ||
@@ -2332,10 +2475,39 @@ class _GameScreenState extends State<GameScreen>
                                           _tourBadgeKey,
                                           l10n.tourBadgeTitle,
                                           l10n.tourBadgeBody,
-                                          StageStrip(
+                                            Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (widget.mode ==
+                                                    GameMode.gauntlet &&
+                                                _gauntlet != null)
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 4,
+                                                ),
+                                                child: GauntletPerkBar(
+                                                  perks: _gauntlet!.perks,
+                                                  round: _gauntlet!.round,
+                                                  maxRounds:
+                                                      _gauntlet!.maxRounds,
+                                                  lives: _hud.lives.value,
+                                                  isBoss:
+                                                      _gauntlet!.isBossRound,
+                                                ),
+                                              ),
+                                            StageStrip(
                                             level: _currentLevel,
                                             lives: _hud.lives.value,
-                                            maxLives: _maxLives,
+                                            maxLives: widget.mode ==
+                                                    GameMode.gauntlet
+                                                ? math.max(
+                                                    _maxLives,
+                                                    _hud.lives.value,
+                                                  )
+                                                : (widget.mode ==
+                                                        GameMode.bossRush
+                                                    ? 5
+                                                    : _maxLives),
                                             mode: widget.mode,
                                             endlessScore:
                                                 _hud.endlessScore.value,
@@ -2368,6 +2540,8 @@ class _GameScreenState extends State<GameScreen>
                                             reducedMotion:
                                                 _localProgress.reducedMotion,
                                           ),
+                                          ],
+                                        ),
                                         ),
                                       ),
                                     ),
@@ -2842,7 +3016,56 @@ class _GameScreenState extends State<GameScreen>
                 if (kDebugMode || PerfDebugGate.enabled)
                   PerfOverlay(particleCountListenable: _particleCount),
 
-                if (_phase != GamePhase.playing && !widget.tutorialMode)
+                if (widget.mode == GameMode.gauntlet &&
+                    _gauntlet?.phase == GauntletPhase.perkOffer)
+                  GauntletPerkPick(
+                    offer: _gauntlet!.currentOffer,
+                    reducedMotion: _localProgress.reducedMotion,
+                    onPick: (p) {
+                      widget.soundService.playUiTap();
+                      _gauntlet!.pickPerk(p);
+                      _advanceGauntletAfterPerk();
+                    },
+                    onRiskyLegendary: (curse, legendary) {
+                      widget.soundService.playUiTap();
+                      _gauntlet!.acceptRiskyDeal(
+                        curse: curse,
+                        legendaryPerk: legendary,
+                      );
+                      _advanceGauntletAfterPerk();
+                    },
+                    onRiskyDoubleCoins: (curse) {
+                      widget.soundService.playUiTap();
+                      _gauntlet!.acceptRiskyDeal(
+                        curse: curse,
+                        wantDoubleCoins: true,
+                      );
+                      _advanceGauntletAfterPerk();
+                    },
+                    onSkip: () {
+                      widget.soundService.playUiTap();
+                      _gauntlet!.skipPerkOffer();
+                      _advanceGauntletAfterPerk();
+                    },
+                  )
+                else if (widget.mode == GameMode.gauntlet &&
+                    _gauntlet?.phase == GauntletPhase.summary)
+                  GauntletSummary(
+                    run: _gauntlet!,
+                    bestDepth: _gauntlet!.weekly
+                        ? _localProgress.weeklyGauntletBestDepth
+                        : _localProgress.gauntletBestDepth,
+                    isNewBest: _gauntletNewBest,
+                    onDone: () => Navigator.of(context).pop(),
+                    onRetry: () {
+                      widget.soundService.playUiTap();
+                      _startFreshGauntlet();
+                      _lastResult = null;
+                      _phase = GamePhase.playing;
+                      setState(() {});
+                    },
+                  )
+                else if (_phase != GamePhase.playing && !widget.tutorialMode)
                   GameOverlayModal(
                     phase: _phase,
                     failReason: _engine.failReason,

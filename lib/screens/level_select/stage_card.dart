@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+
+import '../../config/economy_config.dart';
+import '../../l10n/l10n_ext.dart';
+import '../../models/game_models.dart';
+import '../../ui/components/glass_card.dart';
+import '../../ui/components/splash_badge.dart';
+import '../../ui/components/splash_button.dart';
+import '../../ui/tokens/splash_tokens.dart';
+import 'cached_scene_backdrop.dart';
+
+/// Detail card for a selected stage (panel or sheet content).
+class StageCard extends StatelessWidget {
+  const StageCard({
+    super.key,
+    required this.level,
+    required this.progress,
+    required this.onPlay,
+    required this.onOpenHeat,
+  });
+
+  final LevelConfig level;
+  final PlayerProgress progress;
+  final VoidCallback onPlay;
+  final VoidCallback onOpenHeat;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final l10n = context.l10n;
+    final stars = progress.starsByLevel[level.index] ?? 0;
+    final bestAcc = progress.bestAccuracyByLevel[level.index];
+    final hasGhost = (progress.bestArcByLevel[level.index]?.isNotEmpty ?? false);
+    final heatCount = progress.activeModifiers.length;
+    final heatBonus = heatCount * EconomyConfig.heatCoinBonusPercent;
+
+    return GlassCard(
+      opaque: true,
+      padding: EdgeInsets.all(t.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 72,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(t.radiusSm),
+                      child: CachedSceneBackdrop(
+                        scene: level.scene,
+                        gradient: LinearGradient(
+                          colors: [
+                            t.azure.withValues(alpha: 0.15),
+                            t.aqua.withValues(alpha: 0.05),
+                          ],
+                        ),
+                        reducedMotion: progress.reducedMotion,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: t.space2),
+                  Text(
+                    l10n.levelTitle(level.index),
+                    style: t.title.copyWith(color: t.ink),
+                  ),
+                  Text(
+                    l10n.levelSubtitle(level.index),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.caption.copyWith(color: t.inkSoft),
+                  ),
+                  SizedBox(height: t.space2),
+                  Text(
+                    '${l10n.stageCardHintLabel}: ${l10n.levelHint(level.index)}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.caption.copyWith(color: t.ink),
+                  ),
+                  SizedBox(height: t.space2),
+                  Text(
+                    l10n.targetMasteryLabel(
+                      l10n.gaugeLabel(level.targetKind),
+                      l10n.masteryRank(
+                        progress.masteryRankFor(level.targetKind),
+                      ),
+                    ),
+                    style: t.label.copyWith(color: t.azureDeep),
+                  ),
+                  SizedBox(height: t.space2),
+                  _StarReqRow(label: l10n.starReq1, met: stars >= 1),
+                  _StarReqRow(label: l10n.starReq2, met: stars >= 2),
+                  _StarReqRow(label: l10n.starReq3, met: stars >= 3),
+                  if (bestAcc != null)
+                    Text(
+                      l10n.bestAccuracyLabel((bestAcc * 100).round()),
+                      style: t.caption.copyWith(color: t.inkSoft),
+                    ),
+                  Text(
+                    l10n.bestScoreLabel(stars),
+                    style: t.caption.copyWith(color: t.inkSoft),
+                  ),
+                  if (hasGhost) ...[
+                    SizedBox(height: t.space2),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: SplashBadge(label: l10n.ghostArcAvailable),
+                    ),
+                  ],
+                  SizedBox(height: t.space2),
+                  Row(
+                    children: [
+                      Text(
+                        l10n.heatCardsTray,
+                        style: t.label.copyWith(color: t.ink),
+                      ),
+                      const Spacer(),
+                      if (heatCount > 0)
+                        SplashBadge(label: l10n.heatBonusTotal(heatBonus)),
+                      TextButton(
+                        onPressed: onOpenHeat,
+                        child: Text(l10n.heat),
+                      ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: t.space1,
+                    children: progress.activeModifiers
+                        .map(
+                          (m) => SplashBadge(
+                            label: l10n.modifierTitle(m),
+                            kind: SplashBadgeKind.rare,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: t.space2),
+          SplashButton(
+            key: const ValueKey('stage_card_play'),
+            expanded: true,
+            size: SplashButtonSize.l,
+            onPressed: onPlay,
+            child: Text(l10n.playStage),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StarReqRow extends StatelessWidget {
+  const _StarReqRow({required this.label, required this.met});
+
+  final String label;
+  final bool met;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: EdgeInsets.only(bottom: t.space1),
+      child: Row(
+        children: [
+          Icon(
+            met ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+            size: 18,
+            color: met ? t.mint : t.inkSoft,
+          ),
+          SizedBox(width: t.space2),
+          Expanded(
+            child: Text(
+              label,
+              style: t.caption.copyWith(color: met ? t.ink : t.inkSoft),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

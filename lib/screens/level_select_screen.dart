@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
+import '../config/economy_config.dart';
 import '../data/levels.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
 import '../services/shader_service.dart';
 import '../services/sound_service.dart';
-import '../theme/app_theme.dart';
+import '../ui/components/splash_bottom_sheet.dart';
+import '../ui/components/splash_icon_button.dart';
+import '../ui/tokens/splash_tokens.dart';
 import '../widgets/route_transitions.dart';
 import 'game_screen.dart';
+import 'level_select/chapter_map_page.dart';
+import 'level_select/heat_cards_sheet.dart';
+import 'level_select/stage_card.dart';
 
-/// Ultra-minimal 6-Chapter Level Selector with swipeable chapters & clean footer banner.
+/// Illustrated chapter map level selector (unlock/star logic unchanged).
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({
     super.key,
@@ -36,12 +41,20 @@ class LevelSelectScreen extends StatefulWidget {
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
   late int _chapterIndex;
   late final PageController _pageController;
+  LevelConfig? _selected;
+
+  int get _focusLevel => widget.progress.highestUnlockedLevel.clamp(
+        1,
+        LevelCatalog.allCampaignAndPuzzles.length,
+      );
 
   @override
   void initState() {
     super.initState();
-    _chapterIndex = ((widget.progress.highestUnlockedLevel - 1) ~/ 6).clamp(0, 5);
+    _chapterIndex = LevelCatalog.chapterIndexForLevel(_focusLevel);
     _pageController = PageController(initialPage: _chapterIndex);
+    final focus = LevelCatalog.forCampaignIndex(_focusLevel);
+    _selected = focus;
   }
 
   @override
@@ -50,368 +63,291 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     super.dispose();
   }
 
-  Color _chapterColor(int ch) {
-    return switch (ch) {
-      0 => AppColors.azure,
-      1 => AppColors.mint,
-      2 => AppColors.coral,
-      3 => AppColors.violet,
-      4 => AppColors.goldLip,
-      _ => AppColors.azureLip,
+  LinearGradient _chapterGradient(int ch, SplashTokens t) {
+    return switch (ch % 6) {
+      0 => LinearGradient(
+          colors: [
+            t.azure.withValues(alpha: 0.35),
+            t.aqua.withValues(alpha: 0.18),
+          ],
+        ),
+      1 => LinearGradient(
+          colors: [
+            t.mint.withValues(alpha: 0.35),
+            t.azure.withValues(alpha: 0.18),
+          ],
+        ),
+      2 => LinearGradient(
+          colors: [
+            t.coral.withValues(alpha: 0.32),
+            t.gold.withValues(alpha: 0.16),
+          ],
+        ),
+      3 => LinearGradient(
+          colors: [
+            t.violet.withValues(alpha: 0.35),
+            t.azure.withValues(alpha: 0.16),
+          ],
+        ),
+      4 => LinearGradient(
+          colors: [
+            t.gold.withValues(alpha: 0.35),
+            t.coral.withValues(alpha: 0.16),
+          ],
+        ),
+      _ => LinearGradient(
+          colors: [
+            t.azureDeep.withValues(alpha: 0.35),
+            t.violet.withValues(alpha: 0.16),
+          ],
+        ),
     };
   }
 
-  void _openHeatSheet(BuildContext context) {
-    showDialog<void>(
+  IconData _chapterIcon(int ch) => switch (ch % 6) {
+        0 => Icons.wb_sunny_rounded,
+        1 => Icons.waves_rounded,
+        2 => Icons.terrain_rounded,
+        3 => Icons.emoji_events_rounded,
+        4 => Icons.stars_rounded,
+        _ => Icons.science_rounded,
+      };
+
+  void _goChapter(int ch) {
+    final count = LevelCatalog.chapterCount;
+    final next = ch.clamp(0, count - 1);
+    widget.soundService.playUiTap();
+    setState(() => _chapterIndex = next);
+    _pageController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _openHeat() {
+    widget.soundService.playUiTap();
+    showHeatCardsSheet(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) {
-          final l10n = ctx.l10n;
-          final active = widget.progress.activeModifiers;
-          return AlertDialog(
-            backgroundColor: AppColors.surface,
-            title: Text(l10n.heatCardsTitle),
-            content: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: ChallengeModifier.values.map((m) {
-                final on = active.contains(m);
-                return FilterChip(
-                  selected: on,
-                  label: Text(
-                    '${l10n.modifierTitle(m)}: ${l10n.modifierDesc(m)}',
-                  ),
-                  onSelected: (val) {
-                    widget.soundService.playUiTap();
-                    final next = {...active};
-                    if (val) {
-                      next.add(m);
-                    } else {
-                      next.remove(m);
-                    }
-                    widget.onProgressChanged(
-                      widget.progress.copyWith(activeModifiers: next),
-                    );
-                    setModalState(() {});
-                  },
-                );
-              }).toList(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(l10n.done),
-              ),
-            ],
-          );
-        },
+      progress: widget.progress,
+      onProgressChanged: widget.onProgressChanged,
+      onTapSfx: widget.soundService.playUiTap,
+    );
+  }
+
+  void _claimChest(int chapterIndex, int threshold) {
+    final key = EconomyConfig.chestKey(chapterIndex, threshold);
+    if (widget.progress.claimedChapterChests.contains(key)) return;
+    widget.soundService.playUiTap();
+    final supplies = {...widget.progress.supplies};
+    var coins = widget.progress.coins;
+    if (threshold == EconomyConfig.chapterChestMidStars) {
+      coins += EconomyConfig.chapterChestMidCoins;
+    } else {
+      coins += EconomyConfig.chapterChestFullCoins;
+      final supply = EconomyConfig.chapterChestFullSupply;
+      supplies[supply] = ((supplies[supply] ?? 0) + 1).clamp(0, supply.maxStock);
+    }
+    widget.onProgressChanged(
+      widget.progress.copyWith(
+        coins: coins,
+        supplies: supplies,
+        claimedChapterChests: {...widget.progress.claimedChapterChests, key},
+      ),
+    );
+  }
+
+  void _playLevel(LevelConfig level) {
+    widget.soundService.playUiTap();
+    Navigator.of(context).push(
+      waterWipePageRoute<void>(
+        GameScreen(
+          mode: GameMode.campaignSingle,
+          initialLevelIndex: level.index,
+          progress: widget.progress,
+          soundService: widget.soundService,
+          adService: widget.adService,
+          shaderService: widget.shaderService,
+          onProgressChanged: widget.onProgressChanged,
+        ),
+        reducedMotion: widget.progress.reducedMotion,
+      ),
+    );
+  }
+
+  Future<void> _showStageSheet(LevelConfig level) async {
+    setState(() => _selected = level);
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+    if (wide) return;
+    await showSplashBottomSheet<void>(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(ctx).height * 0.72,
+          child: StageCard(
+            level: level,
+            progress: widget.progress,
+            onPlay: () {
+              Navigator.pop(ctx);
+              _playLevel(level);
+            },
+            onOpenHeat: _openHeat,
+          ),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     final l10n = context.l10n;
-    final all = LevelCatalog.allCampaignAndPuzzles;
-    final chapterCount = LevelCatalog.chapterTitles.length;
+    final chapterCount = LevelCatalog.chapterCount;
+    final wide = MediaQuery.sizeOf(context).width >= 700;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
-      appBar: AppBar(
-        toolbarHeight: 46,
-        title: Text(
-          l10n.stages,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () => _openHeatSheet(context),
-            icon: Icon(
-              Icons.whatshot_rounded,
-              size: 16,
-              color: widget.progress.activeModifiers.isNotEmpty
-                  ? AppColors.coral
-                  : AppColors.inkMuted,
-            ),
-            label: Text(
-              widget.progress.activeModifiers.isEmpty
-                  ? l10n.heat
-                  : l10n.heatCount(widget.progress.activeModifiers.length),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text(
-                '★ ${widget.progress.totalStars}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.inkSecondary,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: t.canvas,
       body: SafeArea(
         child: Column(
           children: [
-            // Clean underline chapter tabs (5 chapters incl. Trick & Dual!)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: List.generate(chapterCount, (ch) {
-                    final active = ch == _chapterIndex;
-                    final col = _chapterColor(ch);
-                    return GestureDetector(
-                      onTap: () {
-                        widget.soundService.playUiTap();
-                        setState(() => _chapterIndex = ch);
-                        _pageController.animateToPage(
-                          ch,
-                          duration: const Duration(milliseconds: 240),
-                          curve: Curves.easeOutCubic,
-                        );
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        margin: const EdgeInsets.only(right: 18),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: active ? col : Colors.transparent,
-                              width: 2.5,
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          l10n.chapterTitle(ch),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight:
-                                active ? FontWeight.w900 : FontWeight.w600,
-                            color: active ? AppColors.ink : AppColors.inkMuted,
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ),
-
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: chapterCount,
-                onPageChanged: (ch) => setState(() => _chapterIndex = ch),
-                itemBuilder: (context, ch) {
-                  final startIdx = ch * 6;
-                  final endIdx = (startIdx + 6).clamp(0, all.length);
-                  final chapterLevels = all.sublist(startIdx, endIdx);
-                  final accent = _chapterColor(ch);
-
-                  return LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cols = constraints.maxWidth >= 600 ? 3 : 2;
-                      const pad = 14.0;
-                      const spacing = 10.0;
-                      final rows = (chapterLevels.length / cols).ceil();
-                      final availW =
-                          constraints.maxWidth - pad * 2 - spacing * (cols - 1);
-                      final availH =
-                          constraints.maxHeight - pad * 2 - spacing * (rows - 1);
-                      final cellW = availW / cols;
-                      final targetH = (availH / rows).clamp(90.0, 150.0);
-                      final aspect = (cellW / targetH).clamp(1.4, 2.35);
-
-                      return GridView.builder(
-                        padding: const EdgeInsets.all(pad),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: cols,
-                          crossAxisSpacing: spacing,
-                          mainAxisSpacing: spacing,
-                          childAspectRatio: aspect,
-                        ),
-                        itemCount: chapterLevels.length,
-                        itemBuilder: (context, idx) {
-                          final lvl = chapterLevels[idx];
-                          final unlocked = lvl.index > 24 ||
-                              lvl.index <= widget.progress.highestUnlockedLevel;
-                          final stars =
-                              widget.progress.starsByLevel[lvl.index] ?? 0;
-
-                          final tile = _MinimalLevelTile(
-                            level: lvl,
-                            chapterColor: accent,
-                            unlocked: unlocked,
-                            stars: stars,
-                            onTap: !unlocked
-                                ? null
-                                : () {
-                                    widget.soundService.playUiTap();
-                                    Navigator.of(context).push(
-                                      splashPageRoute<void>(
-                                        GameScreen(
-                                          mode: GameMode.campaignSingle,
-                                          initialLevelIndex: lvl.index,
-                                          progress: widget.progress,
-                                          soundService: widget.soundService,
-                                          adService: widget.adService,
-                                          shaderService: widget.shaderService,
-                                          onProgressChanged:
-                                              widget.onProgressChanged,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                          );
-
-                          if (widget.progress.reducedMotion) return tile;
-                          return tile
-                              .animate()
-                              .fadeIn(delay: (idx * 35).ms, duration: 200.ms)
-                              .scale(
-                                begin: const Offset(0.95, 0.95),
-                                end: const Offset(1, 1),
-                                duration: 200.ms,
-                              );
-                        },
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 6),
-              child: SmoothPageIndicator(
-                controller: _pageController,
-                count: chapterCount,
-                onDotClicked: (index) {
-                  widget.soundService.playUiTap();
-                  _pageController.animateToPage(
-                    index,
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                  );
-                },
-                effect: ExpandingDotsEffect(
-                  dotWidth: 6,
-                  dotHeight: 6,
-                  spacing: 6,
-                  expansionFactor: 3.0,
-                  activeDotColor: _chapterColor(_chapterIndex),
-                  dotColor: AppColors.borderLip,
-                ),
-              ),
-            ),
-            if (widget.adService != null) widget.adService!.buildBannerAd(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MinimalLevelTile extends StatelessWidget {
-  const _MinimalLevelTile({
-    required this.level,
-    required this.chapterColor,
-    required this.unlocked,
-    required this.stars,
-    required this.onTap,
-  });
-
-  final LevelConfig level;
-  final Color chapterColor;
-  final bool unlocked;
-  final int stars;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: unlocked ? AppColors.surface : AppColors.surfaceAlt,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: unlocked
-                  ? (stars == 3
-                      ? AppColors.gold.withValues(alpha: 0.7)
-                      : AppColors.border)
-                  : AppColors.border,
-              width: 1.2,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+              padding: EdgeInsets.fromLTRB(t.space2, t.space2, t.space3, 0),
+              child: Row(
                 children: [
-                  Text(
-                    '${level.index}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: unlocked ? chapterColor : AppColors.inkMuted,
+                  SplashIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: l10n.cancel,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  Flexible(
+                    child: Text(
+                      l10n.stages,
+                      style: t.h2.copyWith(color: t.ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Spacer(),
-                  if (!unlocked)
-                    const Icon(Icons.lock_outline_rounded,
-                        size: 15, color: AppColors.inkMuted)
-                  else
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(3, (i) {
-                        return Icon(
-                          i < stars
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          size: 14,
-                          color:
-                              i < stars ? AppColors.gold : AppColors.borderLip,
-                        );
-                      }),
+                  SplashIconButton(
+                    icon: Icons.whatshot_rounded,
+                    tooltip: widget.progress.activeModifiers.isEmpty
+                        ? l10n.heat
+                        : l10n.heatCount(
+                            widget.progress.activeModifiers.length,
+                          ),
+                    onPressed: _openHeat,
+                  ),
+                  Flexible(
+                    child: Text(
+                      '★ ${l10n.starProgress(widget.progress.totalStars, LevelCatalog.maxStars)}',
+                      style: t.label.copyWith(color: t.inkSoft),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
                     ),
+                  ),
                 ],
               ),
-              const Spacer(),
-              Text(
-                context.l10n.levelTitle(level.index),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: unlocked ? AppColors.ink : AppColors.inkMuted,
+            ),
+            SizedBox(height: t.space2),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: t.space3),
+              child: Row(
+                children: [
+                  SplashIconButton(
+                    icon: Icons.chevron_left_rounded,
+                    tooltip: l10n.previousChapter,
+                    onPressed: _chapterIndex > 0
+                        ? () => _goChapter(_chapterIndex - 1)
+                        : null,
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: List.generate(chapterCount, (ch) {
+                          final active = ch == _chapterIndex;
+                          return Padding(
+                            padding: EdgeInsets.only(right: t.space2),
+                            child: ChoiceChip(
+                              selected: active,
+                              avatar: Icon(_chapterIcon(ch), size: 16),
+                              label: Text(l10n.chapterTitle(ch)),
+                              onSelected: (_) => _goChapter(ch),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
+                  SplashIconButton(
+                    icon: Icons.chevron_right_rounded,
+                    tooltip: l10n.nextChapter,
+                    onPressed: _chapterIndex < chapterCount - 1
+                        ? () => _goChapter(_chapterIndex + 1)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.all(t.space3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: wide ? 6 : 1,
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: chapterCount,
+                        onPageChanged: (ch) =>
+                            setState(() => _chapterIndex = ch),
+                        itemBuilder: (context, ch) {
+                          return ChapterMapPage(
+                            chapterIndex: ch,
+                            progress: widget.progress,
+                            gradient: _chapterGradient(ch, t),
+                            selectedLevelIndex: _selected?.index,
+                            focusLevelIndex: _focusLevel,
+                            onSelectLevel: _showStageSheet,
+                            onClaimChest: (threshold) =>
+                                _claimChest(ch, threshold),
+                          );
+                        },
+                      ),
+                    ),
+                    if (wide && _selected != null) ...[
+                      SizedBox(width: t.space3),
+                      SizedBox(
+                        width: 320,
+                        child: StageCard(
+                          level: _selected!,
+                          progress: widget.progress,
+                          onPlay: () => _playLevel(_selected!),
+                          onOpenHeat: _openHeat,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                context.l10n.worldLabel(level.index),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: AppColors.inkMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+            ),
+            SmoothPageIndicator(
+              controller: _pageController,
+              count: chapterCount,
+              onDotClicked: _goChapter,
+              effect: ExpandingDotsEffect(
+                dotWidth: 6,
+                dotHeight: 6,
+                spacing: 6,
+                expansionFactor: 3,
+                activeDotColor: t.azure,
+                dotColor: t.line,
               ),
-            ],
-          ),
+            ),
+            SizedBox(height: t.space2),
+            if (widget.adService != null) widget.adService!.buildBannerAd(),
+          ],
         ),
       ),
     );

@@ -47,6 +47,7 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `uiThemeMode` (`system` / `light` / `dark`)
 - `localeCode` (`null` = follow device, else `en` / `sw`) — UI language, applied instantly
 - `graphicsQuality`
+- `claimedChapterChests` — set of `"$chapterIndex:$threshold"` keys (9★ / 18★ chests; see `EconomyConfig`)
 
 ### Initial inventory
 

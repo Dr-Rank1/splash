@@ -74,14 +74,18 @@ Android shortcuts: `initialShortcut` `daily` / `endless` still auto-launch on fi
 
 Transitions: `waterWipePageRoute` for Home→Game / Home→Level Select / Arcade; `splashPageRoute` elsewhere. Reduced motion → fade.
 
-### LevelSelectScreen
+### LevelSelectScreen (chapter map)
 
-- Horizontal `PageView` of **6 chapters**
-- `SmoothPageIndicator` for chapter dots
-- Each chapter shows 6 stage tiles with lock state, stars (0–3), titles
-- Footer banner with selected stage blurb / play CTA
-- **Heat Challenge Cards** dialog for modifiers
-- Only stages ≤ `highestUnlockedLevel` are playable
+Illustrated map under `lib/screens/level_select/` (orchestrator: `level_select_screen.dart`).
+
+- Chapter count / stages-per-chapter / max stars derived from `LevelCatalog` (never hard-coded 6/36/108)
+- Swipeable chapters + arrow buttons + icon tab strip + `SmoothPageIndicator`
+- Soft cached `SceneBackdropRenderer` picture + chapter gradient
+- Stage nodes on an S-curve path (dashed unfinished / solid gold completed); states locked / current / completed
+- Tap opens **Stage Card** (right panel landscape, bottom sheet portrait): preview, title/subtitle/hint, mastery, 3★ requirements with checkmarks, best accuracy, ghost-arc chip, Heat tray, PLAY
+- Chapter header: stars progress bar + chests at 9★ / 18★ (`EconomyConfig`, claim keys in `PlayerProgress.claimedChapterChests`)
+- Unlock rule unchanged: `LevelCatalog.isStageUnlocked` (`index > campaign.length` **or** `index <= highestUnlockedLevel`)
+- Heat Cards: bottom sheet with flip-style visual cards; same `activeModifiers` persistence
 
 ### GameScreen
 

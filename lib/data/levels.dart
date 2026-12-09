@@ -10,6 +10,40 @@ class LevelCatalog {
 
   static int get maxStars => allCampaignAndPuzzles.length * 3;
 
+  static int get chapterCount => chapterTitles.length;
+
+  /// Stages shown per chapter page (derived — never hard-code).
+  static int get stagesPerChapter {
+    final total = allCampaignAndPuzzles.length;
+    final chapters = chapterCount;
+    if (chapters <= 0) return total;
+    return (total / chapters).ceil();
+  }
+
+  /// Max stars available inside one chapter.
+  static int maxStarsForChapter(int chapterIndex) =>
+      levelsForChapter(chapterIndex).length * 3;
+
+  static int chapterIndexForLevel(int levelIndex) {
+    final per = stagesPerChapter;
+    if (per <= 0) return 0;
+    return ((levelIndex - 1) ~/ per).clamp(0, chapterCount - 1);
+  }
+
+  static List<LevelConfig> levelsForChapter(int chapterIndex) {
+    final all = allCampaignAndPuzzles;
+    final per = stagesPerChapter;
+    final start = chapterIndex * per;
+    if (start >= all.length) return const [];
+    final end = (start + per).clamp(0, all.length);
+    return all.sublist(start, end);
+  }
+
+  /// Preserves existing unlock rule: post-campaign stages stay open once listed.
+  static bool isStageUnlocked(int levelIndex, int highestUnlockedLevel) {
+    return levelIndex > campaign.length || levelIndex <= highestUnlockedLevel;
+  }
+
   static const List<String> chapterTitles = [
     'Ch.1 Outdoors',
     'Ch.2 Coast & Craft',

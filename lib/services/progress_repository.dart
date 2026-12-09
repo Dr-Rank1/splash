@@ -153,6 +153,11 @@ class ProgressRepository {
             GraphicsQuality.fromId(decoded['graphicsQuality'] as String?),
         uiThemeMode: AppUiThemeMode.fromId(decoded['uiThemeMode'] as String?),
         localeCode: decoded['localeCode'] as String?,
+        claimedChapterChests: {
+          for (final id
+              in (decoded['claimedChapterChests'] as List<dynamic>?) ?? [])
+            id as String,
+        },
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -224,6 +229,7 @@ class ProgressRepository {
       'graphicsQuality': progress.graphicsQuality.id,
       'uiThemeMode': progress.uiThemeMode.id,
       'localeCode': progress.localeCode,
+      'claimedChapterChests': progress.claimedChapterChests.toList(),
     });
     await prefs.setString(_keyProgress, payload);
   }

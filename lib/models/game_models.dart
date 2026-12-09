@@ -1017,6 +1017,7 @@ class PlayerProgress {
     this.graphicsQuality = GraphicsQuality.auto,
     this.uiThemeMode = AppUiThemeMode.system,
     this.localeCode,
+    this.claimedChapterChests = const {},
   });
 
   factory PlayerProgress.initial() {
@@ -1092,6 +1093,9 @@ class PlayerProgress {
   final AppUiThemeMode uiThemeMode;
   final String? localeCode;
 
+  /// Claimed chapter chest keys (`"$chapterIndex:$threshold"`), e.g. `"0:9"`.
+  final Set<String> claimedChapterChests;
+
   static const _unset = Object();
 
   int get totalStars =>
@@ -1157,6 +1161,7 @@ class PlayerProgress {
     GraphicsQuality? graphicsQuality,
     AppUiThemeMode? uiThemeMode,
     Object? localeCode = _unset,
+    Set<String>? claimedChapterChests,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1208,6 +1213,8 @@ class PlayerProgress {
       localeCode: identical(localeCode, _unset)
           ? this.localeCode
           : localeCode as String?,
+      claimedChapterChests:
+          claimedChapterChests ?? this.claimedChapterChests,
     );
   }
 }

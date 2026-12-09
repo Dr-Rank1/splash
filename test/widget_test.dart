@@ -77,17 +77,20 @@ void main() {
 
     await tapMode(tester, 'stages');
 
-    expect(find.text('Morning Bathroom'), findsOneWidget);
-    expect(find.text('Ch.2 Coast & Craft'), findsOneWidget);
-    await tester.tap(find.text('Ch.2 Coast & Craft'));
+    expect(find.byKey(const ValueKey('stage_node_1')), findsOneWidget);
+    expect(find.textContaining('Ch.2'), findsWidgets);
+    await tester.tap(find.textContaining('Ch.2').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Job-Site Bucket'), findsOneWidget);
+    expect(find.byKey(const ValueKey('stage_node_7')), findsOneWidget);
 
-    await tester.tap(find.text('Ch.1 Outdoors'));
+    await tester.tap(find.textContaining('Ch.1').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Morning Bathroom'));
+    await tester.tap(find.byKey(const ValueKey('stage_node_1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const ValueKey('stage_card_play')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

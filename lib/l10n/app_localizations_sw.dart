@@ -2494,4 +2494,106 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get hapticStrong => 'Imara';
+
+  @override
+  String get home => 'Nyumbani';
+
+  @override
+  String get newBest => 'REKODI MPYA';
+
+  @override
+  String get bonusSpin => 'Zungusha ziada';
+
+  @override
+  String get watchReplay => 'Tazama marudio';
+
+  @override
+  String doubleCoinsAd(int total) {
+    return 'Sarafu 2× · $total';
+  }
+
+  @override
+  String get scoreLabel => 'ALAMA';
+
+  @override
+  String get bestCombo => 'COMBO';
+
+  @override
+  String get statTime => 'MUDA';
+
+  @override
+  String get statMess => 'UCHAFU';
+
+  @override
+  String get restartStage => 'Anza upya ngazi';
+
+  @override
+  String get chapterUnlockedTitle => 'Sura imefunguliwa!';
+
+  @override
+  String chapterUnlockedBody(String title) {
+    return '$title sasa iko wazi.';
+  }
+
+  @override
+  String get resultCausePatience => 'Subira';
+
+  @override
+  String get resultCauseMess => 'Uchafu';
+
+  @override
+  String get resultCauseTank => 'Tanki';
+
+  @override
+  String get resultCauseNoise => 'Kelele';
+
+  @override
+  String get resultCauseTime => 'Muda';
+
+  @override
+  String get resultTipPatience =>
+      'Bofya FLOW mapema — kusubiri kunapunguza focus haraka.';
+
+  @override
+  String get resultTipMess =>
+      'Lenga katikati ya bakuli; ukingo bado humwagika.';
+
+  @override
+  String get resultTipTank =>
+      'Milipuko mifupi sahihi ni bora kuliko mkondo mrefu mtupu.';
+
+  @override
+  String get resultTipNoise =>
+      'Bullseye katikati ni kimya; kukosa kunamwamsha.';
+
+  @override
+  String get resultTipBlitz => 'Futa malengo haraka — kila sekunde ni muhimu.';
+
+  @override
+  String get resultTipMessSponge =>
+      'Elekeza mtiririko kwenye sifongo kufyonza uchafu.';
+
+  @override
+  String get resultTipMessBumper => 'Panga vipigo ili tone lianguke bakulini.';
+
+  @override
+  String get resultTipTankPortals => 'Tumia milango kwa njia ya moja kwa moja.';
+
+  @override
+  String get resultTipTankMirrors => 'Ruka vioo kufikia shabaha kwa usafi.';
+
+  @override
+  String get resultTipTankIce =>
+      'Risasi moto huvunja barafu — fungua njia, kisha jaza.';
+
+  @override
+  String get resultTipTankBlocker => 'Piga risasi kizuizi kinapoteleza kando.';
+
+  @override
+  String get resultTipNoiseVent =>
+      'Tumia matundu kwa uangalifu — upepo mkali hufanya kelele.';
+
+  @override
+  String get resultTipBoss =>
+      'Endelea kujaza vifaa vya bosi vinapotembea — usigande.';
 }

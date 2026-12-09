@@ -1341,5 +1341,46 @@
   "hapticOff": "Zima",
   "hapticLow": "Chini",
   "hapticNormal": "Kawaida",
-  "hapticStrong": "Imara"
+  "hapticStrong": "Imara",
+  "home": "Nyumbani",
+  "newBest": "REKODI MPYA",
+  "bonusSpin": "Zungusha ziada",
+  "watchReplay": "Tazama marudio",
+  "doubleCoinsAd": "Sarafu 2× · {total}",
+  "@doubleCoinsAd": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "share": "Shiriki",
+  "scoreLabel": "ALAMA",
+  "bestCombo": "COMBO",
+  "statTime": "MUDA",
+  "statMess": "UCHAFU",
+  "restartStage": "Anza upya ngazi",
+  "chapterUnlockedTitle": "Sura imefunguliwa!",
+  "chapterUnlockedBody": "{title} sasa iko wazi.",
+  "@chapterUnlockedBody": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "resultCausePatience": "Subira",
+  "resultCauseMess": "Uchafu",
+  "resultCauseTank": "Tanki",
+  "resultCauseNoise": "Kelele",
+  "resultCauseTime": "Muda",
+  "resultTipPatience": "Bofya FLOW mapema — kusubiri kunapunguza focus haraka.",
+  "resultTipMess": "Lenga katikati ya bakuli; ukingo bado humwagika.",
+  "resultTipTank": "Milipuko mifupi sahihi ni bora kuliko mkondo mrefu mtupu.",
+  "resultTipNoise": "Bullseye katikati ni kimya; kukosa kunamwamsha.",
+  "resultTipBlitz": "Futa malengo haraka — kila sekunde ni muhimu.",
+  "resultTipMessSponge": "Elekeza mtiririko kwenye sifongo kufyonza uchafu.",
+  "resultTipMessBumper": "Panga vipigo ili tone lianguke bakulini.",
+  "resultTipTankPortals": "Tumia milango kwa njia ya moja kwa moja.",
+  "resultTipTankMirrors": "Ruka vioo kufikia shabaha kwa usafi.",
+  "resultTipTankIce": "Risasi moto huvunja barafu — fungua njia, kisha jaza.",
+  "resultTipTankBlocker": "Piga risasi kizuizi kinapoteleza kando.",
+  "resultTipNoiseVent": "Tumia matundu kwa uangalifu — upepo mkali hufanya kelele.",
+  "resultTipBoss": "Endelea kujaza vifaa vya bosi vinapotembea — usigande."
 }

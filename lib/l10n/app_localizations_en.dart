@@ -2515,4 +2515,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hapticStrong => 'Strong';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get newBest => 'NEW BEST';
+
+  @override
+  String get bonusSpin => 'Bonus spin';
+
+  @override
+  String get watchReplay => 'Watch replay';
+
+  @override
+  String doubleCoinsAd(int total) {
+    return '2× coins · $total';
+  }
+
+  @override
+  String get scoreLabel => 'SCORE';
+
+  @override
+  String get bestCombo => 'COMBO';
+
+  @override
+  String get statTime => 'TIME';
+
+  @override
+  String get statMess => 'MESS';
+
+  @override
+  String get restartStage => 'Restart stage';
+
+  @override
+  String get chapterUnlockedTitle => 'Chapter unlocked!';
+
+  @override
+  String chapterUnlockedBody(String title) {
+    return '$title is now open.';
+  }
+
+  @override
+  String get resultCausePatience => 'Patience';
+
+  @override
+  String get resultCauseMess => 'Mess';
+
+  @override
+  String get resultCauseTank => 'Tank';
+
+  @override
+  String get resultCauseNoise => 'Noise';
+
+  @override
+  String get resultCauseTime => 'Time';
+
+  @override
+  String get resultTipPatience =>
+      'Tap FLOW sooner — waiting drains focus fast.';
+
+  @override
+  String get resultTipMess => 'Aim for the bowl center; rim shots still spill.';
+
+  @override
+  String get resultTipTank =>
+      'Shorter, accurate bursts beat a long empty stream.';
+
+  @override
+  String get resultTipNoise =>
+      'Center bullseyes stay quiet; misses wake the sleeper.';
+
+  @override
+  String get resultTipBlitz => 'Clear targets faster — every second counts.';
+
+  @override
+  String get resultTipMessSponge =>
+      'Steer spills toward the sponge pad to soak mess.';
+
+  @override
+  String get resultTipMessBumper =>
+      'Plan bumper bounces so drops land in the bowl.';
+
+  @override
+  String get resultTipTankPortals =>
+      'Warp through portals for a direct fill path.';
+
+  @override
+  String get resultTipTankMirrors =>
+      'Bank off mirrors to reach the target cleanly.';
+
+  @override
+  String get resultTipTankIce =>
+      'Warm shots crack ice — clear a lane, then fill.';
+
+  @override
+  String get resultTipTankBlocker =>
+      'Time the shot when the blocker slides clear.';
+
+  @override
+  String get resultTipNoiseVent =>
+      'Ride vents carefully — wild drafts make noise.';
+
+  @override
+  String get resultTipBoss =>
+      'Keep filling while boss gadgets move — don\'t freeze.';
 }

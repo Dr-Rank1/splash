@@ -4537,6 +4537,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strong'**
   String get hapticStrong;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @newBest.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW BEST'**
+  String get newBest;
+
+  /// No description provided for @bonusSpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus spin'**
+  String get bonusSpin;
+
+  /// No description provided for @watchReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch replay'**
+  String get watchReplay;
+
+  /// No description provided for @doubleCoinsAd.
+  ///
+  /// In en, this message translates to:
+  /// **'2× coins · {total}'**
+  String doubleCoinsAd(int total);
+
+  /// No description provided for @scoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SCORE'**
+  String get scoreLabel;
+
+  /// No description provided for @bestCombo.
+  ///
+  /// In en, this message translates to:
+  /// **'COMBO'**
+  String get bestCombo;
+
+  /// No description provided for @statTime.
+  ///
+  /// In en, this message translates to:
+  /// **'TIME'**
+  String get statTime;
+
+  /// No description provided for @statMess.
+  ///
+  /// In en, this message translates to:
+  /// **'MESS'**
+  String get statMess;
+
+  /// No description provided for @restartStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart stage'**
+  String get restartStage;
+
+  /// No description provided for @chapterUnlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter unlocked!'**
+  String get chapterUnlockedTitle;
+
+  /// No description provided for @chapterUnlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is now open.'**
+  String chapterUnlockedBody(String title);
+
+  /// No description provided for @resultCausePatience.
+  ///
+  /// In en, this message translates to:
+  /// **'Patience'**
+  String get resultCausePatience;
+
+  /// No description provided for @resultCauseMess.
+  ///
+  /// In en, this message translates to:
+  /// **'Mess'**
+  String get resultCauseMess;
+
+  /// No description provided for @resultCauseTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank'**
+  String get resultCauseTank;
+
+  /// No description provided for @resultCauseNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise'**
+  String get resultCauseNoise;
+
+  /// No description provided for @resultCauseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get resultCauseTime;
+
+  /// No description provided for @resultTipPatience.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap FLOW sooner — waiting drains focus fast.'**
+  String get resultTipPatience;
+
+  /// No description provided for @resultTipMess.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim for the bowl center; rim shots still spill.'**
+  String get resultTipMess;
+
+  /// No description provided for @resultTipTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter, accurate bursts beat a long empty stream.'**
+  String get resultTipTank;
+
+  /// No description provided for @resultTipNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Center bullseyes stay quiet; misses wake the sleeper.'**
+  String get resultTipNoise;
+
+  /// No description provided for @resultTipBlitz.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear targets faster — every second counts.'**
+  String get resultTipBlitz;
+
+  /// No description provided for @resultTipMessSponge.
+  ///
+  /// In en, this message translates to:
+  /// **'Steer spills toward the sponge pad to soak mess.'**
+  String get resultTipMessSponge;
+
+  /// No description provided for @resultTipMessBumper.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan bumper bounces so drops land in the bowl.'**
+  String get resultTipMessBumper;
+
+  /// No description provided for @resultTipTankPortals.
+  ///
+  /// In en, this message translates to:
+  /// **'Warp through portals for a direct fill path.'**
+  String get resultTipTankPortals;
+
+  /// No description provided for @resultTipTankMirrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank off mirrors to reach the target cleanly.'**
+  String get resultTipTankMirrors;
+
+  /// No description provided for @resultTipTankIce.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm shots crack ice — clear a lane, then fill.'**
+  String get resultTipTankIce;
+
+  /// No description provided for @resultTipTankBlocker.
+  ///
+  /// In en, this message translates to:
+  /// **'Time the shot when the blocker slides clear.'**
+  String get resultTipTankBlocker;
+
+  /// No description provided for @resultTipNoiseVent.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride vents carefully — wild drafts make noise.'**
+  String get resultTipNoiseVent;
+
+  /// No description provided for @resultTipBoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep filling while boss gadgets move — don\'t freeze.'**
+  String get resultTipBoss;
 }
 
 class _AppLocalizationsDelegate

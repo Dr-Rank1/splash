@@ -104,6 +104,9 @@ class _GameScreenState extends State<GameScreen>
   String? _partyWaitingMsg;
 
   LevelResult? _lastResult;
+  bool _isNewBestStars = false;
+  bool _isNewBestAccuracy = false;
+  int? _unlockedChapterIndex;
 
   double _surgeBannerSec = 0.0;
   bool _pouchOpen = false;
@@ -819,6 +822,10 @@ class _GameScreenState extends State<GameScreen>
       );
     }
 
+    _isNewBestStars = false;
+    _isNewBestAccuracy = false;
+    _unlockedChapterIndex = null;
+
     if (widget.mode == GameMode.campaignSingle ||
         widget.mode == GameMode.classicSurvival) {
       final prevStars = updated.starsByLevel[res.levelIndex] ?? 0;
@@ -831,11 +838,19 @@ class _GameScreenState extends State<GameScreen>
       }
 
       final prevAcc = updated.bestAccuracyByLevel[res.levelIndex] ?? 0.0;
+      _isNewBestStars = res.stars > prevStars;
+      _isNewBestAccuracy = res.accuracy > prevAcc;
+      final prevHighest = updated.highestUnlockedLevel;
       final maxStage = LevelCatalog.allCampaignAndPuzzles.length;
       final nextUnlocked = math.max(
-        updated.highestUnlockedLevel,
+        prevHighest,
         (res.levelIndex + 1).clamp(1, maxStage),
       );
+      final prevChapter = LevelCatalog.chapterIndexForLevel(prevHighest);
+      final nextChapter = LevelCatalog.chapterIndexForLevel(nextUnlocked);
+      if (nextChapter > prevChapter) {
+        _unlockedChapterIndex = nextChapter;
+      }
       updated = updated.copyWith(
         highestUnlockedLevel: nextUnlocked,
         starsByLevel: {
@@ -2387,6 +2402,9 @@ class _GameScreenState extends State<GameScreen>
                     reducedMotion: _localProgress.reducedMotion,
                     progress: _localProgress,
                     level: _currentLevel,
+                    isNewBestAccuracy: _isNewBestAccuracy,
+                    isNewBestStars: _isNewBestStars,
+                    unlockedChapterIndex: _unlockedChapterIndex,
                     onProgressChanged: (next) {
                       setState(() => _localProgress = next);
                       widget.onProgressChanged(next);
@@ -2396,10 +2414,33 @@ class _GameScreenState extends State<GameScreen>
                     waitingPartyPassMessage: _partyWaitingMsg,
                     onStartPartyTurn2: _startPartyTurn2,
                     onClaimMopBonus: _claimMopBonus,
+                    onStarPop: (i) {
+                      widget.soundService
+                          .handleEngineEvent(EngineEvent.coinPickup);
+                    },
                     onUnlockBonusWheelAd: widget.adService != null
                         ? () async {
                             final ok = await widget.adService!.showRewardedAd();
                             return ok && mounted;
+                          }
+                        : null,
+                    onDoubleCoinsAd: widget.adService != null &&
+                            _lastResult != null &&
+                            _lastResult!.coinsEarned > 0
+                        ? () async {
+                            final ok = await widget.adService!.showRewardedAd();
+                            if (!ok || !mounted || _lastResult == null) {
+                              return false;
+                            }
+                            final bonus = _lastResult!.coinsEarned;
+                            widget.soundService
+                                .handleEngineEvent(EngineEvent.coinPickup);
+                            final updated = _localProgress.copyWith(
+                              coins: _localProgress.coins + bonus,
+                            );
+                            setState(() => _localProgress = updated);
+                            widget.onProgressChanged(updated);
+                            return true;
                           }
                         : null,
                     onClaimBonusWheelPrize: (prize) {

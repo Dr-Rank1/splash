@@ -138,17 +138,21 @@ Toggles / prefs:
 - Theme picker (unlock-aware)
 - Reset stats (keeps settings)
 
-### Result Overlay (`result_overlay.dart`)
+### Result Overlay (`result_overlay.dart` + `lib/widgets/result/`)
 
-Shown on win / game over:
+Reward ceremony on win / tailored loss / game-over continue:
 
-- Stars, accuracy, mess, time, score, coins earned
-- Confetti on strong wins
-- Fortune wheel jackpot after some victories
-- Achievement callouts
-- Replay scrub of captured frames
-- Share result via `ShareService`
-- Actions: Retry, Next, Home, Continue (ad/supply), Party handoff messaging
+- **Win sequence** (tap to skip, ≤4.5s, shortened under reduced motion): stage banner → stars pop with sparkle/sfx → score count-up → stat chips (accuracy, mess, time, best combo, bullseye) with NEW BEST ribbons → coins fly into `CurrencyPill` → achievements. `ResultXpBarSlot` is a clean hook for a later XP bar.
+- Confetti / coin shower when ≥2★ or a new best
+- Fortune wheel is an optional **Bonus spin** (free on 3★ / Daily / Boss Rush, else rewarded ad)
+- **2× coins** rewarded-ad button (one use per result)
+- Branded 1080×1080 share card (`RepaintBoundary` → PNG → `share_plus` XFile; text fallback)
+- Collapsible **Watch replay** scrubber
+- Chapter-unlocked celebration card when clearing unlocks a new chapter
+- **Lost attempt**: fail cause chip (patience/mess/tank/noise), gadget-aware tip table, hearts remaining, big Retry
+- **Game over**: Continue (Extra Chance supply or rewarded ad), Restart stage, Home
+- Design tokens, gradient glow panel, Semantics throughout
+- Actions: Next (gold), Retry, Home, Share, Party handoff messaging
 
 ### Supply Shop Dialog (`supply_shop_dialog.dart`)
 

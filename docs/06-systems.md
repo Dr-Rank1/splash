@@ -55,6 +55,16 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `aimSnap`, `aimSensitivity` (0.5–2), `aimSmoothing` (0–1)
 - `assistMode` — Relaxed play via level-config copy
 - `colorMode`, `highContrastHud`, `hapticIntensity`
+- `displayName` (1–16 chars, default `Player`)
+- `totalPlaySeconds` — accumulated in `GameScreen` while a round is open
+- `joinedAtMs` — stamped on first save
+- `dailyHistory` — compact capped list of daily date keys (max 56) for the Profile heat-map
+- `analyticsConsent` — stored now; analytics wiring later
+- `masterVolume` / `musicVolume` / `sfxVolume` / `ambienceVolume` (0–1; music/ambience wired in the audio prompt)
+
+### Export / import
+
+`ProgressCodec` encodes/decodes the v3 JSON map used by SharedPreferences. Settings → Data & Privacy can share a JSON backup or import one (merge max-records / union unlocks, or full replace). Invalid files are rejected.
 
 ### Initial inventory
 
@@ -67,7 +77,7 @@ unlocked: stage-default hat, classic stream, no pet,
 
 ### Reset
 
-`resetStatsKeepSettings` rebuilds `PlayerProgress.initial()` but preserves control/audio/theme preference flags.
+`resetStatsKeepSettings` / `ProgressCodec.resetKeepSettings` rebuilds `PlayerProgress.initial()` but preserves control/audio/theme preference flags, display name, join date, analytics consent, and volume sliders. UI confirms by typing `RESET`.
 
 ---
 

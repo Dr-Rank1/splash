@@ -1114,6 +1114,15 @@ class PlayerProgress {
     this.colorMode = ColorMode.normal,
     this.highContrastHud = false,
     this.hapticIntensity = HapticIntensity.normal,
+    this.displayName = 'Player',
+    this.totalPlaySeconds = 0,
+    this.joinedAtMs,
+    this.dailyHistory = const [],
+    this.analyticsConsent = false,
+    this.masterVolume = 1.0,
+    this.musicVolume = 1.0,
+    this.sfxVolume = 1.0,
+    this.ambienceVolume = 1.0,
   });
 
   factory PlayerProgress.initial() {
@@ -1228,7 +1237,30 @@ class PlayerProgress {
   /// Graduated haptic strength (off disables engine UI haptics).
   final HapticIntensity hapticIntensity;
 
+  /// Local display name shown on Profile (1–16 chars).
+  final String displayName;
+
+  /// Lifetime seconds spent in GameScreen rounds.
+  final int totalPlaySeconds;
+
+  /// Epoch ms when the save was first created (join date).
+  final int? joinedAtMs;
+
+  /// Compact capped YYYY-M-D keys for daily activity (max 56).
+  final List<String> dailyHistory;
+
+  /// Analytics opt-in (stored now; wired later).
+  final bool analyticsConsent;
+
+  /// Master / Music / SFX / Ambience volumes (0–1). Music/ambience wired later.
+  final double masterVolume;
+  final double musicVolume;
+  final double sfxVolume;
+  final double ambienceVolume;
+
   static const _unset = Object();
+  static const int dailyHistoryCap = 56;
+  static const int displayNameMaxLen = 16;
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -1244,6 +1276,43 @@ class PlayerProgress {
     if (hits >= 200) return 'Silver';
     if (hits >= 50) return 'Bronze';
     return 'Rookie';
+  }
+
+  /// Hits needed to reach the next mastery rank (0 at Gold).
+  int hitsToNextMastery(TargetKind kind) {
+    final hits = hitsByTarget[kind.name] ?? 0;
+    if (hits < 50) return 50 - hits;
+    if (hits < 200) return 200 - hits;
+    if (hits < 500) return 500 - hits;
+    return 0;
+  }
+
+  /// Progress 0–1 within the current mastery band (1.0 at Gold).
+  double masteryProgress(TargetKind kind) {
+    final hits = hitsByTarget[kind.name] ?? 0;
+    if (hits >= 500) return 1.0;
+    if (hits >= 200) return (hits - 200) / 300.0;
+    if (hits >= 50) return (hits - 50) / 150.0;
+    return hits / 50.0;
+  }
+
+  /// Sanitize display name to 1–16 trimmed characters.
+  static String sanitizeDisplayName(String raw) {
+    final t = raw.trim();
+    if (t.isEmpty) return 'Player';
+    return t.length <= displayNameMaxLen
+        ? t
+        : t.substring(0, displayNameMaxLen);
+  }
+
+  /// Append a daily key and cap history length.
+  PlayerProgress withDailyHistoryDate(String dateKey) {
+    if (dailyHistory.contains(dateKey)) return this;
+    final next = [...dailyHistory, dateKey];
+    if (next.length > dailyHistoryCap) {
+      next.removeRange(0, next.length - dailyHistoryCap);
+    }
+    return copyWith(dailyHistory: next);
   }
 
   PlayerProgress copyWith({
@@ -1305,6 +1374,15 @@ class PlayerProgress {
     ColorMode? colorMode,
     bool? highContrastHud,
     HapticIntensity? hapticIntensity,
+    String? displayName,
+    int? totalPlaySeconds,
+    Object? joinedAtMs = _unset,
+    List<String>? dailyHistory,
+    bool? analyticsConsent,
+    double? masterVolume,
+    double? musicVolume,
+    double? sfxVolume,
+    double? ambienceVolume,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1369,6 +1447,17 @@ class PlayerProgress {
       colorMode: colorMode ?? this.colorMode,
       highContrastHud: highContrastHud ?? this.highContrastHud,
       hapticIntensity: hapticIntensity ?? this.hapticIntensity,
+      displayName: displayName ?? this.displayName,
+      totalPlaySeconds: totalPlaySeconds ?? this.totalPlaySeconds,
+      joinedAtMs: identical(joinedAtMs, _unset)
+          ? this.joinedAtMs
+          : joinedAtMs as int?,
+      dailyHistory: dailyHistory ?? this.dailyHistory,
+      analyticsConsent: analyticsConsent ?? this.analyticsConsent,
+      masterVolume: masterVolume ?? this.masterVolume,
+      musicVolume: musicVolume ?? this.musicVolume,
+      sfxVolume: sfxVolume ?? this.sfxVolume,
+      ambienceVolume: ambienceVolume ?? this.ambienceVolume,
     );
   }
 }

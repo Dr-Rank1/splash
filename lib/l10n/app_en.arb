@@ -771,7 +771,7 @@
     }
   },
   "statsSection": "STATS",
-  "statsSettingsTitle": "STATS & SETTINGS",
+  "statsSettingsTitle": "PROFILE & SETTINGS",
   "stealth": "Stealth",
   "stealthHint": "Stealth mode! Center bullseyes stay silent; misses make noise.",
   "stealthSubtitle": "Shhh! Aim dead-center water. Floor spills & rim hits wake the sleeper!",
@@ -1438,5 +1438,86 @@
   "resultTipTankIce": "Warm shots crack ice — clear a lane, then fill.",
   "resultTipTankBlocker": "Time the shot when the blocker slides clear.",
   "resultTipNoiseVent": "Ride vents carefully — wild drafts make noise.",
-  "resultTipBoss": "Keep filling while boss gadgets move — don't freeze."
+  "resultTipBoss": "Keep filling while boss gadgets move — don't freeze.",
+  "profileRail": "Profile",
+  "settingsGameplay": "Gameplay",
+  "settingsControls": "Controls",
+  "settingsAudio": "Audio",
+  "settingsDisplay": "Display",
+  "settingsAccessibility": "Accessibility",
+  "settingsLanguageCat": "Language",
+  "settingsDataPrivacy": "Data & Privacy",
+  "settingsAbout": "About",
+  "profileRecords": "Records",
+  "profileAccuracy": "Accuracy by chapter",
+  "profileMastery": "Target Mastery",
+  "profileStreakHeatmap": "Daily activity",
+  "profileAchievements": "Achievements",
+  "profilePlayTime": "Play time",
+  "profilePlayTimeValue": "{hours}h {minutes}m",
+  "@profilePlayTimeValue": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileJoined": "Joined",
+  "profileDisplayNameHint": "Display name",
+  "profileHitsToNext": "{n} to next",
+  "@profileHitsToNext": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "profileMasteryMax": "Max rank",
+  "volumeMaster": "Master",
+  "volumeMasterHint": "Overall volume multiplier",
+  "volumeMusic": "Music",
+  "volumeMusicHint": "Background music level",
+  "volumeSfx": "SFX",
+  "volumeSfxHint": "Game and UI sound effects",
+  "volumeAmbience": "Ambience",
+  "volumeAmbienceHint": "Room tone and ambience",
+  "exportProgress": "Export progress",
+  "exportProgressHint": "Share a backup JSON of your save",
+  "importProgress": "Import progress",
+  "importProgressHint": "Load a backup JSON from a file",
+  "importMergeTitle": "Import progress",
+  "importMergeBody": "Merge with your current save, or replace it entirely?",
+  "importMerge": "Merge",
+  "importReplace": "Replace",
+  "importFailed": "Could not read that progress file.",
+  "importSuccess": "Progress imported.",
+  "exportSuccess": "Progress shared.",
+  "resetTypeConfirmTitle": "Reset stats",
+  "resetTypeConfirmBody": "Type RESET to clear campaign progress. Settings are kept.",
+  "resetTypeHint": "Type RESET",
+  "analyticsConsent": "Analytics",
+  "analyticsConsentHint": "Help improve Splash with anonymous usage data",
+  "privacyPolicy": "Privacy policy",
+  "privacyPolicyHint": "How we handle your data",
+  "supportLink": "Support",
+  "supportLinkHint": "Report bugs and get help",
+  "aboutLicenses": "Licenses",
+  "aboutLicensesHint": "Open-source licenses",
+  "aboutCredits": "Credits",
+  "aboutCreditsHint": "People and tools behind Splash",
+  "aboutCreditsBody": "Splash! by Dr Rank.\nBuilt with Flutter.\nPhysics, paint, and polish by the Splash team.",
+  "aboutBuild": "Build {build}",
+  "@aboutBuild": {
+    "placeholders": {
+      "build": { "type": "String" }
+    }
+  },
+  "achievementLocked": "Locked",
+  "achievementProgress": "{current}/{goal}",
+  "@achievementProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "goal": { "type": "int" }
+    }
+  },
+  "autoAdvance": "Auto-advance",
+  "autoAdvanceHint": "Jump to the next stage after a clear"
+
 }

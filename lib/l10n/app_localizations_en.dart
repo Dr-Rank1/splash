@@ -1517,7 +1517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsSection => 'STATS';
 
   @override
-  String get statsSettingsTitle => 'STATS & SETTINGS';
+  String get statsSettingsTitle => 'PROFILE & SETTINGS';
 
   @override
   String get stealth => 'Stealth';
@@ -2767,4 +2767,190 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resultTipBoss =>
       'Keep filling while boss gadgets move — don\'t freeze.';
+
+  @override
+  String get profileRail => 'Profile';
+
+  @override
+  String get settingsGameplay => 'Gameplay';
+
+  @override
+  String get settingsControls => 'Controls';
+
+  @override
+  String get settingsAudio => 'Audio';
+
+  @override
+  String get settingsDisplay => 'Display';
+
+  @override
+  String get settingsAccessibility => 'Accessibility';
+
+  @override
+  String get settingsLanguageCat => 'Language';
+
+  @override
+  String get settingsDataPrivacy => 'Data & Privacy';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get profileRecords => 'Records';
+
+  @override
+  String get profileAccuracy => 'Accuracy by chapter';
+
+  @override
+  String get profileMastery => 'Target Mastery';
+
+  @override
+  String get profileStreakHeatmap => 'Daily activity';
+
+  @override
+  String get profileAchievements => 'Achievements';
+
+  @override
+  String get profilePlayTime => 'Play time';
+
+  @override
+  String profilePlayTimeValue(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String get profileJoined => 'Joined';
+
+  @override
+  String get profileDisplayNameHint => 'Display name';
+
+  @override
+  String profileHitsToNext(int n) {
+    return '$n to next';
+  }
+
+  @override
+  String get profileMasteryMax => 'Max rank';
+
+  @override
+  String get volumeMaster => 'Master';
+
+  @override
+  String get volumeMasterHint => 'Overall volume multiplier';
+
+  @override
+  String get volumeMusic => 'Music';
+
+  @override
+  String get volumeMusicHint => 'Background music level';
+
+  @override
+  String get volumeSfx => 'SFX';
+
+  @override
+  String get volumeSfxHint => 'Game and UI sound effects';
+
+  @override
+  String get volumeAmbience => 'Ambience';
+
+  @override
+  String get volumeAmbienceHint => 'Room tone and ambience';
+
+  @override
+  String get exportProgress => 'Export progress';
+
+  @override
+  String get exportProgressHint => 'Share a backup JSON of your save';
+
+  @override
+  String get importProgress => 'Import progress';
+
+  @override
+  String get importProgressHint => 'Load a backup JSON from a file';
+
+  @override
+  String get importMergeTitle => 'Import progress';
+
+  @override
+  String get importMergeBody =>
+      'Merge with your current save, or replace it entirely?';
+
+  @override
+  String get importMerge => 'Merge';
+
+  @override
+  String get importReplace => 'Replace';
+
+  @override
+  String get importFailed => 'Could not read that progress file.';
+
+  @override
+  String get importSuccess => 'Progress imported.';
+
+  @override
+  String get exportSuccess => 'Progress shared.';
+
+  @override
+  String get resetTypeConfirmTitle => 'Reset stats';
+
+  @override
+  String get resetTypeConfirmBody =>
+      'Type RESET to clear campaign progress. Settings are kept.';
+
+  @override
+  String get resetTypeHint => 'Type RESET';
+
+  @override
+  String get analyticsConsent => 'Analytics';
+
+  @override
+  String get analyticsConsentHint =>
+      'Help improve Splash with anonymous usage data';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicyHint => 'How we handle your data';
+
+  @override
+  String get supportLink => 'Support';
+
+  @override
+  String get supportLinkHint => 'Report bugs and get help';
+
+  @override
+  String get aboutLicenses => 'Licenses';
+
+  @override
+  String get aboutLicensesHint => 'Open-source licenses';
+
+  @override
+  String get aboutCredits => 'Credits';
+
+  @override
+  String get aboutCreditsHint => 'People and tools behind Splash';
+
+  @override
+  String get aboutCreditsBody =>
+      'Splash! by Dr Rank.\nBuilt with Flutter.\nPhysics, paint, and polish by the Splash team.';
+
+  @override
+  String aboutBuild(String build) {
+    return 'Build $build';
+  }
+
+  @override
+  String get achievementLocked => 'Locked';
+
+  @override
+  String achievementProgress(int current, int goal) {
+    return '$current/$goal';
+  }
+
+  @override
+  String get autoAdvance => 'Auto-advance';
+
+  @override
+  String get autoAdvanceHint => 'Jump to the next stage after a clear';
 }

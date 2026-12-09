@@ -83,6 +83,7 @@ class _GameScreenState extends State<GameScreen>
   late LevelConfig _currentLevel;
   late PhysicsEngine _engine;
   late PlayerProgress _localProgress;
+  final Stopwatch _playStopwatch = Stopwatch();
   late final GameHudBus _hud;
   late final BackdropCache _backdropCache;
   late final QualityService _quality;
@@ -176,11 +177,26 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
+  void _flushPlayTime() {
+    final secs = _playStopwatch.elapsed.inSeconds;
+    if (secs <= 0) return;
+    _playStopwatch.reset();
+    if (_phase == GamePhase.playing || _phase == GamePhase.paused) {
+      _playStopwatch.start();
+    }
+    final updated = _localProgress.copyWith(
+      totalPlaySeconds: _localProgress.totalPlaySeconds + secs,
+    );
+    _localProgress = updated;
+    widget.onProgressChanged(updated);
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _localProgress = widget.progress;
+    _playStopwatch.start();
     _hud = GameHudBus();
     _backdropCache = BackdropCache();
     _quality = QualityService(preference: _localProgress.graphicsQuality);
@@ -364,6 +380,7 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   void dispose() {
+    _flushPlayTime();
     unawaited(() async {
       try {
         await WakelockPlus.disable();
@@ -900,12 +917,14 @@ class _GameScreenState extends State<GameScreen>
               ((nextSupplies[kind] ?? 0) + 1).clamp(0, kind.maxStock);
         }
       }
-      updated = updated.copyWith(
-        dailyCompletedDate: today,
-        dailyStreakCount: nextStreak,
-        lastDailyStreakDate: today,
-        supplies: nextSupplies,
-      );
+      updated = updated
+          .copyWith(
+            dailyCompletedDate: today,
+            dailyStreakCount: nextStreak,
+            lastDailyStreakDate: today,
+            supplies: nextSupplies,
+          )
+          .withDailyHistoryDate(today);
     }
 
     // +30% Heat challenge modifier bonus + lifetime Target Mastery hits!

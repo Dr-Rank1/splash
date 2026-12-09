@@ -113,30 +113,27 @@ HUD scale (`PlayerProgress.hudScale`, 0.8–1.3) and `leftHanded` (mirrors botto
 
 Phases (`GamePhase`): `playing`, `paused`, `won`, `lostAttempt`, `gameOver`.
 
-### StatsSettingsScreen
+### StatsSettingsScreen (Profile & Settings)
 
-Two-column (wide) or stacked layout:
+Left-rail layout (vertical ≥620px wide, horizontal rail when narrow), Splash Glass tokens + `SettingTile` rows.
 
-**Stats card**
+**Profile rail**
 
-- Coins, stars, highest unlock, flushes
-- Endless / Blitz / Boss Rush / Daily streak records
-- Achievement sticker list
-- Target mastery ranks (Rookie→Bronze→Silver→Gold by hit counts)
-- `fl_chart` accuracy overview across chapters
+- Header: equipped character preview, editable display name (1–16 local chars), total-stars ring, flushes, play time (`totalPlaySeconds`), join date
+- Records: Endless / Blitz / Boss Rush / Daily streak (+ coins, highest level, stickers)
+- Accuracy by chapter (`fl_chart` bars, derived from `LevelCatalog`)
+- Target Mastery rings (Rookie→Gold) with hits-to-next
+- Daily activity heat-map (last 8 weeks from capped `dailyHistory`)
+- Achievements gallery (locked silhouettes, measurable progress bars, reward amounts)
 
-**Settings card**
+**Settings rails**
 
-Toggles / prefs:
-
-- SFX, Haptics
-- Toggle Flow Mode, Auto-Flow on Aim, Pressure Flow
-- Tilt to Aim, Joystick Aim
-- Remember Last Aim, Touch Anywhere Aim
-- Show Trajectory Hint, Reduced Motion
-- Real Clock Sky, Allow Portrait, Auto Advance
-- Theme picker (unlock-aware)
-- Reset stats (keeps settings)
+- Gameplay, Controls, Audio, Display, Accessibility, Language, Data & Privacy, About
+- Display: UI theme, graphics quality, HUD scale, left-handed, real clock sky, allow portrait, reduced motion
+- Audio: Master/Music/SFX/Ambience volumes (stored now), haptics intensity, SFX toggle
+- Data & Privacy: export/import JSON (`ProgressCodec`), type-`RESET` confirm for stats wipe (keeps settings), analytics consent (stored), privacy + support links
+- About: version/build (`package_info_plus`), licenses, credits; 5-tap version still toggles perf overlay
+- All existing prefs map into these categories; changes apply immediately via `onProgressChanged`
 
 ### Result Overlay (`result_overlay.dart` + `lib/widgets/result/`)
 

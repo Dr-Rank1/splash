@@ -1500,7 +1500,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get statsSection => 'TAKWIMU';
 
   @override
-  String get statsSettingsTitle => 'TAKWIMU NA MIPANGILIO';
+  String get statsSettingsTitle => 'WASIFU NA MIPANGILIO';
 
   @override
   String get stealth => 'Kimya';
@@ -2743,4 +2743,190 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get resultTipBoss =>
       'Endelea kujaza vifaa vya bosi vinapotembea — usigande.';
+
+  @override
+  String get profileRail => 'Wasifu';
+
+  @override
+  String get settingsGameplay => 'Uchezaji';
+
+  @override
+  String get settingsControls => 'Vidhibiti';
+
+  @override
+  String get settingsAudio => 'Sauti';
+
+  @override
+  String get settingsDisplay => 'Onyesho';
+
+  @override
+  String get settingsAccessibility => 'Ufikiaji';
+
+  @override
+  String get settingsLanguageCat => 'Lugha';
+
+  @override
+  String get settingsDataPrivacy => 'Data na Faragha';
+
+  @override
+  String get settingsAbout => 'Kuhusu';
+
+  @override
+  String get profileRecords => 'Rekodi';
+
+  @override
+  String get profileAccuracy => 'Usahihi kwa sura';
+
+  @override
+  String get profileMastery => 'Umahiri wa Shuleni';
+
+  @override
+  String get profileStreakHeatmap => 'Shughuli ya kila siku';
+
+  @override
+  String get profileAchievements => 'Mafanikio';
+
+  @override
+  String get profilePlayTime => 'Muda wa kucheza';
+
+  @override
+  String profilePlayTimeValue(int hours, int minutes) {
+    return '${hours}s ${minutes}d';
+  }
+
+  @override
+  String get profileJoined => 'Alijiunga';
+
+  @override
+  String get profileDisplayNameHint => 'Jina la kuonyesha';
+
+  @override
+  String profileHitsToNext(int n) {
+    return '$n hadi ijayo';
+  }
+
+  @override
+  String get profileMasteryMax => 'Kiwango cha juu';
+
+  @override
+  String get volumeMaster => 'Kuu';
+
+  @override
+  String get volumeMasterHint => 'Kizidishi cha sauti kwa ujumla';
+
+  @override
+  String get volumeMusic => 'Muziki';
+
+  @override
+  String get volumeMusicHint => 'Kiwango cha muziki wa nyuma';
+
+  @override
+  String get volumeSfx => 'SFX';
+
+  @override
+  String get volumeSfxHint => 'Sauti za mchezo na UI';
+
+  @override
+  String get volumeAmbience => 'Mazingira';
+
+  @override
+  String get volumeAmbienceHint => 'Sauti za chumba';
+
+  @override
+  String get exportProgress => 'Hamisha maendeleo';
+
+  @override
+  String get exportProgressHint => 'Shiriki nakala ya JSON ya hifadhi';
+
+  @override
+  String get importProgress => 'Ingiza maendeleo';
+
+  @override
+  String get importProgressHint => 'Pakia JSON ya nakala kutoka faili';
+
+  @override
+  String get importMergeTitle => 'Ingiza maendeleo';
+
+  @override
+  String get importMergeBody =>
+      'Changanya na hifadhi yako, au badilisha kabisa?';
+
+  @override
+  String get importMerge => 'Changanya';
+
+  @override
+  String get importReplace => 'Badilisha';
+
+  @override
+  String get importFailed => 'Imeshindwa kusoma faili hiyo.';
+
+  @override
+  String get importSuccess => 'Maendeleo yameingizwa.';
+
+  @override
+  String get exportSuccess => 'Maendeleo yameshirikiwa.';
+
+  @override
+  String get resetTypeConfirmTitle => 'Weka upya takwimu';
+
+  @override
+  String get resetTypeConfirmBody =>
+      'Andika RESET kufuta maendeleo. Mipangilio inabaki.';
+
+  @override
+  String get resetTypeHint => 'Andika RESET';
+
+  @override
+  String get analyticsConsent => 'Uchanganuzi';
+
+  @override
+  String get analyticsConsentHint =>
+      'Saidia kuboresha Splash kwa data isiyojulikana';
+
+  @override
+  String get privacyPolicy => 'Sera ya faragha';
+
+  @override
+  String get privacyPolicyHint => 'Jinsi tunavyoshughulikia data yako';
+
+  @override
+  String get supportLink => 'Msaada';
+
+  @override
+  String get supportLinkHint => 'Ripoti hitilafu na pata msaada';
+
+  @override
+  String get aboutLicenses => 'Leseni';
+
+  @override
+  String get aboutLicensesHint => 'Leseni za chanzo huria';
+
+  @override
+  String get aboutCredits => 'Sifa';
+
+  @override
+  String get aboutCreditsHint => 'Watu na zana nyuma ya Splash';
+
+  @override
+  String get aboutCreditsBody =>
+      'Splash! na Dr Rank.\nImejengwa kwa Flutter.\nFizikia, rangi, na polish na timu ya Splash.';
+
+  @override
+  String aboutBuild(String build) {
+    return 'Jengo $build';
+  }
+
+  @override
+  String get achievementLocked => 'Imefungwa';
+
+  @override
+  String achievementProgress(int current, int goal) {
+    return '$current/$goal';
+  }
+
+  @override
+  String get autoAdvance => 'Endelea kiotomatiki';
+
+  @override
+  String get autoAdvanceHint => 'Nenda hatua ifuatayo baada ya kufanikiwa';
 }

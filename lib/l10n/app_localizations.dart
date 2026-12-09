@@ -2765,7 +2765,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsSettingsTitle.
   ///
   /// In en, this message translates to:
-  /// **'STATS & SETTINGS'**
+  /// **'PROFILE & SETTINGS'**
   String get statsSettingsTitle;
 
   /// No description provided for @stealth.
@@ -4999,6 +4999,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep filling while boss gadgets move — don\'t freeze.'**
   String get resultTipBoss;
+
+  /// No description provided for @profileRail.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileRail;
+
+  /// No description provided for @settingsGameplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Gameplay'**
+  String get settingsGameplay;
+
+  /// No description provided for @settingsControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get settingsControls;
+
+  /// No description provided for @settingsAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get settingsAudio;
+
+  /// No description provided for @settingsDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get settingsDisplay;
+
+  /// No description provided for @settingsAccessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get settingsAccessibility;
+
+  /// No description provided for @settingsLanguageCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageCat;
+
+  /// No description provided for @settingsDataPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & Privacy'**
+  String get settingsDataPrivacy;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @profileRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get profileRecords;
+
+  /// No description provided for @profileAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy by chapter'**
+  String get profileAccuracy;
+
+  /// No description provided for @profileMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Mastery'**
+  String get profileMastery;
+
+  /// No description provided for @profileStreakHeatmap.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily activity'**
+  String get profileStreakHeatmap;
+
+  /// No description provided for @profileAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get profileAchievements;
+
+  /// No description provided for @profilePlayTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Play time'**
+  String get profilePlayTime;
+
+  /// No description provided for @profilePlayTimeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String profilePlayTimeValue(int hours, int minutes);
+
+  /// No description provided for @profileJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get profileJoined;
+
+  /// No description provided for @profileDisplayNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get profileDisplayNameHint;
+
+  /// No description provided for @profileHitsToNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to next'**
+  String profileHitsToNext(int n);
+
+  /// No description provided for @profileMasteryMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max rank'**
+  String get profileMasteryMax;
+
+  /// No description provided for @volumeMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Master'**
+  String get volumeMaster;
+
+  /// No description provided for @volumeMasterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall volume multiplier'**
+  String get volumeMasterHint;
+
+  /// No description provided for @volumeMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get volumeMusic;
+
+  /// No description provided for @volumeMusicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Background music level'**
+  String get volumeMusicHint;
+
+  /// No description provided for @volumeSfx.
+  ///
+  /// In en, this message translates to:
+  /// **'SFX'**
+  String get volumeSfx;
+
+  /// No description provided for @volumeSfxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Game and UI sound effects'**
+  String get volumeSfxHint;
+
+  /// No description provided for @volumeAmbience.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambience'**
+  String get volumeAmbience;
+
+  /// No description provided for @volumeAmbienceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Room tone and ambience'**
+  String get volumeAmbienceHint;
+
+  /// No description provided for @exportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Export progress'**
+  String get exportProgress;
+
+  /// No description provided for @exportProgressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a backup JSON of your save'**
+  String get exportProgressHint;
+
+  /// No description provided for @importProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Import progress'**
+  String get importProgress;
+
+  /// No description provided for @importProgressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Load a backup JSON from a file'**
+  String get importProgressHint;
+
+  /// No description provided for @importMergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import progress'**
+  String get importMergeTitle;
+
+  /// No description provided for @importMergeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge with your current save, or replace it entirely?'**
+  String get importMergeBody;
+
+  /// No description provided for @importMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get importMerge;
+
+  /// No description provided for @importReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get importReplace;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that progress file.'**
+  String get importFailed;
+
+  /// No description provided for @importSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress imported.'**
+  String get importSuccess;
+
+  /// No description provided for @exportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress shared.'**
+  String get exportSuccess;
+
+  /// No description provided for @resetTypeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset stats'**
+  String get resetTypeConfirmTitle;
+
+  /// No description provided for @resetTypeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type RESET to clear campaign progress. Settings are kept.'**
+  String get resetTypeConfirmBody;
+
+  /// No description provided for @resetTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type RESET'**
+  String get resetTypeHint;
+
+  /// No description provided for @analyticsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get analyticsConsent;
+
+  /// No description provided for @analyticsConsentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve Splash with anonymous usage data'**
+  String get analyticsConsentHint;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How we handle your data'**
+  String get privacyPolicyHint;
+
+  /// No description provided for @supportLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportLink;
+
+  /// No description provided for @supportLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Report bugs and get help'**
+  String get supportLinkHint;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutLicensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get aboutLicensesHint;
+
+  /// No description provided for @aboutCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get aboutCredits;
+
+  /// No description provided for @aboutCreditsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'People and tools behind Splash'**
+  String get aboutCreditsHint;
+
+  /// No description provided for @aboutCreditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Splash! by Dr Rank.\nBuilt with Flutter.\nPhysics, paint, and polish by the Splash team.'**
+  String get aboutCreditsBody;
+
+  /// No description provided for @aboutBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {build}'**
+  String aboutBuild(String build);
+
+  /// No description provided for @achievementLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get achievementLocked;
+
+  /// No description provided for @achievementProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{current}/{goal}'**
+  String achievementProgress(int current, int goal);
+
+  /// No description provided for @autoAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-advance'**
+  String get autoAdvance;
+
+  /// No description provided for @autoAdvanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to the next stage after a clear'**
+  String get autoAdvanceHint;
 }
 
 class _AppLocalizationsDelegate

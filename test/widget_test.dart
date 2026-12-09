@@ -147,12 +147,17 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('STATS'), findsOneWidget);
-    expect(find.text('CHAPTER ACCURACY'), findsOneWidget);
+    expect(find.textContaining('PROFILE'), findsOneWidget);
+    expect(find.text('Records'), findsOneWidget);
+    expect(find.text('Profile'), findsWidgets);
+    await tester.tap(find.text('Gameplay'));
+    await tester.pump();
     expect(find.text('One-Thumb Auto-Flow'), findsOneWidget);
+    expect(find.text('Remember Last Aim'), findsOneWidget);
+    await tester.tap(find.text('Controls'));
+    await tester.pump();
     expect(find.text('Tilt Phone to Aim'), findsOneWidget);
     expect(find.text('Aim style'), findsOneWidget);
-    expect(find.text('Remember Last Aim'), findsOneWidget);
   });
 
   testWidgets('Wardrobe & Stealth / Blitz / Trick & Dual UI navigate cleanly',

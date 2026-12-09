@@ -771,7 +771,7 @@
     }
   },
   "statsSection": "TAKWIMU",
-  "statsSettingsTitle": "TAKWIMU NA MIPANGILIO",
+  "statsSettingsTitle": "WASIFU NA MIPANGILIO",
   "stealth": "Kimya",
   "stealthHint": "Modi ya kimya! Bullseye katikati ni kimya; makosa huleta kelele.",
   "stealthSubtitle": "Shhh! Lenga katikati. Kumwagika na kupiga ukingo huamsha aliyelala!",
@@ -1438,5 +1438,86 @@
   "resultTipTankIce": "Risasi moto huvunja barafu — fungua njia, kisha jaza.",
   "resultTipTankBlocker": "Piga risasi kizuizi kinapoteleza kando.",
   "resultTipNoiseVent": "Tumia matundu kwa uangalifu — upepo mkali hufanya kelele.",
-  "resultTipBoss": "Endelea kujaza vifaa vya bosi vinapotembea — usigande."
+  "resultTipBoss": "Endelea kujaza vifaa vya bosi vinapotembea — usigande.",
+  "profileRail": "Wasifu",
+  "settingsGameplay": "Uchezaji",
+  "settingsControls": "Vidhibiti",
+  "settingsAudio": "Sauti",
+  "settingsDisplay": "Onyesho",
+  "settingsAccessibility": "Ufikiaji",
+  "settingsLanguageCat": "Lugha",
+  "settingsDataPrivacy": "Data na Faragha",
+  "settingsAbout": "Kuhusu",
+  "profileRecords": "Rekodi",
+  "profileAccuracy": "Usahihi kwa sura",
+  "profileMastery": "Umahiri wa Shuleni",
+  "profileStreakHeatmap": "Shughuli ya kila siku",
+  "profileAchievements": "Mafanikio",
+  "profilePlayTime": "Muda wa kucheza",
+  "profilePlayTimeValue": "{hours}s {minutes}d",
+  "@profilePlayTimeValue": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileJoined": "Alijiunga",
+  "profileDisplayNameHint": "Jina la kuonyesha",
+  "profileHitsToNext": "{n} hadi ijayo",
+  "@profileHitsToNext": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "profileMasteryMax": "Kiwango cha juu",
+  "volumeMaster": "Kuu",
+  "volumeMasterHint": "Kizidishi cha sauti kwa ujumla",
+  "volumeMusic": "Muziki",
+  "volumeMusicHint": "Kiwango cha muziki wa nyuma",
+  "volumeSfx": "SFX",
+  "volumeSfxHint": "Sauti za mchezo na UI",
+  "volumeAmbience": "Mazingira",
+  "volumeAmbienceHint": "Sauti za chumba",
+  "exportProgress": "Hamisha maendeleo",
+  "exportProgressHint": "Shiriki nakala ya JSON ya hifadhi",
+  "importProgress": "Ingiza maendeleo",
+  "importProgressHint": "Pakia JSON ya nakala kutoka faili",
+  "importMergeTitle": "Ingiza maendeleo",
+  "importMergeBody": "Changanya na hifadhi yako, au badilisha kabisa?",
+  "importMerge": "Changanya",
+  "importReplace": "Badilisha",
+  "importFailed": "Imeshindwa kusoma faili hiyo.",
+  "importSuccess": "Maendeleo yameingizwa.",
+  "exportSuccess": "Maendeleo yameshirikiwa.",
+  "resetTypeConfirmTitle": "Weka upya takwimu",
+  "resetTypeConfirmBody": "Andika RESET kufuta maendeleo. Mipangilio inabaki.",
+  "resetTypeHint": "Andika RESET",
+  "analyticsConsent": "Uchanganuzi",
+  "analyticsConsentHint": "Saidia kuboresha Splash kwa data isiyojulikana",
+  "privacyPolicy": "Sera ya faragha",
+  "privacyPolicyHint": "Jinsi tunavyoshughulikia data yako",
+  "supportLink": "Msaada",
+  "supportLinkHint": "Ripoti hitilafu na pata msaada",
+  "aboutLicenses": "Leseni",
+  "aboutLicensesHint": "Leseni za chanzo huria",
+  "aboutCredits": "Sifa",
+  "aboutCreditsHint": "Watu na zana nyuma ya Splash",
+  "aboutCreditsBody": "Splash! na Dr Rank.\nImejengwa kwa Flutter.\nFizikia, rangi, na polish na timu ya Splash.",
+  "aboutBuild": "Jengo {build}",
+  "@aboutBuild": {
+    "placeholders": {
+      "build": { "type": "String" }
+    }
+  },
+  "achievementLocked": "Imefungwa",
+  "achievementProgress": "{current}/{goal}",
+  "@achievementProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "goal": { "type": "int" }
+    }
+  },
+  "autoAdvance": "Endelea kiotomatiki",
+  "autoAdvanceHint": "Nenda hatua ifuatayo baada ya kufanikiwa"
+
 }

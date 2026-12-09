@@ -169,14 +169,13 @@ class _HomeScreenState extends State<HomeScreen>
                       setDialogState(() => dialogProgress = updated);
                     }
                     if (!widget.soundService.testMode && mounted) {
+                      final l10n = context.l10n;
                       toastification.show(
                         context: context,
                         type: ToastificationType.success,
                         style: ToastificationStyle.minimal,
-                        title: const Text('+25 Coins'),
-                        description: const Text(
-                          'Reward added to your supply bag.',
-                        ),
+                        title: Text(l10n.rewardCoins25Title),
+                        description: Text(l10n.rewardCoins25Body),
                         autoCloseDuration: const Duration(seconds: 2),
                       );
                     }
@@ -210,11 +209,12 @@ class _HomeScreenState extends State<HomeScreen>
                 setDialogState(() => dialogProgress = updated);
               }
               if (!widget.soundService.testMode && mounted) {
+                final l10n = context.l10n;
                 toastification.show(
                   context: context,
                   type: ToastificationType.success,
                   style: ToastificationStyle.minimal,
-                  title: const Text('Ticket Scratched!'),
+                  title: Text(l10n.scratchTicketScratched),
                   description: Text(prize.title),
                   autoCloseDuration: const Duration(seconds: 2),
                 );
@@ -252,7 +252,9 @@ class _HomeScreenState extends State<HomeScreen>
     widget.soundService.playUiTap();
     showDialog<void>(
       context: context,
-      builder: (ctx) => Dialog(
+      builder: (ctx) {
+        final l10n = ctx.l10n;
+        return Dialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
@@ -268,9 +270,9 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'Arcade Modes',
-                      style: TextStyle(
+                    Text(
+                      l10n.arcadeModes,
+                      style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         color: AppColors.ink,
@@ -290,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen>
                   runSpacing: 8,
                   children: [
                     _ModeSheetTile(
-                      label: 'Survival',
+                      label: l10n.survival,
                       icon: Icons.favorite_rounded,
                       color: AppColors.coral,
                       onTap: () {
@@ -299,7 +301,7 @@ class _HomeScreenState extends State<HomeScreen>
                       },
                     ),
                     _ModeSheetTile(
-                      label: 'Stealth',
+                      label: l10n.stealth,
                       icon: Icons.bedtime_rounded,
                       color: AppColors.violet,
                       onTap: () {
@@ -308,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen>
                       },
                     ),
                     _ModeSheetTile(
-                      label: '60s Blitz',
+                      label: l10n.blitz60s,
                       icon: Icons.flash_on_rounded,
                       color: AppColors.goldLip,
                       onTap: () {
@@ -317,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen>
                       },
                     ),
                     _ModeSheetTile(
-                      label: '2P Party',
+                      label: l10n.party2p,
                       icon: Icons.group_rounded,
                       color: AppColors.azure,
                       onTap: () {
@@ -326,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen>
                       },
                     ),
                     _ModeSheetTile(
-                      label: 'Boss Rush',
+                      label: l10n.bossRush,
                       icon: Icons.security_rounded,
                       color: AppColors.coral,
                       onTap: () {
@@ -335,7 +337,7 @@ class _HomeScreenState extends State<HomeScreen>
                       },
                     ),
                     _ModeSheetTile(
-                      label: 'Burst',
+                      label: l10n.burst,
                       icon: Icons.bolt_rounded,
                       color: AppColors.azure,
                       onTap: () {
@@ -349,7 +351,8 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
         ),
-      ),
+      );
+      },
     );
   }
 
@@ -519,6 +522,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildTopBar() {
+    final l10n = context.l10n;
     final now = DateTime.now();
     final today = '${now.year}-${now.month}-${now.day}';
     final dailyDone = widget.progress.dailyCompletedDate == today;
@@ -534,20 +538,20 @@ class _HomeScreenState extends State<HomeScreen>
           icon: dailyDone ? Icons.check_circle_rounded : Icons.today_rounded,
           iconColor: dailyDone ? AppColors.mint : AppColors.goldLip,
           label: widget.progress.dailyStreakCount > 0
-              ? 'Daily ${widget.progress.dailyStreakCount}d'
-              : 'Daily',
+              ? l10n.dailyStreak(widget.progress.dailyStreakCount)
+              : l10n.daily,
           onTap: () => _openGame(GameMode.daily, 1),
         ),
         const Spacer(),
         _MinimalIconBtn(
           icon: Icons.palette_outlined,
-          tooltip: widget.progress.selectedTheme.label,
+          tooltip: l10n.themeLabel(widget.progress.selectedTheme),
           onTap: _cycleTheme,
         ),
         const SizedBox(width: 8),
         _MinimalIconBtn(
           icon: Icons.help_outline_rounded,
-          tooltip: 'Guide',
+          tooltip: l10n.guide,
           onTap: () {
             widget.soundService.playUiTap();
             showDialog<void>(
@@ -564,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen>
         const SizedBox(width: 8),
         _MinimalIconBtn(
           icon: Icons.tune_rounded,
-          tooltip: 'Settings',
+          tooltip: l10n.settings,
           onTap: _openStatsSettings,
         ),
       ],
@@ -617,6 +621,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildLandscapeHero() {
+    final l10n = context.l10n;
     final currentStage =
         LevelCatalog.forCampaignIndex(widget.progress.highestUnlockedLevel);
 
@@ -636,9 +641,9 @@ class _HomeScreenState extends State<HomeScreen>
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'SPLASH!',
-                        style: TextStyle(
+                      Text(
+                        l10n.brandSplash,
+                        style: const TextStyle(
                           fontSize: 42,
                           height: 0.95,
                           fontWeight: FontWeight.w900,
@@ -697,18 +702,21 @@ class _HomeScreenState extends State<HomeScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'PLAY',
+                              Text(
+                                l10n.play,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 0.6,
                                 ),
                               ),
                               Text(
-                                'Stage ${widget.progress.highestUnlockedLevel} • ${currentStage.title}',
+                                l10n.stageLine(
+                                  widget.progress.highestUnlockedLevel,
+                                  l10n.levelTitle(currentStage.index),
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -730,7 +738,7 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       Expanded(
                         child: _MinimalModePill(
-                          label: 'Endless',
+                          label: l10n.endless,
                           icon: Icons.all_inclusive_rounded,
                           color: AppColors.goldLip,
                           onTap: () => _openGame(GameMode.endless, 1),
@@ -739,7 +747,7 @@ class _HomeScreenState extends State<HomeScreen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MinimalModePill(
-                          label: 'Lab',
+                          label: l10n.lab,
                           icon: Icons.science_rounded,
                           color: AppColors.mintLip,
                           onTap: () => _openGame(GameMode.sandbox, 1),
@@ -752,7 +760,7 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       Expanded(
                         child: _MinimalModePill(
-                          label: '2P Duel',
+                          label: l10n.duel2p,
                           icon: Icons.sports_kabaddi_rounded,
                           color: AppColors.violet,
                           onTap: () => _openGame(GameMode.splitDuel, 1),
@@ -761,7 +769,7 @@ class _HomeScreenState extends State<HomeScreen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MinimalModePill(
-                          label: 'Modes',
+                          label: l10n.modes,
                           icon: Icons.grid_view_rounded,
                           color: AppColors.azure,
                           onTap: _openArcadeModes,
@@ -782,6 +790,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildPortraitHero() {
+    final l10n = context.l10n;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 340),
@@ -790,9 +799,9 @@ class _HomeScreenState extends State<HomeScreen>
           children: [
             _buildInteractiveLogo(),
             const SizedBox(height: 10),
-            const Text(
-              'SPLASH!',
-              style: TextStyle(
+            Text(
+              l10n.brandSplash,
+              style: const TextStyle(
                 fontSize: 38,
                 fontWeight: FontWeight.w900,
                 color: AppColors.ink,
@@ -803,10 +812,13 @@ class _HomeScreenState extends State<HomeScreen>
               width: double.infinity,
               child: TactileButton(
                 onPressed: _openLevelSelect,
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'PLAY',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                    l10n.play,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
               ),
@@ -816,7 +828,7 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Expanded(
                   child: _MinimalModePill(
-                    label: 'Endless',
+                    label: l10n.endless,
                     icon: Icons.all_inclusive_rounded,
                     color: AppColors.goldLip,
                     onTap: () => _openGame(GameMode.endless, 1),
@@ -825,7 +837,7 @@ class _HomeScreenState extends State<HomeScreen>
                 const SizedBox(width: 8),
                 Expanded(
                   child: _MinimalModePill(
-                    label: 'Lab',
+                    label: l10n.lab,
                     icon: Icons.science_rounded,
                     color: AppColors.mintLip,
                     onTap: () => _openGame(GameMode.sandbox, 1),
@@ -838,7 +850,7 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Expanded(
                   child: _MinimalModePill(
-                    label: '2P Duel',
+                    label: l10n.duel2p,
                     icon: Icons.sports_kabaddi_rounded,
                     color: AppColors.violet,
                     onTap: () => _openGame(GameMode.splitDuel, 1),
@@ -847,7 +859,7 @@ class _HomeScreenState extends State<HomeScreen>
                 const SizedBox(width: 8),
                 Expanded(
                   child: _MinimalModePill(
-                    label: 'Modes',
+                    label: l10n.modes,
                     icon: Icons.grid_view_rounded,
                     color: AppColors.azure,
                     onTap: _openArcadeModes,
@@ -900,10 +912,15 @@ class _CoinsPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final coinsTemplate = l10n.coinsCount(0);
+    final coinsBefore = coinsTemplate.split('0').first;
+    final coinsAfter = coinsTemplate.split('0').last;
+
     return Semantics(
       button: true,
       excludeSemantics: true,
-      label: '$coins Coins',
+      label: l10n.coinsCount(coins),
       child: Material(
         key: const ValueKey('home_coins_pill'),
         color: AppColors.surface,
@@ -926,9 +943,17 @@ class _CoinsPill extends StatelessWidget {
                   color: AppColors.goldLip,
                 ),
                 const SizedBox(width: 5),
+                if (coinsBefore.isNotEmpty)
+                  Text(
+                    coinsBefore,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
                 AnimatedFlipCounter(
                   value: coins,
-                  suffix: ' Coins',
                   duration: const Duration(milliseconds: 380),
                   curve: Curves.easeOutCubic,
                   textStyle: const TextStyle(
@@ -937,6 +962,15 @@ class _CoinsPill extends StatelessWidget {
                     color: AppColors.ink,
                   ),
                 ),
+                if (coinsAfter.isNotEmpty)
+                  Text(
+                    coinsAfter,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
               ],
             ),
           ),

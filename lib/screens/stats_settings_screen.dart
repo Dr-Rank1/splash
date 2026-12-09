@@ -31,9 +31,9 @@ class StatsSettingsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
-        title: const Text(
-          'STATS & SETTINGS',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+        title: Text(
+          context.l10n.statsSettingsTitle,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
         ),
       ),
       body: SafeArea(
@@ -73,14 +73,16 @@ class StatsSettingsScreen extends StatelessWidget {
   }
 
   Widget _buildStatsCard(BuildContext context) {
+    final l10n = context.l10n;
+
     return CleanCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'STATS',
-            style: TextStyle(
+          Text(
+            l10n.statsSection,
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.8,
@@ -91,67 +93,70 @@ class StatsSettingsScreen extends StatelessWidget {
           _StatRow(
             icon: Icons.monetization_on_rounded,
             color: AppColors.goldLip,
-            label: 'Coins',
+            label: l10n.statCoins,
             value: '${progress.coins}',
           ),
           _StatRow(
             icon: Icons.star_rounded,
             color: AppColors.gold,
-            label: 'Stars Earned',
+            label: l10n.statStars,
             value: '${progress.totalStars}',
           ),
           _StatRow(
             icon: Icons.flag_rounded,
             color: AppColors.azure,
-            label: 'Highest Level Unlocked',
-            value: 'Level ${progress.highestUnlockedLevel}',
+            label: l10n.statHighestLevel,
+            value: l10n.statHighestLevelValue(progress.highestUnlockedLevel),
           ),
           _StatRow(
             icon: Icons.water_drop_rounded,
             color: AppColors.mint,
-            label: 'Total Clean Flushes',
+            label: l10n.statFlushes,
             value: '${progress.totalFlushes}',
           ),
           _StatRow(
             icon: Icons.all_inclusive_rounded,
             color: AppColors.violet,
-            label: 'Endless Best Score',
+            label: l10n.statEndlessScore,
             value: '${progress.endlessBestScore}',
           ),
           _StatRow(
             icon: Icons.local_fire_department_rounded,
             color: AppColors.coral,
-            label: 'Endless Best Streak',
-            value: '${progress.endlessBestStreak} Rounds',
+            label: l10n.statEndlessStreak,
+            value: l10n.statEndlessStreakValue(progress.endlessBestStreak),
           ),
           _StatRow(
             icon: Icons.flash_on_rounded,
             color: AppColors.gold,
-            label: '60s Blitz Best',
-            value: '${progress.blitzBestCount} Targets',
+            label: l10n.statBlitzBest,
+            value: l10n.statBlitzBestValue(progress.blitzBestCount),
           ),
           _StatRow(
             icon: Icons.local_fire_department_outlined,
             color: AppColors.coral,
-            label: 'Daily Streak',
-            value: '${progress.dailyStreakCount} Days',
+            label: l10n.statDailyStreak,
+            value: l10n.statDailyStreakValue(progress.dailyStreakCount),
           ),
           _StatRow(
             icon: Icons.security_rounded,
             color: AppColors.violet,
-            label: 'Boss Rush Best',
-            value: '${progress.bossRushBest} Cleared',
+            label: l10n.statBossRush,
+            value: l10n.statBossRushValue(progress.bossRushBest),
           ),
           _StatRow(
             icon: Icons.verified_rounded,
             color: AppColors.mintLip,
-            label: 'Stickers Earned',
-            value: '${progress.earnedAchievements.length} / ${AchievementId.values.length}',
+            label: l10n.statStickers,
+            value: l10n.statStickersValue(
+              progress.earnedAchievements.length,
+              AchievementId.values.length,
+            ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'CHAPTER ACCURACY',
-            style: TextStyle(
+          Text(
+            l10n.chapterAccuracy,
+            style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w900,
               color: AppColors.inkMuted,
@@ -167,9 +172,9 @@ class StatsSettingsScreen extends StatelessWidget {
           ),
           if (progress.hitsByTarget.isNotEmpty) ...[
             const SizedBox(height: 6),
-            const Text(
-              'TARGET MASTERY',
-              style: TextStyle(
+            Text(
+              l10n.targetMastery,
+              style: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
                 color: AppColors.inkMuted,
@@ -186,7 +191,7 @@ class StatsSettingsScreen extends StatelessWidget {
                   .map(
                     (k) => Chip(
                       label: Text(
-                        '${k.gaugeLabel}: ${progress.masteryRankFor(k)}',
+                        '${l10n.gaugeLabel(k)}: ${l10n.masteryRank(progress.masteryRankFor(k))}',
                         style: const TextStyle(
                             fontSize: 10, fontWeight: FontWeight.w800),
                       ),
@@ -203,27 +208,28 @@ class StatsSettingsScreen extends StatelessWidget {
               onPressed: () async {
                 final confirmed = await showDialog<bool>(
                   context: context,
-                  builder: (ctx) => AlertDialog(
-                    backgroundColor: AppColors.surface,
-                    title: const Text('Reset Campaign & Scores?'),
-                    content: const Text(
-                      'This clears your unlocked levels, stars, and Endless high scores while keeping your settings.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(false),
-                        child: const Text('Cancel'),
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.coral,
-                          foregroundColor: Colors.white,
+                  builder: (ctx) {
+                    final dlgL10n = ctx.l10n;
+                    return AlertDialog(
+                      backgroundColor: AppColors.surface,
+                      title: Text(dlgL10n.resetCampaignTitle),
+                      content: Text(dlgL10n.resetCampaignBody),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(false),
+                          child: Text(dlgL10n.cancel),
                         ),
-                        onPressed: () => Navigator.of(ctx).pop(true),
-                        child: const Text('Reset'),
-                      ),
-                    ],
-                  ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.coral,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () => Navigator.of(ctx).pop(true),
+                          child: Text(dlgL10n.reset),
+                        ),
+                      ],
+                    );
+                  },
                 );
                 if (confirmed == true) {
                   await onResetStats();
@@ -233,7 +239,7 @@ class StatsSettingsScreen extends StatelessWidget {
               lipColor: AppColors.borderLip,
               foregroundColor: AppColors.coral,
               padding: const EdgeInsets.symmetric(vertical: 10),
-              child: const Center(child: Text('Reset Stats')),
+              child: Center(child: Text(l10n.resetStats)),
             ),
           ),
         ],
@@ -242,6 +248,8 @@ class StatsSettingsScreen extends StatelessWidget {
   }
 
   Widget _buildSettingsCard(BuildContext context) {
+    final l10n = context.l10n;
+
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -253,9 +261,9 @@ class StatsSettingsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'CONTROLS & THEME',
-              style: TextStyle(
+            Text(
+              l10n.controlsThemeSection,
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 0.8,
@@ -265,9 +273,8 @@ class StatsSettingsScreen extends StatelessWidget {
             const SizedBox(height: 8),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('One-Thumb Auto-Flow'),
-              subtitle:
-                  const Text('Stream automatically while dragging to aim'),
+              title: Text(l10n.oneThumbAutoFlow),
+              subtitle: Text(l10n.oneThumbAutoFlowSubtitle),
               value: progress.autoFlowOnAim,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -276,9 +283,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tilt Phone to Aim'),
-              subtitle:
-                  const Text('Use device tilt sensor to steer stream angle'),
+              title: Text(l10n.tiltPhoneToAim),
+              subtitle: Text(l10n.tiltPhoneToAimSubtitle),
               value: progress.tiltToAim,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -287,9 +293,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Virtual Thumbstick'),
-              subtitle:
-                  const Text('Show on-screen analog stick for fine aim & force'),
+              title: Text(l10n.virtualThumbstick),
+              subtitle: Text(l10n.virtualThumbstickSubtitle),
               value: progress.joystickAim,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -298,8 +303,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tap-to-Toggle Flow'),
-              subtitle: const Text('Tap FLOW once to start/stop instead of holding'),
+              title: Text(l10n.tapToToggleFlow),
+              subtitle: Text(l10n.tapToToggleFlowSubtitle),
               value: progress.toggleFlowMode,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -308,8 +313,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Training Sight Dots'),
-              subtitle: const Text('Show initial 0.22s arc dots from nozzle'),
+              title: Text(l10n.trainingSightDots),
+              subtitle: Text(l10n.trainingSightDotsSubtitle),
               value: progress.showTrajectoryHint,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -318,8 +323,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Sound Effects'),
-              subtitle: const Text('Splashes, porcelain clinks & flush chimes'),
+              title: Text(l10n.soundEffects),
+              subtitle: Text(l10n.soundEffectsSubtitle),
               value: progress.sfxEnabled,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -328,8 +333,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Haptic Feedback'),
-              subtitle: const Text('Subtle vibrations on rim hits & lid snaps'),
+              title: Text(l10n.hapticFeedback),
+              subtitle: Text(l10n.hapticFeedbackSubtitle),
               value: progress.hapticsEnabled,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -338,8 +343,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Reduced Motion'),
-              subtitle: const Text('Minimize ambient clouds, fan spin & pulses'),
+              title: Text(l10n.reducedMotion),
+              subtitle: Text(l10n.reducedMotionSubtitle),
               value: progress.reducedMotion,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -348,8 +353,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Remember Last Aim'),
-              subtitle: const Text('Keep previous angle & force on quick retries'),
+              title: Text(l10n.rememberLastAim),
+              subtitle: Text(l10n.rememberLastAimSubtitle),
               value: progress.rememberLastAim,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -358,8 +363,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Slide FLOW for Pressure'),
-              subtitle: const Text('Drag up/down on FLOW pill to adjust water pressure'),
+              title: Text(l10n.slideFlowPressure),
+              subtitle: Text(l10n.slideFlowPressureSubtitle),
               value: progress.pressureFlowEnabled,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -368,8 +373,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tap Field Auto-Aim'),
-              subtitle: const Text('Tap playfield to solve arc directly toward finger'),
+              title: Text(l10n.tapFieldAutoAim),
+              subtitle: Text(l10n.tapFieldAutoAimSubtitle),
               value: progress.touchAnywhereAim,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -378,8 +383,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Real-Clock Sky Sync'),
-              subtitle: const Text('Match window sky lighting to morning/sunset/night hours'),
+              title: Text(l10n.realClockSky),
+              subtitle: Text(l10n.realClockSkySubtitle),
               value: progress.realClockSky,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -388,8 +393,8 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Allow Portrait Play'),
-              subtitle: const Text('Unlock one-handed portrait screen orientation'),
+              title: Text(l10n.allowPortrait),
+              subtitle: Text(l10n.allowPortraitSubtitle),
               value: progress.allowPortrait,
               onChanged: (v) {
                 soundService.playUiTap();
@@ -397,9 +402,9 @@ class StatsSettingsScreen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 8),
-            const Text(
-              'App Theme',
-              style: TextStyle(
+            Text(
+              l10n.appTheme,
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: AppColors.ink,
@@ -466,9 +471,9 @@ class StatsSettingsScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Graphics Quality',
-              style: TextStyle(
+            Text(
+              l10n.graphicsQuality,
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: AppColors.ink,
@@ -480,7 +485,7 @@ class StatsSettingsScreen extends StatelessWidget {
               children: GraphicsQuality.values.map((q) {
                 final selected = progress.graphicsQuality == q;
                 return ChoiceChip(
-                  label: Text(q.label),
+                  label: Text(l10n.graphicsLabel(q)),
                   selected: selected,
                   onSelected: (_) {
                     soundService.playUiTap();
@@ -511,7 +516,7 @@ class _VersionTapRowState extends State<_VersionTapRow> {
   int _taps = 0;
   DateTime? _lastTap;
 
-  static const String versionLabel = 'Splash! 1.1.0+2';
+  static const String _version = '1.1.0+2';
 
   void _onTap() {
     final now = DateTime.now();
@@ -526,12 +531,13 @@ class _VersionTapRowState extends State<_VersionTapRow> {
       // Broadcast via inherited-less toast; GameScreen also listens kDebugMode.
       // Store a session hint on the static so GameScreen can pick it up.
       PerfDebugGate.enabled = !PerfDebugGate.enabled;
+      final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             PerfDebugGate.enabled
-                ? 'Perf overlay unlocked'
-                : 'Perf overlay locked',
+                ? l10n.perfOverlayUnlocked
+                : l10n.perfOverlayLocked,
           ),
           duration: const Duration(seconds: 1),
         ),
@@ -551,6 +557,8 @@ class _VersionTapRowState extends State<_VersionTapRow> {
 
   @override
   Widget build(BuildContext context) {
+    final versionLabel = context.l10n.versionLabel(_version);
+
     return Semantics(
       button: true,
       label: versionLabel,
@@ -685,8 +693,9 @@ class _ChapterAccuracyChart extends StatelessWidget {
           touchTooltipData: BarTouchTooltipData(
             getTooltipColor: (_) => AppColors.ink,
             getTooltipItem: (group, groupIndex, rod, rodIndex) {
+              final l10n = context.l10n;
               return BarTooltipItem(
-                'Ch.${group.x + 1}: ${rod.toY.round()}%',
+                '${l10n.chapterTitle(group.x)}: ${rod.toY.round()}%',
                 const TextStyle(
                   color: Colors.white,
                   fontSize: 11,

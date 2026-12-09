@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../data/levels.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
 import '../services/shader_service.dart';
@@ -65,10 +66,11 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
+          final l10n = ctx.l10n;
           final active = widget.progress.activeModifiers;
           return AlertDialog(
             backgroundColor: AppColors.surface,
-            title: const Text('Heat Challenge Cards (+30% Coins)'),
+            title: Text(l10n.heatCardsTitle),
             content: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -76,7 +78,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                 final on = active.contains(m);
                 return FilterChip(
                   selected: on,
-                  label: Text('${m.title}: ${m.description}'),
+                  label: Text(
+                    '${l10n.modifierTitle(m)}: ${l10n.modifierDesc(m)}',
+                  ),
                   onSelected: (val) {
                     widget.soundService.playUiTap();
                     final next = {...active};
@@ -96,7 +100,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Done'),
+                child: Text(l10n.done),
               ),
             ],
           );
@@ -107,6 +111,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final all = LevelCatalog.allCampaignAndPuzzles;
     final chapterCount = LevelCatalog.chapterTitles.length;
 
@@ -114,9 +119,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
         toolbarHeight: 46,
-        title: const Text(
-          'Stages',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+        title: Text(
+          l10n.stages,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
         ),
         actions: [
           TextButton.icon(
@@ -130,8 +135,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             ),
             label: Text(
               widget.progress.activeModifiers.isEmpty
-                  ? 'Heat'
-                  : 'Heat (${widget.progress.activeModifiers.length})',
+                  ? l10n.heat
+                  : l10n.heatCount(widget.progress.activeModifiers.length),
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
           ),
@@ -185,7 +190,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                           ),
                         ),
                         child: Text(
-                          LevelCatalog.chapterTitles[ch],
+                          l10n.chapterTitle(ch),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight:
@@ -385,7 +390,7 @@ class _MinimalLevelTile extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                level.title,
+                context.l10n.levelTitle(level.index),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -396,7 +401,7 @@ class _MinimalLevelTile extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                LevelCatalog.worldLabelForLevel(level.index),
+                context.l10n.worldLabel(level.index),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

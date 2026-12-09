@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
 
@@ -10,6 +12,8 @@ class HowToPlayDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Dialog(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -26,9 +30,9 @@ class HowToPlayDialog extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text(
-                    'How to Play Splash!',
-                    style: TextStyle(
+                  Text(
+                    l10n.howToPlayTitle,
+                    style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
                       color: AppColors.ink,
@@ -42,33 +46,29 @@ class HowToPlayDialog extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              const _TipTile(
+              _TipTile(
                 color: AppColors.azure,
                 icon: Icons.touch_app_rounded,
-                title: 'Aim & Adjust Force',
-                body:
-                    'Drag the glowing arrow tip (or drag anywhere on screen) to set angle and stream power. Turn on One-Thumb Auto-Flow in Settings to stream automatically while dragging!',
+                title: l10n.tipAimTitle,
+                body: l10n.tipAimBody,
               ),
-              const _TipTile(
+              _TipTile(
                 color: AppColors.gold,
                 icon: Icons.gps_fixed_rounded,
-                title: 'Hit the Gold Bullseye (1.5x Fill!)',
-                body:
-                    'Landing dead-center inside the gold target ring fills the bowl 1.5x faster and builds Streak Combos.',
+                title: l10n.tipBullseyeTitle,
+                body: l10n.tipBullseyeBody,
               ),
-              const _TipTile(
+              _TipTile(
                 color: AppColors.mint,
                 icon: Icons.tune_rounded,
-                title: 'Stage Physics',
-                body:
-                    'Watch for Gravity, Pressure, Spray, Air Drafts, Portals, and Physics Props.',
+                title: l10n.tipPhysicsTitle,
+                body: l10n.tipPhysicsBody,
               ),
-              const _TipTile(
+              _TipTile(
                 color: AppColors.coral,
                 icon: Icons.pan_tool_alt_rounded,
-                title: 'Tap Closed Lids & Bank Mirrors',
-                body:
-                    'Tap a closed toilet lid to flip it up first. On trick levels, bounce off angled Bank Mirrors for bonus points!',
+                title: l10n.tipLidsTitle,
+                body: l10n.tipLidsBody,
               ),
               const SizedBox(height: 6),
               Row(
@@ -78,7 +78,7 @@ class HowToPlayDialog extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onStartTour,
                       icon: const Icon(Icons.explore_rounded, size: 17),
-                      label: const Text('Live Tour'),
+                      label: Text(l10n.liveTour),
                     ),
                     const SizedBox(width: 10),
                   ],
@@ -86,7 +86,7 @@ class HowToPlayDialog extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 10),
-                    child: const Text('Got It'),
+                    child: Text(l10n.gotIt),
                   ),
                 ],
               ),

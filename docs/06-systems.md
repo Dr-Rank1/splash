@@ -261,7 +261,7 @@ Exposed as `FragmentProgram` / shader instances to `BathroomPainter`. Failure �
 
 Uses `share_plus` to share text summaries of wins.
 
-### Physics Lab codec (`LevelShareCodec`)
+### Physics Lab codec (`LevelShareCodec`) — `SPLASH1:`
 
 Prefix `SPLASH1:` + URL-safe Base64 JSON:
 
@@ -269,7 +269,18 @@ Prefix `SPLASH1:` + URL-safe Base64 JSON:
 { w, d, t, s, dr, g, b?:[[x,y,r]…], m?:[[x1,y1,x2,y2]…] }
 ```
 
-Rendered as scannable QR via `pretty_qr_code` inside sandbox UI. Decode rebuilds `CustomLabSetup` clamped to safe ranges.
+Still decodes unchanged. Level Studio imports `SPLASH1:` into a `StudioLevel` (bumpers/mirrors only) with a warning.
+
+### Level Studio codec (`StudioCodec`) — `SPLASH2:`
+
+Prefix `SPLASH2:` + URL-safe Base64 JSON (`v: 2`):
+
+```
+{ v, id, name, emoji, scene, target, toiletX, bowlRimY, bowlHalfWidth,
+  phys:{d,t,s,dr,g}, objs:[{k,x,y,…}], verified, tape?, author, updatedAtMs }
+```
+
+Clamps geometry/physics, enforces object cap, rejects oversized payloads and unknown schema versions with a friendly message. Unknown gadget `k` values are skipped with a clear warning. My Levels slots live in `PlayerProgress.studioLevelsJson` (≤30).
 
 ### Challenge-a-Friend codec (`ChallengeInvite` / `SPLASHC1:`)
 

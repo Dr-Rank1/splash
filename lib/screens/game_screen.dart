@@ -23,6 +23,7 @@ import '../gauntlet/gauntlet_perks.dart';
 import '../gauntlet/gauntlet_run.dart';
 import '../ghost/input_tape.dart';
 import '../engine/physics_engine.dart';
+import '../studio/studio_level.dart';
 import '../feel/character_mood.dart';
 import '../feel/game_feel.dart';
 import '../hud/hud_logic.dart';
@@ -81,6 +82,9 @@ class GameScreen extends StatefulWidget {
     this.timeAttack = false,
     this.challengeInvite,
     this.forcedSeed,
+    this.studioLevel,
+    this.studioVerify = false,
+    this.onStudioVerified,
   });
 
   final GameMode mode;
@@ -115,6 +119,15 @@ class GameScreen extends StatefulWidget {
 
   /// Override physics RNG seed (challenge / taped ghost).
   final int? forcedSeed;
+
+  /// Level Studio draft to play / verify.
+  final StudioLevel? studioLevel;
+
+  /// When true with [studioLevel], uses normal rules; win stores verify tape.
+  final bool studioVerify;
+
+  /// Called after a successful Verify clear with the updated draft.
+  final ValueChanged<StudioLevel>? onStudioVerified;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -317,6 +330,8 @@ class _GameScreenState extends State<GameScreen>
           ? GauntletRun.weekly()
           : GauntletRun.fresh();
       _lives = _gauntlet!.startingLives;
+    } else if (widget.studioVerify) {
+      _lives = 1;
     } else {
       _lives = widget.mode == GameMode.bossRush ? 5 : _maxLives;
     }
@@ -686,6 +701,9 @@ class _GameScreenState extends State<GameScreen>
   }
 
   LevelConfig _buildLevel(int index) {
+    if (widget.studioLevel != null) {
+      return widget.studioLevel!.toLevelConfig(testPlay: !widget.studioVerify);
+    }
     final raw = switch (widget.mode) {
       GameMode.campaignSingle ||
       GameMode.classicSurvival =>
@@ -1442,6 +1460,25 @@ class _GameScreenState extends State<GameScreen>
     _xpBefore = meta.xpBefore;
     _xpGained = meta.xpGained;
 
+    // Level Studio Verify — require a clear, store winning input log.
+    if (widget.studioVerify && widget.studioLevel != null) {
+      final tape = _inputRecorder?.finish(
+        levelIndex: 9001,
+        elapsedSec: res.elapsedSec,
+        won: true,
+        accuracy: res.accuracy,
+        score: res.score,
+      );
+      widget.onStudioVerified?.call(
+        widget.studioLevel!.copyWith(
+          verified: true,
+          verifyTape: tape?.encode(),
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          authorName: _localProgress.displayName,
+        ),
+      );
+    }
+
     // Persist best input tape for ghost racing (campaign / TA).
     final recorder = _inputRecorder;
     if (recorder != null &&
@@ -1669,7 +1706,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _handleAttemptFail() {
-    if (widget.mode == GameMode.sandbox) return;
+    if (widget.mode == GameMode.sandbox && !widget.studioVerify) return;
     if (widget.tutorialMode) {
       _engine.resetForLevel(_currentLevel);
       _aimBaselineAngle = _engine.aimAngleDeg;
@@ -2770,7 +2807,8 @@ class _GameScreenState extends State<GameScreen>
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                if (widget.mode == GameMode.sandbox)
+                                if (widget.mode == GameMode.sandbox &&
+                                    widget.studioLevel == null)
                                   _SandboxTopControls(
                                     sightOn: _sandboxSightOn,
                                     panelOpen: _sandboxOpen,
@@ -2952,7 +2990,9 @@ class _GameScreenState extends State<GameScreen>
                     ),
                   ),
 
-                if (widget.mode == GameMode.sandbox && _sandboxOpen)
+                if (widget.mode == GameMode.sandbox &&
+                    widget.studioLevel == null &&
+                    _sandboxOpen)
                   Positioned(
                     top: compact ? 52 : 66,
                     right: 12,

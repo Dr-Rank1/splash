@@ -131,6 +131,7 @@ class ProgressCodec {
           e.key.toString(): e.value,
       },
       'challengeHistoryJson': progress.challengeHistoryJson,
+      'studioLevelsJson': progress.studioLevelsJson,
     };
   }
 
@@ -414,6 +415,7 @@ class ProgressCodec {
             int.parse(entry.key): (entry.value as num).toInt().clamp(0, 3),
       },
       challengeHistoryJson: _missionMaps(decoded['challengeHistoryJson']),
+      studioLevelsJson: _missionMaps(decoded['studioLevelsJson']).take(30).toList(),
     );
   }
 
@@ -554,6 +556,10 @@ class ProgressCodec {
         ...current.challengeHistoryJson,
         ...incoming.challengeHistoryJson,
       ].take(20).toList(),
+      studioLevelsJson: [
+        ...incoming.studioLevelsJson,
+        ...current.studioLevelsJson,
+      ].take(30).toList(),
     );
   }
 

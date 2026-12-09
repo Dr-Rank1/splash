@@ -30,6 +30,7 @@ import 'home/home_shop_actions.dart';
 import 'home/home_top_bar.dart';
 import 'challenge_enter_screen.dart';
 import 'level_select_screen.dart';
+import 'level_studio/level_studio_hub.dart';
 import 'shop/shop_tabs.dart';
 import 'stats_settings_screen.dart';
 
@@ -294,12 +295,30 @@ class _HomeScreenState extends State<HomeScreen>
       case HomeModeId.arcade:
         _openArcade(origin: origin);
       case HomeModeId.lab:
-        _openGame(GameMode.sandbox, 1, origin: origin);
+        _openLevelStudio(origin: origin);
       case HomeModeId.duel:
         _openGame(GameMode.splitDuel, 1, origin: origin);
       case HomeModeId.challenge:
         _openChallengeEnter(origin: origin);
     }
+  }
+
+  void _openLevelStudio({Offset? origin}) {
+    widget.soundService.playUiTap();
+    Navigator.of(context).push(
+      waterWipePageRoute<void>(
+        LevelStudioHub(
+          progress: widget.progress,
+          soundService: widget.soundService,
+          musicService: widget.musicService,
+          adService: widget.adService,
+          shaderService: widget.shaderService,
+          onProgressChanged: widget.onProgressChanged,
+        ),
+        origin: origin,
+        reducedMotion: _reducedMotion,
+      ),
+    );
   }
 
   void _openChallengeEnter({Offset? origin}) {

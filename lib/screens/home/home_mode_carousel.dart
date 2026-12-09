@@ -72,8 +72,8 @@ class HomeModeCarousel extends StatelessWidget {
       ),
       _ModeCardData(
         id: HomeModeId.lab,
-        title: l10n.physicsLab,
-        description: l10n.modeLabDesc,
+        title: 'Level Studio',
+        description: 'Build, verify, and share custom courses',
         icon: Icons.science_rounded,
         gradient: LinearGradient(colors: [t.mint, t.azure]),
       ),

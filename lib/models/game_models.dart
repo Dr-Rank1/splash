@@ -1287,6 +1287,7 @@ class PlayerProgress {
     this.bestTimeByLevel = const {},
     this.timeAttackMedalByLevel = const {},
     this.challengeHistoryJson = const [],
+    this.studioLevelsJson = const [],
   });
 
   factory PlayerProgress.initial() {
@@ -1472,6 +1473,9 @@ class PlayerProgress {
   /// Last ≤20 Challenge-a-Friend history maps (`ChallengeHistoryEntry.toJson`).
   final List<Map<String, dynamic>> challengeHistoryJson;
 
+  /// Level Studio "My Levels" slots (≤30 maps from `StudioLevel.toJson`).
+  final List<Map<String, dynamic>> studioLevelsJson;
+
   static const _unset = Object();
   static const int dailyHistoryCap = 56;
   static const int displayNameMaxLen = 16;
@@ -1621,6 +1625,7 @@ class PlayerProgress {
     Map<int, double>? bestTimeByLevel,
     Map<int, int>? timeAttackMedalByLevel,
     List<Map<String, dynamic>>? challengeHistoryJson,
+    List<Map<String, dynamic>>? studioLevelsJson,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1734,6 +1739,7 @@ class PlayerProgress {
           timeAttackMedalByLevel ?? this.timeAttackMedalByLevel,
       challengeHistoryJson:
           challengeHistoryJson ?? this.challengeHistoryJson,
+      studioLevelsJson: studioLevelsJson ?? this.studioLevelsJson,
     );
   }
 }

@@ -85,6 +85,7 @@ Illustrated map under `lib/screens/level_select/` (orchestrator: `level_select_s
 - Stage nodes on an S-curve path (dashed unfinished / solid gold completed); states locked / current / completed
 - Tap opens **Stage Card** (right panel landscape, bottom sheet portrait): preview, title/subtitle/hint, mastery, 3★ requirements with checkmarks, side-quest medals, best accuracy, ghost-arc chip, Heat tray, **Race my ghost** / **Time Attack** toggles, PLAY
 - Home carousel includes **Challenge** → paste `SPLASHC1:` code / QR / recent challenge history
+- Home **Level Studio** (ex Physics Lab) → My Levels hub, editor (palette / canvas / physics), import `SPLASH2:`/`SPLASH1:`, Play shared level screen
 - Chapter header: stars progress bar + chests at 9★ / 18★ (`EconomyConfig`, claim keys in `PlayerProgress.claimedChapterChests`)
 - Unlock rule unchanged: `LevelCatalog.isStageUnlocked` (`index > campaign.length` **or** `index <= highestUnlockedLevel`)
 - Heat Cards: bottom sheet with flip-style visual cards; same `activeModifiers` persistence

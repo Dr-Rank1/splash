@@ -214,13 +214,19 @@ Roguelite arcade run (up to **12** rounds):
 - End-of-run chest coins; persists `gauntletBestDepth`
 - **Weekly Gauntlet**: ISO-week seed (`weeklyGauntletWeekKey` / `weeklyGauntletBestDepth`) so everyone shares the ladder that week
 
-### Physics Lab / Sandbox (`sandbox`)
+### Level Studio (Home → former Physics Lab)
 
-- Pick any world template
-- Live-edit density/thrust/spread/draft/grogginess
-- Place bumpers, mirrors, rigid props
-- Infinite bladder / no mess fail / no patience drain
-- Export/import via `SPLASH1:` codec + QR (`LevelShareCodec`)
+Full authoring hub (`lib/screens/level_studio/`):
+
+- **My Levels** — 30 local slots (name, emoji, scene thumbnail, last-edited, Verified badge); open / rename / duplicate / delete
+- **Editor** — palette for gadgets (bumper, mirror, spring, splitter, slow-mo, wind, flip-G, props), scenes, targets; drag / rotate / scale with snap grid; undo/redo; object cap 24
+- Live physics sliders (density / thrust / spread / draft / grogginess)
+- **Test play** — infinite resources (sandbox rules)
+- **Verify** — normal rules; a clear stores the winning input tape; required before Share
+- **Share** — `SPLASH2:` code + QR; import also accepts classic `SPLASH1:`
+- **Play shared level** — author name + Verified badge + thumbnail
+
+Legacy `GameMode.sandbox` UI remains inside `GameScreen` for quick lab chips, but Home Lab opens Level Studio.
 
 ### Time Attack (Stage Card toggle)
 

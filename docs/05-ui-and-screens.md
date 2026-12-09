@@ -44,35 +44,35 @@ Individual screen redesigns onto these components come in later tasks; this pass
 
 ## Screen Map
 
-### HomeScreen (`lib/screens/home_screen.dart`)
+### HomeScreen (`lib/screens/home_screen.dart` + `lib/screens/home/*`)
 
-Purpose: brand hub + mode launcher.
+Purpose: brand hub + mode launcher (Splash Glass redesign).
 
 Visual layers:
 
-1. Dimmed live `BathroomPainter` preview (level 1 physics idle)
-2. Soft canvas gradient + drifting `OMeshGradient`
+1. Dimmed live `BathroomPainter` preview (equipped hat/pet/stream; parallax via accelerometer unless reducedMotion / Low graphics)
+2. Soft canvas gradient + drifting `OMeshGradient`, floating droplets, soft vignette
 3. Bottom `WaveWidget` horizon
-4. Hero **Splash!** title with spring bounce
-5. Coin flip-counter + primary CTAs
+4. Left: animated **Splash!** logo + rotating localized quip + equipped preview
+5. Right: giant gold **PLAY** (continues `highestUnlockedLevel`) + snapping mode carousel
 
-Primary actions:
+Top bar: player chip (stars `earned/maxStars`, chapter), `CurrencyPill` → Shop, bag, Settings, daily chest (red dot when scratch claimable).
+
+Bottom: How to Play + feature-flag `HomeEventBanner` (off by default). Theme cycle moved out of Home (Locker/Settings).
 
 | Control | Opens |
 |---------|-------|
-| Stages | `LevelSelectScreen` |
-| Endless | `GameScreen(endless)` |
-| Daily | `GameScreen(daily)` |
-| Arcade | Mode picker dialog (Survival, Stealth, Blitz, 2P Party, Boss Rush, Burst) |
-| Physics Lab | `GameScreen(sandbox)` |
-| Shop bag | `SupplyShopDialog` |
-| Stats gear | `StatsSettingsScreen` |
-| How to Play | `HowToPlayDialog` (+ optional Live Tour into game) |
-| Theme cycle | Rotates owned `BathroomTheme`s |
+| PLAY | `GameScreen(campaignSingle, next unlocked stage)` via **WaterWipe** |
+| Stages | `LevelSelectScreen` (WaterWipe) |
+| Endless / Daily / Lab / Split Duel | matching `GameScreen` modes |
+| Arcade | full-screen `ArcadeModeScreen` grid (rules, difficulty, How it works sheet) |
+| Shop / chest | `SupplyShopDialog` |
+| Settings | `StatsSettingsScreen` |
+| How to Play | `HowToPlayDialog` (+ optional Live Tour) |
 
-Android shortcuts: `initialShortcut` `daily` / `endless` auto-launches those modes on first frame.
+Android shortcuts: `initialShortcut` `daily` / `endless` still auto-launch on first frame.
 
-Also surfaces Split Duel entry from the richer home layout (alongside arcade tiles).
+Transitions: `waterWipePageRoute` for Home→Game / Home→Level Select / Arcade; `splashPageRoute` elsewhere. Reduced motion → fade.
 
 ### LevelSelectScreen
 

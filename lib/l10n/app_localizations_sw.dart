@@ -2182,4 +2182,10 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get splitDuel => 'Pambano la Pamoja';
+
+  @override
+  String get badgeNew => 'MPYA';
+
+  @override
+  String get badgeLocked => 'IMEFUNGWA';
 }

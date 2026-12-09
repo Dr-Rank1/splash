@@ -1064,12 +1064,7 @@
       }
     }
   },
-  "wheelPrizeCoins15": "+15 Coins",
-  "wheelPrizeCoins30": "+30 Coins",
   "wheelPrizeCoins50": "+50 Jackpot",
-  "wheelPrizeExtraTime": "+1 Extra Time",
-  "wheelPrizeReserveTank": "+1 Reserve Tank",
-  "wheelPrizeSteadyHand": "+1 Steady Hand",
   "arcade": "Arcade",
   "arcadeBlitzRules": "Fill as many targets as you can in 60 seconds",
   "arcadeBossRushRules": "Chain boss stages back-to-back",
@@ -1152,5 +1147,7 @@
     }
   },
   "shop": "Shop",
-  "splitDuel": "Split Duel"
+  "splitDuel": "Split Duel",
+  "badgeNew": "NEW",
+  "badgeLocked": "LOCKED"
 }

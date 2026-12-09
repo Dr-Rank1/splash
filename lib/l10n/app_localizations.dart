@@ -3991,6 +3991,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split Duel'**
   String get splitDuel;
+
+  /// No description provided for @badgeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get badgeNew;
+
+  /// No description provided for @badgeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCKED'**
+  String get badgeLocked;
 }
 
 class _AppLocalizationsDelegate

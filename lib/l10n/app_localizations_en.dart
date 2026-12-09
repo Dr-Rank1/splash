@@ -2200,4 +2200,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitDuel => 'Split Duel';
+
+  @override
+  String get badgeNew => 'NEW';
+
+  @override
+  String get badgeLocked => 'LOCKED';
 }

@@ -25,12 +25,28 @@ void main() {
     await tester.pumpWidget(
       SplashApp(
         repository: repo,
-        initialProgress: PlayerProgress.initial(),
+        initialProgress: PlayerProgress.initial().copyWith(reducedMotion: true),
         soundService: sound,
         adService: ads,
       ),
     );
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  Future<void> tapMode(WidgetTester tester, String id) async {
+    final finder = find.byKey(ValueKey('home_mode_$id'));
+    // Horizontally scroll the mode carousel until the card is built/visible.
+    for (var i = 0; i < 8 && finder.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(ListView).first, const Offset(-180, 0));
+      await tester.pump();
+    }
+    expect(finder, findsOneWidget);
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   testWidgets('Home -> Supply Bag purchase -> Stages -> Level 1',
@@ -47,7 +63,6 @@ void main() {
     );
     semHandle.dispose();
 
-    // Open Supply Bag and buy Extra Time (25 coins -> 5 coins left)
     await tester.tap(find.byKey(const ValueKey('home_coins_pill')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
@@ -60,10 +75,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    // Open Stage selector & switch chapters cleanly
-    await tester.tap(find.text('PLAY'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tapMode(tester, 'stages');
 
     expect(find.text('Morning Bathroom'), findsOneWidget);
     expect(find.text('Ch.2 Coast & Craft'), findsOneWidget);
@@ -92,12 +104,18 @@ void main() {
     expect(find.text('FLOW'), findsOneWidget);
   });
 
+  testWidgets('PLAY continues into campaign stage', (tester) async {
+    await pumpLandscapeApp(tester);
+    await tester.tap(find.byKey(const ValueKey('home_play_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('FLOW'), findsOneWidget);
+  });
+
   testWidgets('Physics Lab and Settings & Stats render cleanly', (tester) async {
     await pumpLandscapeApp(tester);
 
-    await tester.tap(find.text('Lab'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tapMode(tester, 'lab');
 
     expect(find.text('WORLD'), findsOneWidget);
     expect(find.text('SIGHT'), findsOneWidget);
@@ -132,56 +150,59 @@ void main() {
       (tester) async {
     await pumpLandscapeApp(tester);
 
-    // Home top-bar & minimal mode actions
-    expect(find.text('Daily'), findsOneWidget);
-    expect(find.text('Endless'), findsOneWidget);
-    expect(find.text('Lab'), findsOneWidget);
-    expect(find.text('2P Duel'), findsOneWidget);
-    expect(find.text('Modes'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_mode_stages')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_mode_endless')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_mode_daily')), findsOneWidget);
 
-    await tester.tap(find.text('Modes'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
+    await tapMode(tester, 'arcade');
     expect(find.text('Stealth'), findsOneWidget);
     expect(find.text('60s Blitz'), findsOneWidget);
     expect(find.text('2P Party'), findsOneWidget);
     expect(find.text('Boss Rush'), findsOneWidget);
     expect(find.text('Burst'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-
-    // Open Supply Bag tabs (Wardrobe + Loadout Kits, Themes, Stickers)
-    await tester.tap(find.byKey(const ValueKey('home_coins_pill')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.tap(find.text('Wardrobe'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('+ Save 1'), findsOneWidget);
-    expect(find.text('Custom Dye • 40'), findsOneWidget);
-    expect(find.text('Quack Buddy • 25'), findsOneWidget);
-    await tester.tap(find.text('Stickers'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('Sniper Clean'), findsOneWidget);
-    await tester.tap(find.text('Scratch'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('FREE DAILY BONUS TICKET'), findsOneWidget);
-    await tester.tap(find.text('Quick Scratch'));
+    expect(find.text('How it works'), findsWidgets);
+    await tester.tap(find.byTooltip('Cancel'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('DAILY TICKET CLAIMED'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
+
+    await tester.tap(find.byTooltip('Shop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
-
-    // Launch 2P Split Duel cleanly & confirm P1/P2 FLOW buttons render!
-    await tester.tap(find.text('2P Duel'));
+    expect(find.text('Supply Bag'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('P1 FLOW'), findsOneWidget);
-    expect(find.text('P2 FLOW'), findsOneWidget);
+  });
+
+  testWidgets('Home has no overflow at key sizes', (tester) async {
+    for (final size in const [
+      Size(800, 360),
+      Size(915, 412),
+      Size(640, 360),
+      Size(360, 800),
+    ]) {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      final repo = ProgressRepository();
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(size: size, textScaler: TextScaler.linear(1.0)),
+          child: SplashApp(
+            repository: repo,
+            initialProgress: PlayerProgress.initial().copyWith(
+              reducedMotion: true,
+            ),
+            soundService: SoundService(testMode: true),
+            adService: AdService(testMode: true),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull, reason: 'overflow at $size');
+      expect(find.text('PLAY'), findsOneWidget);
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
   });
 }

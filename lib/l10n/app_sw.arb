@@ -889,9 +889,9 @@
   "wheelPrizeCoins15": "Sarafu +15",
   "wheelPrizeCoins30": "Sarafu +30",
   "wheelPrizeCoins50Jackpot": "Jackpot Sarafu +50",
-  "wheelPrizeExtraTime": "+1 Muda Zaidi",
-  "wheelPrizeReserveTank": "+1 Tanki ya Akiba",
-  "wheelPrizeSteadyHand": "+1 Mikono Imara",
+  "wheelPrizeExtraTime": "Muda wa Ziada +1",
+  "wheelPrizeReserveTank": "Tanki ya Akiba +1",
+  "wheelPrizeSteadyHand": "Mkono Thabiti +1",
   "win2pMatchComplete": "Mechi ya 2P Imekamilika",
   "winAllStagesMastered": "Ngazi Zote Zimeshindwa",
   "winBlitzComplete": "Blitz Imekamilika ({n})",
@@ -1064,12 +1064,7 @@
       }
     }
   },
-  "wheelPrizeCoins15": "Sarafu +15",
-  "wheelPrizeCoins30": "Sarafu +30",
   "wheelPrizeCoins50": "Jackpot Sarafu +50",
-  "wheelPrizeExtraTime": "Muda wa Ziada +1",
-  "wheelPrizeReserveTank": "Tanki ya Akiba +1",
-  "wheelPrizeSteadyHand": "Mkono Thabiti +1",
   "arcade": "Arcade",
   "arcadeBlitzRules": "Jaza malengo mengi unavyoweza kwa sekunde 60",
   "arcadeBossRushRules": "Ngazi za boss mfululizo bila kusitisha",
@@ -1152,5 +1147,7 @@
     }
   },
   "shop": "Duka",
-  "splitDuel": "Pambano la Pamoja"
+  "splitDuel": "Pambano la Pamoja",
+  "badgeNew": "MPYA",
+  "badgeLocked": "IMEFUNGWA"
 }

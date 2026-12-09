@@ -115,6 +115,7 @@ class _HomeBrandPanelState extends State<HomeBrandPanel> {
       crossAxisAlignment:
           widget.compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.compact) ...[
           logo,
@@ -143,8 +144,21 @@ class _HomeBrandPanelState extends State<HomeBrandPanel> {
       ],
     );
 
-    if (reduced) return column;
-    return column
+    Widget fitted = LayoutBuilder(
+      builder: (context, constraints) {
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: widget.compact ? Alignment.topCenter : Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+            child: column,
+          ),
+        );
+      },
+    );
+
+    if (reduced) return fitted;
+    return fitted
         .animate()
         .fadeIn(duration: 280.ms)
         .slideY(begin: -0.08, end: 0, curve: Curves.easeOutBack, duration: 420.ms);

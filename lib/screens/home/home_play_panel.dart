@@ -107,30 +107,51 @@ class HomePlayPanel extends StatelessWidget {
           );
     }
 
-    final column = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment:
-          compact ? MainAxisAlignment.start : MainAxisAlignment.center,
-      children: [
-        play,
-        SizedBox(height: t.space3),
-        HomeModeCarousel(
-          progress: progress,
-          onSelected: onModeSelected,
-          height: compact ? 100 : 112,
-        ),
-      ],
-    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = compact ? t.space2 : t.space3;
+        final playReserve = compact ? 56.0 : 64.0;
+        final maxCarousel =
+            (constraints.maxHeight - playReserve - gap).clamp(56.0, 112.0);
+        final carouselH =
+            compact ? maxCarousel.clamp(56.0, 84.0) : maxCarousel;
 
-    if (reduced) return column;
-    return column
-        .animate()
-        .fadeIn(delay: 80.ms, duration: 280.ms)
-        .slideX(
-          begin: 0.05,
-          end: 0,
-          duration: 320.ms,
-          curve: Curves.easeOutCubic,
+        final column = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment:
+              compact ? MainAxisAlignment.start : MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            play,
+            SizedBox(height: gap),
+            HomeModeCarousel(
+              progress: progress,
+              onSelected: onModeSelected,
+              height: carouselH,
+            ),
+          ],
         );
+
+        final fitted = FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+            child: column,
+          ),
+        );
+
+        if (reduced) return fitted;
+        return fitted
+            .animate()
+            .fadeIn(delay: 80.ms, duration: 280.ms)
+            .slideX(
+              begin: 0.05,
+              end: 0,
+              duration: 320.ms,
+              curve: Curves.easeOutCubic,
+            );
+      },
+    );
   }
 }

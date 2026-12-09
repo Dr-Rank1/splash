@@ -175,13 +175,17 @@ class _ModeCard extends StatelessWidget {
               gradient: data.gradient,
               boxShadow: t.shadowColored(t.azureDeep.withValues(alpha: 0.35)),
             ),
-            child: Column(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
                   children: [
                     Icon(data.icon, color: Colors.white, size: 20),
-                    const Spacer(),
+                    const SizedBox(width: 48),
                     if (data.isNew)
                       SplashBadge(label: badgeNew)
                     else if (data.locked)
@@ -191,7 +195,7 @@ class _ModeCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                const Spacer(),
+                SizedBox(height: t.space2),
                 Text(
                   data.title,
                   maxLines: 1,
@@ -227,6 +231,7 @@ class _ModeCard extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
             ),
           ),
         ),

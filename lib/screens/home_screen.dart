@@ -319,120 +319,130 @@ class _HomeScreenState extends State<HomeScreen>
             shaderService: widget.shaderService,
           ),
           SafeArea(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                t.space4,
-                t.space3,
-                t.space4,
-                t.space3,
-              ),
-              child: Column(
-                children: [
-                  HomeTopBar(
-                    progress: widget.progress,
-                    onOpenShop: _openSupplyBag,
-                    onOpenLocker: _openLocker,
-                    onOpenSettings: _openStatsSettings,
-                    onOpenDailyChest: () =>
-                        _openSupplyBag(initialTab: ShopRailTab.free),
+            child: LayoutBuilder(
+              builder: (context, shellConstraints) {
+                final short = shellConstraints.maxHeight < 400;
+                final padY = short ? t.space1 : t.space3;
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    t.space4,
+                    padY,
+                    t.space4,
+                    padY,
                   ),
-                  SizedBox(height: t.space3),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final wide = constraints.maxWidth >= 640;
-                        if (wide) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                flex: 5,
-                                child: HomeBrandPanel(
-                                  progress: widget.progress,
-                                  onLogoTap: () =>
-                                      widget.soundService.playUiTap(),
-                                ),
-                              ),
-                              SizedBox(width: t.space5),
-                              Expanded(
-                                flex: 6,
-                                child: HomePlayPanel(
-                                  progress: widget.progress,
-                                  onPlay: _playContinue,
-                                  onModeSelected: _onModeSelected,
-                                  pulsePlay: widget.pulsePlay,
-                                ),
-                              ),
-                            ],
-                          );
-                        }
-                        return SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Column(
-                              children: [
-                                HomeBrandPanel(
-                                  progress: widget.progress,
-                                  onLogoTap: () =>
-                                      widget.soundService.playUiTap(),
-                                  compact: true,
-                                ),
-                                SizedBox(height: t.space4),
-                                HomePlayPanel(
-                                  progress: widget.progress,
-                                  onPlay: _playContinue,
-                                  onModeSelected: _onModeSelected,
-                                  compact: true,
-                                  pulsePlay: widget.pulsePlay,
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  SizedBox(height: t.space2),
-                  HomeMissionPeek(
-                    progress: widget.progress,
-                    onOpenMissions: () {
-                      widget.soundService.playUiTap();
-                      showMissionsSheet(
-                        context: context,
-                        progress: widget.progress,
-                        onProgressChanged: widget.onProgressChanged,
-                        soundService: widget.soundService,
-                        adService: widget.adService,
-                      );
-                    },
-                    onOpenLogin: () {
-                      widget.soundService.playUiTap();
-                      showLoginCalendarSheet(
-                        context: context,
-                        progress: widget.progress,
-                        onProgressChanged: widget.onProgressChanged,
-                        soundService: widget.soundService,
-                      );
-                    },
-                  ),
-                  SizedBox(height: t.space2),
-                  Row(
+                  child: Column(
                     children: [
-                      SplashButton(
-                        variant: SplashButtonVariant.secondary,
-                        size: SplashButtonSize.s,
-                        onPressed: _openHowToPlay,
-                        onPlaySfx: widget.soundService.playUiTap,
-                        child: Text(l10n.howToPlay),
+                      HomeTopBar(
+                        progress: widget.progress,
+                        onOpenShop: _openSupplyBag,
+                        onOpenLocker: _openLocker,
+                        onOpenSettings: _openStatsSettings,
+                        onOpenDailyChest: () =>
+                            _openSupplyBag(initialTab: ShopRailTab.free),
                       ),
-                      SizedBox(width: t.space3),
-                      const Expanded(child: HomeEventBanner()),
+                      SizedBox(height: short ? t.space1 : t.space3),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            // 640×360 shell is ~608 wide after padding — keep row layout.
+                            final wide = constraints.maxWidth >= 560;
+                            if (wide) {
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: HomeBrandPanel(
+                                      progress: widget.progress,
+                                      onLogoTap: () =>
+                                          widget.soundService.playUiTap(),
+                                    ),
+                                  ),
+                                  SizedBox(width: t.space5),
+                                  Expanded(
+                                    flex: 6,
+                                    child: HomePlayPanel(
+                                      progress: widget.progress,
+                                      onPlay: _playContinue,
+                                      onModeSelected: _onModeSelected,
+                                      pulsePlay: widget.pulsePlay,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            return SingleChildScrollView(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    HomeBrandPanel(
+                                      progress: widget.progress,
+                                      onLogoTap: () =>
+                                          widget.soundService.playUiTap(),
+                                      compact: true,
+                                    ),
+                                    SizedBox(height: t.space4),
+                                    HomePlayPanel(
+                                      progress: widget.progress,
+                                      onPlay: _playContinue,
+                                      onModeSelected: _onModeSelected,
+                                      compact: true,
+                                      pulsePlay: widget.pulsePlay,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      if (!short) ...[
+                        SizedBox(height: t.space2),
+                        HomeMissionPeek(
+                          progress: widget.progress,
+                          onOpenMissions: () {
+                            widget.soundService.playUiTap();
+                            showMissionsSheet(
+                              context: context,
+                              progress: widget.progress,
+                              onProgressChanged: widget.onProgressChanged,
+                              soundService: widget.soundService,
+                              adService: widget.adService,
+                            );
+                          },
+                          onOpenLogin: () {
+                            widget.soundService.playUiTap();
+                            showLoginCalendarSheet(
+                              context: context,
+                              progress: widget.progress,
+                              onProgressChanged: widget.onProgressChanged,
+                              soundService: widget.soundService,
+                            );
+                          },
+                        ),
+                      ],
+                      SizedBox(height: short ? 2 : t.space2),
+                      Row(
+                        children: [
+                          SplashButton(
+                            variant: SplashButtonVariant.secondary,
+                            size: SplashButtonSize.s,
+                            onPressed: _openHowToPlay,
+                            onPlaySfx: widget.soundService.playUiTap,
+                            child: Text(l10n.howToPlay),
+                          ),
+                          SizedBox(width: t.space3),
+                          const Expanded(child: HomeEventBanner()),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],

@@ -68,6 +68,13 @@ enum LevelScene {
   submarine,
   treehouse,
   stadium,
+  // Chapter 7 — Jambo Journey
+  matatuStage,
+  shambaDawn,
+  nairobiRooftop,
+  savannahAcacia,
+  jikoKitchen,
+  mombasaHarbor,
 }
 
 /// Distinct physical target objects.
@@ -95,7 +102,14 @@ enum TargetKind {
   fishbowl('TANK'),
   porthole('HATCH'),
   birdbath('BATH'),
-  trophyCup('TROPHY');
+  trophyCup('TROPHY'),
+  // Chapter 7 — hit geometry twins of bottle/bush/bucket/bush/campfire/rowboat
+  jerrycan('CAN'),
+  maizeRow('MAIZE'),
+  waterTank('TANK'),
+  acacia('TREE'),
+  jiko('JIKO'),
+  dhow('DHOW');
 
   const TargetKind(this.gaugeLabel);
   final String gaugeLabel;
@@ -239,7 +253,7 @@ enum AchievementId {
       'blitz', 'Blitz Sprinter', 'Clear 4+ targets in one 60s Blitz.'),
   dailyVictor('daily', 'Daily Regular', 'Beat any Daily Seed Challenge.'),
   campaignChampion(
-      'champion', 'Grand Champion', 'Earn 36+ stars across stages.');
+      'champion', 'Grand Champion', 'Earn every campaign star.');
 
   const AchievementId(this.id, this.title, this.description);
 
@@ -404,6 +418,101 @@ class SpongePad {
 
   final Rect rect;
   final int capacity;
+}
+
+/// Springy pad that reflects droplets with energy gain (default ×1.15).
+class BouncePad {
+  const BouncePad({
+    required this.center,
+    this.radius = 28.0,
+    this.energy = 1.15,
+  });
+
+  final Offset center;
+  final double radius;
+  final double energy;
+}
+
+/// Prism that splits one droplet into three with ±spreadDeg fan.
+class SplitterPrism {
+  const SplitterPrism({
+    required this.center,
+    this.radius = 22.0,
+    this.spreadDeg = 12.0,
+  });
+
+  final Offset center;
+  final double radius;
+  final double spreadDeg;
+}
+
+/// Circular zone that multiplies droplet velocity while inside.
+class SlowMoBubbleZone {
+  const SlowMoBubbleZone({
+    required this.center,
+    this.radius = 70.0,
+    this.velocityScale = 0.45,
+  });
+
+  final Offset center;
+  final double radius;
+  final double velocityScale;
+}
+
+/// Floor switch that opens a gate segment and/or lid after [requiredDrops].
+class PressureSwitchGate {
+  const PressureSwitchGate({
+    required this.switchRect,
+    this.requiredDrops = 8,
+    this.gate,
+    this.resetSec,
+    this.opensLid = false,
+  });
+
+  final Rect switchRect;
+  final int requiredDrops;
+  final BounceSurface? gate;
+  final double? resetSec;
+  final bool opensLid;
+}
+
+/// Rotating segment deflector around a pivot.
+class RotatingPaddle {
+  const RotatingPaddle({
+    required this.pivot,
+    this.length = 90.0,
+    this.angularSpeed = 1.4,
+    this.startAngleDeg = 0.0,
+    this.restitution = 0.82,
+  });
+
+  final Offset pivot;
+  final double length;
+  final double angularSpeed;
+  final double startAngleDeg;
+  final double restitution;
+}
+
+/// Rectangular zone that reverses gravity while a droplet is inside.
+class GravityFlipStrip {
+  const GravityFlipStrip({
+    required this.rect,
+  });
+
+  final Rect rect;
+}
+
+/// Strong directional wind box (unlike radial [AirVent]s).
+class WindTunnel {
+  const WindTunnel({
+    required this.rect,
+    this.forceX = 520.0,
+    this.forceY = 0.0,
+  });
+
+  final Rect rect;
+  final double forceX;
+  final double forceY;
 }
 
 /// Interactive Box2D rigid-body prop kinds simulated by forge2d.
@@ -625,6 +734,13 @@ class LevelConfig {
     this.soapBubbles = const [],
     this.windVane,
     this.spongePad,
+    this.bouncePads = const [],
+    this.splitterPrisms = const [],
+    this.slowMoZones = const [],
+    this.pressureSwitches = const [],
+    this.rotatingPaddles = const [],
+    this.gravityFlipStrips = const [],
+    this.windTunnels = const [],
     this.isSensorBoss = false,
     this.sensorCenter,
     this.isCarouselBoss = false,
@@ -671,6 +787,13 @@ class LevelConfig {
   final List<SoapBubble> soapBubbles;
   final WindVane? windVane;
   final SpongePad? spongePad;
+  final List<BouncePad> bouncePads;
+  final List<SplitterPrism> splitterPrisms;
+  final List<SlowMoBubbleZone> slowMoZones;
+  final List<PressureSwitchGate> pressureSwitches;
+  final List<RotatingPaddle> rotatingPaddles;
+  final List<GravityFlipStrip> gravityFlipStrips;
+  final List<WindTunnel> windTunnels;
   final bool isSensorBoss;
   final Offset? sensorCenter;
   final bool isCarouselBoss;
@@ -736,6 +859,13 @@ class LevelConfig {
       soapBubbles: soapBubbles,
       windVane: windVane,
       spongePad: spongePad,
+      bouncePads: bouncePads,
+      splitterPrisms: splitterPrisms,
+      slowMoZones: slowMoZones,
+      pressureSwitches: pressureSwitches,
+      rotatingPaddles: rotatingPaddles,
+      gravityFlipStrips: gravityFlipStrips,
+      windTunnels: windTunnels,
       isSensorBoss: isSensorBoss,
       sensorCenter: sensorCenter,
       isCarouselBoss: isCarouselBoss,
@@ -812,6 +942,7 @@ class StreamParticle {
     required this.emissionId,
     required this.seq,
     this.owner = 1,
+    this.fillWeight = 1.0,
   });
 
   double x;
@@ -822,6 +953,8 @@ class StreamParticle {
   int emissionId;
   int seq;
   int owner;
+  /// Fraction of bowl progress this droplet may grant (splitter children share 1.0).
+  double fillWeight;
   bool bounced = false;
   bool teleported = false;
   bool alive = true;
@@ -836,6 +969,7 @@ class StreamParticle {
     required int emissionId,
     required int seq,
     int owner = 1,
+    double fillWeight = 1.0,
   }) {
     this.x = x;
     this.y = y;
@@ -845,6 +979,7 @@ class StreamParticle {
     this.emissionId = emissionId;
     this.seq = seq;
     this.owner = owner;
+    this.fillWeight = fillWeight;
     bounced = false;
     teleported = false;
     alive = true;

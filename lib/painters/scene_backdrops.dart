@@ -156,6 +156,42 @@ class SceneBackdropRenderer {
           const Color(0xFF22C55E),
           const Color(0xFF16A34A),
         ),
+      LevelScene.matatuStage => (
+          const Color(0xFF7DD3FC),
+          const Color(0xFFFEF08A),
+          const Color(0xFFA8A29E),
+          const Color(0xFF78716C),
+        ),
+      LevelScene.shambaDawn => (
+          const Color(0xFFFDBA74),
+          const Color(0xFFFEF3C7),
+          const Color(0xFF86EFAC),
+          const Color(0xFF4ADE80),
+        ),
+      LevelScene.nairobiRooftop => (
+          const Color(0xFFBAE6FD),
+          const Color(0xFFE0F2FE),
+          const Color(0xFF94A3B8),
+          const Color(0xFF64748B),
+        ),
+      LevelScene.savannahAcacia => (
+          const Color(0xFFFDE68A),
+          const Color(0xFFFEF3C7),
+          const Color(0xFFD97706),
+          const Color(0xFFB45309),
+        ),
+      LevelScene.jikoKitchen => (
+          const Color(0xFFFFF7ED),
+          const Color(0xFFFED7AA),
+          const Color(0xFF78716C),
+          const Color(0xFF57534E),
+        ),
+      LevelScene.mombasaHarbor => (
+          const Color(0xFF38BDF8),
+          const Color(0xFFE0F2FE),
+          const Color(0xFF0EA5E9),
+          const Color(0xFF0284C7),
+        ),
     };
   }
 
@@ -305,11 +341,90 @@ class SceneBackdropRenderer {
         _paintTreehouse(canvas, minX: minX, maxX: maxX, spanW: spanW);
       case LevelScene.stadium:
         _paintStadium(canvas, minX: minX, maxX: maxX, spanW: spanW);
+      case LevelScene.matatuStage:
+        _paintRoadside(
+          canvas,
+          minX: minX,
+          maxX: maxX,
+          spanW: spanW,
+          groundBase: groundColor,
+          ambientTime: ambientTime,
+          reducedMotion: reducedMotion,
+        );
+        _paintMatatuSilhouette(canvas, ambientTime);
+      case LevelScene.shambaDawn:
+        _paintOutdoorGreen(
+          canvas,
+          scene: LevelScene.park,
+          minX: minX,
+          maxX: maxX,
+          spanW: spanW,
+          groundBase: groundColor,
+          groundAlt: groundAlt,
+          ambientTime: ambientTime,
+          reducedMotion: reducedMotion,
+        );
+      case LevelScene.nairobiRooftop:
+        _paintConstruction(
+          canvas,
+          minX: minX,
+          maxX: maxX,
+          spanW: spanW,
+          groundBase: groundColor,
+        );
+      case LevelScene.savannahAcacia:
+        _paintDesert(
+          canvas,
+          minX: minX,
+          maxX: maxX,
+          spanW: spanW,
+          groundBase: groundColor,
+        );
+      case LevelScene.jikoKitchen:
+        _paintTiledInterior(
+          canvas,
+          scene: LevelScene.kitchen,
+          palette: palette,
+          minX: minX,
+          maxX: maxX,
+          spanW: spanW,
+          groundBase: groundColor,
+          groundAlt: groundAlt,
+          ambientTime: ambientTime,
+          reducedMotion: reducedMotion,
+        );
+      case LevelScene.mombasaHarbor:
+        _paintOceanPier(
+          canvas,
+          minX: minX,
+          maxX: maxX,
+          spanW: spanW,
+          ambientTime: ambientTime,
+          reducedMotion: reducedMotion,
+        );
     }
 
     if (!reducedMotion) {
       _paintAnimatedCameo(canvas, scene: scene, ambientTime: ambientTime);
     }
+  }
+
+  static void _paintMatatuSilhouette(Canvas canvas, double ambientTime) {
+    final x = 220.0 + math.sin(ambientTime * 0.6) * 8;
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTWH(x, 300, 120, 48),
+      const Radius.circular(10),
+    );
+    canvas.drawRRect(body, Paint()..color = const Color(0xFF16A34A));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(x + 10, 308, 40, 22),
+        const Radius.circular(4),
+      ),
+      Paint()..color = const Color(0xFFE0F2FE).withValues(alpha: 0.7),
+    );
+    canvas.drawCircle(Offset(x + 28, 352), 12, Paint()..color = const Color(0xFF1E293B));
+    canvas.drawCircle(Offset(x + 96, 352), 12, Paint()..color = const Color(0xFF1E293B));
   }
 
   static void _paintAnimatedCameo(
@@ -319,6 +434,7 @@ class SceneBackdropRenderer {
   }) {
     switch (scene) {
       case LevelScene.roadside:
+      case LevelScene.matatuStage:
         // Distant passing car headlights along highway horizon
         final carX = (ambientTime * 165.0) % 1160.0 - 80.0;
         canvas.drawRRect(

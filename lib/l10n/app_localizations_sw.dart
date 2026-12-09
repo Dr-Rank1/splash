@@ -25,7 +25,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get achBlitzTitle => 'Mkimbiaji wa Blitz';
 
   @override
-  String get achChampionDesc => 'Pata nyota 36+ kwenye ngazi.';
+  String get achChampionDesc => 'Pata nyota zote za kampeni.';
 
   @override
   String get achChampionTitle => 'Bingwa Mkuu';
@@ -3201,4 +3201,191 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get metaNotifPermissionDenied => 'Ruhusa ya arifa imekataliwa';
+
+  @override
+  String get level_37_title => 'Hatua ya Matatu';
+
+  @override
+  String get level_37_subtitle =>
+      'Piga bounce pad ujaze jerrycan ya barabarani!';
+
+  @override
+  String get level_37_hint => 'Piga bounce pad uingie mdomoni mwa jerrycan.';
+
+  @override
+  String get world37 => 'Hatua ya Matatu';
+
+  @override
+  String get level_38_title => 'Shamba asubuhi';
+
+  @override
+  String get level_38_subtitle =>
+      'Pitia bubble ya slow-mo uingie kwenye mahindi.';
+
+  @override
+  String get level_38_hint =>
+      'Ingia bubble upunguze kasi, kisha mimina mahindi.';
+
+  @override
+  String get world38 => 'Shamba asubuhi';
+
+  @override
+  String get level_39_title => 'Paa la Nairobi';
+
+  @override
+  String get level_39_subtitle => 'Panda wind tunnel ufikie tanki la maji.';
+
+  @override
+  String get level_39_hint => 'Lenga tunnel ikubebe hadi tanki.';
+
+  @override
+  String get world39 => 'Paa la Nairobi';
+
+  @override
+  String get level_40_title => 'Mkungu wa Savannah';
+
+  @override
+  String get level_40_subtitle =>
+      'Geuza gravity kwenye strip uingie chini ya acacia.';
+
+  @override
+  String get level_40_hint => 'Pitia flip strip ujipinde juu kwenye mti.';
+
+  @override
+  String get world40 => 'Mkungu wa Savannah';
+
+  @override
+  String get level_41_title => 'Jiko la jikoni';
+
+  @override
+  String get level_41_subtitle =>
+      'Bonyeza switch ili gate ifunguke, kisha zimisha jiko.';
+
+  @override
+  String get level_41_hint => 'Loweka switch kwanza ili gate ifunguke.';
+
+  @override
+  String get world41 => 'Jiko la jikoni';
+
+  @override
+  String get level_42_title => 'Dau la Mombasa';
+
+  @override
+  String get level_42_subtitle => 'Pima paddle inayozunguka upige dau.';
+
+  @override
+  String get level_42_hint => 'Piga paddle inapoelekea dau.';
+
+  @override
+  String get world42 => 'Dau la Mombasa';
+
+  @override
+  String get level_43_title => 'Mafunzo ya Bounce';
+
+  @override
+  String get level_43_subtitle =>
+      'Jifunze spring pad — nishati ×1.15 kwenye bakuli.';
+
+  @override
+  String get level_43_hint => 'Unganisha bounce pads mbili hadi chemchemi.';
+
+  @override
+  String get world43 => 'Mafunzo ya Bounce';
+
+  @override
+  String get level_44_title => 'Feni ya Prisma';
+
+  @override
+  String get level_44_subtitle =>
+      'Gawanya mara moja — miale mitatu hugawana alama.';
+
+  @override
+  String get level_44_hint => 'Piga prisma ili mwale wa kati upate crater.';
+
+  @override
+  String get world44 => 'Feni ya Prisma';
+
+  @override
+  String get level_45_title => 'Handaki ya Slow';
+
+  @override
+  String get level_45_subtitle => 'Bubble ya slow-mo kisha wind tunnel kali.';
+
+  @override
+  String get level_45_hint => 'Punguza kasi, kisha tunnel ikusukume kwa drain.';
+
+  @override
+  String get world45 => 'Handaki ya Slow';
+
+  @override
+  String get level_46_title => 'Switch na Gate';
+
+  @override
+  String get level_46_subtitle => 'Fungua gate kwa pressure plate.';
+
+  @override
+  String get level_46_hint => 'Jaza switch, kisha piga kupitia gate.';
+
+  @override
+  String get world46 => 'Switch na Gate';
+
+  @override
+  String get level_47_title => 'Paddle Flip';
+
+  @override
+  String get level_47_subtitle => 'Paddle inayozunguka pamoja na gravity flip.';
+
+  @override
+  String get level_47_hint => 'Piga paddle, kisha pitia flip strip.';
+
+  @override
+  String get world47 => 'Paddle Flip';
+
+  @override
+  String get level_48_title => 'BOSS: Gadget Gauntlet';
+
+  @override
+  String get level_48_subtitle => 'Mwisho — prisma, tunnel, paddle, na pad!';
+
+  @override
+  String get level_48_hint => 'BOSS: Vuka mnyororo wa gadgets, twaa trophy!';
+
+  @override
+  String get world48 => 'Gadget Boss';
+
+  @override
+  String get chapter7 => 'Sura 7 Safari ya Jambo';
+
+  @override
+  String get chapter8 => 'Sura 8 Gadget Gauntlet';
+
+  @override
+  String get labAddBouncePad => 'Bounce Pad';
+
+  @override
+  String get labAddSplitter => 'Prisma';
+
+  @override
+  String get labAddSlowMo => 'Slow-Mo';
+
+  @override
+  String get labAddWindTunnel => 'Handaki';
+
+  @override
+  String get gaugeJerrycan => 'CAN';
+
+  @override
+  String get gaugeMaize => 'MAHINDI';
+
+  @override
+  String get gaugeWaterTank => 'TANKI';
+
+  @override
+  String get gaugeAcacia => 'MTI';
+
+  @override
+  String get gaugeJiko => 'JIKO';
+
+  @override
+  String get gaugeDhow => 'DAU';
 }

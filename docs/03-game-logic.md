@@ -152,25 +152,32 @@ Sets `isWon`, stops flow, emits `levelWon`.
 
 Processed roughly in this order inside the particle loop:
 
-1. Steam updraft force near campfire/volcano targets
-2. Global wind + gravity integrate velocity/position
-3. **Air vents** — radial force fields
-4. **Gravity orbs** — inverse-distance pull (slingshot)
-5. **Portals** — teleport to exit with redirected velocity (once per particle)
-6. **Ice blocks** — absorb droplet, reduce HP; shatter at 0
-7. **Soap bubbles** — pop for coins
-8. **Wind vane** — flip draft, kill droplet
-9. **Sponge pad** — absorb until capacity, then drip
-10. **Sensor boss eye** — every 5 hits stun lid open
-11. **Coin rings** — one-shot coin pickup
-12. **Rigid props** — forge2d impulse + bounce; knock reward +2 coins
-13. **Bumpers** — circular pinball bounce + points
-14. **Waterwheel** — spin; after `requiredDrops` opens lid
-15. **Moving blocker** (cat/seagull) — deflect + callout
-16. **Deflector segments** (girders, mirrors, curtains) — segment collision
-17. Toilet tank body mess zone
-18. Lid / primary / secondary target logic
-19. Walls / ceiling / floor mess
+1. Steam updraft force near campfire/volcano/jiko targets
+2. **Gravity flip strips** — reverse local gravity inside a rect (before integrate)
+3. Global wind + gravity integrate velocity
+4. **Air vents** — radial force fields
+5. **Wind tunnels** — strong directional force inside a box (unlike radial vents)
+6. **Gravity orbs** — inverse-distance pull (slingshot)
+7. **Slow-mo bubble zones** — position step ×`velocityScale` (default 0.45) while inside
+8. **Portals** — teleport to exit with redirected velocity (once per particle)
+9. **Ice blocks** — absorb droplet, reduce HP; shatter at 0
+10. **Soap bubbles** — pop for coins
+11. **Wind vane** — flip draft, kill droplet
+12. **Sponge pad** — absorb until capacity, then drip
+13. **Sensor boss eye** — every 5 hits stun lid open
+14. **Coin rings** — one-shot coin pickup
+15. **Rigid props** — forge2d impulse + bounce; knock reward +2 coins
+16. **Bumpers** — circular pinball bounce + points
+17. **Bounce pads** — circular reflect with energy multiplier (default ×1.15), squash pulse, bumper SFX
+18. **Splitter prisms** — kill droplet, spawn 3 children at ±`spreadDeg` (default 12°); each child `fillWeight = parent/3` so credited progress per source ≤ 1.0
+19. **Pressure switches** — absorb hits on the plate; at `requiredDrops` open/lower linked gate (or lid); optional `resetSec`
+20. **Waterwheel** — spin; after `requiredDrops` opens lid
+21. **Moving blocker** (cat/seagull) — deflect + callout
+22. **Deflector segments** (girders, mirrors, curtains) + closed pressure-switch gates — segment collision
+23. **Rotating paddles** — pivoting segment deflectors (`pivot`, `length`, `angularSpeed`)
+24. Toilet tank body mess zone
+25. Lid / primary / secondary target logic (bowl fill uses `fillWeight`)
+26. Walls / ceiling / floor mess
 
 ## Character Stances
 

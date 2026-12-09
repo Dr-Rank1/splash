@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../aim/aim_scheme.dart';
+import '../data/levels.dart';
 import '../models/game_models.dart';
 import '../onboarding/onboarding_config.dart';
 import '../theme/app_theme.dart';
@@ -219,7 +220,11 @@ class ProgressCodec {
 
     return PlayerProgress(
       highestUnlockedLevel:
-          (decoded['highestUnlockedLevel'] as int?)?.clamp(1, 36) ?? 1,
+          (decoded['highestUnlockedLevel'] as int?)?.clamp(
+                1,
+                LevelCatalog.allCampaignAndPuzzles.length,
+              ) ??
+              1,
       starsByLevel: {
         for (final entry in starsRaw.entries)
           if (int.tryParse(entry.key) != null)

@@ -95,6 +95,18 @@ class TargetRenderer {
         _paintBirdbath(canvas, engine, tx, rimY, hw);
       case TargetKind.trophyCup:
         _paintTrophyCup(canvas, engine, tx, rimY, hw);
+      case TargetKind.jerrycan:
+        _paintJerrycan(canvas, engine, tx, rimY, hw);
+      case TargetKind.maizeRow:
+        _paintMaizeRow(canvas, engine, tx, rimY, hw, ambientTime);
+      case TargetKind.waterTank:
+        _paintWaterTank(canvas, engine, tx, rimY, hw);
+      case TargetKind.acacia:
+        _paintAcacia(canvas, engine, tx, rimY, hw, ambientTime);
+      case TargetKind.jiko:
+        _paintJiko(canvas, engine, tx, rimY, hw, ambientTime, reducedMotion);
+      case TargetKind.dhow:
+        _paintDhow(canvas, engine, tx, rimY, hw);
     }
     canvas.restore();
 
@@ -994,6 +1006,197 @@ class TargetRenderer {
       Rect.fromCenter(center: Offset(tx, rimY + 4), width: hw * 2.0, height: 18),
       Paint()..color = const Color(0xFFFEF08A),
     );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  /// Yellow jerrycan — bottle hit geometry twin.
+  static void _paintJerrycan(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    final body = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(tx, rimY + 36), width: hw * 1.7, height: 78),
+      const Radius.circular(8),
+    );
+    canvas.drawRRect(body, Paint()..color = const Color(0xFFFACC15));
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = const Color(0xFFA16207),
+    );
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(tx + hw * 0.55, rimY + 10), width: 14, height: 22),
+      Paint()..color = const Color(0xFF64748B),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY), width: hw * 0.9, height: 14),
+      Paint()..color = const Color(0xFFFEF08A),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw * 0.85);
+  }
+
+  /// Maize row — bush hit geometry twin.
+  static void _paintMaizeRow(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+    double ambientTime,
+  ) {
+    for (var i = -2; i <= 2; i++) {
+      final x = tx + i * hw * 0.45;
+      final sway = math.sin(ambientTime * 2 + i) * 3;
+      final stalk = Path()
+        ..moveTo(x, rimY + 70)
+        ..quadraticBezierTo(x + sway, rimY + 30, x + sway * 0.5, rimY - 8);
+      canvas.drawPath(
+        stalk,
+        Paint()
+          ..color = const Color(0xFF65A30D)
+          ..strokeWidth = 5
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(x + sway * 0.5, rimY + 6),
+          width: 16,
+          height: 28,
+        ),
+        Paint()..color = const Color(0xFFFDE047),
+      );
+    }
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  /// Rooftop water tank — bucket hit geometry twin.
+  static void _paintWaterTank(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(tx, rimY + 40), width: hw * 2.1, height: 84),
+        const Radius.circular(6),
+      ),
+      Paint()..color = const Color(0xFF94A3B8),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY), width: hw * 2.05, height: 16),
+      Paint()..color = const Color(0xFF38BDF8),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(tx - 4, rimY + 70, 8, WorldMetrics.floorY - rimY - 70),
+      Paint()..color = const Color(0xFF57534E),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  /// Acacia canopy — bush hit geometry twin.
+  static void _paintAcacia(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+    double ambientTime,
+  ) {
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(tx, rimY + 50), width: 14, height: 90),
+      Paint()..color = const Color(0xFF78350F),
+    );
+    final canopy = Path()
+      ..addOval(Rect.fromCenter(
+        center: Offset(tx - hw * 0.35, rimY - 4),
+        width: hw * 1.4,
+        height: hw * 0.9,
+      ))
+      ..addOval(Rect.fromCenter(
+        center: Offset(tx + hw * 0.3, rimY - 10),
+        width: hw * 1.5,
+        height: hw,
+      ))
+      ..addOval(Rect.fromCenter(
+        center: Offset(tx, rimY - 18 + math.sin(ambientTime) * 2),
+        width: hw * 1.8,
+        height: hw * 1.1,
+      ));
+    canvas.drawPath(canopy, Paint()..color = const Color(0xFF4D7C0F));
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  /// Charcoal jiko — campfire hit geometry twin (steam via hasSteamUpdraft).
+  static void _paintJiko(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+    double ambientTime,
+    bool reducedMotion,
+  ) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(tx, rimY + 28), width: hw * 1.8, height: 48),
+        const Radius.circular(10),
+      ),
+      Paint()..color = const Color(0xFF292524),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(tx, rimY), width: hw * 1.5, height: 14),
+      Paint()..color = const Color(0xFF57534E),
+    );
+    final flicker = reducedMotion ? 0.5 : 0.45 + 0.35 * math.sin(ambientTime * 9);
+    canvas.drawCircle(
+      Offset(tx, rimY - 6),
+      10 + flicker * 4,
+      Paint()..color = const Color(0xFFF97316).withValues(alpha: 0.85),
+    );
+    canvas.drawCircle(
+      Offset(tx, rimY - 10),
+      5 + flicker * 2,
+      Paint()..color = const Color(0xFFFDE047),
+    );
+    _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
+  }
+
+  /// Coastal dhow — rowboat hit geometry twin.
+  static void _paintDhow(
+    Canvas canvas,
+    PhysicsEngine engine,
+    double tx,
+    double rimY,
+    double hw,
+  ) {
+    final hull = Path()
+      ..moveTo(tx - hw * 1.3, rimY + 18)
+      ..quadraticBezierTo(tx, rimY + 52, tx + hw * 1.35, rimY + 12)
+      ..lineTo(tx + hw * 1.1, rimY + 8)
+      ..quadraticBezierTo(tx, rimY + 28, tx - hw * 1.1, rimY + 14)
+      ..close();
+    canvas.drawPath(hull, Paint()..color = const Color(0xFF9A3412));
+    canvas.drawLine(
+      Offset(tx - 6, rimY + 10),
+      Offset(tx - 6, rimY - 70),
+      Paint()
+        ..color = const Color(0xFF78350F)
+        ..strokeWidth = 4,
+    );
+    final sail = Path()
+      ..moveTo(tx - 4, rimY - 68)
+      ..lineTo(tx + hw * 1.1, rimY - 20)
+      ..lineTo(tx - 4, rimY - 8)
+      ..close();
+    canvas.drawPath(sail, Paint()..color = const Color(0xFFF8FAFC));
     _paintBullseyeAndRipples(canvas, engine, tx, rimY, hw);
   }
 }

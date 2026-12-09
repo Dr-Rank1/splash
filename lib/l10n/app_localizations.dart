@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @achChampionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Earn 36+ stars across stages.'**
+  /// **'Earn every campaign star.'**
   String get achChampionDesc;
 
   /// No description provided for @achChampionTitle.
@@ -5809,6 +5809,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications permission was denied'**
   String get metaNotifPermissionDenied;
+
+  /// No description provided for @level_37_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Matatu Stage'**
+  String get level_37_title;
+
+  /// No description provided for @level_37_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread the bounce pad and fill the roadside jerrycan!'**
+  String get level_37_subtitle;
+
+  /// No description provided for @level_37_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank off the bounce pad into the jerrycan mouth.'**
+  String get level_37_hint;
+
+  /// No description provided for @world37.
+  ///
+  /// In en, this message translates to:
+  /// **'Matatu Stage'**
+  String get world37;
+
+  /// No description provided for @level_38_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Shamba at Dawn'**
+  String get level_38_title;
+
+  /// No description provided for @level_38_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drift through the shimmering slow-mo bubble into the maize row.'**
+  String get level_38_subtitle;
+
+  /// No description provided for @level_38_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the bubble to slow your arc, then tip into the maize.'**
+  String get level_38_hint;
+
+  /// No description provided for @world38.
+  ///
+  /// In en, this message translates to:
+  /// **'Shamba Dawn'**
+  String get world38;
+
+  /// No description provided for @level_39_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nairobi Rooftop'**
+  String get level_39_title;
+
+  /// No description provided for @level_39_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride the wind tunnel across the roof into the water tank.'**
+  String get level_39_subtitle;
+
+  /// No description provided for @level_39_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim into the tunnel so it carries you to the tank.'**
+  String get level_39_hint;
+
+  /// No description provided for @world39.
+  ///
+  /// In en, this message translates to:
+  /// **'Nairobi Roof'**
+  String get world39;
+
+  /// No description provided for @level_40_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Savannah Acacia'**
+  String get level_40_title;
+
+  /// No description provided for @level_40_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip gravity in the violet strip to loft under the acacia canopy.'**
+  String get level_40_subtitle;
+
+  /// No description provided for @level_40_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass through the flip strip to curve upward into the tree.'**
+  String get level_40_hint;
+
+  /// No description provided for @world40.
+  ///
+  /// In en, this message translates to:
+  /// **'Savannah Acacia'**
+  String get world40;
+
+  /// No description provided for @level_41_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Jiko Kitchen'**
+  String get level_41_title;
+
+  /// No description provided for @level_41_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight the pressure switch to drop the gate, then steam-quench the jiko.'**
+  String get level_41_subtitle;
+
+  /// No description provided for @level_41_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Soak the floor switch first so the gate drops open.'**
+  String get level_41_hint;
+
+  /// No description provided for @world41.
+  ///
+  /// In en, this message translates to:
+  /// **'Jiko Kitchen'**
+  String get world41;
+
+  /// No description provided for @level_42_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Mombasa Dhow'**
+  String get level_42_title;
+
+  /// No description provided for @level_42_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time the rotating paddle and splash the harbor dhow.'**
+  String get level_42_subtitle;
+
+  /// No description provided for @level_42_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank off the paddle when it faces the dhow.'**
+  String get level_42_hint;
+
+  /// No description provided for @world42.
+  ///
+  /// In en, this message translates to:
+  /// **'Mombasa Dhow'**
+  String get world42;
+
+  /// No description provided for @level_43_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce Primer'**
+  String get level_43_title;
+
+  /// No description provided for @level_43_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the spring pad — energy×1.15 into a classic bowl.'**
+  String get level_43_subtitle;
+
+  /// No description provided for @level_43_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chain both bounce pads into the fountain.'**
+  String get level_43_hint;
+
+  /// No description provided for @world43.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce Primer'**
+  String get world43;
+
+  /// No description provided for @level_44_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Prism Fan'**
+  String get level_44_title;
+
+  /// No description provided for @level_44_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split once — three beams share one droplet of progress.'**
+  String get level_44_subtitle;
+
+  /// No description provided for @level_44_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the prism so the middle beam finds the crater.'**
+  String get level_44_hint;
+
+  /// No description provided for @world44.
+  ///
+  /// In en, this message translates to:
+  /// **'Prism Fan'**
+  String get world44;
+
+  /// No description provided for @level_45_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow Tunnel'**
+  String get level_45_title;
+
+  /// No description provided for @level_45_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow-mo bubble into a fierce wind tunnel.'**
+  String get level_45_subtitle;
+
+  /// No description provided for @level_45_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down, then let the tunnel shove you into the drain.'**
+  String get level_45_hint;
+
+  /// No description provided for @world45.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow Tunnel'**
+  String get world45;
+
+  /// No description provided for @level_46_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch & Gate'**
+  String get level_46_title;
+
+  /// No description provided for @level_46_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the sealed gate with the pressure plate.'**
+  String get level_46_subtitle;
+
+  /// No description provided for @level_46_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the switch, then shoot through the open gate.'**
+  String get level_46_hint;
+
+  /// No description provided for @world46.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Gate'**
+  String get world46;
+
+  /// No description provided for @level_47_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle Flip'**
+  String get level_47_title;
+
+  /// No description provided for @level_47_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotating paddle plus a gravity flip strip.'**
+  String get level_47_subtitle;
+
+  /// No description provided for @level_47_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank the paddle, then ride the flip strip into the trough.'**
+  String get level_47_hint;
+
+  /// No description provided for @world47.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle Flip'**
+  String get world47;
+
+  /// No description provided for @level_48_title.
+  ///
+  /// In en, this message translates to:
+  /// **'BOSS: Gadget Gauntlet'**
+  String get level_48_title;
+
+  /// No description provided for @level_48_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finale — prism, tunnel, paddle, and pad in one wild boss mix!'**
+  String get level_48_subtitle;
+
+  /// No description provided for @level_48_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'BOSS: Survive the gadget chain and crown the trophy!'**
+  String get level_48_hint;
+
+  /// No description provided for @world48.
+  ///
+  /// In en, this message translates to:
+  /// **'Gadget Boss'**
+  String get world48;
+
+  /// No description provided for @chapter7.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.7 Jambo Journey'**
+  String get chapter7;
+
+  /// No description provided for @chapter8.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.8 Gadget Gauntlet'**
+  String get chapter8;
+
+  /// No description provided for @labAddBouncePad.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce Pad'**
+  String get labAddBouncePad;
+
+  /// No description provided for @labAddSplitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Prism'**
+  String get labAddSplitter;
+
+  /// No description provided for @labAddSlowMo.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow-Mo'**
+  String get labAddSlowMo;
+
+  /// No description provided for @labAddWindTunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tunnel'**
+  String get labAddWindTunnel;
+
+  /// No description provided for @gaugeJerrycan.
+  ///
+  /// In en, this message translates to:
+  /// **'CAN'**
+  String get gaugeJerrycan;
+
+  /// No description provided for @gaugeMaize.
+  ///
+  /// In en, this message translates to:
+  /// **'MAIZE'**
+  String get gaugeMaize;
+
+  /// No description provided for @gaugeWaterTank.
+  ///
+  /// In en, this message translates to:
+  /// **'TANK'**
+  String get gaugeWaterTank;
+
+  /// No description provided for @gaugeAcacia.
+  ///
+  /// In en, this message translates to:
+  /// **'TREE'**
+  String get gaugeAcacia;
+
+  /// No description provided for @gaugeJiko.
+  ///
+  /// In en, this message translates to:
+  /// **'JIKO'**
+  String get gaugeJiko;
+
+  /// No description provided for @gaugeDhow.
+  ///
+  /// In en, this message translates to:
+  /// **'DHOW'**
+  String get gaugeDhow;
 }
 
 class _AppLocalizationsDelegate

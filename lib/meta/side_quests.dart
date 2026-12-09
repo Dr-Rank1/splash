@@ -95,7 +95,7 @@ class SideQuestGenerator {
 
   static double _parSec(LevelConfig level) {
     // Soft par: scales mildly with stage index.
-    return 45.0 + (level.index.clamp(1, 36) * 1.2);
+    return 45.0 + (level.index.clamp(1, 99) * 1.2);
   }
 
   static int _seed(int v) {

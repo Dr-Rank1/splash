@@ -115,6 +115,10 @@ class PhysicsEngine {
   int carouselActiveSlot = 0;
   double _carouselTimer = 0.0;
   double fanSfxCooldown = 0.0;
+  final Map<int, double> bouncePadPulses = {};
+  final List<int> pressureSwitchHits = [];
+  final List<bool> pressureSwitchOpen = [];
+  final List<double> pressureSwitchResetTimers = [];
   RigidPropWorld? propWorld;
 
   List<RigidPropSnapshot> get rigidProps =>
@@ -166,6 +170,16 @@ class PhysicsEngine {
     p2Bladder = 1.0;
     p2Flowing = false;
     splitDuelWinner = null;
+    bouncePadPulses.clear();
+    pressureSwitchHits
+      ..clear()
+      ..addAll(List<int>.filled(lvl.pressureSwitches.length, 0));
+    pressureSwitchOpen
+      ..clear()
+      ..addAll(List<bool>.filled(lvl.pressureSwitches.length, false));
+    pressureSwitchResetTimers
+      ..clear()
+      ..addAll(List<double>.filled(lvl.pressureSwitches.length, 0.0));
   }
 
   double patience = 1.0;
@@ -342,6 +356,29 @@ class PhysicsEngine {
               : math.sin(elapsedSec * s.oscillateSpeed) * s.oscillateY;
           final delta = Offset(dx, dy);
           return (s, s.start + delta, s.end + delta);
+        }(),
+      for (var i = 0; i < _level.pressureSwitches.length; i++)
+        if (!(i < pressureSwitchOpen.length && pressureSwitchOpen[i]))
+          if (_level.pressureSwitches[i].gate != null)
+            (
+              _level.pressureSwitches[i].gate!,
+              _level.pressureSwitches[i].gate!.start,
+              _level.pressureSwitches[i].gate!.end,
+            ),
+    ];
+  }
+
+  List<(Offset, Offset, double)> get activeRotatingPaddles {
+    return [
+      for (final pad in _level.rotatingPaddles)
+        () {
+          final ang = (pad.startAngleDeg * math.pi / 180.0) +
+              pad.angularSpeed * elapsedSec;
+          final end = Offset(
+            pad.pivot.dx + math.cos(ang) * pad.length,
+            pad.pivot.dy + math.sin(ang) * pad.length,
+          );
+          return (pad.pivot, end, pad.restitution);
         }(),
     ];
   }
@@ -585,6 +622,7 @@ class PhysicsEngine {
     required int emissionId,
     required int seq,
     int owner = 1,
+    double fillWeight = 1.0,
   }) {
     if (_particlePool.isNotEmpty) {
       final p = _particlePool.removeLast();
@@ -597,6 +635,7 @@ class PhysicsEngine {
         emissionId: emissionId,
         seq: seq,
         owner: owner,
+        fillWeight: fillWeight,
       );
       return p;
     }
@@ -609,6 +648,7 @@ class PhysicsEngine {
       emissionId: emissionId,
       seq: seq,
       owner: owner,
+      fillWeight: fillWeight,
     );
   }
 
@@ -807,7 +847,9 @@ class PhysicsEngine {
     final hasTank = _level.targetKind == TargetKind.toilet ||
         _level.targetKind == TargetKind.goldenThrone;
 
-    for (final p in particles) {
+    // Index loop so splitter (and similar) can safely spawn children mid-frame.
+    for (var pi = 0; pi < particles.length; pi++) {
+      final p = particles[pi];
       if (!p.alive) continue;
       final prevX = p.x;
       final prevY = p.y;
@@ -820,8 +862,18 @@ class PhysicsEngine {
         steamLift = 240.0;
       }
 
+      var localG = g;
+      if (_level.gravityFlipStrips.isNotEmpty) {
+        for (final strip in _level.gravityFlipStrips) {
+          if (strip.rect.contains(Offset(p.x, p.y))) {
+            localG = -g;
+            break;
+          }
+        }
+      }
+
       p.vx += wx * dt;
-      p.vy += (g - steamLift) * dt;
+      p.vy += (localG - steamLift) * dt;
 
       // Air Vents (localized fan force)
       if (_level.airVents.isNotEmpty) {
@@ -833,6 +885,20 @@ class PhysicsEngine {
             p.vy += vent.forceY * dt;
             if (fanSfxCooldown <= 0) {
               fanSfxCooldown = 0.35;
+              pendingEvents.add(EngineEvent.fanWhoosh);
+            }
+          }
+        }
+      }
+
+      // Wind Tunnels (strong directional box force)
+      if (_level.windTunnels.isNotEmpty) {
+        for (final tunnel in _level.windTunnels) {
+          if (tunnel.rect.contains(Offset(p.x, p.y))) {
+            p.vx += tunnel.forceX * dt;
+            p.vy += tunnel.forceY * dt;
+            if (fanSfxCooldown <= 0) {
+              fanSfxCooldown = 0.28;
               pendingEvents.add(EngineEvent.fanWhoosh);
             }
           }
@@ -854,8 +920,21 @@ class PhysicsEngine {
         }
       }
 
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      // Slow-Mo Bubble Zones — motion ×velocityScale while inside (no exponential kill).
+      var moveScale = 1.0;
+      if (_level.slowMoZones.isNotEmpty) {
+        for (final zone in _level.slowMoZones) {
+          final dx = p.x - zone.center.dx;
+          final dy = p.y - zone.center.dy;
+          if (dx * dx + dy * dy <= zone.radius * zone.radius) {
+            moveScale = zone.velocityScale;
+            break;
+          }
+        }
+      }
+
+      p.x += p.vx * dt * moveScale;
+      p.y += p.vy * dt * moveScale;
 
       // Linked Portals (entry -> exit warp preserving velocity speed)
       if (!p.teleported && _level.portals.isNotEmpty) {
@@ -1108,6 +1187,103 @@ class PhysicsEngine {
       }
       }
 
+      // Bounce Pads (energy ×1.15, squash pulse, bumper sfx)
+      if (_level.bouncePads.isNotEmpty) {
+        for (var bpIdx = 0; bpIdx < _level.bouncePads.length; bpIdx++) {
+          final pad = _level.bouncePads[bpIdx];
+          final dx = p.x - pad.center.dx;
+          final dy = p.y - pad.center.dy;
+          final minDist = pad.radius + p.radius;
+          final distSq = dx * dx + dy * dy;
+          if (distSq <= minDist * minDist && distSq > 1e-4) {
+            final dist = math.sqrt(distSq);
+            final nx = dx / dist;
+            final ny = dy / dist;
+            final dot = p.vx * nx + p.vy * ny;
+            if (dot < 0) {
+              p.vx = (p.vx - 2.0 * dot * nx) * pad.energy;
+              p.vy = (p.vy - 2.0 * dot * ny) * pad.energy;
+              p.x = pad.center.dx + nx * (minDist + 2.0);
+              p.y = pad.center.dy + ny * (minDist + 2.0);
+              p.bounced = true;
+              bumperHits++;
+              bonusPoints += 28;
+              bouncePadPulses[bpIdx] = 1.0;
+              pendingEvents.add(EngineEvent.bumperHit);
+              _spawnBurst(p.x, p.y, 5, AppColors.mint);
+              _addStealthNoise(0.04);
+            }
+          }
+        }
+      }
+
+      // Splitter Prism → 3 children sharing fillWeight
+      if (_level.splitterPrisms.isNotEmpty && p.fillWeight > 0.05) {
+        for (final prism in _level.splitterPrisms) {
+          final dx = p.x - prism.center.dx;
+          final dy = p.y - prism.center.dy;
+          final hitR = prism.radius + p.radius;
+          if (dx * dx + dy * dy > hitR * hitR) continue;
+          final spd =
+              math.sqrt(p.vx * p.vx + p.vy * p.vy).clamp(140.0, 1100.0);
+          final baseAng = math.atan2(-p.vy, p.vx);
+          final spread = prism.spreadDeg * math.pi / 180.0;
+          final childW = p.fillWeight / 3.0;
+          p.alive = false;
+          pendingEvents.add(EngineEvent.portalWarp);
+          _spawnBurst(prism.center.dx, prism.center.dy, 6, AppColors.azure);
+          for (var k = -1; k <= 1; k++) {
+            final ang = baseAng + k * spread;
+            particles.add(
+              _acquireParticle(
+                x: prism.center.dx + math.cos(ang) * (prism.radius + 6),
+                y: prism.center.dy - math.sin(ang) * (prism.radius + 6),
+                vx: math.cos(ang) * spd,
+                vy: -math.sin(ang) * spd,
+                radius: p.radius * 0.92,
+                emissionId: p.emissionId,
+                seq: p.seq + 40 + k,
+                owner: p.owner,
+                fillWeight: childW,
+              ),
+            );
+          }
+          break;
+        }
+        if (!p.alive) continue;
+      }
+
+      // Pressure Switch (+ optional gate / lid)
+      if (_level.pressureSwitches.isNotEmpty) {
+        for (var sIdx = 0; sIdx < _level.pressureSwitches.length; sIdx++) {
+          final sw = _level.pressureSwitches[sIdx];
+          if (pressureSwitchOpen.length <= sIdx) continue;
+          if (sw.switchRect.contains(Offset(p.x, p.y))) {
+            p.alive = false;
+            pressureSwitchHits[sIdx] = pressureSwitchHits[sIdx] + 1;
+            pendingEvents.add(EngineEvent.spongeSquish);
+            _spawnBurst(p.x, p.y, 2, AppColors.gold);
+            if (!pressureSwitchOpen[sIdx] &&
+                pressureSwitchHits[sIdx] >= sw.requiredDrops) {
+              pressureSwitchOpen[sIdx] = true;
+              if (sw.opensLid) lidOpen = true;
+              if (sw.resetSec != null) {
+                pressureSwitchResetTimers[sIdx] = sw.resetSec!;
+              }
+              pendingEvents.add(EngineEvent.lidFlipped);
+              _spawnCallout(
+                sw.switchRect.center.dx,
+                sw.switchRect.top - 12,
+                CalloutId.lockOpened,
+                AppColors.mint,
+              );
+            }
+            break;
+          }
+        }
+        if (!p.alive) continue;
+      }
+
       // Waterwheel spin mechanic
       if (wheel != null) {
         final dx = p.x - wheel.center.dx;
@@ -1175,6 +1351,19 @@ class PhysicsEngine {
             pendingEvents.add(EngineEvent.rimClink);
             _spawnBurst(p.x, p.y, 3, AppColors.waterCyan);
             _addStealthNoise(0.04);
+          }
+        }
+      }
+
+      // Rotating paddles (segment deflectors)
+      final paddles = activeRotatingPaddles;
+      if (paddles.isNotEmpty) {
+        for (final pad in paddles) {
+          if (_collideSegment(p, prevX, prevY, pad.$1, pad.$2, pad.$3)) {
+            p.bounced = true;
+            pendingEvents.add(EngineEvent.rimClink);
+            _spawnBurst(p.x, p.y, 3, AppColors.gold);
+            _addStealthNoise(0.035);
           }
         }
       }
@@ -1307,7 +1496,7 @@ class PhysicsEngine {
 
           if (isBullseye) {
             bullseyeHits++;
-            bowlProgress += 1.5;
+            bowlProgress += 1.5 * p.fillWeight;
             targetHitPulse = 1.0;
             bonusPoints += 25 + (p.bounced ? 35 : 0);
             if (stealthMode) {
@@ -1322,14 +1511,15 @@ class PhysicsEngine {
                   ? CalloutId.bankBullseye
                   : stealthMode
                       ? CalloutId.stealthSilent
-                      : _level.targetKind == TargetKind.campfire
+                      : (_level.targetKind == TargetKind.campfire ||
+                              _level.targetKind == TargetKind.jiko)
                           ? CalloutId.steamBullseye
                           : CalloutId.bullseye;
               _spawnCallout(tx, rimY - 18, id, AppColors.gold);
             }
           } else {
             normalHits++;
-            bowlProgress += 1.0;
+            bowlProgress += 1.0 * p.fillWeight;
             bonusPoints += p.bounced ? 30 : 10;
             pendingEvents.add(EngineEvent.splashIn);
             _spawnBurst(p.x, rimY + 4.0, 4, burstColor);
@@ -1353,7 +1543,9 @@ class PhysicsEngine {
           if (_checkDualOrSingleWin(wasBank: p.bounced)) return;
           continue;
         } else if (_level.targetKind != TargetKind.pond &&
-            _level.targetKind != TargetKind.bush) {
+            _level.targetKind != TargetKind.bush &&
+            _level.targetKind != TargetKind.maizeRow &&
+            _level.targetKind != TargetKind.acacia) {
           rimHits++;
           comboStreak = 0;
           p.y = rimY - 2.0;
@@ -1652,6 +1844,23 @@ class PhysicsEngine {
         bumperPulses.remove(key);
       } else {
         bumperPulses[key] = val;
+      }
+    }
+    for (final key in bouncePadPulses.keys.toList()) {
+      final val = bouncePadPulses[key]! * math.exp(-dt * 10.0);
+      if (val < 0.01) {
+        bouncePadPulses.remove(key);
+      } else {
+        bouncePadPulses[key] = val;
+      }
+    }
+    for (var i = 0; i < pressureSwitchResetTimers.length; i++) {
+      if (!pressureSwitchOpen[i] || pressureSwitchResetTimers[i] <= 0) continue;
+      pressureSwitchResetTimers[i] -= dt;
+      if (pressureSwitchResetTimers[i] <= 0) {
+        pressureSwitchOpen[i] = false;
+        pressureSwitchHits[i] = 0;
+        pressureSwitchResetTimers[i] = 0;
       }
     }
   }

@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '../models/game_models.dart';
+import 'levels_ch78.dart';
 
-/// Handcrafted stage catalog spanning 6 themed chapters plus procedural endless
+/// Handcrafted stage catalog spanning themed chapters plus procedural endless
 /// stages, bosses, trick puzzles, and physics props.
 class LevelCatalog {
   LevelCatalog._();
@@ -39,9 +40,15 @@ class LevelCatalog {
     return all.sublist(start, end);
   }
 
-  /// Preserves existing unlock rule: post-campaign stages stay open once listed.
+  /// Unlock rule: campaign (1–24) gates on [highestUnlockedLevel].
+  /// Legacy trick/mad-science stages (25–36) stay open once cataloged.
+  /// Chapters 7+ unlock sequentially so new stages stay locked until 36 is cleared.
   static bool isStageUnlocked(int levelIndex, int highestUnlockedLevel) {
-    return levelIndex > campaign.length || levelIndex <= highestUnlockedLevel;
+    const legacyOpenCeiling = 36;
+    if (levelIndex > campaign.length && levelIndex <= legacyOpenCeiling) {
+      return true;
+    }
+    return levelIndex <= highestUnlockedLevel;
   }
 
   static const List<String> chapterTitles = [
@@ -51,6 +58,8 @@ class LevelCatalog {
     'Ch.4 Pro Finale',
     'Ch.5 Trick & Dual',
     'Ch.6 Gadgets & Bosses',
+    'Ch.7 Jambo Journey',
+    'Ch.8 Gadget Gauntlet',
   ];
 
   static String worldLabelForLevel(int index) {
@@ -91,6 +100,18 @@ class LevelCatalog {
       34 => 'Gale Sponge',
       35 => 'Sensor Bot',
       36 => 'Carousel Boss',
+      37 => 'Matatu Stage',
+      38 => 'Shamba Dawn',
+      39 => 'Nairobi Roof',
+      40 => 'Savannah Acacia',
+      41 => 'Jiko Kitchen',
+      42 => 'Mombasa Dhow',
+      43 => 'Bounce Primer',
+      44 => 'Prism Fan',
+      45 => 'Slow Tunnel',
+      46 => 'Switch Gate',
+      47 => 'Paddle Flip',
+      48 => 'Gadget Boss',
       _ => 'World #$index',
     };
   }
@@ -980,6 +1001,7 @@ class LevelCatalog {
         ...campaign,
         ...trickPuzzles,
         ...madScienceAndBosses,
+        ...LevelsCh78.all,
       ];
 
   static LevelConfig forCampaignIndex(int index) {
@@ -988,9 +1010,9 @@ class LevelCatalog {
     return all[clamped - 1];
   }
 
-  /// Boss Rush gauntlet (Levels 34, 35, 36, 30 back-to-back).
+  /// Boss Rush gauntlet (classic bosses + Ch.8 finale).
   static LevelConfig bossRushStage(int roundIndex) {
-    const order = [35, 36, 34, 30];
+    const order = [35, 36, 48, 34, 30];
     final targetIdx = order[(roundIndex - 1) % order.length];
     final base = forCampaignIndex(targetIdx);
     return LevelConfig(
@@ -1015,6 +1037,18 @@ class LevelCatalog {
       movingBlocker: base.movingBlocker,
       windVane: base.windVane,
       spongePad: base.spongePad,
+      bouncePads: base.bouncePads,
+      splitterPrisms: base.splitterPrisms,
+      slowMoZones: base.slowMoZones,
+      pressureSwitches: base.pressureSwitches,
+      rotatingPaddles: base.rotatingPaddles,
+      gravityFlipStrips: base.gravityFlipStrips,
+      windTunnels: base.windTunnels,
+      portals: base.portals,
+      airVents: base.airVents,
+      gravityOrbs: base.gravityOrbs,
+      iceBlocks: base.iceBlocks,
+      soapBubbles: base.soapBubbles,
       isSensorBoss: base.isSensorBoss,
       sensorCenter: base.sensorCenter,
       isCarouselBoss: base.isCarouselBoss,
@@ -1230,13 +1264,16 @@ class LevelCatalog {
     );
   }
 
-  /// Generates wildly varied Endless rounds cycling across all 24 scenes & targets!
+  /// Generates wildly varied Endless rounds across the full catalog.
   static LevelConfig endlessLevel(int streakIndex, {int? seed}) {
     final rng = math.Random((seed ?? 9173) + streakIndex * 7919);
     final difficulty = (streakIndex - 1).clamp(0, 20) / 20.0;
+    final pool = streakIndex >= 8
+        ? allCampaignAndPuzzles
+        : campaign;
 
-    final pick = rng.nextInt(campaign.length);
-    final base = campaign[pick];
+    final pick = rng.nextInt(pool.length);
+    final base = pool[pick];
     final outfits = CharacterOutfit.values;
     final stances = CharacterStance.values;
 
@@ -1267,6 +1304,7 @@ class LevelCatalog {
         : 0.0;
     final surge = streakIndex >= 6 && rng.nextDouble() < 0.35 ? 4.0 : 0.0;
 
+    final gadgetsLate = streakIndex >= 10;
     return LevelConfig(
       index: streakIndex,
       title: 'Endless #$streakIndex • ${worldLabelForLevel(base.index)}',
@@ -1296,6 +1334,29 @@ class LevelCatalog {
       toiletSlideAmplitude: slideAmp,
       surgeIntervalSec: surge,
       patienceDrainPerSec: 5.2 + 1.6 * difficulty,
+      bouncePads: gadgetsLate && rng.nextBool()
+          ? [
+              BouncePad(
+                center: Offset(450 + rng.nextDouble() * 80, 300 + rng.nextDouble() * 40),
+              ),
+            ]
+          : const [],
+      windTunnels: gadgetsLate && rng.nextDouble() < 0.4
+          ? [
+              WindTunnel(
+                rect: Rect.fromLTWH(380, 210, 180, 80),
+                forceX: 400 + rng.nextDouble() * 300,
+              ),
+            ]
+          : const [],
+      slowMoZones: gadgetsLate && rng.nextDouble() < 0.35
+          ? [
+              SlowMoBubbleZone(
+                center: Offset(480 + rng.nextDouble() * 60, 250),
+                radius: 60,
+              ),
+            ]
+          : const [],
     );
   }
 

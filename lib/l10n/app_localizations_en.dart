@@ -25,7 +25,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achBlitzTitle => 'Blitz Sprinter';
 
   @override
-  String get achChampionDesc => 'Earn 36+ stars across stages.';
+  String get achChampionDesc => 'Earn every campaign star.';
 
   @override
   String get achChampionTitle => 'Grand Champion';
@@ -3224,4 +3224,204 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get metaNotifPermissionDenied => 'Notifications permission was denied';
+
+  @override
+  String get level_37_title => 'Matatu Stage';
+
+  @override
+  String get level_37_subtitle =>
+      'Thread the bounce pad and fill the roadside jerrycan!';
+
+  @override
+  String get level_37_hint =>
+      'Bank off the bounce pad into the jerrycan mouth.';
+
+  @override
+  String get world37 => 'Matatu Stage';
+
+  @override
+  String get level_38_title => 'Shamba at Dawn';
+
+  @override
+  String get level_38_subtitle =>
+      'Drift through the shimmering slow-mo bubble into the maize row.';
+
+  @override
+  String get level_38_hint =>
+      'Enter the bubble to slow your arc, then tip into the maize.';
+
+  @override
+  String get world38 => 'Shamba Dawn';
+
+  @override
+  String get level_39_title => 'Nairobi Rooftop';
+
+  @override
+  String get level_39_subtitle =>
+      'Ride the wind tunnel across the roof into the water tank.';
+
+  @override
+  String get level_39_hint =>
+      'Aim into the tunnel so it carries you to the tank.';
+
+  @override
+  String get world39 => 'Nairobi Roof';
+
+  @override
+  String get level_40_title => 'Savannah Acacia';
+
+  @override
+  String get level_40_subtitle =>
+      'Flip gravity in the violet strip to loft under the acacia canopy.';
+
+  @override
+  String get level_40_hint =>
+      'Pass through the flip strip to curve upward into the tree.';
+
+  @override
+  String get world40 => 'Savannah Acacia';
+
+  @override
+  String get level_41_title => 'Jiko Kitchen';
+
+  @override
+  String get level_41_subtitle =>
+      'Weight the pressure switch to drop the gate, then steam-quench the jiko.';
+
+  @override
+  String get level_41_hint =>
+      'Soak the floor switch first so the gate drops open.';
+
+  @override
+  String get world41 => 'Jiko Kitchen';
+
+  @override
+  String get level_42_title => 'Mombasa Dhow';
+
+  @override
+  String get level_42_subtitle =>
+      'Time the rotating paddle and splash the harbor dhow.';
+
+  @override
+  String get level_42_hint => 'Bank off the paddle when it faces the dhow.';
+
+  @override
+  String get world42 => 'Mombasa Dhow';
+
+  @override
+  String get level_43_title => 'Bounce Primer';
+
+  @override
+  String get level_43_subtitle =>
+      'Learn the spring pad — energy×1.15 into a classic bowl.';
+
+  @override
+  String get level_43_hint => 'Chain both bounce pads into the fountain.';
+
+  @override
+  String get world43 => 'Bounce Primer';
+
+  @override
+  String get level_44_title => 'Prism Fan';
+
+  @override
+  String get level_44_subtitle =>
+      'Split once — three beams share one droplet of progress.';
+
+  @override
+  String get level_44_hint =>
+      'Hit the prism so the middle beam finds the crater.';
+
+  @override
+  String get world44 => 'Prism Fan';
+
+  @override
+  String get level_45_title => 'Slow Tunnel';
+
+  @override
+  String get level_45_subtitle => 'Slow-mo bubble into a fierce wind tunnel.';
+
+  @override
+  String get level_45_hint =>
+      'Slow down, then let the tunnel shove you into the drain.';
+
+  @override
+  String get world45 => 'Slow Tunnel';
+
+  @override
+  String get level_46_title => 'Switch & Gate';
+
+  @override
+  String get level_46_subtitle =>
+      'Open the sealed gate with the pressure plate.';
+
+  @override
+  String get level_46_hint =>
+      'Fill the switch, then shoot through the open gate.';
+
+  @override
+  String get world46 => 'Switch Gate';
+
+  @override
+  String get level_47_title => 'Paddle Flip';
+
+  @override
+  String get level_47_subtitle => 'Rotating paddle plus a gravity flip strip.';
+
+  @override
+  String get level_47_hint =>
+      'Bank the paddle, then ride the flip strip into the trough.';
+
+  @override
+  String get world47 => 'Paddle Flip';
+
+  @override
+  String get level_48_title => 'BOSS: Gadget Gauntlet';
+
+  @override
+  String get level_48_subtitle =>
+      'Finale — prism, tunnel, paddle, and pad in one wild boss mix!';
+
+  @override
+  String get level_48_hint =>
+      'BOSS: Survive the gadget chain and crown the trophy!';
+
+  @override
+  String get world48 => 'Gadget Boss';
+
+  @override
+  String get chapter7 => 'Ch.7 Jambo Journey';
+
+  @override
+  String get chapter8 => 'Ch.8 Gadget Gauntlet';
+
+  @override
+  String get labAddBouncePad => 'Bounce Pad';
+
+  @override
+  String get labAddSplitter => 'Prism';
+
+  @override
+  String get labAddSlowMo => 'Slow-Mo';
+
+  @override
+  String get labAddWindTunnel => 'Tunnel';
+
+  @override
+  String get gaugeJerrycan => 'CAN';
+
+  @override
+  String get gaugeMaize => 'MAIZE';
+
+  @override
+  String get gaugeWaterTank => 'TANK';
+
+  @override
+  String get gaugeAcacia => 'TREE';
+
+  @override
+  String get gaugeJiko => 'JIKO';
+
+  @override
+  String get gaugeDhow => 'DHOW';
 }

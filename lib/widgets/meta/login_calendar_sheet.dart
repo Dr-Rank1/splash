@@ -198,7 +198,7 @@ class _DayCell extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text('D$day', style: t.caption.copyWith(color: t.inkSoft)),
+          Text(day.toString(), style: t.caption.copyWith(color: t.inkSoft)),
           SizedBox(height: t.space1),
           Icon(
             claimed

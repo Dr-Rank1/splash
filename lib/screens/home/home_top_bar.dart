@@ -40,7 +40,7 @@ class HomeTopBar extends StatelessWidget {
       1,
       LevelCatalog.allCampaignAndPuzzles.length,
     );
-    final chapterIndex = ((level - 1) ~/ 6).clamp(0, 5);
+    final chapterIndex = LevelCatalog.chapterIndexForLevel(level);
     final chapter = l10n.chapterTitle(chapterIndex);
 
     return LayoutBuilder(

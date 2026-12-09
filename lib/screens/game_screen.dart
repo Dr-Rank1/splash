@@ -170,6 +170,10 @@ class _GameScreenState extends State<GameScreen>
   final List<BumpCircle> _sandboxBumpers = [];
   final List<BounceSurface> _sandboxMirrors = [];
   final List<PhysicsPropSpec> _sandboxProps = [];
+  final List<BouncePad> _sandboxBouncePads = [];
+  final List<SplitterPrism> _sandboxSplitters = [];
+  final List<SlowMoBubbleZone> _sandboxSlowMo = [];
+  final List<WindTunnel> _sandboxWindTunnels = [];
   bool _sandboxSightOn = true;
 
   bool _directKnobDrag = false;
@@ -668,6 +672,16 @@ class _GameScreenState extends State<GameScreen>
             deflectors: [...template.deflectors, ..._sandboxMirrors],
             bumpers: [...template.bumpers, ..._sandboxBumpers],
             coinRings: template.coinRings,
+            portals: template.portals,
+            airVents: template.airVents,
+            gravityOrbs: template.gravityOrbs,
+            bouncePads: [...template.bouncePads, ..._sandboxBouncePads],
+            splitterPrisms: [...template.splitterPrisms, ..._sandboxSplitters],
+            slowMoZones: [...template.slowMoZones, ..._sandboxSlowMo],
+            windTunnels: [...template.windTunnels, ..._sandboxWindTunnels],
+            rotatingPaddles: template.rotatingPaddles,
+            gravityFlipStrips: template.gravityFlipStrips,
+            pressureSwitches: template.pressureSwitches,
             physicsProps: [...template.physicsProps, ..._sandboxProps],
             physics: _sandboxParams,
             patienceDrainPerSec: 0.0,
@@ -1236,7 +1250,7 @@ class _GameScreenState extends State<GameScreen>
     award(
       AchievementId.campaignChampion,
       res.levelIndex >= LevelCatalog.allCampaignAndPuzzles.length ||
-          updated.totalStars >= 36,
+          updated.totalStars >= LevelCatalog.maxStars,
     );
 
     updated = updated.copyWith(
@@ -1811,6 +1825,53 @@ class _GameScreenState extends State<GameScreen>
     setState(() {});
   }
 
+  void _addSandboxBouncePad() {
+    widget.soundService.playUiTap();
+    final i = _sandboxBouncePads.length;
+    _sandboxBouncePads.add(
+      BouncePad(center: Offset(420.0 + i * 55.0, 300.0 - i * 12.0)),
+    );
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _addSandboxSplitter() {
+    widget.soundService.playUiTap();
+    final i = _sandboxSplitters.length;
+    _sandboxSplitters.add(
+      SplitterPrism(center: Offset(460.0 + i * 40.0, 240.0)),
+    );
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _addSandboxSlowMo() {
+    widget.soundService.playUiTap();
+    final i = _sandboxSlowMo.length;
+    _sandboxSlowMo.add(
+      SlowMoBubbleZone(center: Offset(480.0 + i * 30.0, 260.0), radius: 64),
+    );
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
+  void _addSandboxWindTunnel() {
+    widget.soundService.playUiTap();
+    final i = _sandboxWindTunnels.length;
+    _sandboxWindTunnels.add(
+      WindTunnel(
+        rect: Rect.fromLTWH(380.0 + i * 20.0, 210.0, 160, 80),
+        forceX: 520,
+      ),
+    );
+    _currentLevel = _buildLevel(1);
+    _engine.resetForLevel(_currentLevel);
+    setState(() {});
+  }
+
   void _addSandboxMirror() {
     widget.soundService.playUiTap();
     final idx = _sandboxMirrors.length;
@@ -1833,6 +1894,10 @@ class _GameScreenState extends State<GameScreen>
     _sandboxBumpers.clear();
     _sandboxMirrors.clear();
     _sandboxProps.clear();
+    _sandboxBouncePads.clear();
+    _sandboxSplitters.clear();
+    _sandboxSlowMo.clear();
+    _sandboxWindTunnels.clear();
     _currentLevel = _buildLevel(1);
     _engine.resetForLevel(_currentLevel);
     setState(() {});
@@ -2501,6 +2566,10 @@ class _GameScreenState extends State<GameScreen>
                         onChanged: _updateSandboxPhysics,
                         onAddBumper: _addSandboxBumper,
                         onAddMirror: _addSandboxMirror,
+                        onAddBouncePad: _addSandboxBouncePad,
+                        onAddSplitter: _addSandboxSplitter,
+                        onAddSlowMo: _addSandboxSlowMo,
+                        onAddWindTunnel: _addSandboxWindTunnel,
                         onAddDuck: _addSandboxDuck,
                         onAddCups: _addSandboxCupStack,
                         onClearProps: _clearSandboxProps,
@@ -3027,6 +3096,10 @@ class _SandboxPanel extends StatelessWidget {
     required this.onChanged,
     required this.onAddBumper,
     required this.onAddMirror,
+    required this.onAddBouncePad,
+    required this.onAddSplitter,
+    required this.onAddSlowMo,
+    required this.onAddWindTunnel,
     required this.onAddDuck,
     required this.onAddCups,
     required this.onClearProps,
@@ -3040,6 +3113,10 @@ class _SandboxPanel extends StatelessWidget {
   final ValueChanged<PhysicsParams> onChanged;
   final VoidCallback onAddBumper;
   final VoidCallback onAddMirror;
+  final VoidCallback onAddBouncePad;
+  final VoidCallback onAddSplitter;
+  final VoidCallback onAddSlowMo;
+  final VoidCallback onAddWindTunnel;
   final VoidCallback onAddDuck;
   final VoidCallback onAddCups;
   final VoidCallback onClearProps;
@@ -3179,6 +3256,62 @@ class _SandboxPanel extends StatelessWidget {
                       ),
                       child: Text(l10n.labAddCups,
                           style: const TextStyle(fontSize: 10)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddBouncePad,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(l10n.labAddBouncePad,
+                          style: const TextStyle(fontSize: 9)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddSplitter,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(l10n.labAddSplitter,
+                          style: const TextStyle(fontSize: 9)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddSlowMo,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(l10n.labAddSlowMo,
+                          style: const TextStyle(fontSize: 9)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onAddWindTunnel,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(l10n.labAddWindTunnel,
+                          style: const TextStyle(fontSize: 9)),
                     ),
                   ),
                 ],

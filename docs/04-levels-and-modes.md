@@ -4,7 +4,7 @@ Primary source: `lib/data/levels.dart` (`LevelCatalog`).
 
 ## Chapter Structure
 
-36 handcrafted stages, grouped into 6 chapters of 6:
+48 handcrafted stages, grouped into 8 chapters of 6 (derived from `LevelCatalog` — never hard-code totals):
 
 | Chapter | Title | Indices | Theme |
 |---------|-------|---------|-------|
@@ -14,16 +14,19 @@ Primary source: `lib/data/levels.dart` (`LevelCatalog`).
 | 4 | Pro Finale | 19–24 | Pool float, hoop bank, aquarium, sub, treehouse, stadium |
 | 5 | Trick & Dual | 25–30 | Pinball, waterwheel, dual targets, cat, mirror bank, seagull |
 | 6 | Gadgets & Bosses | 31–36 | Portal, turbine, ice vortex, weathervane, sensor boss, carousel boss |
+| 7 | Jambo Journey | 37–42 | Kenya-inspired scenes; bounce/slow-mo/tunnel/flip/switch/paddle |
+| 8 | Gadget Gauntlet | 43–48 | Showcase new gadgets; stage 48 is the gadget boss finale |
 
 Lists in code:
 
 - `campaign` → 1–24  
 - `trickPuzzles` → 25–30  
 - `madScienceAndBosses` → 31–36  
+- `LevelsCh78.all` → 37–48  
 - `allCampaignAndPuzzles` → concatenated  
-- Max stars = `36 * 3 = 108` (`LevelCatalog.maxStars`)
+- Max stars = `allCampaignAndPuzzles.length * 3` (`LevelCatalog.maxStars`, currently 144)
 
-Unlock progression: clearing stage N unlocks N+1 via `highestUnlockedLevel` (clamped 1–36).
+Unlock progression: campaign stages (1–24) gate on `highestUnlockedLevel` (clamped 1…catalog length). Legacy trick/mad-science stages (25–36) stay open once cataloged. Chapters 7–8 unlock sequentially, so stages 37+ stay locked until 36 is cleared. Old saves load unchanged.
 
 ---
 
@@ -95,17 +98,43 @@ Unlock progression: clearing stage N unlocks N+1 via `highestUnlockedLevel` (cla
 | 35 | BOSS: Sensor-Lid Bot | Lid auto-closes ~3.4s; stun glowing eye |
 | 36 | BOSS: Dish Carousel | Rotating gold vs soap bowls |
 
+### Chapter 7 — Jambo Journey
+
+| # | Title | Target | Notable mechanics |
+|---|-------|--------|-------------------|
+| 37 | Matatu Stage | Jerrycan (bottle twin) | Bounce pad bank into can mouth |
+| 38 | Shamba at Dawn | Maize row (bush twin) | Slow-mo bubble arc |
+| 39 | Nairobi Rooftop | Water tank (bucket twin) | Wind tunnel across the roof |
+| 40 | Savannah Acacia | Acacia (bush twin) | Gravity flip strip loft |
+| 41 | Jiko Kitchen | Jiko (campfire twin) | Pressure switch drops gate; steam quench |
+| 42 | Mombasa Dhow | Dhow (rowboat twin) | Rotating paddle timing |
+
+### Chapter 8 — Gadget Gauntlet
+
+| # | Title | Mechanics |
+|---|-------|-----------|
+| 43 | Bounce Primer | Chain two bounce pads into fountain |
+| 44 | Prism Fan | Splitter prism; fillWeight share ≤ 1.0 |
+| 45 | Slow Tunnel | Slow-mo bubble into wind tunnel |
+| 46 | Switch & Gate | Pressure plate opens vault gate |
+| 47 | Paddle Flip | Rotating paddle + gravity flip strip |
+| 48 | BOSS: Gadget Gauntlet | Pad + prism + tunnel + paddle finale |
+
 ---
 
 ## Scenes (`LevelScene`)
 
-24 environments drive backdrop art + audio room DSP:
+Environments drive backdrop art + audio room DSP. Base set:
 
 `bathroom`, `park`, `forestPond`, `campfire`, `roadside`, `pier`, `construction`, `restroom`, `desert`, `courtyard`, `snow`, `kitchen`, `festival`, `moon`, `alley`, `palace`, `volcano`, `golfCourse`, `poolParty`, `basketballCourt`, `aquarium`, `submarine`, `treehouse`, `stadium`.
+
+Chapter 7 adds: `matatuStage`, `shambaDawn`, `nairobiRooftop`, `savannahAcacia`, `jikoKitchen`, `mombasaHarbor`.
 
 ## Targets (`TargetKind`)
 
 Each has a short HUD gauge label (e.g. `BOWL`, `BUSH`, `HOOP`, `THRONE`). Hit SFX can be target-specific (bush rustle, fire hiss, net swish, bottle glug…).
+
+Chapter 7 twins reuse existing hit geometry: `jerrycan`→bottle, `maizeRow`/`acacia`→bush, `waterTank`→bucket, `jiko`→campfire, `dhow`→rowboat.
 
 ## Game Modes In Detail
 
@@ -128,7 +157,8 @@ Each has a short HUD gauge label (e.g. `BOWL`, `BUSH`, `HOOP`, `THRONE`). Hit SF
 
 - Picks random campaign base scene/target
 - Scales density/thrust/spread/draft/grogginess with difficulty
-- Later rounds: closed lids, sliding targets, surges
+- Later rounds: closed lids, sliding targets, surges, and Ch.7–8 gadgets (bounce pads, wind tunnels, …)
+- Boss Rush includes stage 48 (`Gadget Gauntlet` finale) in the rotation
 - Tracks `endlessBestScore` / `endlessBestStreak`
 - Coins ≈ `12 + clamp(streak*2, 0, 12)` per clear
 

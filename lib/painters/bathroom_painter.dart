@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../services/quality_service.dart';
 import 'backdrop_cache.dart';
 import 'character_renderer.dart';
+import 'gadget_renderer.dart';
 import 'scene_atmosphere.dart';
 import 'scene_backdrops.dart';
 import 'target_renderer.dart';
@@ -274,6 +275,12 @@ class BathroomPainter extends CustomPainter {
     _paintCoinRings(canvas);
     _paintPortals(canvas);
     _paintWaterwheel(canvas);
+    GadgetRenderer.paintAll(
+      canvas,
+      engine: engine,
+      ambientTime: ambientTime,
+      reducedMotion: reducedMotion,
+    );
     final q = quality;
     if (q == null || q.allows(Fx.ghostArc)) {
       _paintGhostArc(canvas);

@@ -90,6 +90,18 @@ extension SplashCalloutL10n on AppLocalizations {
     34: (l) => l.level_34_title,
     35: (l) => l.level_35_title,
     36: (l) => l.level_36_title,
+    37: (l) => l.level_37_title,
+    38: (l) => l.level_38_title,
+    39: (l) => l.level_39_title,
+    40: (l) => l.level_40_title,
+    41: (l) => l.level_41_title,
+    42: (l) => l.level_42_title,
+    43: (l) => l.level_43_title,
+    44: (l) => l.level_44_title,
+    45: (l) => l.level_45_title,
+    46: (l) => l.level_46_title,
+    47: (l) => l.level_47_title,
+    48: (l) => l.level_48_title,
   };
 
   static final Map<int, _L10nPick> _levelSubtitleGetters = {
@@ -129,6 +141,18 @@ extension SplashCalloutL10n on AppLocalizations {
     34: (l) => l.level_34_subtitle,
     35: (l) => l.level_35_subtitle,
     36: (l) => l.level_36_subtitle,
+    37: (l) => l.level_37_subtitle,
+    38: (l) => l.level_38_subtitle,
+    39: (l) => l.level_39_subtitle,
+    40: (l) => l.level_40_subtitle,
+    41: (l) => l.level_41_subtitle,
+    42: (l) => l.level_42_subtitle,
+    43: (l) => l.level_43_subtitle,
+    44: (l) => l.level_44_subtitle,
+    45: (l) => l.level_45_subtitle,
+    46: (l) => l.level_46_subtitle,
+    47: (l) => l.level_47_subtitle,
+    48: (l) => l.level_48_subtitle,
   };
 
   static final Map<int, _L10nPick> _levelHintGetters = {
@@ -168,6 +192,18 @@ extension SplashCalloutL10n on AppLocalizations {
     34: (l) => l.level_34_hint,
     35: (l) => l.level_35_hint,
     36: (l) => l.level_36_hint,
+    37: (l) => l.level_37_hint,
+    38: (l) => l.level_38_hint,
+    39: (l) => l.level_39_hint,
+    40: (l) => l.level_40_hint,
+    41: (l) => l.level_41_hint,
+    42: (l) => l.level_42_hint,
+    43: (l) => l.level_43_hint,
+    44: (l) => l.level_44_hint,
+    45: (l) => l.level_45_hint,
+    46: (l) => l.level_46_hint,
+    47: (l) => l.level_47_hint,
+    48: (l) => l.level_48_hint,
   };
 
   static final Map<int, _L10nPick> _worldLabelGetters = {
@@ -207,6 +243,18 @@ extension SplashCalloutL10n on AppLocalizations {
     34: (l) => l.world34,
     35: (l) => l.world35,
     36: (l) => l.world36,
+    37: (l) => l.world37,
+    38: (l) => l.world38,
+    39: (l) => l.world39,
+    40: (l) => l.world40,
+    41: (l) => l.world41,
+    42: (l) => l.world42,
+    43: (l) => l.world43,
+    44: (l) => l.world44,
+    45: (l) => l.world45,
+    46: (l) => l.world46,
+    47: (l) => l.world47,
+    48: (l) => l.world48,
   };
 
   String levelTitle(int index) =>
@@ -234,6 +282,10 @@ extension SplashCalloutL10n on AppLocalizations {
         return chapter5;
       case 5:
         return chapter6;
+      case 6:
+        return chapter7;
+      case 7:
+        return chapter8;
       default:
         return 'Chapter ${chapterIndex0 + 1}';
     }
@@ -439,6 +491,12 @@ extension SplashCalloutL10n on AppLocalizations {
         TargetKind.porthole => gaugeHatch,
         TargetKind.birdbath => gaugeBath,
         TargetKind.trophyCup => gaugeTrophy,
+        TargetKind.jerrycan => gaugeJerrycan,
+        TargetKind.maizeRow => gaugeMaize,
+        TargetKind.waterTank => gaugeWaterTank,
+        TargetKind.acacia => gaugeAcacia,
+        TargetKind.jiko => gaugeJiko,
+        TargetKind.dhow => gaugeDhow,
       };
 
   String graphicsLabel(GraphicsQuality q) => switch (q) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n_ext.dart';
 import '../../models/game_models.dart';
 import '../../ui/tokens/splash_tokens.dart';
 
@@ -17,6 +18,7 @@ class StudioPhysicsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l10n = context.l10n;
     Widget slider({
       required String label,
       required double value,
@@ -44,7 +46,7 @@ class StudioPhysicsPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Physics', style: t.label.copyWith(color: t.ink)),
+        Text(l10n.studioPhysics, style: t.label.copyWith(color: t.ink)),
         slider(
           label: 'Density',
           value: physics.density,

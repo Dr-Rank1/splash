@@ -775,10 +775,12 @@ class _GameScreenState extends State<GameScreen>
             .levelForCurrentRound(),
       GameMode.sandbox => () {
           final template = LevelCatalog.forCampaignIndex(_sandboxWorldIndex);
+          final worldLabel = LevelCatalog.worldLabelForLevel(template.index);
+          final l10n = context.l10n;
           return LevelConfig(
             index: template.index,
-            title: 'Lab • ${LevelCatalog.worldLabelForLevel(template.index)}',
-            subtitle: 'Custom course & physics lab',
+            title: l10n.labCustomCourseTitle(worldLabel),
+            subtitle: l10n.labCustomCourseSubtitle,
             scene: template.scene,
             targetKind: template.targetKind,
             outfit: template.outfit,

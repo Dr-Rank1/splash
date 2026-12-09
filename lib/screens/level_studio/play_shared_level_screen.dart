@@ -189,10 +189,12 @@ class PlaySharedLevelScreen extends StatelessWidget {
                           );
                           onSaveCopy!(copy);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Saved to My Levels')),
+                            SnackBar(
+                              content: Text(l10n.studioSavedToMyLevels),
+                            ),
                           );
                         },
-                        child: const Text('Save copy'),
+                        child: Text(l10n.studioSaveCopy),
                       ),
                     ),
                   if (onSaveCopy != null) SizedBox(width: t.space2),
@@ -201,7 +203,7 @@ class PlaySharedLevelScreen extends StatelessWidget {
                     child: SplashButton(
                       key: const ValueKey('play_shared_level'),
                       onPressed: () => _play(context),
-                      child: const Text('Play'),
+                      child: Text(l10n.studioPlay),
                     ),
                   ),
                 ],

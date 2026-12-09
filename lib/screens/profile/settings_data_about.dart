@@ -245,29 +245,29 @@ class DataPrivacySettingsPanel extends StatelessWidget {
           onChanged: (v) => onChanged(progress.copyWith(analyticsConsent: v)),
         ),
         SettingTile.action(
-          title: 'Ad personalization (UMP)',
+          title: l10n.umpConsentTitle,
           subtitle: progress.umpConsentStatus == 'unknown'
-              ? 'Consent form placeholder — wire Google UMP next'
-              : 'Status: ${progress.umpConsentStatus}',
+              ? l10n.umpConsentUnknownHint
+              : l10n.umpConsentStatusHint(progress.umpConsentStatus),
           onTap: () {
             // Placeholder for UMP consent form. Marks as obtained locally.
             soundService.playUiTap();
             onChanged(progress.copyWith(umpConsentStatus: 'obtained'));
             SplashToast.show(
               context,
-              title: 'Privacy preference saved (placeholder)',
+              title: l10n.umpConsentSaved,
             );
           },
         ),
         if (onRestorePurchases != null)
           SettingTile.action(
-            title: 'Restore purchases',
-            subtitle: 'Reload Remove Ads / Starter Pack entitlements',
+            title: l10n.restorePurchases,
+            subtitle: l10n.restorePurchasesHint,
             onTap: () async {
               soundService.playUiTap();
               await onRestorePurchases!();
               if (context.mounted) {
-                SplashToast.show(context, title: 'Purchases restored');
+                SplashToast.show(context, title: l10n.purchasesRestored);
               }
             },
           ),
@@ -374,8 +374,8 @@ class _AboutSettingsPanelState extends State<AboutSettingsPanel> {
         ),
         if (kDebugMode)
           SettingTile.action(
-            title: 'Design Gallery',
-            subtitle: 'Debug only',
+            title: l10n.designGalleryTitle,
+            subtitle: l10n.designGalleryHint,
             onTap: () {
               widget.soundService.playUiTap();
               Navigator.of(context).push(

@@ -145,7 +145,7 @@ class _LevelStudioHubState extends State<LevelStudioHub> {
         final t = ctx.tokens;
         return AlertDialog(
           backgroundColor: t.surface,
-          title: Text('Rename', style: t.title),
+          title: Text(ctx.l10n.studioRename, style: t.title),
           content: TextField(controller: ctrl, maxLength: StudioLevel.maxNameLen),
           actions: [
             TextButton(
@@ -205,7 +205,7 @@ class _LevelStudioHubState extends State<LevelStudioHub> {
                     size: SplashButtonSize.s,
                     onPressed:
                         levels.length >= MyLevels.maxSlots ? null : _newLevel,
-                    child: const Text('New'),
+                    child: Text(l10n.studioNew),
                   ),
                 ],
               ),
@@ -241,7 +241,7 @@ class _LevelStudioHubState extends State<LevelStudioHub> {
                     SplashButton(
                       size: SplashButtonSize.s,
                       onPressed: _import,
-                      child: const Text('Open'),
+                      child: Text(l10n.studioOpen),
                     ),
                   ],
                 ),

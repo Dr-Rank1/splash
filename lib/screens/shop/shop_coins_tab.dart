@@ -5,6 +5,7 @@ import '../../data/economy_config.dart';
 import '../../iap/iap_entitlements.dart';
 import '../../iap/iap_service.dart';
 import '../../models/game_models.dart';
+import '../../l10n/l10n_ext.dart';
 import '../../ui/ui.dart';
 
 /// IAP offers: Remove Ads, Starter Pack, coin packs.
@@ -27,6 +28,7 @@ class ShopCoinsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l10n = context.l10n;
     final starterVisible =
         IapEntitlements.starterPackOfferVisible(progress);
     final remainMs = IapEntitlements.starterPackRemainingMs(progress);
@@ -37,9 +39,10 @@ class ShopCoinsTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Coins & Offers', style: t.title.copyWith(color: t.ink)),
+          Text(l10n.shopCoinsOffersTitle,
+              style: t.title.copyWith(color: t.ink)),
           Text(
-            'Prices in your local currency. Restore anytime.',
+            l10n.shopPricesLocalHint,
             style: t.caption.copyWith(color: t.inkSoft),
           ),
           SizedBox(height: t.space3),
@@ -52,18 +55,21 @@ class ShopCoinsTab extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text('Starter Pack', style: t.label.copyWith(color: t.ink)),
+                      Text(l10n.shopStarterPack,
+                          style: t.label.copyWith(color: t.ink)),
                       const Spacer(),
                       SplashBadge(
-                        label: '${remainH}h ${remainM}m left',
+                        label: l10n.shopOfferTimeLeft(remainH, remainM),
                         kind: SplashBadgeKind.rare,
                       ),
                     ],
                   ),
                   SizedBox(height: t.space1),
                   Text(
-                    '${EconomyConfig.starterPackCoins} coins · epic hat · '
-                    'supplies · ${_price(IapProducts.starterPack)}',
+                    l10n.shopStarterPackBody(
+                      EconomyConfig.starterPackCoins,
+                      _price(IapProducts.starterPack),
+                    ),
                     style: t.caption.copyWith(color: t.inkSoft),
                   ),
                   SizedBox(height: t.space2),
@@ -74,8 +80,8 @@ class ShopCoinsTab extends StatelessWidget {
                         : () => onBuy(IapProducts.starterPack),
                     child: Text(
                       progress.starterPackPurchased
-                          ? 'Owned'
-                          : 'Buy Starter Pack',
+                          ? l10n.shopOwned
+                          : l10n.shopBuyStarterPack,
                     ),
                   ),
                 ],
@@ -84,31 +90,29 @@ class ShopCoinsTab extends StatelessWidget {
             SizedBox(height: t.space2),
           ],
           _OfferTile(
-            title: progress.removeAds ? 'Ads removed' : 'Remove Ads',
-            subtitle:
-                'No interstitials or banners. Rewarded ads stay optional. '
-                '${_price(IapProducts.removeAds)}',
+            title: progress.removeAds ? l10n.shopAdsRemoved : l10n.shopRemoveAds,
+            subtitle: l10n.shopRemoveAdsBody(_price(IapProducts.removeAds)),
             enabled: !progress.removeAds,
             onPressed: () => onBuy(IapProducts.removeAds),
             buttonKey: 'iap_remove_ads',
           ),
           SizedBox(height: t.space2),
           _OfferTile(
-            title: '${EconomyConfig.iapCoinsSmall} coins',
+            title: l10n.shopCoinPackTitle(EconomyConfig.iapCoinsSmall),
             subtitle: _price(IapProducts.coinsSmall),
             onPressed: () => onBuy(IapProducts.coinsSmall),
             buttonKey: 'iap_coins_small',
           ),
           SizedBox(height: t.space2),
           _OfferTile(
-            title: '${EconomyConfig.iapCoinsMedium} coins',
+            title: l10n.shopCoinPackTitle(EconomyConfig.iapCoinsMedium),
             subtitle: _price(IapProducts.coinsMedium),
             onPressed: () => onBuy(IapProducts.coinsMedium),
             buttonKey: 'iap_coins_medium',
           ),
           SizedBox(height: t.space2),
           _OfferTile(
-            title: '${EconomyConfig.iapCoinsLarge} coins',
+            title: l10n.shopCoinPackTitle(EconomyConfig.iapCoinsLarge),
             subtitle: _price(IapProducts.coinsLarge),
             onPressed: () => onBuy(IapProducts.coinsLarge),
             buttonKey: 'iap_coins_large',
@@ -117,19 +121,19 @@ class ShopCoinsTab extends StatelessWidget {
           SplashButton(
             variant: SplashButtonVariant.secondary,
             onPressed: onRestore,
-            child: const Text('Restore purchases'),
+            child: Text(l10n.restorePurchases),
           ),
           if (iap.phase == IapPurchasePhase.pending)
             Padding(
               padding: EdgeInsets.only(top: t.space2),
-              child: Text('Purchase pending…',
+              child: Text(l10n.purchasePending,
                   style: t.caption.copyWith(color: t.inkSoft)),
             ),
           if (iap.phase == IapPurchasePhase.error && iap.lastError != null)
             Padding(
               padding: EdgeInsets.only(top: t.space2),
               child: Text(
-                'Purchase failed: ${iap.lastError}',
+                l10n.purchaseFailed(iap.lastError!),
                 style: t.caption.copyWith(color: t.coral),
               ),
             ),
@@ -157,6 +161,7 @@ class _OfferTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l10n = context.l10n;
     return GlassCard(
       opaque: true,
       padding: EdgeInsets.all(t.space3),
@@ -175,7 +180,7 @@ class _OfferTile extends StatelessWidget {
             key: ValueKey(buttonKey),
             size: SplashButtonSize.s,
             onPressed: enabled ? onPressed : null,
-            child: Text(enabled ? 'Buy' : 'Owned'),
+            child: Text(enabled ? l10n.shopBuy : l10n.shopOwned),
           ),
         ],
       ),

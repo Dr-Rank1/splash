@@ -80,7 +80,7 @@ class WinActionBar extends StatelessWidget {
                   );
                 },
                 icon: Icon(Icons.groups_rounded, size: 16, color: t.mint),
-                label: Text('Challenge', style: t.label),
+                label: Text(l10n.challengeShort, style: t.label),
               ),
             if (!wheelClaimed && onClaimBonusWheelPrize != null)
               TextButton.icon(

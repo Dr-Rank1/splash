@@ -199,7 +199,7 @@ class _StageCardState extends State<StageCard> {
             key: const ValueKey('stage_race_ghost'),
             contentPadding: EdgeInsets.zero,
             dense: true,
-            title: Text('Race my ghost', style: t.caption),
+            title: Text(l10n.raceMyGhost, style: t.caption),
             value: _raceGhost,
             onChanged: canRaceGhost
                 ? (v) => setState(() => _raceGhost = v)
@@ -209,7 +209,7 @@ class _StageCardState extends State<StageCard> {
             key: const ValueKey('stage_time_attack'),
             contentPadding: EdgeInsets.zero,
             dense: true,
-            title: Text('Time Attack', style: t.caption),
+            title: Text(l10n.timeAttack, style: t.caption),
             value: _timeAttack,
             onChanged: (v) => setState(() => _timeAttack = v),
           ),

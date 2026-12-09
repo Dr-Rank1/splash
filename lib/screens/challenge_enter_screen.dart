@@ -191,19 +191,20 @@ class _ChallengeEnterScreenState extends State<ChallengeEnterScreen> {
                         key: const ValueKey('challenge_play'),
                         expanded: true,
                         onPressed: _play,
-                        child: const Text('Accept challenge'),
+                        child: Text(l10n.acceptChallenge),
                       ),
                     ],
                   ],
                 ),
               ),
               SizedBox(height: t.space3),
-              Text('Recent challenges', style: t.label.copyWith(color: t.ink)),
+              Text(l10n.recentChallenges,
+                  style: t.label.copyWith(color: t.ink)),
               SizedBox(height: t.space2),
               Expanded(
                 child: history.isEmpty
                     ? Text(
-                        'No challenges yet — clear a stage and tap Challenge.',
+                        l10n.noChallengesYet,
                         style: t.caption.copyWith(color: t.inkSoft),
                       )
                     : ListView.separated(

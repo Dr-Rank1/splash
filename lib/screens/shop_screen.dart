@@ -108,7 +108,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final next = await _iap.restore(_progress);
     if (!mounted) return;
     _commit(next);
-    SplashToast.show(context, title: 'Purchases restored');
+    SplashToast.show(context, title: context.l10n.purchasesRestored);
   }
 
   void _refreshFeatured() {

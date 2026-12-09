@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n_ext.dart';
 import '../../models/game_models.dart';
 import '../../studio/studio_level.dart';
 import '../../ui/components/splash_badge.dart';
@@ -39,6 +40,7 @@ class StudioPalette extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -65,7 +67,7 @@ class StudioPalette extends StatelessWidget {
           ],
         ),
         SizedBox(height: t.space2),
-        Text('Scene', style: t.label.copyWith(color: t.ink)),
+        Text(l10n.studioScene, style: t.label.copyWith(color: t.ink)),
         SizedBox(
           height: 36,
           child: ListView(
@@ -84,7 +86,7 @@ class StudioPalette extends StatelessWidget {
           ),
         ),
         SizedBox(height: t.space1),
-        Text('Target', style: t.label.copyWith(color: t.ink)),
+        Text(l10n.studioTarget, style: t.label.copyWith(color: t.ink)),
         SizedBox(
           height: 36,
           child: ListView(

@@ -191,7 +191,7 @@ class _LevelStudioEditorState extends State<LevelStudioEditor> {
   Future<void> _share() async {
     if (!_level.verified) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Verify the level once before sharing.')),
+        SnackBar(content: Text(context.l10n.studioVerifyBeforeShare)),
       );
       return;
     }
@@ -202,7 +202,10 @@ class _LevelStudioEditorState extends State<LevelStudioEditor> {
         final t = ctx.tokens;
         return AlertDialog(
           backgroundColor: t.surface,
-          title: Text('Share ${_level.emoji} ${_level.name}', style: t.title),
+          title: Text(
+            ctx.l10n.studioShareTitle(_level.emoji, _level.name),
+            style: t.title,
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -365,7 +368,7 @@ class _LevelStudioEditorState extends State<LevelStudioEditor> {
                     child: SplashButton(
                       variant: SplashButtonVariant.secondary,
                       onPressed: () => _play(verify: false),
-                      child: const Text('Test play'),
+                      child: Text(l10n.studioTestPlay),
                     ),
                   ),
                   SizedBox(width: t.space2),
@@ -373,14 +376,14 @@ class _LevelStudioEditorState extends State<LevelStudioEditor> {
                     child: SplashButton(
                       variant: SplashButtonVariant.secondary,
                       onPressed: () => _play(verify: true),
-                      child: const Text('Verify'),
+                      child: Text(l10n.studioVerify),
                     ),
                   ),
                   SizedBox(width: t.space2),
                   Expanded(
                     child: SplashButton(
                       onPressed: _share,
-                      child: const Text('Share'),
+                      child: Text(l10n.studioShare),
                     ),
                   ),
                 ],

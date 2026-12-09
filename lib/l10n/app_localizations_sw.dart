@@ -3033,4 +3033,172 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get comboLegendary => 'HADITHI!';
+
+  @override
+  String metaLevelLabel(int level) {
+    return 'Kiwango $level';
+  }
+
+  @override
+  String metaXpGain(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get metaLevelUpTitle => 'Kiwango kipya!';
+
+  @override
+  String metaLevelReached(int level) {
+    return 'Kiwango $level';
+  }
+
+  @override
+  String metaRewardCoins(int coins) {
+    return '+$coins sarafu';
+  }
+
+  @override
+  String get metaRewardSupply => 'Kifurushi cha vifaa';
+
+  @override
+  String get metaRewardCosmetic => 'Mapambo mapya';
+
+  @override
+  String get metaNice => 'Safi!';
+
+  @override
+  String get metaMissionsTitle => 'Misheni';
+
+  @override
+  String get metaMissionsSubtitle =>
+      'Malengo ya kila siku na wiki yenye zawadi za sarafu';
+
+  @override
+  String get metaDailyMissions => 'Kila siku';
+
+  @override
+  String get metaWeeklyMissions => 'Kila wiki';
+
+  @override
+  String get metaClaim => 'Chukua';
+
+  @override
+  String get metaClaimed => 'Imechukuliwa';
+
+  @override
+  String get metaReroll => 'Badilisha';
+
+  @override
+  String get metaRerollUsed => 'Umeshabadilisha leo';
+
+  @override
+  String get metaRerollNeedCoins => 'Unahitaji sarafu zaidi';
+
+  @override
+  String metaMissionBullseyes(int count) {
+    return 'Pata bullseye $count';
+  }
+
+  @override
+  String metaMissionClearLowMess(int count) {
+    return 'Futa hatua $count kwa ≤20% uchafu';
+  }
+
+  @override
+  String metaMissionPlayBlitz(int count) {
+    return 'Cheza Blitz mara $count';
+  }
+
+  @override
+  String metaMissionReachCombo(int count) {
+    return 'Fikia combo $count';
+  }
+
+  @override
+  String metaMissionCollectRings(int count) {
+    return 'Kusanya pete $count za sarafu';
+  }
+
+  @override
+  String metaMissionWinNoSupplies(int count) {
+    return 'Shinda hatua $count bila vifaa';
+  }
+
+  @override
+  String metaMissionClearStages(int count) {
+    return 'Futa hatua $count';
+  }
+
+  @override
+  String metaMissionEarnStars(int count) {
+    return 'Pata nyota $count';
+  }
+
+  @override
+  String get metaLoginTitle => 'Kuingia kila siku';
+
+  @override
+  String metaLoginStreak(int count) {
+    return 'Mfululizo $count';
+  }
+
+  @override
+  String metaLoginFreeze(int count) {
+    return 'Vifurushi vya mfululizo: $count';
+  }
+
+  @override
+  String get metaClaimLogin => 'Chukua leo';
+
+  @override
+  String metaBuyFreeze(int cost) {
+    return 'Nunua freeze ($cost)';
+  }
+
+  @override
+  String get metaSideQuestBank => 'Risasi ya ukuta';
+
+  @override
+  String get metaSideQuestPar => 'Chini ya muda wa par';
+
+  @override
+  String get metaSideQuestCombo => 'Combo 12+';
+
+  @override
+  String get metaSideQuestLid => 'Bila kugonga kifuniko';
+
+  @override
+  String get metaSideQuestRings => 'Pete zote';
+
+  @override
+  String get metaSideQuestMess => 'Uchafu chini ya 10%';
+
+  @override
+  String get metaMedalToast => 'Medali ya side quest!';
+
+  @override
+  String get metaNotifTitle => 'Kikumbusho cha kila siku';
+
+  @override
+  String get metaNotifBody =>
+      'Mfululizo wako wa Splash! unangoja — chemsha flush ya haraka.';
+
+  @override
+  String get metaNotifStreakTitle => 'Mfululizo uko hatarini';
+
+  @override
+  String get metaNotifStreakBody =>
+      'Chukua zawadi ya leo au cheza hatua ili kuendelea.';
+
+  @override
+  String get metaNotifEnable => 'Vikumbusho vya kucheza';
+
+  @override
+  String get metaNotifEnableHint => 'Kikumbusho cha ndani kwa saa unayochagua';
+
+  @override
+  String get metaNotifTime => 'Saa ya kikumbusho';
+
+  @override
+  String get metaNotifPermissionDenied => 'Ruhusa ya arifa imekataliwa';
 }

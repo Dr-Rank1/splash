@@ -46,6 +46,8 @@ class GameOverlayModal extends StatefulWidget {
     this.isNewBestAccuracy = false,
     this.isNewBestStars = false,
     this.unlockedChapterIndex,
+    this.xpBefore = 0,
+    this.xpGained = 0,
   });
 
   final GamePhase phase;
@@ -77,6 +79,8 @@ class GameOverlayModal extends StatefulWidget {
   final bool isNewBestAccuracy;
   final bool isNewBestStars;
   final int? unlockedChapterIndex;
+  final int xpBefore;
+  final int xpGained;
 
   @override
   State<GameOverlayModal> createState() => _GameOverlayModalState();
@@ -136,6 +140,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 isNewBestStars: widget.isNewBestStars,
                 unlockedChapterIndex: widget.unlockedChapterIndex,
                 level: widget.level,
+                xpBefore: widget.xpBefore,
+                xpGained: widget.xpGained,
               ),
             GamePhase.lostAttempt => LostAttemptPanel(
                 failReason: widget.failReason,

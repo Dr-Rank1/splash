@@ -1725,6 +1725,7 @@ class PhysicsEngine {
       rimHits: rimHits,
       messHits: messHits,
       closedLidHits: closedLidHits,
+      coinRingsCollected: collectedCoinRings.length,
       replayFrames: List<ReplayFrame>.unmodifiable(replayFrames),
       partySummary: splitDuelWinner != null
           ? 'Player $splitDuelWinner Wins the Duel!'

@@ -97,4 +97,47 @@ class EconomyConfig {
         'champion' => 25,
         _ => 0,
       };
+
+  // --- Player XP / Level (curve: level N needs xpBase + xpPerLevel * N) ---
+  static const int xpBase = 100;
+  static const int xpPerLevel = 40;
+  static const int xpLevelCap = 99;
+  static const int xpPerStar = 12;
+  static const int xpPerBullseye = 2;
+  static const int xpPerComboTier = 8;
+  static const int xpPerModeClear = 20;
+  static const int xpBlitzBonus = 15;
+  static const int xpDailyBonus = 18;
+  static const int xpBossBonus = 22;
+  static const int xpMissionClaim = 25;
+  static const int xpAwardCapPerClear = 400;
+
+  /// Coins granted on every level-up.
+  static const int levelUpCoins = 15;
+
+  /// Supply granted every N levels (`SupplyKind.id`).
+  static const int levelUpSupplyEvery = 5;
+  static const String levelUpSupplyId = 'extra_time';
+
+  /// Cosmetic unlock levels (hat / stream / pet cycling by index).
+  static const List<int> levelUpCosmeticLevels = [10, 20, 30];
+
+  // --- Missions ---
+  static const int dailyMissionCount = 3;
+  static const int weeklyMissionCount = 3;
+  static const int missionClaimCoinsDaily = 20;
+  static const int missionClaimCoinsWeekly = 45;
+  static const int missionRerollCoinCost = 15;
+
+  // --- Daily login calendar (7-day cycle) ---
+  static const int loginCycleDays = 7;
+  static const List<int> loginDayCoins = [10, 15, 20, 25, 30, 40, 80];
+  static const int loginDay7FreezeGrant = 1;
+  static const int loginFreezePurchaseCost = 50;
+  static const int loginDay7SupplyCount = 1;
+  static const String loginDay7SupplyId = 'extra_chance';
+
+  // --- Side quests ---
+  static const int sideQuestCoins = 12;
+  static const int sideQuestsPerStage = 3;
 }

@@ -3057,4 +3057,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comboLegendary => 'LEGENDARY!';
+
+  @override
+  String metaLevelLabel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String metaXpGain(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get metaLevelUpTitle => 'Level up!';
+
+  @override
+  String metaLevelReached(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String metaRewardCoins(int coins) {
+    return '+$coins coins';
+  }
+
+  @override
+  String get metaRewardSupply => 'Supply pack';
+
+  @override
+  String get metaRewardCosmetic => 'Cosmetic unlock';
+
+  @override
+  String get metaNice => 'Nice!';
+
+  @override
+  String get metaMissionsTitle => 'Missions';
+
+  @override
+  String get metaMissionsSubtitle => 'Daily and weekly goals with coin rewards';
+
+  @override
+  String get metaDailyMissions => 'Daily';
+
+  @override
+  String get metaWeeklyMissions => 'Weekly';
+
+  @override
+  String get metaClaim => 'Claim';
+
+  @override
+  String get metaClaimed => 'Claimed';
+
+  @override
+  String get metaReroll => 'Reroll';
+
+  @override
+  String get metaRerollUsed => 'Already rerolled today';
+
+  @override
+  String get metaRerollNeedCoins => 'Need more coins';
+
+  @override
+  String metaMissionBullseyes(int count) {
+    return 'Land $count bullseyes';
+  }
+
+  @override
+  String metaMissionClearLowMess(int count) {
+    return 'Clear $count stages with ≤20% mess';
+  }
+
+  @override
+  String metaMissionPlayBlitz(int count) {
+    return 'Play Blitz $count time(s)';
+  }
+
+  @override
+  String metaMissionReachCombo(int count) {
+    return 'Reach combo $count';
+  }
+
+  @override
+  String metaMissionCollectRings(int count) {
+    return 'Collect $count coin rings';
+  }
+
+  @override
+  String metaMissionWinNoSupplies(int count) {
+    return 'Win $count stages without supplies';
+  }
+
+  @override
+  String metaMissionClearStages(int count) {
+    return 'Clear $count stages';
+  }
+
+  @override
+  String metaMissionEarnStars(int count) {
+    return 'Earn $count stars';
+  }
+
+  @override
+  String get metaLoginTitle => 'Daily login';
+
+  @override
+  String metaLoginStreak(int count) {
+    return 'Streak $count';
+  }
+
+  @override
+  String metaLoginFreeze(int count) {
+    return 'Streak freezes: $count';
+  }
+
+  @override
+  String get metaClaimLogin => 'Claim today';
+
+  @override
+  String metaBuyFreeze(int cost) {
+    return 'Buy freeze ($cost)';
+  }
+
+  @override
+  String get metaSideQuestBank => 'Bank shot';
+
+  @override
+  String get metaSideQuestPar => 'Under par time';
+
+  @override
+  String get metaSideQuestCombo => 'Combo 12+';
+
+  @override
+  String get metaSideQuestLid => 'No lid hits';
+
+  @override
+  String get metaSideQuestRings => 'All rings';
+
+  @override
+  String get metaSideQuestMess => 'Mess under 10%';
+
+  @override
+  String get metaMedalToast => 'Side quest medal!';
+
+  @override
+  String get metaNotifTitle => 'Daily reminder';
+
+  @override
+  String get metaNotifBody =>
+      'Your Splash! streak is waiting — jump in for a quick flush.';
+
+  @override
+  String get metaNotifStreakTitle => 'Streak at risk';
+
+  @override
+  String get metaNotifStreakBody =>
+      'Claim today’s login or play a stage to keep your streak.';
+
+  @override
+  String get metaNotifEnable => 'Daily play reminders';
+
+  @override
+  String get metaNotifEnableHint => 'Opt-in local reminder at your chosen time';
+
+  @override
+  String get metaNotifTime => 'Reminder time';
+
+  @override
+  String get metaNotifPermissionDenied => 'Notifications permission was denied';
 }

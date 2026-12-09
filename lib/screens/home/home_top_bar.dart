@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../data/levels.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../meta/xp_curve.dart';
 import '../../models/game_models.dart';
 import '../../ui/components/currency_pill.dart';
 import '../../ui/components/splash_icon_button.dart';
 import '../../ui/tokens/splash_tokens.dart';
+import '../../widgets/meta/level_ring.dart';
 
 /// Safe-area top strip: player chip, currency, shop, settings, daily chest.
 class HomeTopBar extends StatelessWidget {
@@ -48,13 +50,13 @@ class HomeTopBar extends StatelessWidget {
           children: [
             Flexible(
               child: _PlayerChip(
-                hat: progress.equippedHat,
                 starsLabel: l10n.playerStars(
                   progress.totalStars,
                   LevelCatalog.maxStars,
                 ),
                 chapter: chapter,
                 compact: narrow,
+                playerXp: progress.playerXp,
               ),
             ),
             SizedBox(width: t.space1),
@@ -100,22 +102,23 @@ class HomeTopBar extends StatelessWidget {
 
 class _PlayerChip extends StatelessWidget {
   const _PlayerChip({
-    required this.hat,
     required this.starsLabel,
     required this.chapter,
+    required this.playerXp,
     this.compact = false,
   });
 
-  final CharacterHat hat;
   final String starsLabel;
   final String chapter;
+  final int playerXp;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final level = XpCurve.levelFromXp(playerXp);
     return Semantics(
-      label: '$chapter, $starsLabel',
+      label: '${l10nLevel(context, level)}, $chapter, $starsLabel',
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: t.space2,
@@ -130,14 +133,10 @@ class _PlayerChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: compact ? 14 : 16,
-              backgroundColor: t.azure.withValues(alpha: 0.18),
-              child: Icon(
-                _hatIcon(hat),
-                size: compact ? 16 : 18,
-                color: t.azureDeep,
-              ),
+            LevelRing(
+              playerXp: playerXp,
+              size: compact ? 32 : 36,
+              strokeWidth: 3,
             ),
             SizedBox(width: t.space2),
             Flexible(
@@ -180,18 +179,8 @@ class _PlayerChip extends StatelessWidget {
     );
   }
 
-  IconData _hatIcon(CharacterHat hat) => switch (hat) {
-        CharacterHat.propellerCap => Icons.toys_rounded,
-        CharacterHat.duckFloat => Icons.emoji_nature_rounded,
-        CharacterHat.wizardHat => Icons.star_rounded,
-        CharacterHat.diverHelmet => Icons.sailing_rounded,
-        CharacterHat.crown => Icons.workspace_premium_rounded,
-        CharacterHat.cowboyHat => Icons.south_america_rounded,
-        CharacterHat.partyCone => Icons.celebration_rounded,
-        CharacterHat.snorkelMask => Icons.water_rounded,
-        CharacterHat.flowerCrown => Icons.local_florist_rounded,
-        CharacterHat.stageDefault => Icons.face_rounded,
-      };
+  String l10nLevel(BuildContext context, int level) =>
+      context.l10n.metaLevelLabel(level);
 }
 
 class _DailyChestButton extends StatelessWidget {

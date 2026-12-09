@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../config/economy_config.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../meta/side_quests.dart';
 import '../../models/game_models.dart';
 import '../../ui/components/glass_card.dart';
 import '../../ui/components/splash_badge.dart';
@@ -93,6 +94,23 @@ class StageCard extends StatelessWidget {
                   _StarReqRow(label: l10n.starReq1, met: stars >= 1),
                   _StarReqRow(label: l10n.starReq2, met: stars >= 2),
                   _StarReqRow(label: l10n.starReq3, met: stars >= 3),
+                  SizedBox(height: t.space2),
+                  Wrap(
+                    spacing: t.space1,
+                    runSpacing: t.space1,
+                    children: [
+                      for (final q in SideQuestGenerator.forLevel(level))
+                        SplashBadge(
+                          label: l10n.metaSideQuestLabel(q.kind.name),
+                          kind: progress.sideQuestMedals.contains(q.id)
+                              ? SplashBadgeKind.rare
+                              : SplashBadgeKind.locked,
+                          icon: progress.sideQuestMedals.contains(q.id)
+                              ? Icons.military_tech_rounded
+                              : Icons.military_tech_outlined,
+                        ),
+                    ],
+                  ),
                   if (bestAcc != null)
                     Text(
                       l10n.bestAccuracyLabel((bestAcc * 100).round()),

@@ -1550,6 +1550,104 @@
   "comboOnFire": "ON FIRE!",
   "comboHeatingUp": "HEATING UP!",
   "comboBlazing": "BLAZING!",
-  "comboLegendary": "LEGENDARY!"
+  "comboLegendary": "LEGENDARY!",
+  "metaLevelLabel": "Level {level}",
+  "@metaLevelLabel": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "metaXpGain": "+{xp} XP",
+  "@metaXpGain": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "metaLevelUpTitle": "Level up!",
+  "metaLevelReached": "Level {level}",
+  "@metaLevelReached": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "metaRewardCoins": "+{coins} coins",
+  "@metaRewardCoins": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "metaRewardSupply": "Supply pack",
+  "metaRewardCosmetic": "Cosmetic unlock",
+  "metaNice": "Nice!",
+  "metaMissionsTitle": "Missions",
+  "metaMissionsSubtitle": "Daily and weekly goals with coin rewards",
+  "metaDailyMissions": "Daily",
+  "metaWeeklyMissions": "Weekly",
+  "metaClaim": "Claim",
+  "metaClaimed": "Claimed",
+  "metaReroll": "Reroll",
+  "metaRerollUsed": "Already rerolled today",
+  "metaRerollNeedCoins": "Need more coins",
+  "metaMissionBullseyes": "Land {count} bullseyes",
+  "@metaMissionBullseyes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionClearLowMess": "Clear {count} stages with ≤20% mess",
+  "@metaMissionClearLowMess": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionPlayBlitz": "Play Blitz {count} time(s)",
+  "@metaMissionPlayBlitz": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionReachCombo": "Reach combo {count}",
+  "@metaMissionReachCombo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionCollectRings": "Collect {count} coin rings",
+  "@metaMissionCollectRings": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionWinNoSupplies": "Win {count} stages without supplies",
+  "@metaMissionWinNoSupplies": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionClearStages": "Clear {count} stages",
+  "@metaMissionClearStages": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionEarnStars": "Earn {count} stars",
+  "@metaMissionEarnStars": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaLoginTitle": "Daily login",
+  "metaLoginStreak": "Streak {count}",
+  "@metaLoginStreak": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaLoginFreeze": "Streak freezes: {count}",
+  "@metaLoginFreeze": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaClaimLogin": "Claim today",
+  "metaBuyFreeze": "Buy freeze ({cost})",
+  "@metaBuyFreeze": {
+    "placeholders": { "cost": { "type": "int" } }
+  },
+  "metaSideQuestBank": "Bank shot",
+  "metaSideQuestPar": "Under par time",
+  "metaSideQuestCombo": "Combo 12+",
+  "metaSideQuestLid": "No lid hits",
+  "metaSideQuestRings": "All rings",
+  "metaSideQuestMess": "Mess under 10%",
+  "metaMedalToast": "Side quest medal!",
+  "metaNotifTitle": "Daily reminder",
+  "metaNotifBody": "Your Splash! streak is waiting — jump in for a quick flush.",
+  "metaNotifStreakTitle": "Streak at risk",
+  "metaNotifStreakBody": "Claim today’s login or play a stage to keep your streak.",
+  "metaNotifEnable": "Daily play reminders",
+  "metaNotifEnableHint": "Opt-in local reminder at your chosen time",
+  "metaNotifTime": "Reminder time",
+  "metaNotifPermissionDenied": "Notifications permission was denied"
 
 }

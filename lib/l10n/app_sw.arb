@@ -1550,6 +1550,104 @@
   "comboOnFire": "MOTO!",
   "comboHeatingUp": "INAJOTO!",
   "comboBlazing": "INAWAKA!",
-  "comboLegendary": "HADITHI!"
+  "comboLegendary": "HADITHI!",
+  "metaLevelLabel": "Kiwango {level}",
+  "@metaLevelLabel": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "metaXpGain": "+{xp} XP",
+  "@metaXpGain": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "metaLevelUpTitle": "Kiwango kipya!",
+  "metaLevelReached": "Kiwango {level}",
+  "@metaLevelReached": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "metaRewardCoins": "+{coins} sarafu",
+  "@metaRewardCoins": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "metaRewardSupply": "Kifurushi cha vifaa",
+  "metaRewardCosmetic": "Mapambo mapya",
+  "metaNice": "Safi!",
+  "metaMissionsTitle": "Misheni",
+  "metaMissionsSubtitle": "Malengo ya kila siku na wiki yenye zawadi za sarafu",
+  "metaDailyMissions": "Kila siku",
+  "metaWeeklyMissions": "Kila wiki",
+  "metaClaim": "Chukua",
+  "metaClaimed": "Imechukuliwa",
+  "metaReroll": "Badilisha",
+  "metaRerollUsed": "Umeshabadilisha leo",
+  "metaRerollNeedCoins": "Unahitaji sarafu zaidi",
+  "metaMissionBullseyes": "Pata bullseye {count}",
+  "@metaMissionBullseyes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionClearLowMess": "Futa hatua {count} kwa ≤20% uchafu",
+  "@metaMissionClearLowMess": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionPlayBlitz": "Cheza Blitz mara {count}",
+  "@metaMissionPlayBlitz": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionReachCombo": "Fikia combo {count}",
+  "@metaMissionReachCombo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionCollectRings": "Kusanya pete {count} za sarafu",
+  "@metaMissionCollectRings": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionWinNoSupplies": "Shinda hatua {count} bila vifaa",
+  "@metaMissionWinNoSupplies": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionClearStages": "Futa hatua {count}",
+  "@metaMissionClearStages": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaMissionEarnStars": "Pata nyota {count}",
+  "@metaMissionEarnStars": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaLoginTitle": "Kuingia kila siku",
+  "metaLoginStreak": "Mfululizo {count}",
+  "@metaLoginStreak": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaLoginFreeze": "Vifurushi vya mfululizo: {count}",
+  "@metaLoginFreeze": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "metaClaimLogin": "Chukua leo",
+  "metaBuyFreeze": "Nunua freeze ({cost})",
+  "@metaBuyFreeze": {
+    "placeholders": { "cost": { "type": "int" } }
+  },
+  "metaSideQuestBank": "Risasi ya ukuta",
+  "metaSideQuestPar": "Chini ya muda wa par",
+  "metaSideQuestCombo": "Combo 12+",
+  "metaSideQuestLid": "Bila kugonga kifuniko",
+  "metaSideQuestRings": "Pete zote",
+  "metaSideQuestMess": "Uchafu chini ya 10%",
+  "metaMedalToast": "Medali ya side quest!",
+  "metaNotifTitle": "Kikumbusho cha kila siku",
+  "metaNotifBody": "Mfululizo wako wa Splash! unangoja — chemsha flush ya haraka.",
+  "metaNotifStreakTitle": "Mfululizo uko hatarini",
+  "metaNotifStreakBody": "Chukua zawadi ya leo au cheza hatua ili kuendelea.",
+  "metaNotifEnable": "Vikumbusho vya kucheza",
+  "metaNotifEnableHint": "Kikumbusho cha ndani kwa saa unayochagua",
+  "metaNotifTime": "Saa ya kikumbusho",
+  "metaNotifPermissionDenied": "Ruhusa ya arifa imekataliwa"
 
 }

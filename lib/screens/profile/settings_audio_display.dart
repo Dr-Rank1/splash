@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../../models/game_models.dart';
+import '../../services/notification_scheduler.dart';
 import '../../ui/ui.dart';
 import 'settings_scroll.dart';
 
@@ -146,6 +147,62 @@ class DisplaySettingsPanel extends StatelessWidget {
           subtitle: l10n.reducedMotionSubtitle,
           value: progress.reducedMotion,
           onChanged: (v) => onChanged(progress.copyWith(reducedMotion: v)),
+        ),
+        SettingTile.switcher(
+          title: l10n.metaNotifEnable,
+          subtitle: l10n.metaNotifEnableHint,
+          value: progress.notificationsEnabled,
+          onChanged: (v) async {
+            var next = progress.copyWith(notificationsEnabled: v);
+            if (v) {
+              final ok =
+                  await NotificationScheduler.instance.requestPermissionIfNeeded();
+              if (!ok) {
+                if (context.mounted) {
+                  SplashToast.show(
+                    context,
+                    title: l10n.metaNotifPermissionDenied,
+                  );
+                }
+                next = next.copyWith(notificationsEnabled: false);
+              }
+            }
+            onChanged(next);
+            await NotificationScheduler.instance.syncFromProgress(
+              next,
+              dailyTitle: l10n.metaNotifTitle,
+              dailyBody: l10n.metaNotifBody,
+              streakTitle: l10n.metaNotifStreakTitle,
+              streakBody: l10n.metaNotifStreakBody,
+            );
+          },
+        ),
+        SettingTile.action(
+          title: l10n.metaNotifTime,
+          subtitle:
+              '${progress.notificationHour.toString().padLeft(2, '0')}:${progress.notificationMinute.toString().padLeft(2, '0')}',
+          onTap: () async {
+            final picked = await showTimePicker(
+              context: context,
+              initialTime: TimeOfDay(
+                hour: progress.notificationHour,
+                minute: progress.notificationMinute,
+              ),
+            );
+            if (picked == null) return;
+            final next = progress.copyWith(
+              notificationHour: picked.hour,
+              notificationMinute: picked.minute,
+            );
+            onChanged(next);
+            await NotificationScheduler.instance.syncFromProgress(
+              next,
+              dailyTitle: l10n.metaNotifTitle,
+              dailyBody: l10n.metaNotifBody,
+              streakTitle: l10n.metaNotifStreakTitle,
+              streakBody: l10n.metaNotifStreakBody,
+            );
+          },
         ),
       ],
     );

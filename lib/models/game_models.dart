@@ -978,6 +978,7 @@ class LevelResult {
     this.rimHits = 0,
     this.messHits = 0,
     this.closedLidHits = 0,
+    this.coinRingsCollected = 0,
     this.newlyUnlockedAchievements = const [],
     this.replayFrames = const [],
     this.partySummary,
@@ -1003,6 +1004,7 @@ class LevelResult {
   final int rimHits;
   final int messHits;
   final int closedLidHits;
+  final int coinRingsCollected;
   final List<AchievementId> newlyUnlockedAchievements;
   final List<ReplayFrame> replayFrames;
   final String? partySummary;
@@ -1018,6 +1020,7 @@ class LevelResult {
     String? partySummary,
     int? stars,
     bool? assistUsed,
+    int? coinRingsCollected,
   }) {
     return LevelResult(
       levelIndex: levelIndex,
@@ -1039,6 +1042,7 @@ class LevelResult {
       rimHits: rimHits,
       messHits: messHits,
       closedLidHits: closedLidHits,
+      coinRingsCollected: coinRingsCollected ?? this.coinRingsCollected,
       newlyUnlockedAchievements:
           newlyUnlockedAchievements ?? this.newlyUnlockedAchievements,
       replayFrames: replayFrames,
@@ -1125,6 +1129,21 @@ class PlayerProgress {
     this.ambienceVolume = 1.0,
     this.onboardingVersion = 0,
     this.onboardingStep = 0,
+    this.playerXp = 0,
+    this.dailyMissionsJson = const [],
+    this.weeklyMissionsJson = const [],
+    this.missionsDayKey,
+    this.missionsWeekKey,
+    this.missionRerollDayKey,
+    this.missionRerollSalt = 0,
+    this.loginLastClaimDayKey,
+    this.loginCycleIndex = 0,
+    this.loginStreak = 0,
+    this.loginFreezeCharges = 0,
+    this.sideQuestMedals = const {},
+    this.notificationsEnabled = false,
+    this.notificationHour = 18,
+    this.notificationMinute = 0,
   });
 
   factory PlayerProgress.initial() {
@@ -1266,6 +1285,32 @@ class PlayerProgress {
   /// Resume index within the current onboarding script.
   final int onboardingStep;
 
+  /// Lifetime XP toward player level (derived via XpCurve).
+  final int playerXp;
+
+  /// Serialized daily mission maps.
+  final List<Map<String, dynamic>> dailyMissionsJson;
+
+  /// Serialized weekly mission maps.
+  final List<Map<String, dynamic>> weeklyMissionsJson;
+
+  final String? missionsDayKey;
+  final String? missionsWeekKey;
+  final String? missionRerollDayKey;
+  final int missionRerollSalt;
+
+  final String? loginLastClaimDayKey;
+  final int loginCycleIndex;
+  final int loginStreak;
+  final int loginFreezeCharges;
+
+  /// Earned side-quest medal ids (`sq_<level>_<kind>`).
+  final Set<String> sideQuestMedals;
+
+  final bool notificationsEnabled;
+  final int notificationHour;
+  final int notificationMinute;
+
   static const _unset = Object();
   static const int dailyHistoryCap = 56;
   static const int displayNameMaxLen = 16;
@@ -1393,6 +1438,21 @@ class PlayerProgress {
     double? ambienceVolume,
     int? onboardingVersion,
     int? onboardingStep,
+    int? playerXp,
+    List<Map<String, dynamic>>? dailyMissionsJson,
+    List<Map<String, dynamic>>? weeklyMissionsJson,
+    Object? missionsDayKey = _unset,
+    Object? missionsWeekKey = _unset,
+    Object? missionRerollDayKey = _unset,
+    int? missionRerollSalt,
+    Object? loginLastClaimDayKey = _unset,
+    int? loginCycleIndex,
+    int? loginStreak,
+    int? loginFreezeCharges,
+    Set<String>? sideQuestMedals,
+    bool? notificationsEnabled,
+    int? notificationHour,
+    int? notificationMinute,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1470,6 +1530,30 @@ class PlayerProgress {
       ambienceVolume: ambienceVolume ?? this.ambienceVolume,
       onboardingVersion: onboardingVersion ?? this.onboardingVersion,
       onboardingStep: onboardingStep ?? this.onboardingStep,
+      playerXp: playerXp ?? this.playerXp,
+      dailyMissionsJson: dailyMissionsJson ?? this.dailyMissionsJson,
+      weeklyMissionsJson: weeklyMissionsJson ?? this.weeklyMissionsJson,
+      missionsDayKey: identical(missionsDayKey, _unset)
+          ? this.missionsDayKey
+          : missionsDayKey as String?,
+      missionsWeekKey: identical(missionsWeekKey, _unset)
+          ? this.missionsWeekKey
+          : missionsWeekKey as String?,
+      missionRerollDayKey: identical(missionRerollDayKey, _unset)
+          ? this.missionRerollDayKey
+          : missionRerollDayKey as String?,
+      missionRerollSalt: missionRerollSalt ?? this.missionRerollSalt,
+      loginLastClaimDayKey: identical(loginLastClaimDayKey, _unset)
+          ? this.loginLastClaimDayKey
+          : loginLastClaimDayKey as String?,
+      loginCycleIndex: loginCycleIndex ?? this.loginCycleIndex,
+      loginStreak: loginStreak ?? this.loginStreak,
+      loginFreezeCharges: loginFreezeCharges ?? this.loginFreezeCharges,
+      sideQuestMedals: sideQuestMedals ?? this.sideQuestMedals,
+      notificationsEnabled:
+          notificationsEnabled ?? this.notificationsEnabled,
+      notificationHour: notificationHour ?? this.notificationHour,
+      notificationMinute: notificationMinute ?? this.notificationMinute,
     );
   }
 }

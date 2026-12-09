@@ -99,6 +99,21 @@ class ProgressCodec {
       'ambienceVolume': progress.ambienceVolume,
       'onboardingVersion': progress.onboardingVersion,
       'onboardingStep': progress.onboardingStep,
+      'playerXp': progress.playerXp,
+      'dailyMissionsJson': progress.dailyMissionsJson,
+      'weeklyMissionsJson': progress.weeklyMissionsJson,
+      'missionsDayKey': progress.missionsDayKey,
+      'missionsWeekKey': progress.missionsWeekKey,
+      'missionRerollDayKey': progress.missionRerollDayKey,
+      'missionRerollSalt': progress.missionRerollSalt,
+      'loginLastClaimDayKey': progress.loginLastClaimDayKey,
+      'loginCycleIndex': progress.loginCycleIndex,
+      'loginStreak': progress.loginStreak,
+      'loginFreezeCharges': progress.loginFreezeCharges,
+      'sideQuestMedals': progress.sideQuestMedals.toList(),
+      'notificationsEnabled': progress.notificationsEnabled,
+      'notificationHour': progress.notificationHour,
+      'notificationMinute': progress.notificationMinute,
     };
   }
 
@@ -326,7 +341,39 @@ class ProgressCodec {
           : OnboardingConfig.currentVersion,
       onboardingStep: ((decoded['onboardingStep'] as num?)?.toInt() ?? 0)
           .clamp(0, 32),
+      playerXp: ((decoded['playerXp'] as num?)?.toInt() ?? 0).clamp(0, 1 << 30),
+      dailyMissionsJson: _missionMaps(decoded['dailyMissionsJson']),
+      weeklyMissionsJson: _missionMaps(decoded['weeklyMissionsJson']),
+      missionsDayKey: decoded['missionsDayKey'] as String?,
+      missionsWeekKey: decoded['missionsWeekKey'] as String?,
+      missionRerollDayKey: decoded['missionRerollDayKey'] as String?,
+      missionRerollSalt:
+          ((decoded['missionRerollSalt'] as num?)?.toInt() ?? 0).clamp(0, 999999),
+      loginLastClaimDayKey: decoded['loginLastClaimDayKey'] as String?,
+      loginCycleIndex:
+          ((decoded['loginCycleIndex'] as num?)?.toInt() ?? 0).clamp(0, 6),
+      loginStreak: ((decoded['loginStreak'] as num?)?.toInt() ?? 0).clamp(0, 9999),
+      loginFreezeCharges:
+          ((decoded['loginFreezeCharges'] as num?)?.toInt() ?? 0).clamp(0, 99),
+      sideQuestMedals: {
+        for (final id
+            in (decoded['sideQuestMedals'] as List<dynamic>?) ?? const [])
+          id as String,
+      },
+      notificationsEnabled: (decoded['notificationsEnabled'] as bool?) ?? false,
+      notificationHour:
+          ((decoded['notificationHour'] as num?)?.toInt() ?? 18).clamp(0, 23),
+      notificationMinute:
+          ((decoded['notificationMinute'] as num?)?.toInt() ?? 0).clamp(0, 59),
     );
+  }
+
+  static List<Map<String, dynamic>> _missionMaps(dynamic raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item is Map) Map<String, dynamic>.from(item),
+    ];
   }
 
   /// Merges imported [incoming] into [current] (max records, union unlocks).
@@ -407,6 +454,14 @@ class ProgressCodec {
               incoming.displayName != 'Player'
           ? incoming.displayName
           : current.displayName,
+      playerXp: math.max(current.playerXp, incoming.playerXp),
+      sideQuestMedals: {
+        ...current.sideQuestMedals,
+        ...incoming.sideQuestMedals,
+      },
+      loginStreak: math.max(current.loginStreak, incoming.loginStreak),
+      loginFreezeCharges:
+          math.max(current.loginFreezeCharges, incoming.loginFreezeCharges),
     );
   }
 
@@ -452,6 +507,9 @@ class ProgressCodec {
       ambienceVolume: current.ambienceVolume,
       onboardingVersion: current.onboardingVersion,
       onboardingStep: current.onboardingStep,
+      notificationsEnabled: current.notificationsEnabled,
+      notificationHour: current.notificationHour,
+      notificationMinute: current.notificationMinute,
     );
   }
 }

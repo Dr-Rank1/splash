@@ -24,6 +24,7 @@ import '../feel/game_feel.dart';
 import '../hud/hud_logic.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_ext.dart';
+import '../meta/meta_progress.dart';
 import '../models/game_models.dart';
 import '../onboarding/coach_mark_controller.dart';
 import '../onboarding/coach_mark_layer.dart';
@@ -46,8 +47,10 @@ import '../widgets/hud/stage_strip.dart';
 import '../widgets/hud/supply_pouch_tray.dart';
 import '../widgets/hud/top_right_hud.dart';
 import '../widgets/juice/combo_announcer.dart';
+import '../widgets/meta/level_up_dialog.dart';
 import '../widgets/perf_overlay.dart';
 import '../widgets/result_overlay.dart';
+import '../ui/components/splash_toast.dart';
 
 /// Main interactive gameplay screen with clean HUD, Supply Pouch, & Coins.
 class GameScreen extends StatefulWidget {
@@ -128,6 +131,9 @@ class _GameScreenState extends State<GameScreen>
   bool _isNewBestStars = false;
   bool _isNewBestAccuracy = false;
   int? _unlockedChapterIndex;
+  bool _suppliesUsedThisRound = false;
+  int _xpBefore = 0;
+  int _xpGained = 0;
 
   double _surgeBannerSec = 0.0;
   bool _pouchOpen = false;
@@ -962,16 +968,14 @@ class _GameScreenState extends State<GameScreen>
     }
 
     final bestCleared = math.max(_localProgress.blitzBestCount, _blitzCleared);
-    final updated = _localProgress.copyWith(
+    var updated = _localProgress.copyWith(
       coins: _localProgress.coins + totalCoins + achCoins,
       blitzBestCount: bestCleared,
       earnedAchievements: earnedSet,
       totalFlushes: _localProgress.totalFlushes + _blitzCleared,
     );
-    _localProgress = updated;
-    widget.onProgressChanged(updated);
 
-    _lastResult = LevelResult(
+    final blitzResult = LevelResult(
       levelIndex: _blitzCleared,
       stars: _blitzCleared >= 5 ? 3 : (_blitzCleared >= 3 ? 2 : 1),
       accuracy: _engine.accuracy,
@@ -982,8 +986,26 @@ class _GameScreenState extends State<GameScreen>
       bullseyeRatio: _engine.bullseyeRatio,
       coinsEarned: totalCoins + achCoins,
       blitzCleared: _blitzCleared,
+      bullseyeHits: _engine.bullseyeHits,
+      coinRingsCollected: _engine.collectedCoinRings.length,
       newlyUnlockedAchievements: newAchievements,
     );
+    if (_blitzCleared > 0) {
+      final meta = MetaProgress.applyClear(
+        progress: updated,
+        result: blitzResult,
+        mode: GameMode.blitz,
+        level: _currentLevel,
+        usedSupplies: _suppliesUsedThisRound,
+      );
+      updated = meta.progress;
+      _xpBefore = meta.xpBefore;
+      _xpGained = meta.xpGained;
+    }
+    _localProgress = updated;
+    widget.onProgressChanged(updated);
+
+    _lastResult = blitzResult;
     _phase = _blitzCleared > 0 ? GamePhase.won : GamePhase.gameOver;
     if (_phase == GamePhase.gameOver) {
       _engine.failReason = FailReason.blitzTimeUp;
@@ -1227,6 +1249,18 @@ class _GameScreenState extends State<GameScreen>
       newlyUnlockedAchievements: newlyUnlocked,
       partySummary: partySummary,
     );
+
+    final meta = MetaProgress.applyClear(
+      progress: updated,
+      result: res,
+      mode: widget.mode,
+      level: _currentLevel,
+      usedSupplies: _suppliesUsedThisRound,
+    );
+    updated = meta.progress;
+    _xpBefore = meta.xpBefore;
+    _xpGained = meta.xpGained;
+
     _lastResult = res;
     _phase = GamePhase.won;
     _localProgress = updated;
@@ -1249,6 +1283,21 @@ class _GameScreenState extends State<GameScreen>
             : Text(names),
         autoCloseDuration: const Duration(seconds: 2),
       );
+    }
+    if (meta.newMedalIds.isNotEmpty &&
+        !widget.soundService.testMode &&
+        mounted) {
+      SplashToast.show(context, title: context.l10n.metaMedalToast);
+    }
+    if (meta.levelsGained.isNotEmpty && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showLevelUpCelebration(
+          context,
+          levels: meta.levelsGained,
+          reducedMotion: _localProgress.reducedMotion,
+        );
+      });
     }
     widget.onLevelWon?.call(res);
     if (widget.tutorialMode) {
@@ -1407,6 +1456,7 @@ class _GameScreenState extends State<GameScreen>
         },
       );
       _localProgress = updated;
+      _suppliesUsedThisRound = true;
       _pouchOpen = false;
       _flyingSupply = kind;
       widget.onProgressChanged(updated);
@@ -1479,6 +1529,7 @@ class _GameScreenState extends State<GameScreen>
     }
 
     widget.soundService.playUiTap();
+    _suppliesUsedThisRound = true;
     _localProgress = updated;
     widget.onProgressChanged(updated);
     _lives = 1;
@@ -1492,6 +1543,9 @@ class _GameScreenState extends State<GameScreen>
     widget.soundService.playUiTap();
     _pendingWinFinish = false;
     _partyWaitingMsg = null;
+    _suppliesUsedThisRound = false;
+    _xpBefore = 0;
+    _xpGained = 0;
     if (_phase == GamePhase.gameOver || widget.mode == GameMode.partyPass) {
       _lives = _maxLives;
       _partyTurn = 1;
@@ -1534,6 +1588,9 @@ class _GameScreenState extends State<GameScreen>
     widget.soundService.playUiTap();
     unawaited(widget.adService?.maybeShowInterstitialOnTransition());
     _pendingWinFinish = false;
+    _suppliesUsedThisRound = false;
+    _xpBefore = 0;
+    _xpGained = 0;
     final nextIdx = _currentLevel.index + 1;
     if (widget.mode == GameMode.endless) {
       _currentLevel = LevelCatalog.endlessLevel(nextIdx);
@@ -2733,6 +2790,8 @@ class _GameScreenState extends State<GameScreen>
                     isNewBestAccuracy: _isNewBestAccuracy,
                     isNewBestStars: _isNewBestStars,
                     unlockedChapterIndex: _unlockedChapterIndex,
+                    xpBefore: _xpBefore,
+                    xpGained: _xpGained,
                     onProgressChanged: (next) {
                       setState(() => _localProgress = next);
                       widget.onProgressChanged(next);

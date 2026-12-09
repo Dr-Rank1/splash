@@ -460,4 +460,26 @@ extension SplashCalloutL10n on AppLocalizations {
         'Gold' => masteryGold,
         _ => masteryRookie,
       };
+
+  String metaMissionDesc(String kind, int count) => switch (kind) {
+        'bullseyes' => metaMissionBullseyes(count),
+        'clearLowMess' => metaMissionClearLowMess(count),
+        'playBlitz' => metaMissionPlayBlitz(count),
+        'reachCombo' => metaMissionReachCombo(count),
+        'collectRings' => metaMissionCollectRings(count),
+        'winNoSupplies' => metaMissionWinNoSupplies(count),
+        'clearStages' => metaMissionClearStages(count),
+        'earnStars' => metaMissionEarnStars(count),
+        _ => kind,
+      };
+
+  String metaSideQuestLabel(String kind) => switch (kind) {
+        'bankShot' => metaSideQuestBank,
+        'underParTime' => metaSideQuestPar,
+        'combo12' => metaSideQuestCombo,
+        'noLidHits' => metaSideQuestLid,
+        'collectAllRings' => metaSideQuestRings,
+        'messUnder10' => metaSideQuestMess,
+        _ => kind,
+      };
 }

@@ -13,7 +13,11 @@ import '../services/shader_service.dart';
 import '../services/sound_service.dart';
 import '../ui/components/splash_button.dart';
 import '../ui/tokens/splash_tokens.dart';
+import '../meta/meta_progress.dart';
 import '../widgets/how_to_play_sheet.dart';
+import '../widgets/meta/home_mission_peek.dart';
+import '../widgets/meta/login_calendar_sheet.dart';
+import '../widgets/meta/missions_sheet.dart';
 import '../widgets/route_transitions.dart';
 import 'game_screen.dart';
 import 'home/arcade_mode_screen.dart';
@@ -80,6 +84,15 @@ class _HomeScreenState extends State<HomeScreen>
     _ticker = createTicker(_onTick)..start();
     widget.musicService?.playMenu();
     _bindParallax();
+    final fresh = MetaProgress.ensureFresh(widget.progress);
+    if (fresh.missionsDayKey != widget.progress.missionsDayKey ||
+        fresh.missionsWeekKey != widget.progress.missionsWeekKey ||
+        widget.progress.dailyMissionsJson.isEmpty ||
+        widget.progress.weeklyMissionsJson.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onProgressChanged(fresh);
+      });
+    }
     if (widget.initialShortcut != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -380,6 +393,29 @@ class _HomeScreenState extends State<HomeScreen>
                         );
                       },
                     ),
+                  ),
+                  SizedBox(height: t.space2),
+                  HomeMissionPeek(
+                    progress: widget.progress,
+                    onOpenMissions: () {
+                      widget.soundService.playUiTap();
+                      showMissionsSheet(
+                        context: context,
+                        progress: widget.progress,
+                        onProgressChanged: widget.onProgressChanged,
+                        soundService: widget.soundService,
+                        adService: widget.adService,
+                      );
+                    },
+                    onOpenLogin: () {
+                      widget.soundService.playUiTap();
+                      showLoginCalendarSheet(
+                        context: context,
+                        progress: widget.progress,
+                        onProgressChanged: widget.onProgressChanged,
+                        soundService: widget.soundService,
+                      );
+                    },
                   ),
                   SizedBox(height: t.space2),
                   Row(

@@ -5539,6 +5539,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'LEGENDARY!'**
   String get comboLegendary;
+
+  /// No description provided for @metaLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String metaLevelLabel(int level);
+
+  /// No description provided for @metaXpGain.
+  ///
+  /// In en, this message translates to:
+  /// **'+{xp} XP'**
+  String metaXpGain(int xp);
+
+  /// No description provided for @metaLevelUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Level up!'**
+  String get metaLevelUpTitle;
+
+  /// No description provided for @metaLevelReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String metaLevelReached(int level);
+
+  /// No description provided for @metaRewardCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'+{coins} coins'**
+  String metaRewardCoins(int coins);
+
+  /// No description provided for @metaRewardSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply pack'**
+  String get metaRewardSupply;
+
+  /// No description provided for @metaRewardCosmetic.
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmetic unlock'**
+  String get metaRewardCosmetic;
+
+  /// No description provided for @metaNice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get metaNice;
+
+  /// No description provided for @metaMissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missions'**
+  String get metaMissionsTitle;
+
+  /// No description provided for @metaMissionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily and weekly goals with coin rewards'**
+  String get metaMissionsSubtitle;
+
+  /// No description provided for @metaDailyMissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get metaDailyMissions;
+
+  /// No description provided for @metaWeeklyMissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get metaWeeklyMissions;
+
+  /// No description provided for @metaClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim'**
+  String get metaClaim;
+
+  /// No description provided for @metaClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get metaClaimed;
+
+  /// No description provided for @metaReroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reroll'**
+  String get metaReroll;
+
+  /// No description provided for @metaRerollUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already rerolled today'**
+  String get metaRerollUsed;
+
+  /// No description provided for @metaRerollNeedCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Need more coins'**
+  String get metaRerollNeedCoins;
+
+  /// No description provided for @metaMissionBullseyes.
+  ///
+  /// In en, this message translates to:
+  /// **'Land {count} bullseyes'**
+  String metaMissionBullseyes(int count);
+
+  /// No description provided for @metaMissionClearLowMess.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {count} stages with ≤20% mess'**
+  String metaMissionClearLowMess(int count);
+
+  /// No description provided for @metaMissionPlayBlitz.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Blitz {count} time(s)'**
+  String metaMissionPlayBlitz(int count);
+
+  /// No description provided for @metaMissionReachCombo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach combo {count}'**
+  String metaMissionReachCombo(int count);
+
+  /// No description provided for @metaMissionCollectRings.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {count} coin rings'**
+  String metaMissionCollectRings(int count);
+
+  /// No description provided for @metaMissionWinNoSupplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Win {count} stages without supplies'**
+  String metaMissionWinNoSupplies(int count);
+
+  /// No description provided for @metaMissionClearStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {count} stages'**
+  String metaMissionClearStages(int count);
+
+  /// No description provided for @metaMissionEarnStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn {count} stars'**
+  String metaMissionEarnStars(int count);
+
+  /// No description provided for @metaLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily login'**
+  String get metaLoginTitle;
+
+  /// No description provided for @metaLoginStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak {count}'**
+  String metaLoginStreak(int count);
+
+  /// No description provided for @metaLoginFreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak freezes: {count}'**
+  String metaLoginFreeze(int count);
+
+  /// No description provided for @metaClaimLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim today'**
+  String get metaClaimLogin;
+
+  /// No description provided for @metaBuyFreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy freeze ({cost})'**
+  String metaBuyFreeze(int cost);
+
+  /// No description provided for @metaSideQuestBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank shot'**
+  String get metaSideQuestBank;
+
+  /// No description provided for @metaSideQuestPar.
+  ///
+  /// In en, this message translates to:
+  /// **'Under par time'**
+  String get metaSideQuestPar;
+
+  /// No description provided for @metaSideQuestCombo.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo 12+'**
+  String get metaSideQuestCombo;
+
+  /// No description provided for @metaSideQuestLid.
+  ///
+  /// In en, this message translates to:
+  /// **'No lid hits'**
+  String get metaSideQuestLid;
+
+  /// No description provided for @metaSideQuestRings.
+  ///
+  /// In en, this message translates to:
+  /// **'All rings'**
+  String get metaSideQuestRings;
+
+  /// No description provided for @metaSideQuestMess.
+  ///
+  /// In en, this message translates to:
+  /// **'Mess under 10%'**
+  String get metaSideQuestMess;
+
+  /// No description provided for @metaMedalToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Side quest medal!'**
+  String get metaMedalToast;
+
+  /// No description provided for @metaNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get metaNotifTitle;
+
+  /// No description provided for @metaNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Splash! streak is waiting — jump in for a quick flush.'**
+  String get metaNotifBody;
+
+  /// No description provided for @metaNotifStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak at risk'**
+  String get metaNotifStreakTitle;
+
+  /// No description provided for @metaNotifStreakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim today’s login or play a stage to keep your streak.'**
+  String get metaNotifStreakBody;
+
+  /// No description provided for @metaNotifEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily play reminders'**
+  String get metaNotifEnable;
+
+  /// No description provided for @metaNotifEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opt-in local reminder at your chosen time'**
+  String get metaNotifEnableHint;
+
+  /// No description provided for @metaNotifTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get metaNotifTime;
+
+  /// No description provided for @metaNotifPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications permission was denied'**
+  String get metaNotifPermissionDenied;
 }
 
 class _AppLocalizationsDelegate

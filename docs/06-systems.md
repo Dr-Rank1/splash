@@ -63,6 +63,19 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `masterVolume` / `musicVolume` / `sfxVolume` / `ambienceVolume` (0–1; wired to `SoundService` + `MusicService`)
 - `onboardingVersion` — completed onboarding script version (`0` = not finished; missing key on load ⇒ treat as current for legacy saves)
 - `onboardingStep` — resume index within the script (`OnboardingConfig` phase constants)
+- `playerXp` — lifetime XP; level derived via `XpCurve` (`EconomyConfig.xpBase + xpPerLevel * N` per level)
+- `dailyMissionsJson` / `weeklyMissionsJson` + day/week keys + reroll salt — date-seeded missions
+- `loginLastClaimDayKey` / `loginCycleIndex` / `loginStreak` / `loginFreezeCharges` — 7-day login calendar
+- `sideQuestMedals` — earned per-stage side-quest medal ids
+- `notificationsEnabled` / `notificationHour` / `notificationMinute` — opt-in local reminders (default 18:00)
+
+### Meta progression (`lib/meta`)
+
+- **XP:** stars, bullseyes, combo tiers, mode clears (+ Blitz/Daily/Boss bonuses); level-up grants coins every level, a supply every 5, cosmetics at 10/20/30
+- **Missions:** 3 daily + 3 weekly from `MissionGenerator`; progress via `MetaEventBus` fed by `LevelResult`; one reroll/day (coins or rewarded ad)
+- **Login calendar:** 7-day escalating coins; day 7 epic bundle + freeze charge; freeze purchasable; timezone-safe `DayClock` (future stamps never break streaks)
+- **Side quests:** 3 optional medals per stage from tags; coins on first earn; shown on Stage Card
+- **Notifications:** `flutter_local_notifications` daily + streak-at-risk; Android 13 `POST_NOTIFICATIONS` opt-in only
 
 ### Export / import
 

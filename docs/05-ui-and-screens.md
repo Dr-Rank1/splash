@@ -58,7 +58,7 @@ Visual layers:
 
 Top bar: player chip (stars `earned/maxStars`, chapter), `CurrencyPill` → Shop, bag, Settings, daily chest (red dot when scratch claimable).
 
-Bottom: How to Play + feature-flag `HomeEventBanner` (off by default). Theme cycle moved out of Home (Locker/Settings).
+Bottom: mission peek + login claim dots (`HomeMissionPeek`), How to Play + feature-flag `HomeEventBanner` (off by default). Top chip shows player **level ring** (XP). Theme cycle moved out of Home (Locker/Settings).
 
 | Control | Opens |
 |---------|-------|
@@ -83,7 +83,7 @@ Illustrated map under `lib/screens/level_select/` (orchestrator: `level_select_s
 - Swipeable chapters + arrow buttons + icon tab strip + `SmoothPageIndicator`
 - Soft cached `SceneBackdropRenderer` picture + chapter gradient
 - Stage nodes on an S-curve path (dashed unfinished / solid gold completed); states locked / current / completed
-- Tap opens **Stage Card** (right panel landscape, bottom sheet portrait): preview, title/subtitle/hint, mastery, 3★ requirements with checkmarks, best accuracy, ghost-arc chip, Heat tray, PLAY
+- Tap opens **Stage Card** (right panel landscape, bottom sheet portrait): preview, title/subtitle/hint, mastery, 3★ requirements with checkmarks, side-quest medals, best accuracy, ghost-arc chip, Heat tray, PLAY
 - Chapter header: stars progress bar + chests at 9★ / 18★ (`EconomyConfig`, claim keys in `PlayerProgress.claimedChapterChests`)
 - Unlock rule unchanged: `LevelCatalog.isStageUnlocked` (`index > campaign.length` **or** `index <= highestUnlockedLevel`)
 - Heat Cards: bottom sheet with flip-style visual cards; same `activeModifiers` persistence
@@ -140,7 +140,7 @@ Left-rail layout (vertical ≥620px wide, horizontal rail when narrow), Splash G
 
 Reward ceremony on win / tailored loss / game-over continue:
 
-- **Win sequence** (tap to skip, ≤4.5s, shortened under reduced motion): stage banner → stars pop with sparkle/sfx → score count-up → stat chips (accuracy, mess, time, best combo, bullseye) with NEW BEST ribbons → coins fly into `CurrencyPill` → achievements. `ResultXpBarSlot` is a clean hook for a later XP bar.
+- **Win sequence** (tap to skip, ≤4.5s, shortened under reduced motion): stage banner → stars pop with sparkle/sfx → score count-up → stat chips (accuracy, mess, time, best combo, bullseye) with NEW BEST ribbons → coins fly into `CurrencyPill` → XP bar (`ResultXpBar` in `ResultXpBarSlot`) → achievements. Level-up celebration dialog when levels are crossed.
 - Confetti / coin shower when ≥2★ or a new best
 - Fortune wheel is an optional **Bonus spin** (free on 3★ / Daily / Boss Rush, else rewarded ad)
 - **2× coins** rewarded-ad button (one use per result)

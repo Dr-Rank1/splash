@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../../data/levels.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../meta/xp_curve.dart';
 import '../../models/game_models.dart';
 import '../../ui/ui.dart';
+import '../../widgets/meta/level_ring.dart';
 import '../shop/cosmetic_preview.dart';
 
 /// Character preview, editable name, stars ring, flushes, play time, join date.
@@ -113,6 +115,8 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                 SizedBox(height: t.space2),
                 Row(
                   children: [
+                    LevelRing(playerXp: progress.playerXp, size: 48),
+                    SizedBox(width: t.space2),
                     SizedBox(
                       width: 44,
                       height: 44,
@@ -140,6 +144,14 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(
+                            l10n.metaLevelLabel(
+                              XpCurve.levelFromXp(progress.playerXp),
+                            ),
+                            style: t.label.copyWith(color: t.azureDeep),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           Text(
                             '${l10n.statFlushes}: ${progress.totalFlushes}',
                             style: t.caption.copyWith(color: t.inkSoft),

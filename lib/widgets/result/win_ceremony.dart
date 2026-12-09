@@ -12,6 +12,7 @@ import 'bonus_wheel_prize.dart';
 import 'ceremony_sequence.dart';
 import 'ceremony_shell.dart';
 import 'share_card.dart';
+import '../meta/result_xp_bar.dart';
 import 'win_actions.dart';
 import 'win_fx.dart';
 import 'win_headline.dart';
@@ -38,6 +39,8 @@ class WinCeremonyPanel extends StatefulWidget {
     this.isNewBestStars = false,
     this.unlockedChapterIndex,
     this.level,
+    this.xpBefore = 0,
+    this.xpGained = 0,
   });
 
   final LevelResult result;
@@ -57,6 +60,8 @@ class WinCeremonyPanel extends StatefulWidget {
   final bool isNewBestStars;
   final int? unlockedChapterIndex;
   final LevelConfig? level;
+  final int xpBefore;
+  final int xpGained;
 
   @override
   State<WinCeremonyPanel> createState() => _WinCeremonyPanelState();
@@ -241,7 +246,13 @@ class _WinCeremonyPanelState extends State<WinCeremonyPanel>
                     isNewBestStars: widget.isNewBestStars,
                   ),
                 ],
-                const ResultXpBarSlot(),
+                ResultXpBarSlot(
+                  child: ResultXpBar(
+                    xpBefore: widget.xpBefore,
+                    xpGained: widget.xpGained,
+                    reducedMotion: widget.reducedMotion,
+                  ),
+                ),
                 if (_coinFly) CoinShower(active: !widget.reducedMotion),
                 if (showAchievements &&
                     res.newlyUnlockedAchievements.isNotEmpty) ...[

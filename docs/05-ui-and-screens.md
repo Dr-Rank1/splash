@@ -1,0 +1,206 @@
+# 05 — UI, Screens & Controls
+
+Splash! uses a bright whitespace-first Material theme (`AppTheme` / `AppColors`) with springy tactile buttons (`flutter_physics` via `TactileButton`), mesh gradients on home, and a clean HUD that avoids cluttering the playfield.
+
+Default layout assumption: **landscape**. Portrait can be enabled in settings.
+
+---
+
+## Screen Map
+
+### HomeScreen (`lib/screens/home_screen.dart`)
+
+Purpose: brand hub + mode launcher.
+
+Visual layers:
+
+1. Dimmed live `BathroomPainter` preview (level 1 physics idle)
+2. Soft canvas gradient + drifting `OMeshGradient`
+3. Bottom `WaveWidget` horizon
+4. Hero **Splash!** title with spring bounce
+5. Coin flip-counter + primary CTAs
+
+Primary actions:
+
+| Control | Opens |
+|---------|-------|
+| Stages | `LevelSelectScreen` |
+| Endless | `GameScreen(endless)` |
+| Daily | `GameScreen(daily)` |
+| Arcade | Mode picker dialog (Survival, Stealth, Blitz, 2P Party, Boss Rush, Burst) |
+| Physics Lab | `GameScreen(sandbox)` |
+| Shop bag | `SupplyShopDialog` |
+| Stats gear | `StatsSettingsScreen` |
+| How to Play | `HowToPlayDialog` (+ optional Live Tour into game) |
+| Theme cycle | Rotates owned `BathroomTheme`s |
+
+Android shortcuts: `initialShortcut` `daily` / `endless` auto-launches those modes on first frame.
+
+Also surfaces Split Duel entry from the richer home layout (alongside arcade tiles).
+
+### LevelSelectScreen
+
+- Horizontal `PageView` of **6 chapters**
+- `SmoothPageIndicator` for chapter dots
+- Each chapter shows 6 stage tiles with lock state, stars (0–3), titles
+- Footer banner with selected stage blurb / play CTA
+- **Heat Challenge Cards** dialog for modifiers
+- Only stages ≤ `highestUnlockedLevel` are playable
+
+### GameScreen
+
+Full interactive playfield. Structure:
+
+```
+Stack
+ ├─ Focus / Keyboard listener
+ ├─ CustomPaint BathroomPainter (world)
+ ├─ Optional weather particles (newton_particles)
+ ├─ Top-left: TelemetryHud (physics readouts)
+ ├─ Top-center: TopCenterBadge (title, hearts, combo/mode)
+ ├─ Top-right: pause / lid / coins / pouch affordances
+ ├─ Bottom-left: BottomMetersHud (fill, tank, mess, supplies)
+ ├─ Bottom-right: FlowControls (FLOW hold/toggle, pressure)
+ ├─ Optional JoystickAim overlay
+ ├─ Pause / result / sandbox panels as overlays
+ └─ Showcase tour targets when startTour
+```
+
+Phases (`GamePhase`): `playing`, `paused`, `won`, `lostAttempt`, `gameOver`.
+
+### StatsSettingsScreen
+
+Two-column (wide) or stacked layout:
+
+**Stats card**
+
+- Coins, stars, highest unlock, flushes
+- Endless / Blitz / Boss Rush / Daily streak records
+- Achievement sticker list
+- Target mastery ranks (Rookie→Bronze→Silver→Gold by hit counts)
+- `fl_chart` accuracy overview across chapters
+
+**Settings card**
+
+Toggles / prefs:
+
+- SFX, Haptics
+- Toggle Flow Mode, Auto-Flow on Aim, Pressure Flow
+- Tilt to Aim, Joystick Aim
+- Remember Last Aim, Touch Anywhere Aim
+- Show Trajectory Hint, Reduced Motion
+- Real Clock Sky, Allow Portrait, Auto Advance
+- Theme picker (unlock-aware)
+- Reset stats (keeps settings)
+
+### Result Overlay (`result_overlay.dart`)
+
+Shown on win / game over:
+
+- Stars, accuracy, mess, time, score, coins earned
+- Confetti on strong wins
+- Fortune wheel jackpot after some victories
+- Achievement callouts
+- Replay scrub of captured frames
+- Share result via `ShareService`
+- Actions: Retry, Next, Home, Continue (ad/supply), Party handoff messaging
+
+### Supply Shop Dialog (`supply_shop_dialog.dart`)
+
+Tabs / sections roughly:
+
+1. **Boosts** — buy Extra Time / Extra Chance / Steady Aim / Reserve Tank with coins (stock caps)
+2. **Cosmetics** — hats, stream styles (incl. custom dye color picker), pets, paid themes
+3. **Loadouts** — save/apply quick cosmetic presets
+4. **Daily Scratch** — `scratcher` foil card once/day (optionally unlocked via rewarded ad)
+5. **Rewarded coins** — watch ad → +25 coins
+
+### How To Play
+
+Four tip tiles: Aim & Force, Bullseye 1.5×, Stage Physics, Lids & Bank Mirrors. Optional **Live Tour** launches ShowcaseView on GameScreen HUD elements.
+
+---
+
+## In-Game HUD Widgets
+
+### TelemetryHud
+
+Compact physics readout: density, thrust, spread, draft arrows, surge banner awareness — helps players adapt when conditions shift.
+
+### TopCenterBadge
+
+Mode-aware title string + heart row + combo chip. Special cases:
+
+- Endless shows streak score
+- Blitz shows cleared count + countdown
+- Split Duel shows P1% vs P2%
+- Party shows whose turn
+
+### BottomMetersHud
+
+- Liquid circular indicators for target fill & tank
+- Mess bar
+- Optional secondary fill (dual) and stealth noise
+- Collapsible **Supply Pouch** listing usable mid-round boosts
+
+### FlowControls
+
+- Large FLOW button (hold or toggle depending on settings)
+- Burst charge visualization in burst mode
+- Optional pressure slider/gesture when pressure flow enabled
+- Angle/force micro-readouts
+
+### Tactile UI
+
+Shared spring buttons / clean cards used across home, shop, settings for consistent press feedback.
+
+---
+
+## Input Model
+
+Multiple parallel input paths feed the same `PhysicsEngine.setAim` / `isFlowing`:
+
+| Input | Behavior |
+|-------|----------|
+| Drag aim knob / anywhere | Sets angle+force; optional auto-flow while dragging |
+| Tap world point | `solveAimForWorldPoint` if touch-anywhere on |
+| FLOW button | Hold/toggle stream or charge burst |
+| Keyboard WASD / arrows | Continuous angle/force nudge |
+| Accelerometer | Tilt delta on landscape X when enabled |
+| On-screen joystick | Analog aim when `joystickAim` |
+| Gamepad | Left stick aim, triggers flow, A flow, X/Y lid, B retry, Start pause |
+| Split duel P2 | Second set of controls on right side |
+
+Lid: tap closed toilet/throne (or gamepad X/Y) → `toggleLid`.
+
+Pause: freezes phase (engine not stepped as playing). Auto-pauses on app background.
+
+---
+
+## Visual Feedback Channels
+
+- Floating callouts in world space
+- Camera shake on surges / fails / hard collisions
+- Target hit pulse + water ripples (shader)
+- Bumper pulse scales
+- Flush animation progress after win
+- Toastification for coins, stickers, scratch prizes
+- Confetti / fortune wheel on result
+
+---
+
+## Accessibility & Comfort
+
+| Setting | Effect |
+|---------|--------|
+| Reduced Motion | Skips heavy anim; win slow-mo skipped; showcase scale off |
+| Trajectory Hint | Draws ballistic ghost stub |
+| Toggle Flow | Latch FLOW instead of hold |
+| Auto-Flow on Aim | Streams while dragging aim |
+| Portrait | Adds portraitUp orientation |
+
+---
+
+## Route Transitions
+
+`splashPageRoute` provides a branded page route animation between major screens so navigation feels arcade-smooth rather than default Material slide-only.

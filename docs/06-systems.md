@@ -1,0 +1,246 @@
+# 06 — Supporting Systems
+
+Progression, cosmetics, audio, ads, sharing, and achievements.
+
+---
+
+## Progress & Persistence
+
+**Class:** `ProgressRepository`  
+**Storage:** SharedPreferences key `splash_progress_v3` (JSON)
+
+### PlayerProgress fields (grouped)
+
+**Campaign**
+
+- `highestUnlockedLevel` (1–36)
+- `starsByLevel`, `bestAccuracyByLevel`
+- `totalFlushes`
+
+**Economy**
+
+- `coins` (start 30, clamp 0–99999)
+- `supplies` map per `SupplyKind` with stock caps
+
+**Mode records**
+
+- Endless best score/streak
+- Blitz best clear count
+- Boss rush best index
+- Daily completed date + streak count/date
+- Daily scratch date
+
+**Cosmetics**
+
+- Equipped hat / stream / pet / theme
+- Unlocked sets for each
+- `customStreamColorValue`
+- `loadouts` presets
+
+**Meta**
+
+- Achievements earned
+- Last aim & best arc per level
+- Hits by target kind (mastery)
+- Active heat modifiers
+- Control/accessibility flags
+
+### Initial inventory
+
+```
+coins: 30
+supplies: Extra Time ×1, Reserve Tank ×1
+unlocked: stage-default hat, classic stream, no pet,
+          free themes (auto, sunny, spa, pastel, moonlight)
+```
+
+### Reset
+
+`resetStatsKeepSettings` rebuilds `PlayerProgress.initial()` but preserves control/audio/theme preference flags.
+
+---
+
+## Economy
+
+### Earning coins
+
+| Source | Typical amount |
+|--------|----------------|
+| Mid-air coin rings / bubbles / knocks | Configured per pickup (+ engine `collectedBonusCoins`) |
+| Campaign first clear | 20 + 5×(stars−1) |
+| Campaign star improve | 8 + 5×newStars |
+| Endless clear | 12 + streak bonus |
+| Stealth clear | 20 (+10 if quiet) |
+| Burst / Boss / Duel | +22 |
+| Daily first / repeat | 45 / 15 |
+| Party finish | +15 |
+| Heat modifiers | ×1.30 on eligible modes |
+| Achievements | 15–25 each (see below) |
+| Rewarded ad | +25 |
+| Scratch ticket | prize.coins ± free supply |
+
+### Spending coins
+
+- Supply boosts (25–40 each, stock capped)
+- Cosmetics (hats 35–70, streams 30–65, pets 25–60, themes 25–35)
+
+---
+
+## Supplies
+
+| Kind | Cost | Max | In-round effect |
+|------|------|-----|-----------------|
+| Extra Time | 25 | 5 | +40% Focus |
+| Extra Chance | 40 | 3 | +1 life / continue |
+| Steady Aim | 30 | 5 | Cut wobble & spray ~50% |
+| Reserve Tank | 25 | 5 | +30% Tank |
+
+Purchased in shop; consumed from pouch during play (or continue UI).
+
+---
+
+## Cosmetics
+
+### Hats (`CharacterHat`)
+
+Stage Default, Propeller Cap, Duck Bandana, Wizard Cone, Brass Diver, Royal Crown.
+
+### Stream styles (`StreamStyle`)
+
+Classic gold, Sparkling Soda, Frost Slush, Stardust, Champagne, Pastel Prism, Custom Dye (FlexColorPicker).
+
+### Pets (`CompanionPet`)
+
+None, Quack Buddy duck, Pond Frog, Pier Crab, Dorm Cat (reacts to spills).
+
+### Themes (`BathroomTheme`)
+
+Free: Auto Chapter, Sunny Loft, Zen Spa, Pastel Arcade, Moonlight.  
+Paid: Nordic Wood, Matcha Court, Citrus Sorbet, Blueprint.
+
+`RoomThemePalette.resolve` maps theme (+ auto-by-chapter) to concrete wall/floor/porcelain/pajama colors for painters.
+
+### Loadouts
+
+Named preset bundling hat+stream+pet+theme for one-tap equip.
+
+---
+
+## Achievements (Stickers)
+
+| ID | Title | Condition | Reward |
+|----|-------|-----------|--------|
+| sniper | Sniper Clean | ≥99% accuracy & 0 mess hits | 15 |
+| billiard | Bank Wizard | Bank win or ≥10 banked hits | 15 |
+| gentleman | Lid Gentleman | Closed-lid stage with 0 lid hits | 15 |
+| combo25 | Melody Streak | Max combo ≥ 25 | 15 |
+| stealth | Silent Ninja | Stealth clear with noise < 40% | 20 |
+| blitz | Blitz Sprinter | ≥4 Blitz clears in one run | 20 |
+| daily | Daily Regular | Beat any Daily | 20 |
+| champion | Grand Champion | 36+ stars or clear final stage | 25 |
+
+Unlocked once; toast on unlock; coins granted immediately.
+
+### Target Mastery
+
+Lifetime hits per `TargetKind` name:
+
+| Hits | Rank |
+|------|------|
+| <50 | Rookie |
+| ≥50 | Bronze |
+| ≥200 | Silver |
+| ≥500 | Gold |
+
+---
+
+## Audio & Haptics (`SoundService`)
+
+Built on **flutter_soloud** (C++ mixer):
+
+1. Preloads ~30 wav assets from `assets/sfx/`
+2. Continuous flow loop (`quiet_shh.wav`) pitch/volume follows pressure + combo
+3. One-shots throttled per key to avoid spam
+4. Combo chimes `chime_0`…`chime_5` escalate with streak
+5. Target-specific hit sounds (bush, fire, bottle, net…)
+6. Room DSP via SoLoud filters:
+   - **Freeverb** in tiled/indoor scenes
+   - **Biquad lowpass** underwater (aquarium/sub)
+   - **Echo** on cosmic/harsh scenes (moon, alley, volcano, stadium)
+7. Haptics via `vibration` package (amplitude when available)
+
+`testMode` disables real audio for widget tests.
+
+---
+
+## Ads (`AdService`)
+
+Unity Ads (`unity_ads_plugin`):
+
+| Platform | Game ID |
+|----------|---------|
+| Android | 6239442 |
+| iOS | 6239443 |
+
+Placements: Rewarded, Interstitial, Banner (platform-suffixed).
+
+Behaviors:
+
+- Rewarded → shop coins / scratch unlock / continue
+- Interstitial paced by transition counter (non-intrusive)
+- Banner helper for optional surfaces
+- Fully no-ops on web, desktop, or `testMode`
+
+---
+
+## Shaders (`ShaderService`)
+
+Asynchronously loads:
+
+- `shaders/liquid_stream.frag` — metaball ribbon along droplet segments
+- `shaders/water_ripple.frag` — impact caustics
+
+Exposed as `FragmentProgram` / shader instances to `BathroomPainter`. Failure → Canvas fallback drawing.
+
+---
+
+## Sharing
+
+### Result share (`ShareService`)
+
+Uses `share_plus` to share text summaries of wins.
+
+### Physics Lab codec (`LevelShareCodec`)
+
+Prefix `SPLASH1:` + URL-safe Base64 JSON:
+
+```
+{ w, d, t, s, dr, g, b?:[[x,y,r]…], m?:[[x1,y1,x2,y2]…] }
+```
+
+Rendered as scannable QR via `pretty_qr_code` inside sandbox UI. Decode rebuilds `CustomLabSetup` clamped to safe ranges.
+
+---
+
+## Sensors & Devices
+
+| Feature | Package | Notes |
+|---------|---------|-------|
+| Tilt aim | `sensors_plus` | Landscape accelerometer X delta |
+| Gamepads | `gamepads` | Normalized axes/buttons |
+| Wakelock | `wakelock_plus` | Keeps screen on in GameScreen |
+| Vibration | `vibration` | Event haptics |
+
+---
+
+## Daily Systems
+
+1. **Daily Challenge** — calendar seed shared globally; completion stamped `dailyCompletedDate`
+2. **Daily Streak** — increments on new day play; day 3/7 grant free supplies
+3. **Daily Scratch** — one foil card per `dailyScratchDate` (ad-gated unlock optional)
+
+---
+
+## App Shortcuts Channel
+
+Android can cold-start into Daily or Endless via MethodChannel `com.drrank1.splash/shortcuts` → `getInitialShortcut`.

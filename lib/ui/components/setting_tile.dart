@@ -148,26 +148,25 @@ class SettingTile extends StatelessWidget {
       ],
     );
 
-    if (_kind == _SettingKind.action) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: t.space2),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(t.radiusSm),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: t.space1),
-              child: body,
-            ),
-          ),
-        ),
-      );
-    }
+    // Always provide Material — chips / switches / sliders need it when the
+    // tile sits in GlassCard / ColoredBox without a Scaffold.
+    final materialBody = Material(
+      type: MaterialType.transparency,
+      child: _kind == _SettingKind.action
+          ? InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(t.radiusSm),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: t.space1),
+                child: body,
+              ),
+            )
+          : body,
+    );
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: t.space2),
-      child: body,
+      child: materialBody,
     );
   }
 }

@@ -41,74 +41,80 @@ class StudioPalette extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Gadgets ${level.objectCount}/${StudioLevel.maxObjects}',
-          style: t.label.copyWith(color: t.ink),
-        ),
-        SizedBox(height: t.space1),
-        Wrap(
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (final tool in _tools)
-              Semantics(
-                button: true,
-                label: 'Add ${tool.$2}',
-                enabled: !atCap,
-                child: ActionChip(
-                  avatar: Icon(tool.$3, size: 16),
-                  label: Text(tool.$2, style: t.caption),
-                  onPressed: atCap ? null : () => onAdd(tool.$1),
-                ),
-              ),
-          ],
-        ),
-        SizedBox(height: t.space2),
-        Text(l10n.studioScene, style: t.label.copyWith(color: t.ink)),
-        SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final s in LevelScene.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: ChoiceChip(
-                    selected: level.scene == s,
-                    label: Text(s.name, style: t.caption),
-                    onSelected: (_) => onScene(s),
-                  ),
-                ),
-            ],
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Gadgets ${level.objectCount}/${StudioLevel.maxObjects}',
+            style: t.label.copyWith(color: t.ink),
           ),
-        ),
-        SizedBox(height: t.space1),
-        Text(l10n.studioTarget, style: t.label.copyWith(color: t.ink)),
-        SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final k in TargetKind.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: ChoiceChip(
-                    selected: level.targetKind == k,
-                    label: Text(k.name, style: t.caption),
-                    onSelected: (_) => onTarget(k),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (atCap) ...[
           SizedBox(height: t.space1),
-          SplashBadge(label: 'Object cap reached', kind: SplashBadgeKind.locked),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final tool in _tools)
+                Semantics(
+                  button: true,
+                  label: 'Add ${tool.$2}',
+                  enabled: !atCap,
+                  child: ActionChip(
+                    avatar: Icon(tool.$3, size: 16),
+                    label: Text(tool.$2, style: t.caption),
+                    onPressed: atCap ? null : () => onAdd(tool.$1),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: t.space2),
+          Text(l10n.studioScene, style: t.label.copyWith(color: t.ink)),
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final s in LevelScene.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: ChoiceChip(
+                      selected: level.scene == s,
+                      label: Text(s.name, style: t.caption),
+                      onSelected: (_) => onScene(s),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(height: t.space1),
+          Text(l10n.studioTarget, style: t.label.copyWith(color: t.ink)),
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final k in TargetKind.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: ChoiceChip(
+                      selected: level.targetKind == k,
+                      label: Text(k.name, style: t.caption),
+                      onSelected: (_) => onTarget(k),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (atCap) ...[
+            SizedBox(height: t.space1),
+            SplashBadge(
+              label: 'Object cap reached',
+              kind: SplashBadgeKind.locked,
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

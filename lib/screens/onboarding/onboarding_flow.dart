@@ -127,7 +127,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
   @override
   Widget build(BuildContext context) {
-    return switch (_phase) {
+    // Phases use ColoredBox (no Scaffold). Material is required for
+    // TextButton / Switch / ChoiceChip ancestors.
+    final phase = switch (_phase) {
       OnboardingConfig.phaseLogo => OnboardingLogoPhase(
           reducedMotion: _progress.reducedMotion,
           onDone: () => _setPhase(OnboardingConfig.phaseCards),
@@ -177,5 +179,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           onDone: () => _setPhase(OnboardingConfig.phaseCards),
         ),
     };
+    return Material(
+      type: MaterialType.transparency,
+      child: phase,
+    );
   }
 }

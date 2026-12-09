@@ -173,7 +173,10 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
             GamePhase.playing => const SizedBox.shrink(),
           };
 
-    final card = body;
+    final card = Material(
+      type: MaterialType.transparency,
+      child: body,
+    );
 
     return ColoredBox(
       color: t.ink.withValues(alpha: 0.45),

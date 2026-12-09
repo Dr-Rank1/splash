@@ -68,42 +68,53 @@ class PauseMenuBody extends StatelessWidget {
         ),
         SizedBox(height: t.space3),
         Text(l10n.quickToggles, style: t.label),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          title: Text(l10n.soundEffects, style: t.caption),
-          value: progress.sfxEnabled,
-          onChanged: (v) => onProgressChanged(progress.copyWith(sfxEnabled: v)),
-        ),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          title: Text(l10n.hapticFeedback, style: t.caption),
-          value: progress.hapticsEnabled,
-          onChanged: (v) =>
-              onProgressChanged(progress.copyWith(hapticsEnabled: v)),
-        ),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          title: Text(l10n.trainingSightDots, style: t.caption),
-          value: progress.showTrajectoryHint,
-          onChanged: (v) =>
-              onProgressChanged(progress.copyWith(showTrajectoryHint: v)),
-        ),
-        SizedBox(height: t.space2),
-        Text(l10n.graphicsQuality, style: t.label),
-        Wrap(
-          spacing: t.space2,
-          children: GraphicsQuality.values.map((q) {
-            final selected = progress.graphicsQuality == q;
-            return ChoiceChip(
-              label: Text(l10n.graphicsLabel(q)),
-              selected: selected,
-              onSelected: (_) =>
-                  onProgressChanged(progress.copyWith(graphicsQuality: q)),
-            );
-          }).toList(),
+        Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(l10n.soundEffects, style: t.caption),
+                value: progress.sfxEnabled,
+                onChanged: (v) =>
+                    onProgressChanged(progress.copyWith(sfxEnabled: v)),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(l10n.hapticFeedback, style: t.caption),
+                value: progress.hapticsEnabled,
+                onChanged: (v) =>
+                    onProgressChanged(progress.copyWith(hapticsEnabled: v)),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(l10n.trainingSightDots, style: t.caption),
+                value: progress.showTrajectoryHint,
+                onChanged: (v) => onProgressChanged(
+                  progress.copyWith(showTrajectoryHint: v),
+                ),
+              ),
+              SizedBox(height: t.space2),
+              Text(l10n.graphicsQuality, style: t.label),
+              Wrap(
+                spacing: t.space2,
+                children: GraphicsQuality.values.map((q) {
+                  final selected = progress.graphicsQuality == q;
+                  return ChoiceChip(
+                    label: Text(l10n.graphicsLabel(q)),
+                    selected: selected,
+                    onSelected: (_) => onProgressChanged(
+                      progress.copyWith(graphicsQuality: q),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
         ),
         SizedBox(height: t.space3),
         SplashButton(

@@ -18,15 +18,16 @@ Future<T?> showSplashBottomSheet<T>({
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(ctx).bottom,
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.surface,
+        child: Material(
+          color: t.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(t.radiusLg),
             ),
-            border: Border.all(color: t.line),
-            boxShadow: t.shadowColored(t.azureDeep),
+            side: BorderSide(color: t.line),
           ),
+          shadowColor: t.azureDeep,
           child: SafeArea(
             top: false,
             child: Column(

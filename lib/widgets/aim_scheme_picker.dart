@@ -39,17 +39,20 @@ class AimSchemePicker extends StatelessWidget {
       children: [
         Text(l10n.aimSchemeTitle, style: t.label),
         SizedBox(height: t.space2),
-        Wrap(
-          spacing: t.space2,
-          runSpacing: t.space2,
-          children: (schemes ?? AimScheme.values).map((s) {
-            final selected = value == s;
-            return ChoiceChip(
-              label: Text(label(s)),
-              selected: selected,
-              onSelected: (_) => onChanged(s),
-            );
-          }).toList(),
+        Material(
+          type: MaterialType.transparency,
+          child: Wrap(
+            spacing: t.space2,
+            runSpacing: t.space2,
+            children: (schemes ?? AimScheme.values).map((s) {
+              final selected = value == s;
+              return ChoiceChip(
+                label: Text(label(s)),
+                selected: selected,
+                onSelected: (_) => onChanged(s),
+              );
+            }).toList(),
+          ),
         ),
         SizedBox(height: t.space3),
         SizedBox(

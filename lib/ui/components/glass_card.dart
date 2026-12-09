@@ -20,24 +20,30 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final radius = BorderRadius.circular(t.radiusMd);
     final body = Container(
       padding: padding ?? EdgeInsets.all(t.space4),
       decoration: BoxDecoration(
         color: opaque ? t.surface : t.glass,
-        borderRadius: BorderRadius.circular(t.radiusMd),
+        borderRadius: radius,
         border: Border.all(color: t.glassBorder, width: 1),
         boxShadow: t.shadowColored(t.azureDeep),
       ),
-      child: child,
+      // Material so chips / ink children work outside a Scaffold.
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: radius,
+        child: child,
+      ),
     );
 
     if (onTap == null) return body;
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(t.radiusMd),
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(t.radiusMd),
+        borderRadius: radius,
         child: body,
       ),
     );

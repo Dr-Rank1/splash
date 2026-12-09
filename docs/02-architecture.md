@@ -19,7 +19,8 @@
 - Syncs SFX/haptics flags into `SoundService`
 - Re-applies orientation when `allowPortrait` changes
 - Persists every progress mutation via `repository.save`
-- Wraps the tree in `ToastificationWrapper` + `MaterialApp` (`AppTheme.build()`)
+- Wraps the tree in `ToastificationWrapper` + `MaterialApp` (`AppTheme.buildLight/Dark`, themeMode, locale)
+- Registers `AppLocalizations` + Flutter global localization delegates (`en`, `sw`)
 - Sets `home: HomeScreen(...)`
 
 There is **no** global state library (no Riverpod/Bloc). Progress flows down through constructor callbacks (`onProgressChanged`).

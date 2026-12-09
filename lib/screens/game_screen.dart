@@ -422,7 +422,8 @@ class _GameScreenState extends State<GameScreen>
           2 => l10n.burst2Hint,
           _ => l10n.burst3Hint,
         },
-      _ => _currentLevel.hint,
+      // Procedural modes: avoid English LevelCatalog fallbacks in the HUD.
+      _ => null,
     };
   }
 

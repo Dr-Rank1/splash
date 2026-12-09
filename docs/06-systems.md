@@ -44,6 +44,9 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - Hits by target kind (mastery)
 - Active heat modifiers
 - Control/accessibility flags
+- `uiThemeMode` (`system` / `light` / `dark`)
+- `localeCode` (`null` = follow device, else `en` / `sw`) — UI language, applied instantly
+- `graphicsQuality`
 
 ### Initial inventory
 

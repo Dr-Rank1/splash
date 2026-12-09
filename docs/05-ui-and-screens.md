@@ -6,6 +6,20 @@ Default layout assumption: **landscape**. Portrait can be enabled in settings.
 
 ---
 
+## Localization (en + sw)
+
+| Piece | Location |
+|-------|----------|
+| ARB catalogs | `lib/l10n/app_en.arb` (template), `lib/l10n/app_sw.arb` |
+| Generated | `lib/l10n/app_localizations*.dart` via `l10n.yaml` + `flutter: generate: true` |
+| Helpers | `lib/l10n/l10n_ext.dart` — `context.l10n`, level/supply/achievement resolvers |
+| Review list | `docs/l10n-review.md` (uncertain Kiswahili) |
+| Language setting | `PlayerProgress.localeCode` (`null` = system, `en`, `sw`) in Settings |
+
+`MaterialApp` wires `localizationsDelegates`, `supportedLocales`, and `locale` from progress. Engine callouts use `CalloutId` (no l10n import); painters resolve via `context.l10n.callout`. Level catalog keeps English fallbacks; UI uses `level_<n>_title` keys.
+
+---
+
 ## Design system (Splash Glass)
 
 | Piece | Location |

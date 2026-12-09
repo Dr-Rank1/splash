@@ -16,6 +16,7 @@ import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/share_service.dart';
 import '../theme/app_theme.dart';
+import 'hud/pause_menu.dart';
 import 'tactile_ui.dart';
 
 enum BonusWheelPrize {
@@ -68,6 +69,10 @@ class GameOverlayModal extends StatefulWidget {
     this.onClaimMopBonus,
     this.onClaimBonusWheelPrize,
     this.onUnlockBonusWheelAd,
+    this.progress,
+    this.level,
+    this.onProgressChanged,
+    this.onStartTour,
   });
 
   final GamePhase phase;
@@ -90,6 +95,10 @@ class GameOverlayModal extends StatefulWidget {
   final VoidCallback? onClaimMopBonus;
   final ValueChanged<BonusWheelPrize>? onClaimBonusWheelPrize;
   final Future<bool> Function()? onUnlockBonusWheelAd;
+  final PlayerProgress? progress;
+  final LevelConfig? level;
+  final ValueChanged<PlayerProgress>? onProgressChanged;
+  final VoidCallback? onStartTour;
 
   @override
   State<GameOverlayModal> createState() => _GameOverlayModalState();
@@ -268,6 +277,24 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
 
   Widget _buildPaused() {
     final l10n = context.l10n;
+    final progress = widget.progress;
+    final level = widget.level;
+    if (progress != null &&
+        level != null &&
+        widget.onProgressChanged != null) {
+      return PauseMenuBody(
+        progress: progress,
+        level: level,
+        onProgressChanged: (next) {
+          widget.onProgressChanged!(next);
+          setState(() {});
+        },
+        onResume: widget.onResume,
+        onRestart: widget.onRetry,
+        onQuit: widget.onMenu,
+        onStartTour: widget.onStartTour,
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -281,12 +308,6 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
             fontWeight: FontWeight.w900,
             color: AppColors.ink,
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.pauseBody,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.inkSecondary, fontSize: 13),
         ),
         const SizedBox(height: 16),
         Row(

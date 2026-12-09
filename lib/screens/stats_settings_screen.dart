@@ -353,6 +353,31 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
+              title: Text(l10n.leftHandedHud),
+              subtitle: Text(l10n.leftHandedHudSubtitle),
+              value: progress.leftHanded,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(leftHanded: v));
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.hudScale),
+              subtitle: Text(l10n.hudScaleSubtitle),
+            ),
+            Slider(
+              min: 0.8,
+              max: 1.3,
+              divisions: 10,
+              label: '${(progress.hudScale * 100).round()}%',
+              value: progress.hudScale.clamp(0.8, 1.3),
+              onChanged: (v) {
+                onProgressChanged(progress.copyWith(hudScale: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
               title: Text(l10n.rememberLastAim),
               subtitle: Text(l10n.rememberLastAimSubtitle),
               value: progress.rememberLastAim,

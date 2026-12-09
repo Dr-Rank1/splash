@@ -96,15 +96,20 @@ Stack
  ├─ Focus / Keyboard listener
  ├─ CustomPaint BathroomPainter (world)
  ├─ Optional weather particles (newton_particles)
- ├─ Top-left: TelemetryHud (physics readouts)
- ├─ Top-center: TopCenterBadge (title, hearts, combo/mode)
- ├─ Top-right: pause / lid / coins / pouch affordances
- ├─ Bottom-left: BottomMetersHud (fill, tank, mess, supplies)
- ├─ Bottom-right: FlowControls (FLOW hold/toggle, pressure)
- ├─ Optional JoystickAim overlay
- ├─ Pause / result / sandbox panels as overlays
+ ├─ Top-left: PauseLidControls (pause + lid)
+ ├─ Top-center: StageStrip (fading title, hearts, combo tiers, mode line)
+ ├─ Top-right: CurrencyPill + supply pouch toggle
+ ├─ ConditionsStrip (wind/gravity/density chips; expands on tap; surge flash)
+ ├─ Bottom-left: MetersCluster (liquid fill gauge, tank/mess/noise bars)
+ ├─ Bottom-right: FlowCluster (88dp gel FLOW, patience ring, pressure slider)
+ ├─ SupplyPouchTray + optional SupplyFlyBurst
+ ├─ GadgetTipCard (first-time portal/mirror/ice/… tips)
+ ├─ Optional JoystickAim overlay (mirrors with leftHanded)
+ ├─ Pause menu (SplashDialog-style) / result / sandbox overlays
  └─ Showcase tour targets when startTour
 ```
+
+HUD scale (`PlayerProgress.hudScale`, 0.8–1.3) and `leftHanded` (mirrors bottom clusters) live in Settings. Non-critical chrome fades to ~45% opacity while flowing. Each cluster rebuilds from its own `GameHudBus` ValueListenables.
 
 Phases (`GamePhase`): `playing`, `paused`, `won`, `lostAttempt`, `gameOver`.
 
@@ -163,32 +168,31 @@ Four tip tiles: Aim & Force, Bullseye 1.5×, Stage Physics, Lids & Bank Mirrors.
 
 ## In-Game HUD Widgets
 
-### TelemetryHud
+Logic helpers live in `lib/hud/hud_logic.dart` (combo tiers x5/x10/x15/x25, warning thresholds 20%/80%, gadget tip ids). Widgets under `lib/widgets/hud/`.
 
-Compact physics readout: density, thrust, spread, draft arrows, surge banner awareness — helps players adapt when conditions shift.
+### ConditionsStrip
 
-### TopCenterBadge
+Icon chips for wind (animated arrow), gravity, and density/thrust/spread when they differ from baseline or after a surge. Tap expands the full readout; `physicsShifted` flashes a SURGE banner.
 
-Mode-aware title string + heart row + combo chip. Special cases:
+### StageStrip
 
-- Endless shows streak score
-- Blitz shows cleared count + countdown
-- Split Duel shows P1% vs P2%
-- Party shows whose turn
+Stage title fades after ~3s; animated hearts; combo chip pops/grows by tier; mode-specific line (Endless / Blitz urgency pulse last 10s / Duel / Party / Stealth noise).
 
-### BottomMetersHud
+### MetersCluster
 
-- Liquid circular indicators for target fill & tank
-- Mess bar
-- Optional secondary fill (dual) and stealth noise
-- Collapsible **Supply Pouch** listing usable mid-round boosts
+Large circular liquid gauge (dual half-ring when needed) + slim Tank/Mess/(Noise) bars with warning pulse under 20% tank/patience and over 80% mess. Patience itself rings the FLOW button.
 
-### FlowControls
+### FlowCluster
 
-- Large FLOW button (hold or toggle depending on settings)
-- Burst charge visualization in burst mode
-- Optional pressure slider/gesture when pressure flow enabled
-- Angle/force micro-readouts
+88dp glossy gel FLOW with patience arc, latched-toggle styling, burst charge ring, docked pressure slider, angle/force micro-chips.
+
+### Supply pouch & tips
+
+Top-right pouch toggle opens a sliding glass tray; using an item flies an icon toward the meters. First appearance of each gadget type shows a dismissible tip; `seenGadgetTips` persists on `PlayerProgress`.
+
+### Pause menu
+
+Resume, Restart, quick toggles (SFX, Haptics, Trajectory, Graphics), How to Play, Quit, plus stage name and best stats.
 
 ### Tactile UI
 

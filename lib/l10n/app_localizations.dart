@@ -4165,6 +4165,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off'**
   String get heatFlipOff;
+
+  /// No description provided for @supplyPouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply pouch'**
+  String get supplyPouch;
+
+  /// No description provided for @quickToggles.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick toggles'**
+  String get quickToggles;
+
+  /// No description provided for @quitToMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit to menu'**
+  String get quitToMenu;
+
+  /// No description provided for @leftHandedHud.
+  ///
+  /// In en, this message translates to:
+  /// **'Left-handed HUD'**
+  String get leftHandedHud;
+
+  /// No description provided for @leftHandedHudSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror meters and FLOW for left-hand play'**
+  String get leftHandedHudSubtitle;
+
+  /// No description provided for @hudScale.
+  ///
+  /// In en, this message translates to:
+  /// **'HUD size'**
+  String get hudScale;
+
+  /// No description provided for @hudScaleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale in-game HUD from 80% to 130%'**
+  String get hudScaleSubtitle;
+
+  /// No description provided for @pauseBestStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {stars}★'**
+  String pauseBestStars(int stars);
+
+  /// No description provided for @pauseBestStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {stars}★ · {accuracy}% accuracy'**
+  String pauseBestStats(int stars, int accuracy);
+
+  /// No description provided for @gadgetTipPortalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Portals'**
+  String get gadgetTipPortalTitle;
+
+  /// No description provided for @gadgetTipPortalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drops warp cleanly between linked portal rings.'**
+  String get gadgetTipPortalBody;
+
+  /// No description provided for @gadgetTipMirrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank mirrors'**
+  String get gadgetTipMirrorTitle;
+
+  /// No description provided for @gadgetTipMirrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce off mirrors to bank the stream into the target.'**
+  String get gadgetTipMirrorBody;
+
+  /// No description provided for @gadgetTipIceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice blocks'**
+  String get gadgetTipIceTitle;
+
+  /// No description provided for @gadgetTipIceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm droplets crack and shatter ice barriers.'**
+  String get gadgetTipIceBody;
+
+  /// No description provided for @gadgetTipVentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Air vents'**
+  String get gadgetTipVentTitle;
+
+  /// No description provided for @gadgetTipVentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turbines shove passing drops — ride or dodge the draft.'**
+  String get gadgetTipVentBody;
+
+  /// No description provided for @gadgetTipGravityOrbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gravity orbs'**
+  String get gadgetTipGravityOrbTitle;
+
+  /// No description provided for @gadgetTipGravityOrbBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orbs bend nearby droplets into curved paths.'**
+  String get gadgetTipGravityOrbBody;
+
+  /// No description provided for @gadgetTipWindVaneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind vane'**
+  String get gadgetTipWindVaneTitle;
+
+  /// No description provided for @gadgetTipWindVaneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the vane — wind direction shifts the stream.'**
+  String get gadgetTipWindVaneBody;
+
+  /// No description provided for @gadgetTipSpongeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponge pad'**
+  String get gadgetTipSpongeTitle;
+
+  /// No description provided for @gadgetTipSpongeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponges soak mess and can save a messy run.'**
+  String get gadgetTipSpongeBody;
+
+  /// No description provided for @gadgetTipBumperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bumpers'**
+  String get gadgetTipBumperTitle;
+
+  /// No description provided for @gadgetTipBumperBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinball bumpers fling drops — plan the bounce chain.'**
+  String get gadgetTipBumperBody;
+
+  /// No description provided for @gadgetTipBlockerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving blocker'**
+  String get gadgetTipBlockerTitle;
+
+  /// No description provided for @gadgetTipBlockerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time your shot around the sliding barrier.'**
+  String get gadgetTipBlockerBody;
+
+  /// No description provided for @gadgetTipWaterwheelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waterwheel'**
+  String get gadgetTipWaterwheelTitle;
+
+  /// No description provided for @gadgetTipWaterwheelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Spin the wheel to fling drops along a new arc.'**
+  String get gadgetTipWaterwheelBody;
+
+  /// No description provided for @gadgetTipBossTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boss stage'**
+  String get gadgetTipBossTitle;
+
+  /// No description provided for @gadgetTipBossBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Boss gadgets react — keep filling while they move.'**
+  String get gadgetTipBossBody;
 }
 
 class _AppLocalizationsDelegate

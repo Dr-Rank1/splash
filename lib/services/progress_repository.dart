@@ -158,6 +158,14 @@ class ProgressRepository {
               in (decoded['claimedChapterChests'] as List<dynamic>?) ?? [])
             id as String,
         },
+        leftHanded: (decoded['leftHanded'] as bool?) ?? false,
+        hudScale: ((decoded['hudScale'] as num?)?.toDouble() ?? 1.0)
+            .clamp(0.8, 1.3),
+        seenGadgetTips: {
+          for (final id
+              in (decoded['seenGadgetTips'] as List<dynamic>?) ?? [])
+            id as String,
+        },
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -230,6 +238,9 @@ class ProgressRepository {
       'uiThemeMode': progress.uiThemeMode.id,
       'localeCode': progress.localeCode,
       'claimedChapterChests': progress.claimedChapterChests.toList(),
+      'leftHanded': progress.leftHanded,
+      'hudScale': progress.hudScale,
+      'seenGadgetTips': progress.seenGadgetTips.toList(),
     });
     await prefs.setString(_keyProgress, payload);
   }
@@ -255,6 +266,9 @@ class ProgressRepository {
       graphicsQuality: current.graphicsQuality,
       uiThemeMode: current.uiThemeMode,
       localeCode: current.localeCode,
+      leftHanded: current.leftHanded,
+      hudScale: current.hudScale,
+      seenGadgetTips: current.seenGadgetTips,
     );
     await save(reset);
     return reset;

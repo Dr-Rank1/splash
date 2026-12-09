@@ -2309,4 +2309,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heatFlipOff => 'Off';
+
+  @override
+  String get supplyPouch => 'Supply pouch';
+
+  @override
+  String get quickToggles => 'Quick toggles';
+
+  @override
+  String get quitToMenu => 'Quit to menu';
+
+  @override
+  String get leftHandedHud => 'Left-handed HUD';
+
+  @override
+  String get leftHandedHudSubtitle =>
+      'Mirror meters and FLOW for left-hand play';
+
+  @override
+  String get hudScale => 'HUD size';
+
+  @override
+  String get hudScaleSubtitle => 'Scale in-game HUD from 80% to 130%';
+
+  @override
+  String pauseBestStars(int stars) {
+    return 'Best: $stars★';
+  }
+
+  @override
+  String pauseBestStats(int stars, int accuracy) {
+    return 'Best: $stars★ · $accuracy% accuracy';
+  }
+
+  @override
+  String get gadgetTipPortalTitle => 'Portals';
+
+  @override
+  String get gadgetTipPortalBody =>
+      'Drops warp cleanly between linked portal rings.';
+
+  @override
+  String get gadgetTipMirrorTitle => 'Bank mirrors';
+
+  @override
+  String get gadgetTipMirrorBody =>
+      'Bounce off mirrors to bank the stream into the target.';
+
+  @override
+  String get gadgetTipIceTitle => 'Ice blocks';
+
+  @override
+  String get gadgetTipIceBody =>
+      'Warm droplets crack and shatter ice barriers.';
+
+  @override
+  String get gadgetTipVentTitle => 'Air vents';
+
+  @override
+  String get gadgetTipVentBody =>
+      'Turbines shove passing drops — ride or dodge the draft.';
+
+  @override
+  String get gadgetTipGravityOrbTitle => 'Gravity orbs';
+
+  @override
+  String get gadgetTipGravityOrbBody =>
+      'Orbs bend nearby droplets into curved paths.';
+
+  @override
+  String get gadgetTipWindVaneTitle => 'Wind vane';
+
+  @override
+  String get gadgetTipWindVaneBody =>
+      'Watch the vane — wind direction shifts the stream.';
+
+  @override
+  String get gadgetTipSpongeTitle => 'Sponge pad';
+
+  @override
+  String get gadgetTipSpongeBody =>
+      'Sponges soak mess and can save a messy run.';
+
+  @override
+  String get gadgetTipBumperTitle => 'Bumpers';
+
+  @override
+  String get gadgetTipBumperBody =>
+      'Pinball bumpers fling drops — plan the bounce chain.';
+
+  @override
+  String get gadgetTipBlockerTitle => 'Moving blocker';
+
+  @override
+  String get gadgetTipBlockerBody =>
+      'Time your shot around the sliding barrier.';
+
+  @override
+  String get gadgetTipWaterwheelTitle => 'Waterwheel';
+
+  @override
+  String get gadgetTipWaterwheelBody =>
+      'Spin the wheel to fling drops along a new arc.';
+
+  @override
+  String get gadgetTipBossTitle => 'Boss stage';
+
+  @override
+  String get gadgetTipBossBody =>
+      'Boss gadgets react — keep filling while they move.';
 }

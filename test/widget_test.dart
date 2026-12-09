@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:splash_arcade/l10n/app_localizations.dart';
 import 'package:splash_arcade/main.dart';
 import 'package:splash_arcade/models/game_models.dart';
+import 'package:splash_arcade/screens/game_screen.dart';
 import 'package:splash_arcade/services/ad_service.dart';
 import 'package:splash_arcade/services/progress_repository.dart';
 import 'package:splash_arcade/services/sound_service.dart';
+import 'package:splash_arcade/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -204,6 +207,44 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull, reason: 'overflow at $size');
       expect(find.text('PLAY'), findsOneWidget);
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
+  testWidgets('Game HUD has no overflow at key sizes', (tester) async {
+    for (final size in const [
+      Size(800, 360),
+      Size(915, 412),
+      Size(640, 360),
+      Size(360, 800),
+    ]) {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      var progress =
+          PlayerProgress.initial().copyWith(reducedMotion: true);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(size: size, textScaler: TextScaler.linear(1.0)),
+          child: MaterialApp(
+            theme: AppTheme.buildLight(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: GameScreen(
+              mode: GameMode.campaignSingle,
+              initialLevelIndex: 1,
+              progress: progress,
+              soundService: SoundService(testMode: true),
+              onProgressChanged: (p) => progress = p,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('FLOW'), findsOneWidget, reason: 'FLOW missing at $size');
+      expect(tester.takeException(), isNull, reason: 'HUD overflow at $size');
     }
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

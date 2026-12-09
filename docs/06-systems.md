@@ -48,6 +48,9 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `localeCode` (`null` = follow device, else `en` / `sw`) — UI language, applied instantly
 - `graphicsQuality`
 - `claimedChapterChests` — set of `"$chapterIndex:$threshold"` keys (9★ / 18★ chests; see `EconomyConfig`)
+- `leftHanded` — mirrors bottom HUD clusters (default false)
+- `hudScale` — in-game HUD scale 0.8–1.3 (default 1.0)
+- `seenGadgetTips` — dismissed first-time gadget tip ids (portal, mirror, ice, …)
 
 ### Initial inventory
 

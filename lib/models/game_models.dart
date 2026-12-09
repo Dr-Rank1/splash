@@ -1018,6 +1018,9 @@ class PlayerProgress {
     this.uiThemeMode = AppUiThemeMode.system,
     this.localeCode,
     this.claimedChapterChests = const {},
+    this.leftHanded = false,
+    this.hudScale = 1.0,
+    this.seenGadgetTips = const {},
   });
 
   factory PlayerProgress.initial() {
@@ -1096,6 +1099,15 @@ class PlayerProgress {
   /// Claimed chapter chest keys (`"$chapterIndex:$threshold"`), e.g. `"0:9"`.
   final Set<String> claimedChapterChests;
 
+  /// Mirrors bottom HUD clusters (meters ↔ FLOW) for left-handed play.
+  final bool leftHanded;
+
+  /// Scales in-game HUD chrome (0.8–1.3). Default 1.0.
+  final double hudScale;
+
+  /// Dismissed first-time gadget tip ids (portal, mirror, ice, …).
+  final Set<String> seenGadgetTips;
+
   static const _unset = Object();
 
   int get totalStars =>
@@ -1162,6 +1174,9 @@ class PlayerProgress {
     AppUiThemeMode? uiThemeMode,
     Object? localeCode = _unset,
     Set<String>? claimedChapterChests,
+    bool? leftHanded,
+    double? hudScale,
+    Set<String>? seenGadgetTips,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1215,6 +1230,9 @@ class PlayerProgress {
           : localeCode as String?,
       claimedChapterChests:
           claimedChapterChests ?? this.claimedChapterChests,
+      leftHanded: leftHanded ?? this.leftHanded,
+      hudScale: hudScale ?? this.hudScale,
+      seenGadgetTips: seenGadgetTips ?? this.seenGadgetTips,
     );
   }
 }

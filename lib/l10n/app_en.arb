@@ -1265,5 +1265,47 @@
   "currentStage": "Current stage",
   "completedStage": "Completed",
   "heatFlipOn": "On",
-  "heatFlipOff": "Off"
+  "heatFlipOff": "Off",
+  "supplyPouch": "Supply pouch",
+  "quickToggles": "Quick toggles",
+  "quitToMenu": "Quit to menu",
+  "leftHandedHud": "Left-handed HUD",
+  "leftHandedHudSubtitle": "Mirror meters and FLOW for left-hand play",
+  "hudScale": "HUD size",
+  "hudScaleSubtitle": "Scale in-game HUD from 80% to 130%",
+  "pauseBestStars": "Best: {stars}★",
+  "@pauseBestStars": {
+    "placeholders": {
+      "stars": { "type": "int" }
+    }
+  },
+  "pauseBestStats": "Best: {stars}★ · {accuracy}% accuracy",
+  "@pauseBestStats": {
+    "placeholders": {
+      "stars": { "type": "int" },
+      "accuracy": { "type": "int" }
+    }
+  },
+  "gadgetTipPortalTitle": "Portals",
+  "gadgetTipPortalBody": "Drops warp cleanly between linked portal rings.",
+  "gadgetTipMirrorTitle": "Bank mirrors",
+  "gadgetTipMirrorBody": "Bounce off mirrors to bank the stream into the target.",
+  "gadgetTipIceTitle": "Ice blocks",
+  "gadgetTipIceBody": "Warm droplets crack and shatter ice barriers.",
+  "gadgetTipVentTitle": "Air vents",
+  "gadgetTipVentBody": "Turbines shove passing drops — ride or dodge the draft.",
+  "gadgetTipGravityOrbTitle": "Gravity orbs",
+  "gadgetTipGravityOrbBody": "Orbs bend nearby droplets into curved paths.",
+  "gadgetTipWindVaneTitle": "Wind vane",
+  "gadgetTipWindVaneBody": "Watch the vane — wind direction shifts the stream.",
+  "gadgetTipSpongeTitle": "Sponge pad",
+  "gadgetTipSpongeBody": "Sponges soak mess and can save a messy run.",
+  "gadgetTipBumperTitle": "Bumpers",
+  "gadgetTipBumperBody": "Pinball bumpers fling drops — plan the bounce chain.",
+  "gadgetTipBlockerTitle": "Moving blocker",
+  "gadgetTipBlockerBody": "Time your shot around the sliding barrier.",
+  "gadgetTipWaterwheelTitle": "Waterwheel",
+  "gadgetTipWaterwheelBody": "Spin the wheel to fling drops along a new arc.",
+  "gadgetTipBossTitle": "Boss stage",
+  "gadgetTipBossBody": "Boss gadgets react — keep filling while they move."
 }

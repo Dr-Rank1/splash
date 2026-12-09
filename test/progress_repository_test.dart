@@ -61,11 +61,17 @@ void main() {
         ),
       ],
       selectedTheme: BathroomTheme.zenSpa,
+      leftHanded: true,
+      hudScale: 1.2,
+      seenGadgetTips: {'portal', 'mirror'},
     );
     await repo.save(updated);
 
     final loaded = await repo.load();
     expect(loaded.highestUnlockedLevel, 20);
+    expect(loaded.leftHanded, isTrue);
+    expect(loaded.hudScale, 1.2);
+    expect(loaded.seenGadgetTips, containsAll(['portal', 'mirror']));
     expect(loaded.coins, 125);
     expect(loaded.stockOf(SupplyKind.extraTime), 3);
     expect(loaded.stockOf(SupplyKind.extraChance), 1);
@@ -95,6 +101,9 @@ void main() {
     expect(afterReset.autoFlowOnAim, isTrue);
     expect(afterReset.tiltToAim, isTrue);
     expect(afterReset.joystickAim, isTrue);
+    expect(afterReset.leftHanded, isTrue);
+    expect(afterReset.hudScale, 1.2);
+    expect(afterReset.seenGadgetTips, containsAll(['portal', 'mirror']));
     expect(afterReset.dailyScratchDate, isNull);
     expect(afterReset.customStreamColorValue, 0xFF10B981);
   });

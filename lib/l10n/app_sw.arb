@@ -1265,5 +1265,47 @@
   "currentStage": "Ngazi ya sasa",
   "completedStage": "Imekamilika",
   "heatFlipOn": "Washa",
-  "heatFlipOff": "Zima"
+  "heatFlipOff": "Zima",
+  "supplyPouch": "Mfuko wa vifaa",
+  "quickToggles": "Mipangilio ya haraka",
+  "quitToMenu": "Toka kwenye menyu",
+  "leftHandedHud": "HUD kwa mkono wa kushoto",
+  "leftHandedHudSubtitle": "Geuza mita na FLOW kwa mkono wa kushoto",
+  "hudScale": "Ukubwa wa HUD",
+  "hudScaleSubtitle": "Pima HUD kutoka 80% hadi 130%",
+  "pauseBestStars": "Bora: {stars}★",
+  "@pauseBestStars": {
+    "placeholders": {
+      "stars": { "type": "int" }
+    }
+  },
+  "pauseBestStats": "Bora: {stars}★ · usahihi {accuracy}%",
+  "@pauseBestStats": {
+    "placeholders": {
+      "stars": { "type": "int" },
+      "accuracy": { "type": "int" }
+    }
+  },
+  "gadgetTipPortalTitle": "Milango",
+  "gadgetTipPortalBody": "Tone husafiri kati ya milango iliyounganishwa.",
+  "gadgetTipMirrorTitle": "Vioo vya benki",
+  "gadgetTipMirrorBody": "Ruka kwenye vioo ili kuelekeza mkondo kwenye shabaha.",
+  "gadgetTipIceTitle": "Vifaa vya barafu",
+  "gadgetTipIceBody": "Tone moto huvunja vizuizi vya barafu.",
+  "gadgetTipVentTitle": "Matundu ya hewa",
+  "gadgetTipVentBody": "Vifurushi vinasukuma tone — panda au epuka upepo.",
+  "gadgetTipGravityOrbTitle": "Mipira ya graviti",
+  "gadgetTipGravityOrbBody": "Mipira inapinda tone karibu kuwa njia za mviringo.",
+  "gadgetTipWindVaneTitle": "Kielekezi cha upepo",
+  "gadgetTipWindVaneBody": "Angalia kielekezi — upepo hubadilisha mkondo.",
+  "gadgetTipSpongeTitle": "Sifongo",
+  "gadgetTipSpongeBody": "Sifongo hufyonza uchafu na kuokoa mchezo.",
+  "gadgetTipBumperTitle": "Vipigo",
+  "gadgetTipBumperBody": "Vipigo vya pinball hutupia tone — panga mfululizo.",
+  "gadgetTipBlockerTitle": "Kizuizi kinachotembea",
+  "gadgetTipBlockerBody": "Piga risasi ukipita kizuizi kinachoteleza.",
+  "gadgetTipWaterwheelTitle": "Gurudumu la maji",
+  "gadgetTipWaterwheelBody": "Zungusha gurudumu kutupa tone katika safu mpya.",
+  "gadgetTipBossTitle": "Ngazi ya bosi",
+  "gadgetTipBossBody": "Vifaa vya bosi huguswa — endelea kujaza wanapotembea."
 }

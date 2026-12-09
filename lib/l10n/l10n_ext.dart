@@ -253,6 +253,36 @@ extension SplashCalloutL10n on AppLocalizations {
         SupplyKind.reserveTank => supplyReserveTankShort,
       };
 
+  String gadgetTipTitle(String tipId) => switch (tipId) {
+        'portal' => gadgetTipPortalTitle,
+        'mirror' => gadgetTipMirrorTitle,
+        'ice' => gadgetTipIceTitle,
+        'vent' => gadgetTipVentTitle,
+        'gravity_orb' => gadgetTipGravityOrbTitle,
+        'wind_vane' => gadgetTipWindVaneTitle,
+        'sponge' => gadgetTipSpongeTitle,
+        'bumper' => gadgetTipBumperTitle,
+        'blocker' => gadgetTipBlockerTitle,
+        'waterwheel' => gadgetTipWaterwheelTitle,
+        'boss' => gadgetTipBossTitle,
+        _ => tipId,
+      };
+
+  String gadgetTipBody(String tipId) => switch (tipId) {
+        'portal' => gadgetTipPortalBody,
+        'mirror' => gadgetTipMirrorBody,
+        'ice' => gadgetTipIceBody,
+        'vent' => gadgetTipVentBody,
+        'gravity_orb' => gadgetTipGravityOrbBody,
+        'wind_vane' => gadgetTipWindVaneBody,
+        'sponge' => gadgetTipSpongeBody,
+        'bumper' => gadgetTipBumperBody,
+        'blocker' => gadgetTipBlockerBody,
+        'waterwheel' => gadgetTipWaterwheelBody,
+        'boss' => gadgetTipBossBody,
+        _ => tipId,
+      };
+
   String supplyDesc(SupplyKind k) => switch (k) {
         SupplyKind.extraTime => supplyExtraTimeDesc,
         SupplyKind.extraChance => supplyExtraChanceDesc,

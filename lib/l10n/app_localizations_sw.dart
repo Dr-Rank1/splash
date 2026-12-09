@@ -2291,4 +2291,110 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get heatFlipOff => 'Zima';
+
+  @override
+  String get supplyPouch => 'Mfuko wa vifaa';
+
+  @override
+  String get quickToggles => 'Mipangilio ya haraka';
+
+  @override
+  String get quitToMenu => 'Toka kwenye menyu';
+
+  @override
+  String get leftHandedHud => 'HUD kwa mkono wa kushoto';
+
+  @override
+  String get leftHandedHudSubtitle => 'Geuza mita na FLOW kwa mkono wa kushoto';
+
+  @override
+  String get hudScale => 'Ukubwa wa HUD';
+
+  @override
+  String get hudScaleSubtitle => 'Pima HUD kutoka 80% hadi 130%';
+
+  @override
+  String pauseBestStars(int stars) {
+    return 'Bora: $stars★';
+  }
+
+  @override
+  String pauseBestStats(int stars, int accuracy) {
+    return 'Bora: $stars★ · usahihi $accuracy%';
+  }
+
+  @override
+  String get gadgetTipPortalTitle => 'Milango';
+
+  @override
+  String get gadgetTipPortalBody =>
+      'Tone husafiri kati ya milango iliyounganishwa.';
+
+  @override
+  String get gadgetTipMirrorTitle => 'Vioo vya benki';
+
+  @override
+  String get gadgetTipMirrorBody =>
+      'Ruka kwenye vioo ili kuelekeza mkondo kwenye shabaha.';
+
+  @override
+  String get gadgetTipIceTitle => 'Vifaa vya barafu';
+
+  @override
+  String get gadgetTipIceBody => 'Tone moto huvunja vizuizi vya barafu.';
+
+  @override
+  String get gadgetTipVentTitle => 'Matundu ya hewa';
+
+  @override
+  String get gadgetTipVentBody =>
+      'Vifurushi vinasukuma tone — panda au epuka upepo.';
+
+  @override
+  String get gadgetTipGravityOrbTitle => 'Mipira ya graviti';
+
+  @override
+  String get gadgetTipGravityOrbBody =>
+      'Mipira inapinda tone karibu kuwa njia za mviringo.';
+
+  @override
+  String get gadgetTipWindVaneTitle => 'Kielekezi cha upepo';
+
+  @override
+  String get gadgetTipWindVaneBody =>
+      'Angalia kielekezi — upepo hubadilisha mkondo.';
+
+  @override
+  String get gadgetTipSpongeTitle => 'Sifongo';
+
+  @override
+  String get gadgetTipSpongeBody => 'Sifongo hufyonza uchafu na kuokoa mchezo.';
+
+  @override
+  String get gadgetTipBumperTitle => 'Vipigo';
+
+  @override
+  String get gadgetTipBumperBody =>
+      'Vipigo vya pinball hutupia tone — panga mfululizo.';
+
+  @override
+  String get gadgetTipBlockerTitle => 'Kizuizi kinachotembea';
+
+  @override
+  String get gadgetTipBlockerBody =>
+      'Piga risasi ukipita kizuizi kinachoteleza.';
+
+  @override
+  String get gadgetTipWaterwheelTitle => 'Gurudumu la maji';
+
+  @override
+  String get gadgetTipWaterwheelBody =>
+      'Zungusha gurudumu kutupa tone katika safu mpya.';
+
+  @override
+  String get gadgetTipBossTitle => 'Ngazi ya bosi';
+
+  @override
+  String get gadgetTipBossBody =>
+      'Vifaa vya bosi huguswa — endelea kujaza wanapotembea.';
 }

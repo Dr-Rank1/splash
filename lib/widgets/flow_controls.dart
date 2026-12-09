@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_progress_indicator_v2/liquid_progress_indicator.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -12,7 +13,7 @@ class BottomMetersHud extends StatelessWidget {
     required this.messRatio,
     required this.angleDeg,
     required this.force,
-    this.targetLabel = 'BOWL',
+    required this.targetKind,
     this.secondaryFill,
     this.stealthNoise,
     this.supplies = const {},
@@ -26,7 +27,7 @@ class BottomMetersHud extends StatelessWidget {
   final double messRatio;
   final double angleDeg;
   final double force;
-  final String targetLabel;
+  final TargetKind targetKind;
   final double? secondaryFill;
   final double? stealthNoise;
   final Map<SupplyKind, int> supplies;
@@ -36,6 +37,7 @@ class BottomMetersHud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final activeBoosts = [
       SupplyKind.extraTime,
       SupplyKind.steadyHand,
@@ -77,7 +79,7 @@ class BottomMetersHud extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
-                                '${kind.shortLabel} x$count',
+                                '${l10n.supplyShort(kind)} x$count',
                                 style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
@@ -122,27 +124,27 @@ class BottomMetersHud extends StatelessWidget {
                   ),
                   const SizedBox(width: 9),
                   _SlenderMeter(
-                    label: targetLabel,
+                    label: l10n.gaugeLabel(targetKind),
                     percent: bowlFill,
                     color: AppColors.azure,
                   ),
                   if (secondaryFill != null) ...[
                     const SizedBox(width: 11),
                     _SlenderMeter(
-                      label: '2ND',
+                      label: l10n.hud2nd,
                       percent: secondaryFill!,
                       color: AppColors.mint,
                     ),
                   ],
                   const SizedBox(width: 11),
                   _SlenderMeter(
-                    label: 'TANK',
+                    label: l10n.hudTank,
                     percent: bladder,
                     color: AppColors.gold,
                   ),
                   const SizedBox(width: 11),
                   _SlenderMeter(
-                    label: 'MESS',
+                    label: l10n.hudMess,
                     percent: messRatio,
                     color:
                         messRatio > 0.65 ? AppColors.coral : AppColors.goldLip,
@@ -150,7 +152,7 @@ class BottomMetersHud extends StatelessWidget {
                   if (stealthNoise != null) ...[
                     const SizedBox(width: 11),
                     _SlenderMeter(
-                      label: 'NOISE',
+                      label: l10n.hudNoise,
                       percent: stealthNoise!,
                       color: stealthNoise! > 0.6
                           ? AppColors.coral
@@ -316,6 +318,7 @@ class _FlowButtonState extends State<FlowButton> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final activeState = widget.burstMode ? widget.isChargingBurst : widget.isFlowing;
     final bg = widget.customColor ??
         (activeState ? AppColors.gold : AppColors.azure);
@@ -327,8 +330,8 @@ class _FlowButtonState extends State<FlowButton> {
         : ((widget.flowPressure - 0.45) / (1.30 - 0.45)).clamp(0.05, 1.0);
     final labelText = widget.customLabel ??
         (widget.burstMode
-            ? (widget.isChargingBurst ? 'CHARGING!' : 'CHARGE')
-            : (widget.isFlowing ? 'FLOWING!' : 'FLOW'));
+            ? (widget.isChargingBurst ? l10n.charging : l10n.charge)
+            : (widget.isFlowing ? l10n.flowing : l10n.flow));
 
     final buttonVisual = AnimatedScale(
       scale: activeState ? 0.95 : 1.0,
@@ -406,7 +409,7 @@ class _FlowButtonState extends State<FlowButton> {
     if (widget.toggleMode) {
       return Semantics(
         button: true,
-        label: widget.isFlowing ? 'Stop stream' : 'Start stream',
+        label: widget.isFlowing ? l10n.stopStream : l10n.startStream,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => widget.onFlowChanged(!widget.isFlowing),
@@ -417,7 +420,7 @@ class _FlowButtonState extends State<FlowButton> {
 
     return Semantics(
       button: true,
-      label: 'Hold to stream',
+      label: l10n.holdToStream,
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: (event) {

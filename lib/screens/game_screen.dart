@@ -17,6 +17,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
+import '../l10n/app_localizations.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../painters/backdrop_cache.dart';
@@ -388,6 +389,87 @@ class _GameScreenState extends State<GameScreen>
     if (_particleCount.value != pc) _particleCount.value = pc;
   }
 
+  int _endlessBaseLevelIndex(int streakIndex, {int? seed}) {
+    final rng = math.Random((seed ?? 9173) + streakIndex * 7919);
+    return LevelCatalog.campaign[rng.nextInt(LevelCatalog.campaign.length)]
+        .index;
+  }
+
+  String _wheelPrizeLabel(AppLocalizations l10n, BonusWheelPrize prize) {
+    return switch (prize) {
+      BonusWheelPrize.coins15 => l10n.wheelPrizeCoins15,
+      BonusWheelPrize.coins30 => l10n.wheelPrizeCoins30,
+      BonusWheelPrize.coins50 => l10n.wheelPrizeCoins50,
+      BonusWheelPrize.extraTime => l10n.wheelPrizeExtraTime,
+      BonusWheelPrize.steadyHand => l10n.wheelPrizeSteadyHand,
+      BonusWheelPrize.reserveTank => l10n.wheelPrizeReserveTank,
+    };
+  }
+
+  String? _localizedHint(AppLocalizations l10n) {
+    final idx = _currentLevel.index;
+    return switch (widget.mode) {
+      GameMode.campaignSingle || GameMode.classicSurvival => () {
+          final h = l10n.levelHint(idx);
+          return h.isNotEmpty ? h : _currentLevel.hint;
+        }(),
+      GameMode.stealth => l10n.stealthHint,
+      GameMode.daily => l10n.dailyHint,
+      GameMode.splitDuel => l10n.duelHint,
+      GameMode.blitz => l10n.blitzSubtitle,
+      GameMode.burstPuzzle => switch (((idx - 1) % 3) + 1) {
+          1 => l10n.burst1Hint,
+          2 => l10n.burst2Hint,
+          _ => l10n.burst3Hint,
+        },
+      _ => _currentLevel.hint,
+    };
+  }
+
+  String _hudBadgeLabel(AppLocalizations l10n) {
+    final level = _currentLevel;
+    return switch (widget.mode) {
+      GameMode.sandbox => l10n.labTitle(l10n.worldLabel(_sandboxWorldIndex)),
+      GameMode.endless => l10n.endlessBadge(
+          level.index,
+          _hud.endlessScore.value,
+        ),
+      GameMode.blitz => l10n.blitzBadge(
+          _hud.blitzCleared.value,
+          (_hud.blitzRemaining.value).ceil(),
+        ),
+      GameMode.daily => () {
+          final now = DateTime.now();
+          final daySeed = now.year * 10000 + now.month * 100 + now.day;
+          final dateStr = '${now.month}/${now.day}';
+          final worldIdx = (daySeed % 24) + 1;
+          return l10n.dailyHudPrefix(
+            l10n.dailyTitle(dateStr, l10n.worldLabel(worldIdx)),
+          );
+        }(),
+      GameMode.stealth => l10n.stealthHudBadge(level.index),
+      GameMode.partyPass => () {
+          final turn = l10n.partyTurnPlayer(_partyTurn);
+          final baseIdx = _endlessBaseLevelIndex(level.index, seed: 3030);
+          final endlessTitle = l10n.endlessTitle(
+            level.index,
+            l10n.worldLabel(baseIdx),
+          );
+          return '$turn • $endlessTitle';
+        }(),
+      GameMode.burstPuzzle => l10n.burstHudBadge(level.index),
+      GameMode.bossRush => l10n.bossRushHudBadge(level.index),
+      GameMode.splitDuel => l10n.duelFillLine(
+          ((_hud.p1DuelFill.value) * 100).round(),
+          ((_hud.p2DuelFill.value) * 100).round(),
+        ),
+      _ => l10n.campaignStageBadge(
+          level.index,
+          l10n.levelTitle(level.index),
+        ),
+    };
+  }
+
   LevelConfig _buildLevel(int index) {
     return switch (widget.mode) {
       GameMode.campaignSingle ||
@@ -617,8 +699,11 @@ class _GameScreenState extends State<GameScreen>
     // 2-Player Party pass-and-play turn 1 -> hand over to Player 2
     if (widget.mode == GameMode.partyPass && _partyTurn == 1) {
       _partyP1Result = res;
-      _partyWaitingMsg =
-          'Player 1 scored ${(res.accuracy * 100).round()}% in ${res.elapsedSec.toStringAsFixed(1)}s. Beat it!';
+      final l10n = context.l10n;
+      _partyWaitingMsg = l10n.partyP1Scored(
+        (res.accuracy * 100).round(),
+        res.elapsedSec.toStringAsFixed(1),
+      );
       _phase = GamePhase.won;
       setState(() {});
       return;
@@ -627,13 +712,14 @@ class _GameScreenState extends State<GameScreen>
     var coinsEarned = res.coinsEarned;
     String? partySummary;
     if (widget.mode == GameMode.partyPass && _partyP1Result != null) {
+      final l10n = context.l10n;
       final p1 = _partyP1Result!;
       final p1Acc = (p1.accuracy * 100).round();
       final p2Acc = (res.accuracy * 100).round();
       if (p2Acc > p1Acc || (p2Acc == p1Acc && res.elapsedSec < p1.elapsedSec)) {
-        partySummary = 'Player 2 Wins! ($p2Acc% vs $p1Acc%)';
+        partySummary = l10n.partyP2Wins('$p2Acc', '$p1Acc');
       } else {
-        partySummary = 'Player 1 Wins! ($p1Acc% vs $p2Acc%)';
+        partySummary = l10n.partyP1Wins('$p1Acc', '$p2Acc');
       }
       coinsEarned += 15;
     }
@@ -792,18 +878,20 @@ class _GameScreenState extends State<GameScreen>
     _localProgress = updated;
     widget.onProgressChanged(updated);
     if (newlyUnlocked.isNotEmpty && !widget.soundService.testMode && mounted) {
-      final names = newlyUnlocked.map((a) => a.title).join(', ');
+      final toastL10n = context.l10n;
+      final names =
+          newlyUnlocked.map((a) => toastL10n.achievementTitle(a)).join(', ');
       toastification.show(
         context: context,
         type: ToastificationType.info,
         style: ToastificationStyle.minimal,
         title: Text(
           newlyUnlocked.length == 1
-              ? 'Sticker Unlocked: $names'
-              : '${newlyUnlocked.length} Stickers Unlocked',
+              ? toastL10n.stickerUnlockedNamed(names)
+              : toastL10n.stickersUnlockedCount(newlyUnlocked.length),
         ),
         description: newlyUnlocked.length == 1
-            ? Text(newlyUnlocked.first.description)
+            ? Text(toastL10n.achievementDesc(newlyUnlocked.first))
             : Text(names),
         autoCloseDuration: const Duration(seconds: 2),
       );
@@ -824,7 +912,7 @@ class _GameScreenState extends State<GameScreen>
         maxCombo: _engine.maxCombo,
         bullseyeRatio: _engine.bullseyeRatio,
       );
-      _partyWaitingMsg = 'Player 1 fell short! Player 2, finish cleanly to win!';
+      _partyWaitingMsg = context.l10n.partyP1Short;
       _phase = GamePhase.won;
       setState(() {});
       return;
@@ -1112,7 +1200,7 @@ class _GameScreenState extends State<GameScreen>
         start: Offset(430.0, y - 16),
         end: Offset(540.0, y + 12),
         restitution: 0.90,
-        label: 'Bank Mirror',
+        label: context.l10n.bounceBankMirror,
       ),
     );
     _currentLevel = _buildLevel(1);
@@ -1140,9 +1228,9 @@ class _GameScreenState extends State<GameScreen>
         ColorPickerType.primary: true,
         ColorPickerType.accent: true,
       },
-      title: const Text(
-        'Lab Stream Dye',
-        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+      title: Text(
+        context.l10n.labStreamDyeTitle,
+        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
       ),
       constraints: const BoxConstraints(
         minHeight: 340,
@@ -1199,12 +1287,17 @@ class _GameScreenState extends State<GameScreen>
     if (!mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) {
+        final dlgL10n = ctx.l10n;
+        return AlertDialog(
         backgroundColor: AppColors.surface,
         titlePadding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
         contentPadding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
         actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-        title: const Text('Share Lab Course', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+        title: Text(
+          dlgL10n.labShareTitle,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1239,19 +1332,20 @@ class _GameScreenState extends State<GameScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Done'),
+            child: Text(dlgL10n.done),
           ),
           ElevatedButton.icon(
             onPressed: () async {
               await ShareService.shareText(
-                'Try my Splash! custom Physics Lab stage:\n$code',
+                dlgL10n.labShareText(code),
               );
             },
             icon: const Icon(Icons.share_rounded, size: 16),
-            label: const Text('Share'),
+            label: Text(dlgL10n.share),
           ),
         ],
-      ),
+      );
+      },
     );
   }
 
@@ -1267,27 +1361,30 @@ class _GameScreenState extends State<GameScreen>
     final controller = TextEditingController();
     final imported = await showDialog<CustomLabSetup>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) {
+        final dlgL10n = ctx.l10n;
+        return AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Import Lab Code'),
+        title: Text(dlgL10n.labImportTitle),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(hintText: 'Paste SPLASH1:...'),
+          decoration: InputDecoration(hintText: dlgL10n.labImportHint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(dlgL10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               final setup = LevelShareCodec.tryDecode(controller.text);
               Navigator.of(ctx).pop(setup);
             },
-            child: const Text('Load'),
+            child: Text(dlgL10n.load),
           ),
         ],
-      ),
+      );
+      },
     );
     controller.dispose();
     if (imported == null || !mounted) return;
@@ -1306,6 +1403,7 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final hasNext = widget.mode == GameMode.endless ||
         widget.mode == GameMode.stealth ||
         widget.mode == GameMode.burstPuzzle ||
@@ -1314,7 +1412,9 @@ class _GameScreenState extends State<GameScreen>
         (_currentLevel.index < LevelCatalog.allCampaignAndPuzzles.length &&
             (widget.mode == GameMode.campaignSingle ||
                 widget.mode == GameMode.classicSurvival));
-    final showHintBanner = _currentLevel.hint != null &&
+    final hintBannerText = _localizedHint(l10n);
+    final showHintBanner = hintBannerText != null &&
+        hintBannerText.isNotEmpty &&
         _engine.elapsedSec < 4.5 &&
         _engine.totalEmitted == 0 &&
         _phase == GamePhase.playing &&
@@ -1324,7 +1424,6 @@ class _GameScreenState extends State<GameScreen>
       _localProgress.selectedTheme,
       _currentLevel.index,
     );
-    final l10n = context.l10n;
     final painterLabels = {
       'tapToLift': l10n.painterTapToLift,
       'bankMirror': l10n.painterBankMirror,
@@ -1473,8 +1572,8 @@ class _GameScreenState extends State<GameScreen>
                               ]),
                               builder: (context, _) => _wrapTour(
                                 _tourTelemetryKey,
-                                'Physics Readout',
-                                'Watch Gravity (G), Pressure (P), Spread (S) & wind gusts here.',
+                                l10n.tourPhysicsTitle,
+                                l10n.tourPhysicsBody,
                                 TelemetryHud(
                                   physics: _engine.currentPhysics,
                                   surgeFlash: _hud.surgeFlash.value > 0,
@@ -1499,8 +1598,8 @@ class _GameScreenState extends State<GameScreen>
                                   ]),
                                   builder: (context, _) => _wrapTour(
                                     _tourBadgeKey,
-                                    'Stage & Combos',
-                                    'Track lives, score, and active bullseye streaks.',
+                                    l10n.tourBadgeTitle,
+                                    l10n.tourBadgeBody,
                                     TopCenterBadge(
                                       level: _currentLevel,
                                       lives: _hud.lives.value,
@@ -1515,7 +1614,7 @@ class _GameScreenState extends State<GameScreen>
                                       blitzCleared: _hud.blitzCleared.value,
                                       partyTurnLabel:
                                           widget.mode == GameMode.partyPass
-                                              ? 'P$_partyTurn'
+                                              ? l10n.partyTurnPlayer(_partyTurn)
                                               : null,
                                       p1DuelFill:
                                           widget.mode == GameMode.splitDuel
@@ -1525,6 +1624,7 @@ class _GameScreenState extends State<GameScreen>
                                           widget.mode == GameMode.splitDuel
                                               ? _hud.p2DuelFill.value
                                               : null,
+                                      badgeLabelOverride: _hudBadgeLabel(l10n),
                                     ),
                                   ),
                                 ),
@@ -1613,7 +1713,7 @@ class _GameScreenState extends State<GameScreen>
                             ],
                           ),
                           child: Text(
-                            _currentLevel.hint!,
+                            hintBannerText,
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
@@ -1716,16 +1816,15 @@ class _GameScreenState extends State<GameScreen>
                               ]),
                               builder: (context, _) => _wrapTour(
                                 _tourMetersKey,
-                                'Bowl & Supply Pouch',
-                                'Monitor fill meter, tank pressure & open quick boosts here.',
+                                l10n.tourMetersTitle,
+                                l10n.tourMetersBody,
                                 BottomMetersHud(
                                   bowlFill: _hud.bowlFill.value,
                                   bladder: _hud.bladder.value,
                                   messRatio: _hud.messRatio.value,
                                   angleDeg: _hud.angleDeg.value,
                                   force: _hud.force.value,
-                                  targetLabel:
-                                      _currentLevel.targetKind.gaugeLabel,
+                                  targetKind: _currentLevel.targetKind,
                                   secondaryFill: _currentLevel.hasDualTarget
                                       ? _hud.secondaryFill.value
                                       : null,
@@ -1752,7 +1851,7 @@ class _GameScreenState extends State<GameScreen>
                                   toggleMode: false,
                                   autoFlowOnAim: false,
                                   pressureFlowEnabled: false,
-                                  customLabel: 'P1 FLOW',
+                                  customLabel: l10n.p1Flow,
                                   customColor: AppColors.azure,
                                   onFlowChanged: (active) {
                                     if (_phase != GamePhase.playing) return;
@@ -1767,7 +1866,7 @@ class _GameScreenState extends State<GameScreen>
                               toggleMode: false,
                               autoFlowOnAim: false,
                               pressureFlowEnabled: false,
-                              customLabel: 'P2 FLOW',
+                              customLabel: l10n.p2Flow,
                               customColor: AppColors.violet,
                               onFlowChanged: (active) {
                                 if (_phase != GamePhase.playing) return;
@@ -1784,8 +1883,8 @@ class _GameScreenState extends State<GameScreen>
                                 ]),
                                 builder: (context, _) => _wrapTour(
                                   _tourFlowKey,
-                                  'FLOW Valve',
-                                  'Hold to pour (or drag vertically to adjust pressure!).',
+                                  l10n.tourFlowTitle,
+                                  l10n.tourFlowBody,
                                   FlowButton(
                                     isFlowing: _hud.isFlowing.value,
                                     toggleMode: _localProgress.toggleFlowMode,
@@ -1867,12 +1966,14 @@ class _GameScreenState extends State<GameScreen>
                       setState(() => _localProgress = updated);
                       widget.onProgressChanged(updated);
                       if (!widget.soundService.testMode && mounted) {
+                        final wheelL10n = context.l10n;
                         toastification.show(
                           context: context,
                           type: ToastificationType.success,
                           style: ToastificationStyle.minimal,
-                          title: const Text('Wheel Bonus!'),
-                          description: Text(prize.label),
+                          title: Text(wheelL10n.wheelBonusTitle),
+                          description:
+                              Text(_wheelPrizeLabel(wheelL10n, prize)),
                           autoCloseDuration: const Duration(seconds: 2),
                         );
                       }
@@ -1931,32 +2032,33 @@ class _SandboxTopControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         _SmallChipButton(
           icon: Icons.public_rounded,
-          label: 'WORLD',
+          label: l10n.labWorldChip,
           active: false,
           onTap: onCycleWorld,
         ),
         const SizedBox(width: 6),
         _SmallChipButton(
           icon: sightOn ? Icons.visibility_rounded : Icons.visibility_off_rounded,
-          label: 'SIGHT',
+          label: l10n.labSightChip,
           active: sightOn,
           onTap: onToggleSight,
         ),
         const SizedBox(width: 6),
         _SmallChipButton(
           icon: Icons.tune_rounded,
-          label: 'LAB',
+          label: l10n.labPanelChip,
           active: panelOpen,
           onTap: onTogglePanel,
         ),
         const SizedBox(width: 6),
         Tooltip(
-          message: 'Reset Target',
+          message: l10n.labResetTarget,
           child: _SmallChipButton(
             icon: Icons.refresh_rounded,
             label: '',
@@ -1966,7 +2068,7 @@ class _SandboxTopControls extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Tooltip(
-          message: 'Exit Lab',
+          message: l10n.labExitLab,
           child: _SmallChipButton(
             icon: Icons.close_rounded,
             label: '',
@@ -2068,6 +2170,7 @@ class _SandboxPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 280),
       child: SingleChildScrollView(
@@ -2086,7 +2189,7 @@ class _SandboxPanel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _SliderRow(
-                label: 'Gravity',
+                label: l10n.labGravity,
                 value: params.density,
                 min: 0.4,
                 max: 2.0,
@@ -2094,7 +2197,7 @@ class _SandboxPanel extends StatelessWidget {
                 onChanged: (v) => onChanged(params.copyWith(density: v)),
               ),
               _SliderRow(
-                label: 'Pressure',
+                label: l10n.labPressure,
                 value: params.thrust,
                 min: 0.6,
                 max: 1.8,
@@ -2102,7 +2205,7 @@ class _SandboxPanel extends StatelessWidget {
                 onChanged: (v) => onChanged(params.copyWith(thrust: v)),
               ),
               _SliderRow(
-                label: 'Spray',
+                label: l10n.labSpray,
                 value: params.spread,
                 min: 0.0,
                 max: 0.9,
@@ -2110,7 +2213,7 @@ class _SandboxPanel extends StatelessWidget {
                 onChanged: (v) => onChanged(params.copyWith(spread: v)),
               ),
               _SliderRow(
-                label: 'Draft',
+                label: l10n.labDraft,
                 value: params.draft,
                 min: -0.9,
                 max: 0.9,
@@ -2128,7 +2231,8 @@ class _SandboxPanel extends StatelessWidget {
                         minimumSize: const Size(0, 28),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Bumper', style: TextStyle(fontSize: 10)),
+                      child: Text(l10n.labAddBumper,
+                          style: const TextStyle(fontSize: 10)),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -2140,13 +2244,14 @@ class _SandboxPanel extends StatelessWidget {
                         minimumSize: const Size(0, 28),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Mirror', style: TextStyle(fontSize: 10)),
+                      child: Text(l10n.labAddMirror,
+                          style: const TextStyle(fontSize: 10)),
                     ),
                   ),
                   const SizedBox(width: 4),
                   IconButton(
                     onPressed: onPickDye,
-                    tooltip: 'Stream Color Dye',
+                    tooltip: l10n.labStreamDye,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                     icon: Container(
@@ -2162,7 +2267,7 @@ class _SandboxPanel extends StatelessWidget {
                   IconButton(
                     onPressed: onClearProps,
                     icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                    tooltip: 'Clear props',
+                    tooltip: l10n.labClearProps,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   ),
@@ -2179,7 +2284,8 @@ class _SandboxPanel extends StatelessWidget {
                         minimumSize: const Size(0, 28),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Duck', style: TextStyle(fontSize: 10)),
+                      child: Text(l10n.labAddDuck,
+                          style: const TextStyle(fontSize: 10)),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -2191,7 +2297,8 @@ class _SandboxPanel extends StatelessWidget {
                         minimumSize: const Size(0, 28),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('+Cups', style: TextStyle(fontSize: 10)),
+                      child: Text(l10n.labAddCups,
+                          style: const TextStyle(fontSize: 10)),
                     ),
                   ),
                 ],
@@ -2207,11 +2314,11 @@ class _SandboxPanel extends StatelessWidget {
                         minimumSize: const Size(0, 28),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
-                        'Copy Code',
+                      child: Text(
+                        l10n.labCopyCode,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10.5),
+                        style: const TextStyle(fontSize: 10.5),
                       ),
                     ),
                   ),
@@ -2223,11 +2330,11 @@ class _SandboxPanel extends StatelessWidget {
                         minimumSize: const Size(0, 28),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
-                        'Load Code',
+                      child: Text(
+                        l10n.labLoadCode,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10.5),
+                        style: const TextStyle(fontSize: 10.5),
                       ),
                     ),
                   ),

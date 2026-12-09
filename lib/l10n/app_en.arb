@@ -7,6 +7,17 @@
   "achBlitzTitle": "Blitz Sprinter",
   "achChampionDesc": "Earn 36+ stars across stages.",
   "achChampionTitle": "Grand Champion",
+  "achievementChipCoins": "{title} (+{coins})",
+  "@achievementChipCoins": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
   "achComboDesc": "Hold 25x bullseyes in one streak.",
   "achComboTitle": "Melody Streak",
   "achDailyDesc": "Beat any Daily Seed Challenge.",
@@ -93,6 +104,14 @@
       }
     }
   },
+  "burstBadge": "Burst #{n}",
+  "@burstBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "calloutBankBullseye": "BANK BULLSEYE!",
   "calloutBankShot": "BANK SHOT!",
   "calloutBubblePop": "+{count} POP!",
@@ -164,6 +183,14 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "dailyStageLine": "Daily • {title}",
+  "@dailyStageLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
       }
     }
   },
@@ -327,6 +354,10 @@
   "holdToStream": "Hold to stream",
   "howToPlayTitle": "How to Play Splash!",
   "hud2nd": "2ND",
+  "hudSurge": "SURGE",
+  "hudSway": "SWAY",
+  "hudWindLeft": "←WIND",
+  "hudWindRight": "WIND→",
   "hudMess": "MESS",
   "hudNoise": "NOISE",
   "hudTank": "TANK",
@@ -522,6 +553,17 @@
   "painterTapToLift": "TAP TO LIFT!",
   "party2p": "2P Party",
   "partyP1Short": "Player 1 fell short! Player 2, finish cleanly to win!",
+  "partyStageLine": "{turn} • {title}",
+  "@partyStageLine": {
+    "placeholders": {
+      "turn": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "partyP1Wins": "Player 1 Wins! ({p1}% vs {p2}%)",
   "@partyP1Wins": {
     "placeholders": {
@@ -844,6 +886,12 @@
   "wardrobeStreams": "STREAM STYLES",
   "watchAdLife": "Watch Short Ad -> Free +1 Life",
   "wheelBonusTitle": "Wheel Bonus!",
+  "wheelPrizeCoins15": "+15 Coins",
+  "wheelPrizeCoins30": "+30 Coins",
+  "wheelPrizeCoins50Jackpot": "+50 Jackpot",
+  "wheelPrizeExtraTime": "+1 Extra Time",
+  "wheelPrizeReserveTank": "+1 Reserve Tank",
+  "wheelPrizeSteadyHand": "+1 Steady Hand",
   "win2pMatchComplete": "2P Match Complete",
   "winAllStagesMastered": "All Stages Mastered",
   "winBlitzComplete": "Blitz Complete ({n})",
@@ -918,5 +966,108 @@
         "type": "int"
       }
     }
-  }
+  },
+  "bounceBankMirror": "Bank Mirror",
+  "bossRushHudBadge": "Boss Rush #{n}",
+  "@bossRushHudBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "burstHudBadge": "Burst #{n}",
+  "@burstHudBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignStageBadge": "{n}. {title}",
+  "@campaignStageBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyHudPrefix": "Daily • {title}",
+  "@dailyHudPrefix": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "labAddBumper": "+Bumper",
+  "labAddCups": "+Cups",
+  "labAddDuck": "+Duck",
+  "labAddMirror": "+Mirror",
+  "labClearProps": "Clear props",
+  "labCopyCode": "Copy Code",
+  "labDraft": "Draft",
+  "labExitLab": "Exit Lab",
+  "labGravity": "Gravity",
+  "labLoadCode": "Load Code",
+  "labPanelChip": "LAB",
+  "labPressure": "Pressure",
+  "labResetTarget": "Reset Target",
+  "labSightChip": "SIGHT",
+  "labSpray": "Spray",
+  "labStreamDye": "Stream Color Dye",
+  "labStreamDyeTitle": "Lab Stream Dye",
+  "labWorldChip": "WORLD",
+  "partyP1Scored": "Player 1 scored {pct}% in {sec}s. Beat it!",
+  "@partyP1Scored": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
+  "partyTurnPlayer": "P{n}",
+  "@partyTurnPlayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stealthHudBadge": "Stealth #{n}",
+  "@stealthHudBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerUnlockedNamed": "Sticker Unlocked: {name}",
+  "@stickerUnlockedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stickersUnlockedCount": "{count} Stickers Unlocked",
+  "@stickersUnlockedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wheelPrizeCoins15": "+15 Coins",
+  "wheelPrizeCoins30": "+30 Coins",
+  "wheelPrizeCoins50": "+50 Jackpot",
+  "wheelPrizeExtraTime": "+1 Extra Time",
+  "wheelPrizeReserveTank": "+1 Reserve Tank",
+  "wheelPrizeSteadyHand": "+1 Steady Hand"
 }

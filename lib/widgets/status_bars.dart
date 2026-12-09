@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -17,6 +18,7 @@ class TopCenterBadge extends StatelessWidget {
     this.partyTurnLabel,
     this.p1DuelFill,
     this.p2DuelFill,
+    this.badgeLabelOverride,
   });
 
   final LevelConfig level;
@@ -30,21 +32,32 @@ class TopCenterBadge extends StatelessWidget {
   final String? partyTurnLabel;
   final double? p1DuelFill;
   final double? p2DuelFill;
+  final String? badgeLabelOverride;
 
   @override
   Widget build(BuildContext context) {
-    final label = switch (mode) {
-      GameMode.sandbox => level.title,
-      GameMode.endless => '#${level.index} • $endlessScore',
-      GameMode.blitz => 'Blitz #$blitzCleared • ${(blitzRemainingSec ?? 60).ceil()}s',
-      GameMode.daily => 'Daily • ${level.title}',
-      GameMode.stealth => 'Stealth #${level.index}',
-      GameMode.partyPass => '${partyTurnLabel ?? "P1"} • ${level.title}',
-      GameMode.burstPuzzle => 'Burst #${level.index}',
-      GameMode.bossRush => 'Boss Rush #${level.index}',
-      GameMode.splitDuel =>
-        'P1 ${((p1DuelFill ?? 0) * 100).round()}% vs P2 ${((p2DuelFill ?? 0) * 100).round()}%',
-      _ => '${level.index}. ${level.title}',
+    final l10n = context.l10n;
+    final levelTitle = l10n.levelTitle(level.index);
+    final label = badgeLabelOverride ?? switch (mode) {
+      GameMode.sandbox => levelTitle,
+      GameMode.endless => l10n.endlessBadge(level.index, endlessScore),
+      GameMode.blitz => l10n.blitzBadge(
+          blitzCleared,
+          (blitzRemainingSec ?? 60).ceil(),
+        ),
+      GameMode.daily => l10n.dailyStageLine(levelTitle),
+      GameMode.stealth => l10n.stealthTitle(level.index, levelTitle),
+      GameMode.partyPass => l10n.partyStageLine(
+          partyTurnLabel ?? 'P1',
+          levelTitle,
+        ),
+      GameMode.burstPuzzle => l10n.burstBadge(level.index),
+      GameMode.bossRush => l10n.bossRushTitle(level.index, levelTitle),
+      GameMode.splitDuel => l10n.duelFillLine(
+          ((p1DuelFill ?? 0) * 100).round(),
+          ((p2DuelFill ?? 0) * 100).round(),
+        ),
+      _ => l10n.stageLine(level.index, levelTitle),
     };
 
     return Row(
@@ -154,6 +167,7 @@ class PatienceAndPauseHud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final urgent = patience < 0.34 && !isFlowing;
     final barColor = patience > 0.55
         ? AppColors.mint
@@ -222,7 +236,7 @@ class PatienceAndPauseHud extends StatelessWidget {
                 ),
               ),
               child: Text(
-                lidOpen ? 'LID' : 'LIFT LID',
+                lidOpen ? l10n.lid : l10n.liftLid,
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w900,
@@ -235,13 +249,13 @@ class PatienceAndPauseHud extends StatelessWidget {
         const SizedBox(width: 6),
         _MiniIconBtn(
           icon: Icons.refresh_rounded,
-          tooltip: 'Quick Retry',
+          tooltip: l10n.quickRetry,
           onTap: onQuickRestart,
         ),
         const SizedBox(width: 5),
         _MiniIconBtn(
           icon: Icons.pause_rounded,
-          tooltip: 'Pause',
+          tooltip: l10n.pause,
           onTap: onPause,
         ),
       ],

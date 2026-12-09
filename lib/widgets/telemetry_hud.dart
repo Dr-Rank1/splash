@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -17,6 +18,7 @@ class TelemetryHud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final hasExtra =
         physics.draft.abs() >= 0.08 || physics.grogginess >= 0.1 || surgeFlash;
 
@@ -56,22 +58,22 @@ class TelemetryHud extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (surgeFlash)
-                  const Padding(
-                    padding: EdgeInsets.only(right: 8),
-                    child: _MiniMetric('SURGE', '!', AppColors.goldLip),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _MiniMetric(l10n.hudSurge, '!', AppColors.goldLip),
                   ),
                 if (physics.draft.abs() >= 0.08)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: _MiniMetric(
-                      physics.draft < 0 ? '←WIND' : 'WIND→',
+                      physics.draft < 0 ? l10n.hudWindLeft : l10n.hudWindRight,
                       '${(physics.draft.abs() * 100).round()}%',
                       AppColors.mintLip,
                     ),
                   ),
                 if (physics.grogginess >= 0.1)
                   _MiniMetric(
-                    'SWAY',
+                    l10n.hudSway,
                     '${(physics.grogginess * 100).round()}%',
                     AppColors.violet,
                   ),

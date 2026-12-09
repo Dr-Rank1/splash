@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:scratcher/scratcher.dart';
+import 'package:splash_arcade/l10n/app_localizations.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
@@ -15,15 +17,6 @@ enum ScratchPrizeKind {
   extraTimePack,
   steadyHandPack,
   reserveTankPack;
-
-  String get title => switch (this) {
-        ScratchPrizeKind.coins20 => '+20 Coins',
-        ScratchPrizeKind.coins35 => '+35 Coins',
-        ScratchPrizeKind.jackpotCoins50 => '+50 Coins Jackpot!',
-        ScratchPrizeKind.extraTimePack => '+1 Extra Time & +10 Coins',
-        ScratchPrizeKind.steadyHandPack => '+1 Steady Hand & +10 Coins',
-        ScratchPrizeKind.reserveTankPack => '+1 Reserve Tank & +10 Coins',
-      };
 
   int get bonusCoins => switch (this) {
         ScratchPrizeKind.coins20 => 20,
@@ -39,6 +32,16 @@ enum ScratchPrizeKind {
         _ => null,
       };
 }
+
+String _scratchPrizeLabel(ScratchPrizeKind kind, AppLocalizations l10n) =>
+    switch (kind) {
+      ScratchPrizeKind.coins20 => l10n.scratchPrizeCoins20,
+      ScratchPrizeKind.coins35 => l10n.scratchPrizeCoins35,
+      ScratchPrizeKind.jackpotCoins50 => l10n.scratchPrizeJackpot50,
+      ScratchPrizeKind.extraTimePack => l10n.scratchPrizeExtraTime,
+      ScratchPrizeKind.steadyHandPack => l10n.scratchPrizeSteadyHand,
+      ScratchPrizeKind.reserveTankPack => l10n.scratchPrizeReserveTank,
+    };
 
 /// Minimalist tabbed Supply Bag, Wardrobe, Themes, Stickers & Bonus Scratch modal.
 class SupplyShopDialog extends StatefulWidget {
@@ -116,9 +119,16 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = widget.progress;
     final hasFreeScratch = p.dailyScratchDate != _todayKey();
-    const tabs = ['Supplies', 'Wardrobe', 'Themes', 'Stickers', 'Scratch'];
+    final tabs = [
+      l10n.tabSupplies,
+      l10n.tabWardrobe,
+      l10n.tabThemes,
+      l10n.tabStickers,
+      l10n.tabScratch,
+    ];
 
     return Dialog(
       backgroundColor: AppColors.surface,
@@ -136,9 +146,9 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
             children: [
               Row(
                 children: [
-                  const Text(
-                    'Supply Bag',
-                    style: TextStyle(
+                  Text(
+                    l10n.supplyBag,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
                       color: AppColors.ink,
@@ -162,7 +172,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                             size: 15, color: AppColors.goldLip),
                         const SizedBox(width: 4),
                         Text(
-                          '${p.coins} Coins',
+                          l10n.coinsCount(p.coins),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
@@ -233,11 +243,11 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
               Flexible(
                 child: SingleChildScrollView(
                   child: switch (_tabIndex) {
-                    0 => _buildSuppliesTab(p),
-                    1 => _buildWardrobeTab(p),
-                    2 => _buildThemesTab(p),
-                    3 => _buildStickersTab(p),
-                    _ => _buildScratchTab(p, hasFreeScratch),
+                    0 => _buildSuppliesTab(p, l10n),
+                    1 => _buildWardrobeTab(p, l10n),
+                    2 => _buildThemesTab(p, l10n),
+                    3 => _buildStickersTab(p, l10n),
+                    _ => _buildScratchTab(p, hasFreeScratch, l10n),
                   },
                 ),
               ),
@@ -248,7 +258,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     );
   }
 
-  Widget _buildSuppliesTab(PlayerProgress p) {
+  Widget _buildSuppliesTab(PlayerProgress p, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -260,9 +270,10 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
               child: OutlinedButton.icon(
                 onPressed: () => widget.onWatchRewardedCoins?.call(),
                 icon: const Icon(Icons.ondemand_video_rounded, size: 15),
-                label: const Text(
-                  '+25 Coins',
-                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                label: Text(
+                  l10n.rewardCoins25Title,
+                  style: const TextStyle(
+                      fontSize: 11.5, fontWeight: FontWeight.w800),
                 ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
@@ -305,7 +316,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                         Row(
                           children: [
                             Text(
-                              kind.title,
+                              l10n.supplyTitle(kind),
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
@@ -314,7 +325,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Stock: $stock/${kind.maxStock}',
+                              l10n.stockCount(stock, kind.maxStock),
                               style: const TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
@@ -324,7 +335,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                           ],
                         ),
                         Text(
-                          kind.description,
+                          l10n.supplyDesc(kind),
                           style: const TextStyle(
                             fontSize: 11,
                             color: AppColors.inkSecondary,
@@ -346,7 +357,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                         horizontal: 12, vertical: 8),
                     lipHeight: 3,
                     child: Text(
-                      full ? 'Full' : '${kind.cost}',
+                      full ? l10n.full : '${kind.cost}',
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
@@ -359,11 +370,11 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     );
   }
 
-  Widget _buildWardrobeTab(PlayerProgress p) {
+  Widget _buildWardrobeTab(PlayerProgress p, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('QUICK LOADOUT KITS (SAVE & SWAP)'),
+        _sectionTitle(l10n.wardrobeLoadoutTitle),
         Row(
           children: List.generate(3, (slot) {
             final saved = slot < p.loadouts.length ? p.loadouts[slot] : null;
@@ -431,7 +442,9 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                     ),
                     child: Center(
                       child: Text(
-                        saved != null ? 'Kit ${slot + 1}' : '+ Save ${slot + 1}',
+                        saved != null
+                            ? l10n.kitLabel(slot + 1)
+                            : l10n.kitSave(slot + 1),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -448,7 +461,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
           }),
         ),
         const SizedBox(height: 12),
-        _sectionTitle('HATS'),
+        _sectionTitle(l10n.wardrobeHats),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -456,7 +469,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
             final owned = p.unlockedHats.contains(hat);
             final equipped = p.equippedHat == hat;
             return _CosmeticChip(
-              title: hat.title,
+              title: l10n.hatTitle(hat),
               cost: hat.cost,
               owned: owned,
               equipped: equipped,
@@ -476,7 +489,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
           }).toList(),
         ),
         const SizedBox(height: 12),
-        _sectionTitle('STREAM STYLES'),
+        _sectionTitle(l10n.wardrobeStreams),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -484,7 +497,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
             final owned = p.unlockedStreams.contains(st);
             final equipped = p.equippedStream == st;
             return _CosmeticChip(
-              title: st.title,
+              title: l10n.streamTitle(st),
               cost: st.cost,
               owned: owned,
               equipped: equipped,
@@ -519,9 +532,10 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                 enableShadesSelection: true,
                 showMaterialName: false,
                 showColorName: false,
-                title: const Text(
-                  'Pick Custom Stream Color',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+                title: Text(
+                  l10n.pickCustomStreamColor,
+                  style:
+                      const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
                 ),
                 constraints: const BoxConstraints(
                   minHeight: 340,
@@ -557,9 +571,9 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Customize Dye Color',
-                    style: TextStyle(
+                  Text(
+                    l10n.customizeDyeColor,
+                    style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink,
@@ -571,7 +585,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
           ),
         ],
         const SizedBox(height: 12),
-        _sectionTitle('SIDEKICK PETS'),
+        _sectionTitle(l10n.wardrobePets),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -579,7 +593,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
             final owned = p.unlockedPets.contains(pet);
             final equipped = p.equippedPet == pet;
             return _CosmeticChip(
-              title: pet.title,
+              title: l10n.petTitle(pet),
               cost: pet.cost,
               owned: owned,
               equipped: equipped,
@@ -602,7 +616,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     );
   }
 
-  Widget _buildThemesTab(PlayerProgress p) {
+  Widget _buildThemesTab(PlayerProgress p, AppLocalizations l10n) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -610,7 +624,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
         final owned = t.isStarterFree || p.unlockedThemes.contains(t);
         final active = p.selectedTheme == t;
         return _CosmeticChip(
-          title: t.label,
+          title: l10n.themeLabel(t),
           cost: t.cost,
           owned: owned,
           equipped: active,
@@ -631,7 +645,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     );
   }
 
-  Widget _buildStickersTab(PlayerProgress p) {
+  Widget _buildStickersTab(PlayerProgress p, AppLocalizations l10n) {
     return Column(
       children: AchievementId.values.map((a) {
         final unlocked = p.earnedAchievements.contains(a);
@@ -661,7 +675,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        a.title,
+                        l10n.achievementTitle(a),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
@@ -669,7 +683,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                         ),
                       ),
                       Text(
-                        a.description,
+                        l10n.achievementDesc(a),
                         style: const TextStyle(
                           fontSize: 10.5,
                           color: AppColors.inkSecondary,
@@ -679,7 +693,7 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                   ),
                 ),
                 Text(
-                  unlocked ? 'Earned' : '+${a.rewardCoins}',
+                  unlocked ? l10n.stickerEarned : '+${a.rewardCoins}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
@@ -694,7 +708,11 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
     );
   }
 
-  Widget _buildScratchTab(PlayerProgress p, bool hasFreeDaily) {
+  Widget _buildScratchTab(
+    PlayerProgress p,
+    bool hasFreeDaily,
+    AppLocalizations l10n,
+  ) {
     final canScratch = hasFreeDaily || _adTicketCredits > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -707,10 +725,10 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                 children: [
                   Text(
                     hasFreeDaily
-                        ? 'FREE DAILY BONUS TICKET'
+                        ? l10n.scratchFreeDaily
                         : _adTicketCredits > 0
-                            ? 'BONUS SCRATCH TICKET READY'
-                            : 'DAILY TICKET CLAIMED',
+                            ? l10n.scratchBonusReady
+                            : l10n.scratchDailyClaimed,
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
@@ -721,8 +739,8 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                   const SizedBox(height: 2),
                   Text(
                     canScratch
-                        ? 'Rub the metallic foil to reveal your reward.'
-                        : 'Unlock another ticket or check back tomorrow.',
+                        ? l10n.scratchRubFoil
+                        : l10n.scratchComeBack,
                     style: const TextStyle(
                       fontSize: 11.5,
                       color: AppColors.inkSecondary,
@@ -741,9 +759,10 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                   );
                 },
                 icon: const Icon(Icons.auto_awesome_rounded, size: 15),
-                label: const Text(
-                  'Quick Scratch',
-                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                label: Text(
+                  l10n.scratchQuickScratch,
+                  style: const TextStyle(
+                      fontSize: 11.5, fontWeight: FontWeight.w800),
                 ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
@@ -772,14 +791,14 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                   horizontal: 12,
                   vertical: 7,
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.ondemand_video_rounded, size: 15),
-                    SizedBox(width: 5),
+                    const Icon(Icons.ondemand_video_rounded, size: 15),
+                    const SizedBox(width: 5),
                     Text(
-                      'New Ticket',
-                      style: TextStyle(fontSize: 11.5),
+                      l10n.scratchNewTicket,
+                      style: const TextStyle(fontSize: 11.5),
                     ),
                   ],
                 ),
@@ -840,8 +859,8 @@ class _SupplyShopDialogState extends State<SupplyShopDialog> {
                     const SizedBox(height: 6),
                     Text(
                       canScratch || _scratchClaimedThisCard
-                          ? _currentPrize.title
-                          : 'Next ticket awaits!',
+                          ? _scratchPrizeLabel(_currentPrize, l10n)
+                          : l10n.scratchNextTicket,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 15.5,

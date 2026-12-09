@@ -31,6 +31,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get achChampionTitle => 'Bingwa Mkuu';
 
   @override
+  String achievementChipCoins(String title, int coins) {
+    return '$title (+$coins)';
+  }
+
+  @override
   String get achComboDesc => 'Shikilia bullseye 25 mfululizo.';
 
   @override
@@ -151,6 +156,11 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String burst3Title(int n) {
     return 'Mlipuko #$n • Curve ya Vortex';
+  }
+
+  @override
+  String burstBadge(int n) {
+    return 'Mlipuko #$n';
   }
 
   @override
@@ -278,6 +288,11 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String dailyStreak(int count) {
     return 'Kila Siku ${count}d';
+  }
+
+  @override
+  String dailyStageLine(String title) {
+    return 'Ya Kila Siku • $title';
   }
 
   @override
@@ -571,7 +586,19 @@ class AppLocalizationsSw extends AppLocalizations {
   String get howToPlayTitle => 'Jinsi ya Kucheza Splash!';
 
   @override
-  String get hud2nd => '2';
+  String get hud2nd => '2ND';
+
+  @override
+  String get hudSurge => 'MSUKUMO';
+
+  @override
+  String get hudSway => 'TETEMA';
+
+  @override
+  String get hudWindLeft => '←UPEPO';
+
+  @override
+  String get hudWindRight => 'UPEPO→';
 
   @override
   String get hudMess => 'UCHAFU';
@@ -1102,6 +1129,11 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get partyP1Short =>
       'Mchezaji 1 hakufika! Mchezaji 2, maliza vizuri ushinde!';
+
+  @override
+  String partyStageLine(String turn, String title) {
+    return '$turn • $title';
+  }
 
   @override
   String partyP1Wins(String p1, String p2) {
@@ -1737,6 +1769,24 @@ class AppLocalizationsSw extends AppLocalizations {
   String get wheelBonusTitle => 'Bonasi ya Gurudumu!';
 
   @override
+  String get wheelPrizeCoins15 => 'Sarafu +15';
+
+  @override
+  String get wheelPrizeCoins30 => 'Sarafu +30';
+
+  @override
+  String get wheelPrizeCoins50Jackpot => 'Jackpot Sarafu +50';
+
+  @override
+  String get wheelPrizeExtraTime => 'Muda wa Ziada +1';
+
+  @override
+  String get wheelPrizeReserveTank => 'Tanki ya Akiba +1';
+
+  @override
+  String get wheelPrizeSteadyHand => 'Mkono Thabiti +1';
+
+  @override
   String get win2pMatchComplete => 'Mechi ya 2P Imekamilika';
 
   @override
@@ -1884,4 +1934,109 @@ class AppLocalizationsSw extends AppLocalizations {
   String worldFallback(int index) {
     return 'Ulimwengu #$index';
   }
+
+  @override
+  String get bounceBankMirror => 'Kioo cha Benki';
+
+  @override
+  String bossRushHudBadge(int n) {
+    return 'Bosi Rush #$n';
+  }
+
+  @override
+  String burstHudBadge(int n) {
+    return 'Mlipuko #$n';
+  }
+
+  @override
+  String campaignStageBadge(int n, String title) {
+    return '$n. $title';
+  }
+
+  @override
+  String dailyHudPrefix(String title) {
+    return 'Kila Siku • $title';
+  }
+
+  @override
+  String get labAddBumper => '+Bomba';
+
+  @override
+  String get labAddCups => '+Vikombe';
+
+  @override
+  String get labAddDuck => '+Bata';
+
+  @override
+  String get labAddMirror => '+Kioo';
+
+  @override
+  String get labClearProps => 'Futa vitu';
+
+  @override
+  String get labCopyCode => 'Nakili Nambari';
+
+  @override
+  String get labDraft => 'Upepo';
+
+  @override
+  String get labExitLab => 'Toka Maabara';
+
+  @override
+  String get labGravity => 'Mvuto';
+
+  @override
+  String get labLoadCode => 'Pakia Nambari';
+
+  @override
+  String get labPanelChip => 'MAABARA';
+
+  @override
+  String get labPressure => 'Shinikizo';
+
+  @override
+  String get labResetTarget => 'Weka Lengo Upya';
+
+  @override
+  String get labSightChip => 'MWONO';
+
+  @override
+  String get labSpray => 'Nyunyizio';
+
+  @override
+  String get labStreamDye => 'Rangi ya Mtiririko';
+
+  @override
+  String get labStreamDyeTitle => 'Rangi ya Maabara';
+
+  @override
+  String get labWorldChip => 'ULIMWENGU';
+
+  @override
+  String partyP1Scored(int pct, String sec) {
+    return 'Mchezaji 1 alipata $pct% kwa ${sec}s. Zibishae!';
+  }
+
+  @override
+  String partyTurnPlayer(int n) {
+    return 'P$n';
+  }
+
+  @override
+  String stealthHudBadge(int n) {
+    return 'Kimya #$n';
+  }
+
+  @override
+  String stickerUnlockedNamed(String name) {
+    return 'Stika Imefunguliwa: $name';
+  }
+
+  @override
+  String stickersUnlockedCount(int count) {
+    return 'Stika $count Zimefunguliwa';
+  }
+
+  @override
+  String get wheelPrizeCoins50 => 'Jackpot Sarafu +50';
 }

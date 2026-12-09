@@ -9,26 +9,39 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
 
+import 'package:splash_arcade/l10n/app_localizations.dart';
+
 import '../data/levels.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/share_service.dart';
 import '../theme/app_theme.dart';
 import 'tactile_ui.dart';
 
 enum BonusWheelPrize {
-  coins15('coins_15', '+15 Coins', coins: 15),
-  coins30('coins_30', '+30 Coins', coins: 30),
-  coins50('coins_50', '+50 Jackpot', coins: 50),
-  extraTime('extra_time', '+1 Extra Time', coins: 5, supply: SupplyKind.extraTime),
-  steadyHand('steady_hand', '+1 Steady Hand', coins: 5, supply: SupplyKind.steadyHand),
-  reserveTank('reserve_tank', '+1 Reserve Tank', coins: 5, supply: SupplyKind.reserveTank);
+  coins15('coins_15', coins: 15),
+  coins30('coins_30', coins: 30),
+  coins50('coins_50', coins: 50),
+  extraTime('extra_time', coins: 5, supply: SupplyKind.extraTime),
+  steadyHand('steady_hand', coins: 5, supply: SupplyKind.steadyHand),
+  reserveTank('reserve_tank', coins: 5, supply: SupplyKind.reserveTank);
 
-  const BonusWheelPrize(this.id, this.label, {required this.coins, this.supply});
+  const BonusWheelPrize(this.id, {required this.coins, this.supply});
+
   final String id;
-  final String label;
   final int coins;
   final SupplyKind? supply;
 }
+
+String localizedBonusWheelPrize(BonusWheelPrize prize, AppLocalizations l10n) =>
+    switch (prize) {
+      BonusWheelPrize.coins15 => l10n.wheelPrizeCoins15,
+      BonusWheelPrize.coins30 => l10n.wheelPrizeCoins30,
+      BonusWheelPrize.coins50 => l10n.wheelPrizeCoins50Jackpot,
+      BonusWheelPrize.extraTime => l10n.wheelPrizeExtraTime,
+      BonusWheelPrize.steadyHand => l10n.wheelPrizeSteadyHand,
+      BonusWheelPrize.reserveTank => l10n.wheelPrizeReserveTank,
+    };
 
 /// Minimal clean Victory (with confetti, Breakdown Strip, Stickers, Quick Mop, Postcard Share & Replay Scrubber),
 /// Attempt Failed, Game Over, and Pause modal overlay.
@@ -108,6 +121,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   }
 
   Future<void> _sharePostcard(LevelResult res) async {
+    final l10n = context.l10n;
+    final pct = (res.accuracy * 100).round();
     try {
       final boundary =
           _postcardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
@@ -117,12 +132,12 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
       if (data != null) {
         await ShareService.sharePng(
           data.buffer.asUint8List(),
-          'Cleared Lv.${res.levelIndex} on Splash! with ${(res.accuracy * 100).round()}% accuracy!',
+          l10n.shareClearedLevel(res.levelIndex, pct),
         );
       }
     } catch (_) {
       await ShareService.shareText(
-        'I cleared Level ${res.levelIndex} in Splash! with ${(res.accuracy * 100).round()}% accuracy!',
+        l10n.shareClearedLevelFallback(res.levelIndex, pct),
       );
     }
   }
@@ -216,14 +231,15 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   }
 
   Widget _buildPartyPassPrompt() {
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.group_rounded, size: 40, color: AppColors.violet),
         const SizedBox(height: 6),
-        const Text(
-          'Pass Phone to Player 2!',
-          style: TextStyle(
+        Text(
+          l10n.passPhoneP2,
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w900,
             color: AppColors.ink,
@@ -243,7 +259,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
             backgroundColor: AppColors.violet,
             lipColor: AppColors.violetLip,
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: const Center(child: Text('Start Player 2 Turn')),
+            child: Center(child: Text(l10n.startP2Turn)),
           ),
         ),
       ],
@@ -251,25 +267,26 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   }
 
   Widget _buildPaused() {
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.pause_circle_filled_rounded,
             size: 40, color: AppColors.azure),
         const SizedBox(height: 6),
-        const Text(
-          'Game Paused',
-          style: TextStyle(
+        Text(
+          l10n.gamePaused,
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w900,
             color: AppColors.ink,
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Take a breather—the target is waiting.',
+        Text(
+          l10n.pauseBody,
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.inkSecondary, fontSize: 13),
+          style: const TextStyle(color: AppColors.inkSecondary, fontSize: 13),
         ),
         const SizedBox(height: 16),
         Row(
@@ -281,7 +298,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Menu')),
+                child: Center(child: Text(l10n.menu)),
               ),
             ),
             const SizedBox(width: 8),
@@ -291,7 +308,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 backgroundColor: AppColors.gold,
                 lipColor: AppColors.goldLip,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Restart')),
+                child: Center(child: Text(l10n.restart)),
               ),
             ),
             const SizedBox(width: 8),
@@ -299,7 +316,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               child: TactileButton(
                 onPressed: widget.onResume,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Resume')),
+                child: Center(child: Text(l10n.resume)),
               ),
             ),
           ],
@@ -309,22 +326,23 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   }
 
   Widget _buildWon() {
+    final l10n = context.l10n;
     final res = widget.result!;
     final isFinale = widget.mode == GameMode.campaignSingle &&
         res.levelIndex >= LevelCatalog.allCampaignAndPuzzles.length;
     final hasReplay = res.replayFrames.length >= 2;
     final headline = switch (widget.mode) {
       GameMode.partyPass || GameMode.splitDuel =>
-        res.partySummary ?? '2P Match Complete',
-      GameMode.blitz => 'Blitz Complete (${res.blitzCleared})',
-      GameMode.daily => 'Daily Cleared',
-      GameMode.stealth => 'Stealth Clear',
-      GameMode.burstPuzzle => 'Burst Complete',
-      GameMode.bossRush => 'Boss Defeated',
-      GameMode.endless => 'Clean Splash',
+        res.partySummary ?? l10n.win2pMatchComplete,
+      GameMode.blitz => l10n.winBlitzComplete(res.blitzCleared),
+      GameMode.daily => l10n.winDailyCleared,
+      GameMode.stealth => l10n.winStealthClear,
+      GameMode.burstPuzzle => l10n.winBurstComplete,
+      GameMode.bossRush => l10n.winBossDefeated,
+      GameMode.endless => l10n.winCleanSplash,
       _ => isFinale
-          ? 'All Stages Mastered'
-          : 'Stage ${res.levelIndex} Clear',
+          ? l10n.winAllStagesMastered
+          : l10n.winStageClear(res.levelIndex),
     };
 
     return Column(
@@ -387,19 +405,19 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _AnimatedStatPill(
-                        label: 'ACCURACY',
+                        label: l10n.accuracy,
                         value: (res.accuracy * 100).round(),
                         suffix: '%',
                         color: AppColors.azure,
                       ),
                       _AnimatedStatPill(
-                        label: 'BULLSEYE',
+                        label: l10n.bullseye,
                         value: (res.bullseyeRatio * 100).round(),
                         suffix: '%',
                         color: AppColors.gold,
                       ),
                       _AnimatedStatPill(
-                        label: 'COINS',
+                        label: l10n.coins,
                         value: res.coinsEarned,
                         prefix: '+',
                         color: AppColors.goldLip,
@@ -408,7 +426,12 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${res.bullseyeHits} Bullseye • ${res.normalHits} In • ${res.rimHits} Rim • ${res.messHits} Spill',
+                    l10n.hitBreakdown(
+                      res.bullseyeHits,
+                      res.normalHits,
+                      res.rimHits,
+                      res.messHits,
+                    ),
                     style: const TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
@@ -443,7 +466,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               child: Column(
                 children: [
                   Text(
-                    'Swipe to mop spills (${(_mopProgress * 100).round()}%)  +5',
+                    l10n.mopHint((_mopProgress * 100).round()),
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -462,9 +485,9 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
           ),
         ] else if (_mopClaimed) ...[
           const SizedBox(height: 6),
-          const Text(
-            'Floor Squeaky Clean! +5 Coins Bonus!',
-            style: TextStyle(
+          Text(
+            l10n.floorCleanBonus,
+            style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
               color: AppColors.mintLip,
@@ -483,16 +506,16 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                   size: 16,
                 ),
                 label: Text(
-                  _showReplay ? 'Hide Replay' : 'Replay',
+                  _showReplay ? l10n.hideReplay : l10n.replay,
                   style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
                 ),
               ),
             TextButton.icon(
               onPressed: () => _sharePostcard(res),
               icon: const Icon(Icons.ios_share_rounded, size: 15),
-              label: const Text(
-                'Share Postcard',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+              label: Text(
+                l10n.sharePostcard,
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
               ),
             ),
             if (!_wheelClaimed && widget.onClaimBonusWheelPrize != null) ...[
@@ -503,9 +526,9 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                   onPressed: () => _openBonusWheel(freeSpin: true),
                   icon: const Icon(Icons.casino_rounded,
                       size: 15, color: AppColors.goldLip),
-                  label: const Text(
-                    'Lucky Spin',
-                    style: TextStyle(
+                  label: Text(
+                    l10n.luckySpin,
+                    style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w900,
                       color: AppColors.goldLip,
@@ -517,9 +540,9 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                   onPressed: () => _openBonusWheel(freeSpin: false),
                   icon: const Icon(Icons.ondemand_video_rounded,
                       size: 15, color: AppColors.azure),
-                  label: const Text(
-                    'Ad Spin',
-                    style: TextStyle(
+                  label: Text(
+                    l10n.adSpin,
+                    style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
                       color: AppColors.azure,
@@ -539,7 +562,10 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                     avatar: const Icon(Icons.verified_rounded,
                         size: 14, color: AppColors.mint),
                     label: Text(
-                      '${a.title} (+${a.rewardCoins})',
+                      l10n.achievementChipCoins(
+                        l10n.achievementTitle(a),
+                        a.rewardCoins,
+                      ),
                       style: const TextStyle(
                           fontSize: 10.5, fontWeight: FontWeight.w800),
                     ),
@@ -586,7 +612,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Menu')),
+                child: Center(child: Text(l10n.menu)),
               ),
             ),
             const SizedBox(width: 8),
@@ -597,7 +623,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Replay')),
+                child: Center(child: Text(l10n.replay)),
               ),
             ),
             if (widget.hasNextLevel) ...[
@@ -609,7 +635,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                   backgroundColor: AppColors.mint,
                   lipColor: AppColors.mintLip,
                   padding: const EdgeInsets.symmetric(vertical: 11),
-                  child: const Center(child: Text('Next Level')),
+                  child: Center(child: Text(l10n.nextLevel)),
                 ),
               ),
             ],
@@ -620,13 +646,14 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   }
 
   Widget _buildLostAttempt() {
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.warning_rounded, size: 36, color: AppColors.gold),
         const SizedBox(height: 6),
         Text(
-          _failHeadline(widget.failReason),
+          _failHeadline(l10n, widget.failReason),
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w900,
@@ -635,7 +662,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
         ),
         const SizedBox(height: 6),
         Text(
-          '${_failBody(widget.failReason)} (${widget.livesLeft} ${widget.livesLeft == 1 ? 'life' : 'lives'} left)',
+          '${_failBody(l10n, widget.failReason)} (${l10n.livesLeft(widget.livesLeft)})',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary),
         ),
@@ -649,7 +676,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Menu')),
+                child: Center(child: Text(l10n.menu)),
               ),
             ),
             const SizedBox(width: 10),
@@ -658,7 +685,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               child: TactileButton(
                 onPressed: widget.onRetry,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Try Again')),
+                child: Center(child: Text(l10n.tryAgain)),
               ),
             ),
           ],
@@ -668,6 +695,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
   }
 
   Widget _buildGameOver() {
+    final l10n = context.l10n;
     final hasChanceToken = widget.extraChanceStock > 0;
     final canSpendCoins = widget.coins >= SupplyKind.extraChance.cost;
     final showContinueOption =
@@ -681,8 +709,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
         const SizedBox(height: 6),
         Text(
           widget.failReason == FailReason.blitzTimeUp
-              ? 'Time’s Up!'
-              : 'Run Over!',
+              ? l10n.timesUp
+              : l10n.runOver,
           style: const TextStyle(
             fontSize: 21,
             fontWeight: FontWeight.w900,
@@ -691,7 +719,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
         ),
         const SizedBox(height: 6),
         Text(
-          _failBody(widget.failReason),
+          _failBody(l10n, widget.failReason),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary),
         ),
@@ -707,8 +735,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
               child: Center(
                 child: Text(
                   hasChanceToken
-                      ? 'Use Extra Chance (${widget.extraChanceStock} in bag)'
-                      : 'Continue (+1 Life • ${SupplyKind.extraChance.cost})',
+                      ? l10n.useExtraChanceBag(widget.extraChanceStock)
+                      : l10n.continueExtraLife(SupplyKind.extraChance.cost),
                 ),
               ),
             ),
@@ -721,7 +749,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
             child: OutlinedButton.icon(
               onPressed: () => widget.onWatchAdContinue?.call(),
               icon: const Icon(Icons.ondemand_video_rounded, size: 17),
-              label: const Text('Watch Short Ad -> Free +1 Life'),
+              label: Text(l10n.watchAdLife),
             ),
           ),
           const SizedBox(height: 10),
@@ -735,7 +763,7 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 lipColor: AppColors.borderLip,
                 foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                child: const Center(child: Text('Main Menu')),
+                child: Center(child: Text(l10n.mainMenu)),
               ),
             ),
             const SizedBox(width: 10),
@@ -749,8 +777,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
                 child: Center(
                   child: Text(
                     widget.mode == GameMode.classicSurvival
-                        ? 'Restart From Level 1'
-                        : 'New Run',
+                        ? l10n.restartFromLevel1
+                        : l10n.newRun,
                   ),
                 ),
               ),
@@ -761,32 +789,27 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
     );
   }
 
-  String _failHeadline(FailReason r) {
+  String _failHeadline(AppLocalizations l10n, FailReason r) {
     return switch (r) {
-      FailReason.patienceOut => 'Focus Lost!',
-      FailReason.messOverflow => 'Too Much Mess!',
-      FailReason.bladderEmpty => 'Out of Steam!',
-      FailReason.wokeSleeper => 'Shhh—They Woke Up!',
-      FailReason.blitzTimeUp => 'Clock Expired!',
-      FailReason.none => 'Oops!',
+      FailReason.patienceOut => l10n.failFocusLostTitle,
+      FailReason.messOverflow => l10n.failTooMuchMessTitle,
+      FailReason.bladderEmpty => l10n.failOutOfSteamTitle,
+      FailReason.wokeSleeper => l10n.failWokeSleeperTitle,
+      FailReason.blitzTimeUp => l10n.failClockExpiredTitle,
+      FailReason.none => l10n.failOopsTitle,
     };
   }
 
-  String _failBody(FailReason r) {
+  String _failBody(AppLocalizations l10n, FailReason r) {
     return switch (r) {
-      FailReason.patienceOut =>
-        'You waited too long without flowing and lost focus.',
-      FailReason.messOverflow =>
-        'Too many stray splashes missed the target!',
-      FailReason.bladderEmpty =>
-        'Your tank ran dry before the target reached 100%.',
-      FailReason.wokeSleeper =>
-        'Loud rim hits & spills woke the sleeping buddy!',
-      FailReason.blitzTimeUp =>
-        widget.result != null
-            ? 'You cleared ${widget.result!.blitzCleared} Blitz targets before time ran out!'
-            : '60-second Blitz clock ran out!',
-      FailReason.none => 'Give it another shot.',
+      FailReason.patienceOut => l10n.failFocusLostBody,
+      FailReason.messOverflow => l10n.failTooMuchMessBody,
+      FailReason.bladderEmpty => l10n.failOutOfSteamBody,
+      FailReason.wokeSleeper => l10n.failWokeSleeperBody,
+      FailReason.blitzTimeUp => widget.result != null
+          ? l10n.failClockExpiredBodyBlitz(widget.result!.blitzCleared)
+          : l10n.failClockExpiredBodyGeneric,
+      FailReason.none => l10n.failOopsBody,
     };
   }
 }
@@ -924,6 +947,7 @@ class _BonusWheelDialogState extends State<_BonusWheelDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final prize = BonusWheelPrize.values[_rolledIndex];
     return Dialog(
       backgroundColor: AppColors.surface,
@@ -938,9 +962,9 @@ class _BonusWheelDialogState extends State<_BonusWheelDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Bonus Prize Wheel',
-                style: TextStyle(
+              Text(
+                l10n.bonusPrizeWheel,
+                style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
                   color: AppColors.ink,
@@ -976,7 +1000,9 @@ class _BonusWheelDialogState extends State<_BonusWheelDialog> {
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        child: Text(BonusWheelPrize.values[i].label),
+                        child: Text(
+                            localizedBonusWheelPrize(
+                                BonusWheelPrize.values[i], l10n)),
                       ),
                   ],
                 ),
@@ -984,7 +1010,7 @@ class _BonusWheelDialogState extends State<_BonusWheelDialog> {
               const SizedBox(height: 12),
               if (_finished) ...[
                 Text(
-                  'Won ${prize.label}!',
+                  l10n.wonPrize(localizedBonusWheelPrize(prize, l10n)),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
@@ -998,7 +1024,7 @@ class _BonusWheelDialogState extends State<_BonusWheelDialog> {
                     horizontal: 24,
                     vertical: 10,
                   ),
-                  child: const Text('Claim Reward'),
+                  child: Text(l10n.claimReward),
                 ),
               ] else
                 Row(
@@ -1008,7 +1034,7 @@ class _BonusWheelDialogState extends State<_BonusWheelDialog> {
                       onPressed: _spinning
                           ? null
                           : () => Navigator.of(context).pop(),
-                      child: const Text('Skip'),
+                      child: Text(l10n.skip),
                     ),
                     const SizedBox(width: 8),
                     TactileButton(
@@ -1019,7 +1045,7 @@ class _BonusWheelDialogState extends State<_BonusWheelDialog> {
                         horizontal: 22,
                         vertical: 10,
                       ),
-                      child: Text(_spinning ? 'Spinning...' : 'Spin!'),
+                      child: Text(_spinning ? l10n.spinning : l10n.spin),
                     ),
                   ],
                 ),

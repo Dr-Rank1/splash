@@ -31,6 +31,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achChampionTitle => 'Grand Champion';
 
   @override
+  String achievementChipCoins(String title, int coins) {
+    return '$title (+$coins)';
+  }
+
+  @override
   String get achComboDesc => 'Hold 25x bullseyes in one streak.';
 
   @override
@@ -150,6 +155,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String burst3Title(int n) {
     return 'Burst #$n • Vortex Curve';
+  }
+
+  @override
+  String burstBadge(int n) {
+    return 'Burst #$n';
   }
 
   @override
@@ -278,6 +288,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dailyStreak(int count) {
     return 'Daily ${count}d';
+  }
+
+  @override
+  String dailyStageLine(String title) {
+    return 'Daily • $title';
   }
 
   @override
@@ -571,6 +586,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hud2nd => '2ND';
+
+  @override
+  String get hudSurge => 'SURGE';
+
+  @override
+  String get hudSway => 'SWAY';
+
+  @override
+  String get hudWindLeft => '←WIND';
+
+  @override
+  String get hudWindRight => 'WIND→';
 
   @override
   String get hudMess => 'MESS';
@@ -1119,6 +1146,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get partyP1Short =>
       'Player 1 fell short! Player 2, finish cleanly to win!';
+
+  @override
+  String partyStageLine(String turn, String title) {
+    return '$turn • $title';
+  }
 
   @override
   String partyP1Wins(String p1, String p2) {
@@ -1754,6 +1786,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wheelBonusTitle => 'Wheel Bonus!';
 
   @override
+  String get wheelPrizeCoins15 => '+15 Coins';
+
+  @override
+  String get wheelPrizeCoins30 => '+30 Coins';
+
+  @override
+  String get wheelPrizeCoins50Jackpot => '+50 Jackpot';
+
+  @override
+  String get wheelPrizeExtraTime => '+1 Extra Time';
+
+  @override
+  String get wheelPrizeReserveTank => '+1 Reserve Tank';
+
+  @override
+  String get wheelPrizeSteadyHand => '+1 Steady Hand';
+
+  @override
   String get win2pMatchComplete => '2P Match Complete';
 
   @override
@@ -1901,4 +1951,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String worldFallback(int index) {
     return 'World #$index';
   }
+
+  @override
+  String get bounceBankMirror => 'Bank Mirror';
+
+  @override
+  String bossRushHudBadge(int n) {
+    return 'Boss Rush #$n';
+  }
+
+  @override
+  String burstHudBadge(int n) {
+    return 'Burst #$n';
+  }
+
+  @override
+  String campaignStageBadge(int n, String title) {
+    return '$n. $title';
+  }
+
+  @override
+  String dailyHudPrefix(String title) {
+    return 'Daily • $title';
+  }
+
+  @override
+  String get labAddBumper => '+Bumper';
+
+  @override
+  String get labAddCups => '+Cups';
+
+  @override
+  String get labAddDuck => '+Duck';
+
+  @override
+  String get labAddMirror => '+Mirror';
+
+  @override
+  String get labClearProps => 'Clear props';
+
+  @override
+  String get labCopyCode => 'Copy Code';
+
+  @override
+  String get labDraft => 'Draft';
+
+  @override
+  String get labExitLab => 'Exit Lab';
+
+  @override
+  String get labGravity => 'Gravity';
+
+  @override
+  String get labLoadCode => 'Load Code';
+
+  @override
+  String get labPanelChip => 'LAB';
+
+  @override
+  String get labPressure => 'Pressure';
+
+  @override
+  String get labResetTarget => 'Reset Target';
+
+  @override
+  String get labSightChip => 'SIGHT';
+
+  @override
+  String get labSpray => 'Spray';
+
+  @override
+  String get labStreamDye => 'Stream Color Dye';
+
+  @override
+  String get labStreamDyeTitle => 'Lab Stream Dye';
+
+  @override
+  String get labWorldChip => 'WORLD';
+
+  @override
+  String partyP1Scored(int pct, String sec) {
+    return 'Player 1 scored $pct% in ${sec}s. Beat it!';
+  }
+
+  @override
+  String partyTurnPlayer(int n) {
+    return 'P$n';
+  }
+
+  @override
+  String stealthHudBadge(int n) {
+    return 'Stealth #$n';
+  }
+
+  @override
+  String stickerUnlockedNamed(String name) {
+    return 'Sticker Unlocked: $name';
+  }
+
+  @override
+  String stickersUnlockedCount(int count) {
+    return '$count Stickers Unlocked';
+  }
+
+  @override
+  String get wheelPrizeCoins50 => '+50 Jackpot';
 }

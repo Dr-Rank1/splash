@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Grand Champion'**
   String get achChampionTitle;
 
+  /// No description provided for @achievementChipCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (+{coins})'**
+  String achievementChipCoins(String title, int coins);
+
   /// No description provided for @achComboDesc.
   ///
   /// In en, this message translates to:
@@ -349,6 +355,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Burst #{n} • Vortex Curve'**
   String burst3Title(int n);
+
+  /// No description provided for @burstBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst #{n}'**
+  String burstBadge(int n);
 
   /// No description provided for @calloutBankBullseye.
   ///
@@ -583,6 +595,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily {count}d'**
   String dailyStreak(int count);
+
+  /// No description provided for @dailyStageLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily • {title}'**
+  String dailyStageLine(String title);
 
   /// No description provided for @dailySubtitle.
   ///
@@ -1123,6 +1141,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2ND'**
   String get hud2nd;
+
+  /// No description provided for @hudSurge.
+  ///
+  /// In en, this message translates to:
+  /// **'SURGE'**
+  String get hudSurge;
+
+  /// No description provided for @hudSway.
+  ///
+  /// In en, this message translates to:
+  /// **'SWAY'**
+  String get hudSway;
+
+  /// No description provided for @hudWindLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'←WIND'**
+  String get hudWindLeft;
+
+  /// No description provided for @hudWindRight.
+  ///
+  /// In en, this message translates to:
+  /// **'WIND→'**
+  String get hudWindRight;
 
   /// No description provided for @hudMess.
   ///
@@ -2041,6 +2083,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Player 1 fell short! Player 2, finish cleanly to win!'**
   String get partyP1Short;
+
+  /// No description provided for @partyStageLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{turn} • {title}'**
+  String partyStageLine(String turn, String title);
 
   /// No description provided for @partyP1Wins.
   ///
@@ -3200,6 +3248,42 @@ abstract class AppLocalizations {
   /// **'Wheel Bonus!'**
   String get wheelBonusTitle;
 
+  /// No description provided for @wheelPrizeCoins15.
+  ///
+  /// In en, this message translates to:
+  /// **'+15 Coins'**
+  String get wheelPrizeCoins15;
+
+  /// No description provided for @wheelPrizeCoins30.
+  ///
+  /// In en, this message translates to:
+  /// **'+30 Coins'**
+  String get wheelPrizeCoins30;
+
+  /// No description provided for @wheelPrizeCoins50Jackpot.
+  ///
+  /// In en, this message translates to:
+  /// **'+50 Jackpot'**
+  String get wheelPrizeCoins50Jackpot;
+
+  /// No description provided for @wheelPrizeExtraTime.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 Extra Time'**
+  String get wheelPrizeExtraTime;
+
+  /// No description provided for @wheelPrizeReserveTank.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 Reserve Tank'**
+  String get wheelPrizeReserveTank;
+
+  /// No description provided for @wheelPrizeSteadyHand.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 Steady Hand'**
+  String get wheelPrizeSteadyHand;
+
   /// No description provided for @win2pMatchComplete.
   ///
   /// In en, this message translates to:
@@ -3481,6 +3565,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'World #{index}'**
   String worldFallback(int index);
+
+  /// No description provided for @bounceBankMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Mirror'**
+  String get bounceBankMirror;
+
+  /// No description provided for @bossRushHudBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Boss Rush #{n}'**
+  String bossRushHudBadge(int n);
+
+  /// No description provided for @burstHudBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst #{n}'**
+  String burstHudBadge(int n);
+
+  /// No description provided for @campaignStageBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}. {title}'**
+  String campaignStageBadge(int n, String title);
+
+  /// No description provided for @dailyHudPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily • {title}'**
+  String dailyHudPrefix(String title);
+
+  /// No description provided for @labAddBumper.
+  ///
+  /// In en, this message translates to:
+  /// **'+Bumper'**
+  String get labAddBumper;
+
+  /// No description provided for @labAddCups.
+  ///
+  /// In en, this message translates to:
+  /// **'+Cups'**
+  String get labAddCups;
+
+  /// No description provided for @labAddDuck.
+  ///
+  /// In en, this message translates to:
+  /// **'+Duck'**
+  String get labAddDuck;
+
+  /// No description provided for @labAddMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'+Mirror'**
+  String get labAddMirror;
+
+  /// No description provided for @labClearProps.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear props'**
+  String get labClearProps;
+
+  /// No description provided for @labCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Code'**
+  String get labCopyCode;
+
+  /// No description provided for @labDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get labDraft;
+
+  /// No description provided for @labExitLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Lab'**
+  String get labExitLab;
+
+  /// No description provided for @labGravity.
+  ///
+  /// In en, this message translates to:
+  /// **'Gravity'**
+  String get labGravity;
+
+  /// No description provided for @labLoadCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Code'**
+  String get labLoadCode;
+
+  /// No description provided for @labPanelChip.
+  ///
+  /// In en, this message translates to:
+  /// **'LAB'**
+  String get labPanelChip;
+
+  /// No description provided for @labPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressure'**
+  String get labPressure;
+
+  /// No description provided for @labResetTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Target'**
+  String get labResetTarget;
+
+  /// No description provided for @labSightChip.
+  ///
+  /// In en, this message translates to:
+  /// **'SIGHT'**
+  String get labSightChip;
+
+  /// No description provided for @labSpray.
+  ///
+  /// In en, this message translates to:
+  /// **'Spray'**
+  String get labSpray;
+
+  /// No description provided for @labStreamDye.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream Color Dye'**
+  String get labStreamDye;
+
+  /// No description provided for @labStreamDyeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Stream Dye'**
+  String get labStreamDyeTitle;
+
+  /// No description provided for @labWorldChip.
+  ///
+  /// In en, this message translates to:
+  /// **'WORLD'**
+  String get labWorldChip;
+
+  /// No description provided for @partyP1Scored.
+  ///
+  /// In en, this message translates to:
+  /// **'Player 1 scored {pct}% in {sec}s. Beat it!'**
+  String partyP1Scored(int pct, String sec);
+
+  /// No description provided for @partyTurnPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'P{n}'**
+  String partyTurnPlayer(int n);
+
+  /// No description provided for @stealthHudBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Stealth #{n}'**
+  String stealthHudBadge(int n);
+
+  /// No description provided for @stickerUnlockedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker Unlocked: {name}'**
+  String stickerUnlockedNamed(String name);
+
+  /// No description provided for @stickersUnlockedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Stickers Unlocked'**
+  String stickersUnlockedCount(int count);
+
+  /// No description provided for @wheelPrizeCoins50.
+  ///
+  /// In en, this message translates to:
+  /// **'+50 Jackpot'**
+  String get wheelPrizeCoins50;
 }
 
 class _AppLocalizationsDelegate

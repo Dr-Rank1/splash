@@ -7,6 +7,17 @@
   "achBlitzTitle": "Mkimbiaji wa Blitz",
   "achChampionDesc": "Pata nyota 36+ kwenye ngazi.",
   "achChampionTitle": "Bingwa Mkuu",
+  "achievementChipCoins": "{title} (+{coins})",
+  "@achievementChipCoins": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
   "achComboDesc": "Shikilia bullseye 25 mfululizo.",
   "achComboTitle": "Mfululizo wa Melodi",
   "achDailyDesc": "Shinda changamoto yoyote ya Kila Siku.",
@@ -93,6 +104,14 @@
       }
     }
   },
+  "burstBadge": "Mlipuko #{n}",
+  "@burstBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "calloutBankBullseye": "BENKI BULLSEYE!",
   "calloutBankShot": "BENKI SHOT!",
   "calloutBubblePop": "+{count} POP!",
@@ -164,6 +183,14 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "dailyStageLine": "Ya Kila Siku • {title}",
+  "@dailyStageLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
       }
     }
   },
@@ -326,7 +353,11 @@
   },
   "holdToStream": "Shikilia kutiririka",
   "howToPlayTitle": "Jinsi ya Kucheza Splash!",
-  "hud2nd": "2",
+  "hud2nd": "2ND",
+  "hudSurge": "MSUKUMO",
+  "hudSway": "TETEMA",
+  "hudWindLeft": "←UPEPO",
+  "hudWindRight": "UPEPO→",
   "hudMess": "UCHAFU",
   "hudNoise": "KELELE",
   "hudTank": "TANKI",
@@ -522,6 +553,17 @@
   "painterTapToLift": "GUSA KUPANDISHA!",
   "party2p": "Sherehe 2P",
   "partyP1Short": "Mchezaji 1 hakufika! Mchezaji 2, maliza vizuri ushinde!",
+  "partyStageLine": "{turn} • {title}",
+  "@partyStageLine": {
+    "placeholders": {
+      "turn": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "partyP1Wins": "Mchezaji 1 Ameshinda! ({p1}% dhidi ya {p2}%)",
   "@partyP1Wins": {
     "placeholders": {
@@ -844,6 +886,12 @@
   "wardrobeStreams": "MITIRIRIKO",
   "watchAdLife": "Tazama Tangazo -> Hai +1 Bure",
   "wheelBonusTitle": "Bonasi ya Gurudumu!",
+  "wheelPrizeCoins15": "Sarafu +15",
+  "wheelPrizeCoins30": "Sarafu +30",
+  "wheelPrizeCoins50Jackpot": "Jackpot Sarafu +50",
+  "wheelPrizeExtraTime": "+1 Muda Zaidi",
+  "wheelPrizeReserveTank": "+1 Tanki ya Akiba",
+  "wheelPrizeSteadyHand": "+1 Mikono Imara",
   "win2pMatchComplete": "Mechi ya 2P Imekamilika",
   "winAllStagesMastered": "Ngazi Zote Zimeshindwa",
   "winBlitzComplete": "Blitz Imekamilika ({n})",
@@ -918,5 +966,108 @@
         "type": "int"
       }
     }
-  }
+  },
+  "bounceBankMirror": "Kioo cha Benki",
+  "bossRushHudBadge": "Bosi Rush #{n}",
+  "@bossRushHudBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "burstHudBadge": "Mlipuko #{n}",
+  "@burstHudBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignStageBadge": "{n}. {title}",
+  "@campaignStageBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyHudPrefix": "Kila Siku • {title}",
+  "@dailyHudPrefix": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "labAddBumper": "+Bomba",
+  "labAddCups": "+Vikombe",
+  "labAddDuck": "+Bata",
+  "labAddMirror": "+Kioo",
+  "labClearProps": "Futa vitu",
+  "labCopyCode": "Nakili Nambari",
+  "labDraft": "Upepo",
+  "labExitLab": "Toka Maabara",
+  "labGravity": "Mvuto",
+  "labLoadCode": "Pakia Nambari",
+  "labPanelChip": "MAABARA",
+  "labPressure": "Shinikizo",
+  "labResetTarget": "Weka Lengo Upya",
+  "labSightChip": "MWONO",
+  "labSpray": "Nyunyizio",
+  "labStreamDye": "Rangi ya Mtiririko",
+  "labStreamDyeTitle": "Rangi ya Maabara",
+  "labWorldChip": "ULIMWENGU",
+  "partyP1Scored": "Mchezaji 1 alipata {pct}% kwa {sec}s. Zibishae!",
+  "@partyP1Scored": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
+  "partyTurnPlayer": "P{n}",
+  "@partyTurnPlayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stealthHudBadge": "Kimya #{n}",
+  "@stealthHudBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerUnlockedNamed": "Stika Imefunguliwa: {name}",
+  "@stickerUnlockedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stickersUnlockedCount": "Stika {count} Zimefunguliwa",
+  "@stickersUnlockedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wheelPrizeCoins15": "Sarafu +15",
+  "wheelPrizeCoins30": "Sarafu +30",
+  "wheelPrizeCoins50": "Jackpot Sarafu +50",
+  "wheelPrizeExtraTime": "Muda wa Ziada +1",
+  "wheelPrizeReserveTank": "Tanki ya Akiba +1",
+  "wheelPrizeSteadyHand": "Mkono Thabiti +1"
 }

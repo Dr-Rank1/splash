@@ -19,16 +19,11 @@ Welcome to Splash! — a crisp physics target arcade game.
 Drag to aim, hold FLOW to curve a live liquid arc through wind drafts, rubber ducks, cup stacks, spinning waterwheels, linked portals, and pinball bumpers straight into the gold center.
 
 FEATURES
-• Handcrafted Chapters & Infinite Endless Play
-  Master stages across Sunny Bathroom, City Park, Moon Crater, Portal Vault, Turbine Wash, Cryo Crater, Weathervane & Sponge, and Boss arenas — then chase endless high scores.
-• Real Physics & Interactive Props
-  Splash knockable rubber ducks, scatter cup stacks, bounce beach balls, deflect off seesaws and bank mirrors, shatter ice blocks, and ride upward fans.
-• Play Your Way
-  Compete in Campaign Stages, Endless, Stealth, 60s Blitz, Daily Challenge, Boss Rush, Burst Puzzles, local 2P Party, and simultaneous split-screen 2P Duel.
-• Physics Lab & Shareable Codes
-  Tweak Gravity, Pressure, Spray, and Draft sliders, drop extra bumpers, mirrors, ducks, and cup stacks, and share `SPLASH1:` custom stage codes.
-• Unlockable Gear & Clean Sound
-  Collect coins to unlock hats, liquid stream styles, sidekicks, and bright daylight or cozy moonlight themes.
+- Handcrafted chapters and Endless play across Sunny Bathroom, City Park, Moon Crater, Portal Vault, Turbine Wash, Cryo Crater, Weathervane and Sponge, and Boss arenas.
+- Real physics props: rubber ducks, cup stacks, beach balls, seesaws, bank mirrors, ice blocks, fans, portals, and bumpers.
+- Modes: Stages, Endless, Stealth, Blitz, Daily, Boss Rush, Burst, local 2P Party and split-screen Duel, plus Challenge-a-Friend invites.
+- Level Studio and Physics Lab: author stages, tweak gravity/pressure/spray/draft, share SPLASH2 / SPLASH1 codes.
+- Shop gear: hats, stream styles, sidekicks, daylight and moonlight themes. Optional rewarded ads and IAP (Remove Ads / packs).
 
 Category        : Game -> Arcade
 Tags            : Physics, Arcade, Casual, Offline, Single player, Local multiplayer
@@ -46,22 +41,18 @@ Content Humor   : Cartoon / Bathroom slapstick humor (Teen / PEGI 12 recommended
 [x] Signed Android App Bundle (.aab) : play_store/Splash-v1.1.0-b2-release.aab (v1.1.0+2, upload keystore signed)
 
 
-3. UNITY ADS CONFIGURATION (INTEGRATED IN CODE)
+3. ADS / IAP CONFIGURATION
 ----------------------------------------------------------------------
-Plugin          : unity_ads_plugin 0.7.0 (Unity Ads Android SDK 4.22.0)
-Android Game ID : 6239442
-iOS Game ID     : 6239443
-
-Placements wired in lib/services/ad_service.dart (verify exact IDs in Unity Dashboard):
-- Rewarded_Android     / Rewarded_iOS     -> Supply Bag "+25 Coins" & Game Over "Free +1 Life"
-- Interstitial_Android / Interstitial_iOS -> Gentle transition once every 3 stage advances
-- Banner_Android       / Banner_iOS       -> Stage Selector footer only
+Ads use a pluggable AdProvider (Unity, AdMob, or no-op) gated by AdPolicy.
+IAP covers Remove Ads and coin/boost packs. Production Game / App IDs and
+placement SKUs belong in the ad dashboard and build secrets (--dart-define /
+CI), not in public listing copy. See docs/04-economy-ads-iap.md.
 
 
 4. GOOGLE PLAY CONSOLE -> APP CONTENT DECLARATIONS
 ----------------------------------------------------------------------
 A. Advertising ID
-   - Does your app use Advertising ID? -> YES (Unity Ads SDK 4.22.0)
+   - Does your app use Advertising ID? -> YES when a live ad SDK is enabled
    - Purpose -> Advertising or marketing, Analytics, Fraud prevention & security
 
 B. Target Audience & Content
@@ -71,16 +62,17 @@ B. Target Audience & Content
 C. Contains Ads
    - Yes, my app contains ads.
 
-D. Data Safety Form (Unity Ads SDK Declarations)
-   - Does your app collect or share any required user data types? -> YES
-   - Collected & Shared (by Unity Ads SDK, encrypted in transit, ephemeral/optional):
+D. Data Safety Form (when ads / optional live SDKs are enabled)
+   - Does your app collect or share any required user data types? -> YES if ads or analytics SDK is on
+   - Typical ad SDK categories (encrypted in transit, ephemeral/optional):
      * Device or other IDs (Advertising ID / AAID) -> Advertising or marketing, Analytics, Fraud prevention
      * App activity (Ad interactions / viewed ads) -> Advertising or marketing, Analytics
      * App info and performance (Diagnostics / ad load telemetry) -> Analytics, Fraud prevention
-     * Approximate location (derived from IP by Unity Ads) -> Advertising or marketing, Analytics, Fraud prevention
+     * Approximate location (derived from IP by the ad network) -> Advertising or marketing, Analytics, Fraud prevention
+   - Offline / no-op ad builds: declare only what you actually ship.
 
 E. IARC Content Rating Questionnaire Notes
    - Violence          : None (cartoon balloon/water props only)
    - Crude Humor       : Yes — mild/moderate cartoon bathroom slapstick humor (Teen / ESRB T / PEGI 12)
-   - Gambling / Real $ : None (in-game coins earned via gameplay or optional rewarded ads only)
-   - Users Interact    : No online chat or multiplayer servers (local pass/split screen & copyable codes only)
+   - Gambling / Real $ : None (in-game coins via gameplay, optional rewarded ads, or IAP packs)
+   - Users Interact    : No online chat servers (local pass/split screen and copyable codes; optional cloud save / leaderboards if enabled)

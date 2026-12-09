@@ -1,5 +1,5 @@
 name: splash_arcade
-description: "Splash! — A crisp daylight physics target arcade game."
+description: "Splash! landscape physics arcade — aim, clear stages, Level Studio share codes."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

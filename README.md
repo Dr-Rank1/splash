@@ -1,21 +1,114 @@
 # Splash!
 
-A clean daylight target physics arcade game built with Flutter (`com.drrank1.splash`).
+Landscape physics arcade for Android. Aim a pressurized stream into themed targets — toilets, bushes, campfires, hoops, craters — through wind, portals, ice, mirrors, and bosses. Built with Flutter (`splash_arcade`), package id `com.drrank1.splash`.
 
-## Tech Stack & Open-Source Integrations
-- **Rigid-Body Physics**: [`forge2d`](https://github.com/flame-engine/forge2d) (Box2D v3 native physics) for knockable rubber ducks, stacked cups, beach balls, and spring-hinged seesaws alongside custom ballistic & mirror solvers.
-- **GPU Shaders**: Custom GLSL fragment shaders (`shaders/liquid_stream.frag` metaball ribbon + `shaders/water_ripple.frag` impact caustics) via [`flutter_shaders`](https://github.com/jonahwilliams/flutter_shaders).
-- **Procedural Turbulence**: Continuous Perlin fractal noise wind gusts & sway via [`fast_noise`](https://github.com/bluefireteam/fast_noise).
-- **Audio & Haptics**: Low-latency C++ sound mixing, pitch-reactive flow audio, Freeverb room reverb, Echo canyon/space DSP & underwater Biquad low-pass DSP via [`flutter_soloud`](https://github.com/alnitak/flutter_soloud), paired with hardware waveform patterns via [`vibration`](https://github.com/benjamindean/flutter_vibration).
-- **Controls, Analytics & Retention**: Hardware Bluetooth/USB controller input via [`gamepads`](https://github.com/flame-engine/gamepads), precision analog stick aim toggle via [`flutter_joystick`](https://github.com/pavelzaichyk/flutter_joystick), custom shader stream dye via [`flex_color_picker`](https://github.com/rydmike/flex_color_picker), post-victory jackpot wheel via [`flutter_fortune_wheel`](https://github.com/kevlatus/flutter_fortune_wheel), interactive daily bonus foil card via [`scratcher`](https://github.com/slightfoot/scratcher), chapter accuracy charts via [`fl_chart`](https://github.com/imaNNeo/fl_chart), and optional live HUD tour via [`showcaseview`](https://github.com/SimformSolutionsPvtLtd/showcaseview).
-- **Spring Motion, 3D Cards & VFX**: Spring buttons/UI via [`flutter_physics`](https://github.com/sangddn/flutter_physics), 3D tilt parallax cards via [`flutter_tilt`](https://github.com/iota9star/flutter_tilt), animated mesh backdrops via [`mesh`](https://github.com/renancaraujo/omesh), animated bottom wave horizon via [`wave`](https://github.com/glorylab/wave), sloshing fill HUD via [`liquid_progress_indicator_v2`](https://github.com/PetitPrinc3/liquid_progress_indicator_v2), expanding chapter dots via [`smooth_page_indicator`](https://github.com/Milad-Akarie/smooth_page_indicator), non-blocking toast alerts via [`toastification`](https://github.com/payam-zahedi/toastification), animated rolling digits via [`animated_flip_counter`](https://github.com/h65wang/flutter-animated-counter), and weather particles via [`newton_particles`](https://github.com/tguerin/newton).
-- **QR Level Sharing & Wakelock**: Real scannable QR exports via [`pretty_qr_code`](https://github.com/promops/flutter_pretty_qr), cross-platform sharing via [`share_plus`](https://github.com/fluttercommunity/plus_plugins), and active screen wakelock via [`wakelock_plus`](https://github.com/fluttercommunity/wakelock_plus).
-- **Monetization**: Integrated Unity Ads (`unity_ads_plugin` — Android `6239442` / iOS `6239443`).
+## Modes
 
-## Game Modes
-- **Stages**: 6 progressive chapters spanning bathroom classics, parks, Trick Pinball, Dual targets, Portals, Weathervanes, Ice barriers, and Contraption Bosses.
-- **Endless & Survival**: Procedural generating rounds that scale continuously.
-- **Arcade Modes**: Stealth, 60s Blitz, Daily Challenge, 2P Party, Boss Rush, Trick Burst, Simultaneous 2P Duel, and **Physics Lab** with shareable `SPLASH1:` course QR codes.
+| Mode | What it is |
+|------|------------|
+| Stages | Handcrafted chapters and star-rated clear goals |
+| Endless | Procedural escalating rounds |
+| Daily | Calendar-seeded challenge |
+| Arcade | Survival, Stealth, Blitz, Boss, Burst, Gauntlet |
+| 2P | Local party and split-screen duel |
+| Level Studio | Author, verify, and share `SPLASH2` stage codes |
+| Challenge-a-Friend | Invite codes (`SPLASHC1`) |
+| Physics Lab | Sandbox with shareable `SPLASH1` course codes |
+| Supply Shop | Coins, boosts, cosmetics, scratch ticket |
 
-## Google Play Assets
-Store graphics, metadata, Privacy Policy (`play_store/privacy_policy.html`), and screenshots live in [play_store/](play_store/).
+Core loop: aim angle and force, hold FLOW, read the environment, hit gold (bullseye fills faster), manage Focus / Tank / Mess, clear the quota.
+
+## Stack
+
+- Flutter (Material 3), landscape-first with optional portrait
+- Custom 2D ballistic physics (`PhysicsEngine`)
+- Local persistence (SharedPreferences + migrations)
+- Localization: English and Swahili (`flutter gen-l10n`)
+- Ads: pluggable `AdProvider` (Unity / AdMob / no-op) + `AdPolicy`
+- IAP: Remove Ads and packs via in-app purchase layer + offline-safe economy config
+- Live services (optional): Firebase cloud save, Play Games leaderboards, analytics — game stays fully playable offline with no-op backends
+
+## Project layout
+
+```
+lib/
+  main.dart
+  app.dart                 # routing, theme, DI hooks
+  engine/                  # physics, droplets, collisions
+  models/                  # stages, progress, economy
+  screens/                 # home, game, shop, studio, lab, settings
+  widgets/                 # HUD, controls, shared UI
+  services/                # ads, IAP, persistence, audio
+  live/                    # cloud save, leaderboards, analytics adapters
+  l10n/                    # ARB + generated localizations
+docs/                      # overview through release (01–08), CHANGELOG, checklists
+play_store/                # listing copy, icon, screenshots, privacy, AAB notes
+test/                      # unit, widget, golden
+.github/workflows/ci.yml   # analyze, test, Android release assemble
+```
+
+## Docs
+
+| Doc | Topic |
+|-----|--------|
+| [docs/01-overview.md](docs/01-overview.md) | Fantasy, loop, package identity |
+| [docs/02-architecture.md](docs/02-architecture.md) | Layers and data flow |
+| [docs/03-gameplay.md](docs/03-gameplay.md) | Controls, meters, scoring |
+| [docs/04-economy-ads-iap.md](docs/04-economy-ads-iap.md) | Coins, ads policy, IAP |
+| [docs/05-live-services.md](docs/05-live-services.md) | Firebase / PGS / offline no-ops |
+| [docs/06-level-studio.md](docs/06-level-studio.md) | Studio and share codes |
+| [docs/07-testing-ci.md](docs/07-testing-ci.md) | Tests and CI |
+| [docs/08-release.md](docs/08-release.md) | Build, R8, store upload |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Release notes |
+| [docs/play-store-checklist.md](docs/play-store-checklist.md) | Submission checklist |
+| [play_store/store_listing.txt](play_store/store_listing.txt) | Play Store copy |
+
+## Requirements
+
+- Flutter stable (3.24+ recommended)
+- Android SDK with `targetSdk` 35+ for release builds
+- Optional: Unity / AdMob app ids and IAP product ids for production monetization
+
+## Setup
+
+```bash
+flutter pub get
+flutter gen-l10n
+flutter run
+```
+
+Debug install on a connected device:
+
+```bash
+flutter build apk --debug
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb shell am start -n com.drrank1.splash/.MainActivity
+```
+
+## Tests and CI
+
+```bash
+flutter analyze
+flutter test
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs analyze, unit/widget tests, and an Android release assemble path. Prefer goldens and responsive/a11y coverage when changing UI.
+
+## Release
+
+```bash
+flutter build appbundle --release
+```
+
+Output: `build/app/outputs/bundle/release/app-release.aab`. Release builds use R8, desugaring, and Play Core keep rules under `android/`. See `docs/08-release.md` and `docs/play-store-checklist.md`.
+
+Do not commit production ad unit ids or signing secrets. Use local `--dart-define` / CI secrets for Unity Game ID, AdMob app id, and IAP SKUs.
+
+## Privacy and store
+
+- Privacy policy: [play_store/privacy_policy.md](play_store/privacy_policy.md)
+- Store listing kit: [play_store/store_listing.txt](play_store/store_listing.txt)
+
+## License
+
+Proprietary unless otherwise noted in-repo. All rights reserved.

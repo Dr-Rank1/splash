@@ -215,7 +215,17 @@ class _HomeScreenState extends State<HomeScreen>
                   type: ToastificationType.success,
                   style: ToastificationStyle.minimal,
                   title: Text(l10n.scratchTicketScratched),
-                  description: Text(prize.title),
+                  description: Text(switch (prize) {
+                    ScratchPrizeKind.coins20 => l10n.scratchPrizeCoins20,
+                    ScratchPrizeKind.coins35 => l10n.scratchPrizeCoins35,
+                    ScratchPrizeKind.jackpotCoins50 =>
+                      l10n.scratchPrizeJackpot50,
+                    ScratchPrizeKind.extraTimePack => l10n.scratchPrizeExtraTime,
+                    ScratchPrizeKind.steadyHandPack =>
+                      l10n.scratchPrizeSteadyHand,
+                    ScratchPrizeKind.reserveTankPack =>
+                      l10n.scratchPrizeReserveTank,
+                  }),
                   autoCloseDuration: const Duration(seconds: 2),
                 );
               }

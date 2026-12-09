@@ -148,7 +148,7 @@ void main() {
     expect(find.text('CHAPTER ACCURACY'), findsOneWidget);
     expect(find.text('One-Thumb Auto-Flow'), findsOneWidget);
     expect(find.text('Tilt Phone to Aim'), findsOneWidget);
-    expect(find.text('Virtual Thumbstick'), findsOneWidget);
+    expect(find.text('Aim style'), findsOneWidget);
     expect(find.text('Remember Last Aim'), findsOneWidget);
   });
 

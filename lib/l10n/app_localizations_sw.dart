@@ -2397,4 +2397,101 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get gadgetTipBossBody =>
       'Vifaa vya bosi huguswa — endelea kujaza wanapotembea.';
+
+  @override
+  String get retryNow => 'Jaribu tena';
+
+  @override
+  String get hintChipLabel => 'Kidokezo';
+
+  @override
+  String hintChipCoins(int coins) {
+    return 'Sarafu $coins';
+  }
+
+  @override
+  String get hintChipWatchAd => 'Tazama tangazo';
+
+  @override
+  String get assistSuggestTitle => 'Jaribu uchezaji laini?';
+
+  @override
+  String get assistSuggestBody =>
+      'Kasi ya upole na njia ya lengo wazi. Nyota ziishie 2 wakati umewashwa — hakuna aibu, ni splash tu.';
+
+  @override
+  String get assistKeepTrying => 'Endelea kujaribu';
+
+  @override
+  String get assistEnable => 'Washa uchezaji laini';
+
+  @override
+  String get assistMode => 'Uchezaji laini';
+
+  @override
+  String get assistModeSubtitle =>
+      'Kupungua polepole kwa focus, shabaha pana, nafasi zaidi ya uchafu. Nyota ziishie 2.';
+
+  @override
+  String get aimSchemeTitle => 'Mtindo wa kulenga';
+
+  @override
+  String get aimSchemeKnob => 'Kifungo';
+
+  @override
+  String get aimSchemeSlingshot => 'Slingshot';
+
+  @override
+  String get aimSchemeTapToAim => 'Gusa kulenga';
+
+  @override
+  String get aimSchemeJoystick => 'Joystick';
+
+  @override
+  String get aimSnap => 'Kushika pembe';
+
+  @override
+  String get aimSnapSubtitle => 'Simama laini kwa 0° na 45°';
+
+  @override
+  String get aimSensitivity => 'Usikivu wa kulenga';
+
+  @override
+  String get aimSmoothing => 'Kulainisha lengo';
+
+  @override
+  String get colorModeTitle => 'Hali ya rangi';
+
+  @override
+  String get colorModeNormal => 'Kawaida';
+
+  @override
+  String get colorModeDeuteranopia => 'Deuteranopia';
+
+  @override
+  String get colorModeProtanopia => 'Protanopia';
+
+  @override
+  String get colorModeTritanopia => 'Tritanopia';
+
+  @override
+  String get highContrastHud => 'HUD yenye tofauti kubwa';
+
+  @override
+  String get highContrastHudSubtitle => 'Mipaka na wino thabiti kwenye mita';
+
+  @override
+  String get hapticIntensityTitle => 'Nguvu ya mtikisiko';
+
+  @override
+  String get hapticOff => 'Zima';
+
+  @override
+  String get hapticLow => 'Chini';
+
+  @override
+  String get hapticNormal => 'Kawaida';
+
+  @override
+  String get hapticStrong => 'Imara';
 }

@@ -4351,6 +4351,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Boss gadgets react — keep filling while they move.'**
   String get gadgetTipBossBody;
+
+  /// No description provided for @retryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryNow;
+
+  /// No description provided for @hintChipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get hintChipLabel;
+
+  /// No description provided for @hintChipCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins} coins'**
+  String hintChipCoins(int coins);
+
+  /// No description provided for @hintChipWatchAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch ad'**
+  String get hintChipWatchAd;
+
+  /// No description provided for @assistSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Relaxed play?'**
+  String get assistSuggestTitle;
+
+  /// No description provided for @assistSuggestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentler pace with a clearer aim trail. Stars cap at 2 while it\'s on — no shame, just splash.'**
+  String get assistSuggestBody;
+
+  /// No description provided for @assistKeepTrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep trying'**
+  String get assistKeepTrying;
+
+  /// No description provided for @assistEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Relaxed play'**
+  String get assistEnable;
+
+  /// No description provided for @assistMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxed play'**
+  String get assistMode;
+
+  /// No description provided for @assistModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower focus drain, wider target, more mess room. Stars capped at 2.'**
+  String get assistModeSubtitle;
+
+  /// No description provided for @aimSchemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim style'**
+  String get aimSchemeTitle;
+
+  /// No description provided for @aimSchemeKnob.
+  ///
+  /// In en, this message translates to:
+  /// **'Knob'**
+  String get aimSchemeKnob;
+
+  /// No description provided for @aimSchemeSlingshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Slingshot'**
+  String get aimSchemeSlingshot;
+
+  /// No description provided for @aimSchemeTapToAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to aim'**
+  String get aimSchemeTapToAim;
+
+  /// No description provided for @aimSchemeJoystick.
+  ///
+  /// In en, this message translates to:
+  /// **'Joystick'**
+  String get aimSchemeJoystick;
+
+  /// No description provided for @aimSnap.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle snap'**
+  String get aimSnap;
+
+  /// No description provided for @aimSnapSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft detent at 0° and 45°'**
+  String get aimSnapSubtitle;
+
+  /// No description provided for @aimSensitivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim sensitivity'**
+  String get aimSensitivity;
+
+  /// No description provided for @aimSmoothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim smoothing'**
+  String get aimSmoothing;
+
+  /// No description provided for @colorModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color mode'**
+  String get colorModeTitle;
+
+  /// No description provided for @colorModeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get colorModeNormal;
+
+  /// No description provided for @colorModeDeuteranopia.
+  ///
+  /// In en, this message translates to:
+  /// **'Deuteranopia'**
+  String get colorModeDeuteranopia;
+
+  /// No description provided for @colorModeProtanopia.
+  ///
+  /// In en, this message translates to:
+  /// **'Protanopia'**
+  String get colorModeProtanopia;
+
+  /// No description provided for @colorModeTritanopia.
+  ///
+  /// In en, this message translates to:
+  /// **'Tritanopia'**
+  String get colorModeTritanopia;
+
+  /// No description provided for @highContrastHud.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast HUD'**
+  String get highContrastHud;
+
+  /// No description provided for @highContrastHudSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger borders and ink on meters'**
+  String get highContrastHudSubtitle;
+
+  /// No description provided for @hapticIntensityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic intensity'**
+  String get hapticIntensityTitle;
+
+  /// No description provided for @hapticOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get hapticOff;
+
+  /// No description provided for @hapticLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get hapticLow;
+
+  /// No description provided for @hapticNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get hapticNormal;
+
+  /// No description provided for @hapticStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get hapticStrong;
 }
 
 class _AppLocalizationsDelegate

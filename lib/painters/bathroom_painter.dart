@@ -69,6 +69,9 @@ class BathroomPainter extends CustomPainter {
     this.streamStyle = StreamStyle.classic,
     this.customStreamColor,
     this.ghostArc,
+    this.hintArc,
+    this.slingshotPullPoint,
+    this.streamPalette,
     this.realClockSky = false,
     this.streamShader,
     this.rippleShader,
@@ -92,6 +95,15 @@ class BathroomPainter extends CustomPainter {
   final StreamStyle streamStyle;
   final Color? customStreamColor;
   final List<List<double>>? ghostArc;
+
+  /// Temporary paid-hint arc (world points).
+  final List<Offset>? hintArc;
+
+  /// Finger pull point while slingshot aiming (world space).
+  final Offset? slingshotPullPoint;
+
+  /// Optional color-blind remapping for stream core/edge.
+  final ColorModePalette? streamPalette;
   final bool realClockSky;
   final ui.FragmentShader? streamShader;
   final ui.FragmentShader? rippleShader;
@@ -867,11 +879,16 @@ class BathroomPainter extends CustomPainter {
   void _paintGhostArc(Canvas canvas) {
     final pts = ghostArc;
     if (pts == null || pts.length < 2) return;
-    final p = Paint()..color = AppColors.inkMuted.withValues(alpha: 0.36);
-    for (final pt in pts) {
-      if (pt.length >= 2) {
-        canvas.drawCircle(Offset(pt[0], pt[1]), 2.6, p);
-      }
+    // Distinct violet ghost vs live azure trajectory.
+    for (var i = 0; i < pts.length; i++) {
+      final pt = pts[i];
+      if (pt.length < 2) continue;
+      final alpha = (1.0 - i / pts.length) * 0.55;
+      canvas.drawCircle(
+        Offset(pt[0], pt[1]),
+        2.8,
+        Paint()..color = AppColors.violet.withValues(alpha: alpha),
+      );
     }
   }
 
@@ -1193,16 +1210,51 @@ class BathroomPainter extends CustomPainter {
         ..strokeWidth = 2.2,
     );
 
-    if (showTrajectoryHint) {
-      final pts = engine.computeSightStub();
+    if (showTrajectoryHint || isDraggingAim) {
+      final pts = engine.computeSightStub(steps: 18, totalTime: 0.85);
       for (var i = 1; i < pts.length; i++) {
-        final alpha = (1.0 - i / pts.length) * 0.78;
+        final t = i / (pts.length - 1);
+        final alpha = (1.0 - t) * (isDraggingAim ? 0.95 : 0.78);
+        final radius = 3.6 - t * 1.6;
         canvas.drawCircle(
           pts[i],
-          3.2,
+          radius,
           Paint()..color = AppColors.azure.withValues(alpha: alpha),
         );
       }
+    }
+
+    final hint = hintArc;
+    if (hint != null && hint.length >= 2) {
+      for (var i = 0; i < hint.length; i++) {
+        final t = i / (hint.length - 1);
+        canvas.drawCircle(
+          hint[i],
+          3.4 - t,
+          Paint()..color = AppColors.mint.withValues(alpha: (1 - t) * 0.9),
+        );
+      }
+    }
+
+    final pull = slingshotPullPoint;
+    if (pull != null && isDraggingAim) {
+      final band = Paint()
+        ..color = AppColors.coral.withValues(alpha: 0.85)
+        ..strokeWidth = 3.2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(origin + const Offset(0, -8), pull, band);
+      canvas.drawLine(origin + const Offset(0, 8), pull, band);
+      canvas.drawCircle(pull, 10, Paint()..color = AppColors.gold);
+      canvas.drawCircle(pull, 4.5, Paint()..color = Colors.white);
+      // Soft max ring around nozzle.
+      canvas.drawCircle(
+        origin,
+        160,
+        Paint()
+          ..color = AppColors.gold.withValues(alpha: 0.18)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
     }
 
     final arrowColor = Color.lerp(
@@ -1210,22 +1262,24 @@ class BathroomPainter extends CustomPainter {
       AppColors.gold,
       engine.aimForce,
     )!;
-    canvas.drawLine(
-      origin,
-      knob,
-      Paint()
-        ..color = arrowColor.withValues(alpha: isDraggingAim ? 0.98 : 0.85)
-        ..strokeWidth = 4.8
-        ..strokeCap = StrokeCap.round,
-    );
+    if (pull == null) {
+      canvas.drawLine(
+        origin,
+        knob,
+        Paint()
+          ..color = arrowColor.withValues(alpha: isDraggingAim ? 0.98 : 0.85)
+          ..strokeWidth = 4.8
+          ..strokeCap = StrokeCap.round,
+      );
 
-    canvas.drawCircle(
-      knob,
-      isDraggingAim ? 14.0 : 11.5,
-      Paint()..color = arrowColor.withValues(alpha: 0.24),
-    );
-    canvas.drawCircle(knob, 7.5, Paint()..color = arrowColor);
-    canvas.drawCircle(knob, 3.5, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        knob,
+        isDraggingAim ? 14.0 : 11.5,
+        Paint()..color = arrowColor.withValues(alpha: 0.24),
+      );
+      canvas.drawCircle(knob, 7.5, Paint()..color = arrowColor);
+      canvas.drawCircle(knob, 3.5, Paint()..color = Colors.white);
+    }
 
     if (isDraggingAim) {
       final tagText =
@@ -1375,6 +1429,10 @@ class BathroomPainter extends CustomPainter {
   }
 
   (Color edge, Color core) _streamColors(int seq) {
+    final remapped = streamPalette;
+    if (remapped != null && streamStyle == StreamStyle.classic) {
+      return (remapped.streamEdge, remapped.streamCore);
+    }
     return switch (streamStyle) {
       StreamStyle.classic => (AppColors.streamEdge, AppColors.streamCore),
       StreamStyle.sparklingSoda => (const Color(0xFF0EA5E9), const Color(0xFFE0F2FE)),

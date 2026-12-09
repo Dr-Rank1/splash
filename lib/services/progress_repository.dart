@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../aim/aim_scheme.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -77,6 +78,17 @@ class ProgressRepository {
         if (parsed != null) loadouts.add(parsed);
       }
 
+      final joystickAim = (decoded['joystickAim'] as bool?) ?? false;
+      final touchAnywhereAim =
+          (decoded['touchAnywhereAim'] as bool?) ?? true;
+      final aimScheme = migrateAimScheme(
+        hasExistingSave: true,
+        storedAimSchemeId: decoded['aimScheme'] as String?,
+        joystickAim: joystickAim,
+        touchAnywhereAim: touchAnywhereAim,
+      );
+      final legacy = legacyAimFlagsFor(aimScheme);
+
       return PlayerProgress(
         highestUnlockedLevel:
             (decoded['highestUnlockedLevel'] as int?)?.clamp(1, 36) ?? 1,
@@ -105,7 +117,7 @@ class ProgressRepository {
         showTrajectoryHint: (decoded['showTrajectoryHint'] as bool?) ?? false,
         selectedTheme: BathroomTheme.fromId(decoded['selectedTheme'] as String?),
         rememberLastAim: (decoded['rememberLastAim'] as bool?) ?? true,
-        touchAnywhereAim: (decoded['touchAnywhereAim'] as bool?) ?? true,
+        touchAnywhereAim: legacy.touchAnywhereAim,
         pressureFlowEnabled: (decoded['pressureFlowEnabled'] as bool?) ?? true,
         autoAdvance: (decoded['autoAdvance'] as bool?) ?? false,
         dailyCompletedDate: decoded['dailyCompletedDate'] as String?,
@@ -145,7 +157,7 @@ class ProgressRepository {
         },
         loadouts: loadouts,
         activeModifiers: activeModifiers,
-        joystickAim: (decoded['joystickAim'] as bool?) ?? false,
+        joystickAim: legacy.joystickAim,
         dailyScratchDate: decoded['dailyScratchDate'] as String?,
         customStreamColorValue:
             (decoded['customStreamColorValue'] as int?) ?? 0xFF38BDF8,
@@ -166,6 +178,21 @@ class ProgressRepository {
               in (decoded['seenGadgetTips'] as List<dynamic>?) ?? [])
             id as String,
         },
+        aimScheme: aimScheme,
+        aimSnap: (decoded['aimSnap'] as bool?) ?? true,
+        aimSensitivity:
+            ((decoded['aimSensitivity'] as num?)?.toDouble() ?? 1.0)
+                .clamp(0.5, 2.0),
+        aimSmoothing: ((decoded['aimSmoothing'] as num?)?.toDouble() ?? 0.35)
+            .clamp(0.0, 1.0),
+        assistMode: (decoded['assistMode'] as bool?) ?? false,
+        colorMode: ColorMode.fromId(decoded['colorMode'] as String?),
+        highContrastHud: (decoded['highContrastHud'] as bool?) ?? false,
+        hapticIntensity: decoded['hapticIntensity'] != null
+            ? HapticIntensity.fromId(decoded['hapticIntensity'] as String?)
+            : ((decoded['hapticsEnabled'] as bool?) ?? true)
+                ? HapticIntensity.normal
+                : HapticIntensity.off,
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -201,7 +228,7 @@ class ProgressRepository {
       'showTrajectoryHint': progress.showTrajectoryHint,
       'selectedTheme': progress.selectedTheme.id,
       'rememberLastAim': progress.rememberLastAim,
-      'touchAnywhereAim': progress.touchAnywhereAim,
+      'touchAnywhereAim': legacyAimFlagsFor(progress.aimScheme).touchAnywhereAim,
       'pressureFlowEnabled': progress.pressureFlowEnabled,
       'autoAdvance': progress.autoAdvance,
       'dailyCompletedDate': progress.dailyCompletedDate,
@@ -231,7 +258,7 @@ class ProgressRepository {
       'hitsByTarget': progress.hitsByTarget,
       'loadouts': progress.loadouts.map((l) => l.toJson()).toList(),
       'activeModifiers': progress.activeModifiers.map((m) => m.id).toList(),
-      'joystickAim': progress.joystickAim,
+      'joystickAim': legacyAimFlagsFor(progress.aimScheme).joystickAim,
       'dailyScratchDate': progress.dailyScratchDate,
       'customStreamColorValue': progress.customStreamColorValue,
       'graphicsQuality': progress.graphicsQuality.id,
@@ -241,6 +268,14 @@ class ProgressRepository {
       'leftHanded': progress.leftHanded,
       'hudScale': progress.hudScale,
       'seenGadgetTips': progress.seenGadgetTips.toList(),
+      'aimScheme': progress.aimScheme.id,
+      'aimSnap': progress.aimSnap,
+      'aimSensitivity': progress.aimSensitivity,
+      'aimSmoothing': progress.aimSmoothing,
+      'assistMode': progress.assistMode,
+      'colorMode': progress.colorMode.id,
+      'highContrastHud': progress.highContrastHud,
+      'hapticIntensity': progress.hapticIntensity.id,
     });
     await prefs.setString(_keyProgress, payload);
   }
@@ -269,6 +304,14 @@ class ProgressRepository {
       leftHanded: current.leftHanded,
       hudScale: current.hudScale,
       seenGadgetTips: current.seenGadgetTips,
+      aimScheme: current.aimScheme,
+      aimSnap: current.aimSnap,
+      aimSensitivity: current.aimSensitivity,
+      aimSmoothing: current.aimSmoothing,
+      assistMode: current.assistMode,
+      colorMode: current.colorMode,
+      highContrastHud: current.highContrastHud,
+      hapticIntensity: current.hapticIntensity,
     );
     await save(reset);
     return reset;

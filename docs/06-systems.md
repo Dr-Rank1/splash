@@ -51,6 +51,10 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `leftHanded` — mirrors bottom HUD clusters (default false)
 - `hudScale` — in-game HUD scale 0.8–1.3 (default 1.0)
 - `seenGadgetTips` — dismissed first-time gadget tip ids (portal, mirror, ice, …)
+- `aimScheme` — knob / slingshot / tapToAim / joystick (new installs: slingshot; migrate from legacy flags)
+- `aimSnap`, `aimSensitivity` (0.5–2), `aimSmoothing` (0–1)
+- `assistMode` — Relaxed play via level-config copy
+- `colorMode`, `highContrastHud`, `hapticIntensity`
 
 ### Initial inventory
 

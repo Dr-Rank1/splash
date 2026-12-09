@@ -1,5 +1,12 @@
 import 'dart:ui';
+
+import '../aim/aim_scheme.dart';
+import '../aim/color_mode.dart';
 import '../theme/app_theme.dart';
+
+export '../aim/aim_scheme.dart' show AimScheme;
+export '../aim/color_mode.dart'
+    show ColorMode, ColorModePalette, HapticIntensity;
 
 /// Core physics parameters governing the stream in a level.
 class PhysicsParams {
@@ -665,6 +672,64 @@ class LevelConfig {
       targetKind == TargetKind.goldenThrone ||
       startsWithLidClosed ||
       isSensorBoss;
+
+  /// Shallow copy for assist / sandbox overlays — does not mutate catalog entries.
+  LevelConfig copyWith({
+    PhysicsParams? physics,
+    double? bowlHalfWidth,
+    double? patienceDrainPerSec,
+    int? maxMessDrops,
+    double? secondaryTargetHalfWidth,
+    String? hint,
+  }) {
+    return LevelConfig(
+      index: index,
+      title: title,
+      subtitle: subtitle,
+      physics: physics ?? this.physics,
+      scene: scene,
+      targetKind: targetKind,
+      outfit: outfit,
+      stance: stance,
+      toiletX: toiletX,
+      bowlRimY: bowlRimY,
+      bowlHalfWidth: bowlHalfWidth ?? this.bowlHalfWidth,
+      startsWithLidClosed: startsWithLidClosed,
+      patienceDrainPerSec: patienceDrainPerSec ?? this.patienceDrainPerSec,
+      bladderCapacity: bladderCapacity,
+      maxMessDrops: maxMessDrops ?? this.maxMessDrops,
+      targetBowlDrops: targetBowlDrops,
+      toiletBobAmplitude: toiletBobAmplitude,
+      toiletBobSpeed: toiletBobSpeed,
+      toiletSlideAmplitude: toiletSlideAmplitude,
+      toiletSlideSpeed: toiletSlideSpeed,
+      surgeIntervalSec: surgeIntervalSec,
+      deflectors: deflectors,
+      bumpers: bumpers,
+      coinRings: coinRings,
+      waterwheel: waterwheel,
+      movingBlocker: movingBlocker,
+      secondaryTargetX: secondaryTargetX,
+      secondaryTargetRimY: secondaryTargetRimY,
+      secondaryTargetHalfWidth:
+          secondaryTargetHalfWidth ?? this.secondaryTargetHalfWidth,
+      secondaryTargetKind: secondaryTargetKind,
+      fragileSplashBack: fragileSplashBack,
+      hasSteamUpdraft: hasSteamUpdraft,
+      portals: portals,
+      airVents: airVents,
+      gravityOrbs: gravityOrbs,
+      iceBlocks: iceBlocks,
+      soapBubbles: soapBubbles,
+      windVane: windVane,
+      spongePad: spongePad,
+      isSensorBoss: isSensorBoss,
+      sensorCenter: sensorCenter,
+      isCarouselBoss: isCarouselBoss,
+      physicsProps: physicsProps,
+      hint: hint ?? this.hint,
+    );
+  }
 }
 
 enum GameMode {
@@ -903,6 +968,7 @@ class LevelResult {
     this.newlyUnlockedAchievements = const [],
     this.replayFrames = const [],
     this.partySummary,
+    this.assistUsed = false,
   });
 
   final int levelIndex;
@@ -928,16 +994,21 @@ class LevelResult {
   final List<ReplayFrame> replayFrames;
   final String? partySummary;
 
+  /// True when Relaxed play assist was active for this clear.
+  final bool assistUsed;
+
   LevelResult copyWith({
     int? coinsEarned,
     double? stealthNoise,
     int? blitzCleared,
     List<AchievementId>? newlyUnlockedAchievements,
     String? partySummary,
+    int? stars,
+    bool? assistUsed,
   }) {
     return LevelResult(
       levelIndex: levelIndex,
-      stars: stars,
+      stars: stars ?? this.stars,
       accuracy: accuracy,
       messPercent: messPercent,
       elapsedSec: elapsedSec,
@@ -959,6 +1030,7 @@ class LevelResult {
           newlyUnlockedAchievements ?? this.newlyUnlockedAchievements,
       replayFrames: replayFrames,
       partySummary: partySummary ?? this.partySummary,
+      assistUsed: assistUsed ?? this.assistUsed,
     );
   }
 }
@@ -1021,6 +1093,14 @@ class PlayerProgress {
     this.leftHanded = false,
     this.hudScale = 1.0,
     this.seenGadgetTips = const {},
+    this.aimScheme = AimScheme.slingshot,
+    this.aimSnap = true,
+    this.aimSensitivity = 1.0,
+    this.aimSmoothing = 0.35,
+    this.assistMode = false,
+    this.colorMode = ColorMode.normal,
+    this.highContrastHud = false,
+    this.hapticIntensity = HapticIntensity.normal,
   });
 
   factory PlayerProgress.initial() {
@@ -1046,6 +1126,9 @@ class PlayerProgress {
       reducedMotion: false,
       showTrajectoryHint: false,
       selectedTheme: BathroomTheme.autoChapter,
+      touchAnywhereAim: false,
+      joystickAim: false,
+      aimScheme: AimScheme.slingshot,
     );
   }
 
@@ -1107,6 +1190,30 @@ class PlayerProgress {
 
   /// Dismissed first-time gadget tip ids (portal, mirror, ice, …).
   final Set<String> seenGadgetTips;
+
+  /// Primary aiming control scheme (new installs default to slingshot).
+  final AimScheme aimScheme;
+
+  /// Soft angle detent at 0° / 45° while aiming.
+  final bool aimSnap;
+
+  /// Multiplier for joystick / keyboard / tilt aim deltas (0.5–2.0).
+  final double aimSensitivity;
+
+  /// Low-pass factor for analog aim (0 = raw, 1 = heavy smoothing).
+  final double aimSmoothing;
+
+  /// Relaxed play assist (patience / target / mess forgiveness).
+  final bool assistMode;
+
+  /// Color-blind-safe stream/target remapping.
+  final ColorMode colorMode;
+
+  /// Stronger HUD borders and ink for contrast.
+  final bool highContrastHud;
+
+  /// Graduated haptic strength (off disables engine UI haptics).
+  final HapticIntensity hapticIntensity;
 
   static const _unset = Object();
 
@@ -1177,6 +1284,14 @@ class PlayerProgress {
     bool? leftHanded,
     double? hudScale,
     Set<String>? seenGadgetTips,
+    AimScheme? aimScheme,
+    bool? aimSnap,
+    double? aimSensitivity,
+    double? aimSmoothing,
+    bool? assistMode,
+    ColorMode? colorMode,
+    bool? highContrastHud,
+    HapticIntensity? hapticIntensity,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1233,6 +1348,14 @@ class PlayerProgress {
       leftHanded: leftHanded ?? this.leftHanded,
       hudScale: hudScale ?? this.hudScale,
       seenGadgetTips: seenGadgetTips ?? this.seenGadgetTips,
+      aimScheme: aimScheme ?? this.aimScheme,
+      aimSnap: aimSnap ?? this.aimSnap,
+      aimSensitivity: aimSensitivity ?? this.aimSensitivity,
+      aimSmoothing: aimSmoothing ?? this.aimSmoothing,
+      assistMode: assistMode ?? this.assistMode,
+      colorMode: colorMode ?? this.colorMode,
+      highContrastHud: highContrastHud ?? this.highContrastHud,
+      hapticIntensity: hapticIntensity ?? this.hapticIntensity,
     );
   }
 }

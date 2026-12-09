@@ -202,18 +202,21 @@ Shared spring buttons / clean cards used across home, shop, settings for consist
 
 ## Input Model
 
-Multiple parallel input paths feed the same `PhysicsEngine.setAim` / `isFlowing`:
+`PlayerProgress.aimScheme` selects the primary aim style (`knob`, `slingshot`, `tapToAim`, `joystick`). New installs default to **slingshot**; existing saves migrate from legacy `joystickAim` / `touchAnywhereAim`. Tilt remains an add-on. Sensitivity (0.5–2.0) and smoothing apply to joystick, keyboard, and tilt.
 
 | Input | Behavior |
 |-------|----------|
-| Drag aim knob / anywhere | Sets angle+force; optional auto-flow while dragging |
-| Tap world point | `solveAimForWorldPoint` if touch-anywhere on |
-| FLOW button | Hold/toggle stream or charge burst |
+| Slingshot | Drag in left ~60% of world; pull opposite to shot; elastic band + dotted preview |
+| Knob | Drag aim knob / nearby; optional auto-flow while dragging |
+| Tap to aim | `solveAimForWorldPoint` on tap |
+| Joystick | On-screen analog stick |
+| FLOW button | Hold/toggle stream or charge burst (always separate) |
 | Keyboard WASD / arrows | Continuous angle/force nudge |
 | Accelerometer | Tilt delta on landscape X when enabled |
-| On-screen joystick | Analog aim when `joystickAim` |
 | Gamepad | Left stick aim, triggers flow, A flow, X/Y lid, B retry, Start pause |
 | Split duel P2 | Second set of controls on right side |
+
+**Assist / hint / retry:** Relaxed play copies the level config (patience ×0.5, half-width ×1.15, mess ×1.25), caps stars at 2 with `assistUsed`. After 2 fails a Hint chip (15 coins or rewarded ad) shows a 6s arc; after 4 fails assist is gently suggested. Lost-attempt Retry is instant (<300 ms) and keeps last aim.
 
 Lid: tap closed toilet/throne (or gamepad X/Y) → `toggleLid`.
 
@@ -238,7 +241,11 @@ Pause: freezes phase (engine not stepped as playing). Auto-pauses on app backgro
 | Setting | Effect |
 |---------|--------|
 | Reduced Motion | Skips heavy anim; win slow-mo skipped; showcase scale off |
-| Trajectory Hint | Draws ballistic ghost stub |
+| Trajectory Hint | Draws wind-aware dotted arc; ghost best-shot in violet |
+| Color mode | normal / deuteranopia / protanopia / tritanopia stream remaps |
+| High-contrast HUD | Stronger borders/ink |
+| Haptic intensity | off / low / normal / strong |
+| Text scale | Layouts tolerate up to 1.3 |
 | Toggle Flow | Latch FLOW instead of hold |
 | Auto-Flow on Aim | Streams while dragging aim |
 | Portrait | Adds portraitUp orientation |

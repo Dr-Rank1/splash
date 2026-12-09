@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter/foundation.dart';
 
+import '../aim/aim_scheme.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/aim_scheme_picker.dart';
 import '../widgets/perf_overlay.dart';
 import '../widgets/tactile_ui.dart';
 import 'dev/design_gallery_screen.dart';
@@ -281,6 +283,56 @@ class StatsSettingsScreen extends StatelessWidget {
                 onProgressChanged(progress.copyWith(autoFlowOnAim: v));
               },
             ),
+            AimSchemePicker(
+              value: progress.aimScheme,
+              reducedMotion: progress.reducedMotion,
+              onChanged: (scheme) {
+                soundService.playUiTap();
+                final legacy = legacyAimFlagsFor(scheme);
+                onProgressChanged(
+                  progress.copyWith(
+                    aimScheme: scheme,
+                    joystickAim: legacy.joystickAim,
+                    touchAnywhereAim: legacy.touchAnywhereAim,
+                  ),
+                );
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.aimSnap),
+              subtitle: Text(l10n.aimSnapSubtitle),
+              value: progress.aimSnap,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(aimSnap: v));
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.aimSensitivity),
+              subtitle: Text(progress.aimSensitivity.toStringAsFixed(2)),
+            ),
+            Slider(
+              min: 0.5,
+              max: 2.0,
+              divisions: 15,
+              value: progress.aimSensitivity.clamp(0.5, 2.0),
+              onChanged: (v) =>
+                  onProgressChanged(progress.copyWith(aimSensitivity: v)),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.aimSmoothing),
+            ),
+            Slider(
+              min: 0,
+              max: 1,
+              divisions: 20,
+              value: progress.aimSmoothing.clamp(0.0, 1.0),
+              onChanged: (v) =>
+                  onProgressChanged(progress.copyWith(aimSmoothing: v)),
+            ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.tiltPhoneToAim),
@@ -289,16 +341,6 @@ class StatsSettingsScreen extends StatelessWidget {
               onChanged: (v) {
                 soundService.playUiTap();
                 onProgressChanged(progress.copyWith(tiltToAim: v));
-              },
-            ),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.virtualThumbstick),
-              subtitle: Text(l10n.virtualThumbstickSubtitle),
-              value: progress.joystickAim,
-              onChanged: (v) {
-                soundService.playUiTap();
-                onProgressChanged(progress.copyWith(joystickAim: v));
               },
             ),
             SwitchListTile.adaptive(
@@ -323,6 +365,16 @@ class StatsSettingsScreen extends StatelessWidget {
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
+              title: Text(l10n.assistMode),
+              subtitle: Text(l10n.assistModeSubtitle),
+              value: progress.assistMode,
+              onChanged: (v) {
+                soundService.playUiTap();
+                onProgressChanged(progress.copyWith(assistMode: v));
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
               title: Text(l10n.soundEffects),
               subtitle: Text(l10n.soundEffectsSubtitle),
               value: progress.sfxEnabled,
@@ -331,15 +383,36 @@ class StatsSettingsScreen extends StatelessWidget {
                 onProgressChanged(progress.copyWith(sfxEnabled: v));
               },
             ),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.hapticFeedback),
-              subtitle: Text(l10n.hapticFeedbackSubtitle),
-              value: progress.hapticsEnabled,
-              onChanged: (v) {
-                soundService.playUiTap();
-                onProgressChanged(progress.copyWith(hapticsEnabled: v));
-              },
+            Text(
+              l10n.hapticIntensityTitle,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              children: HapticIntensity.values.map((h) {
+                final label = switch (h) {
+                  HapticIntensity.off => l10n.hapticOff,
+                  HapticIntensity.low => l10n.hapticLow,
+                  HapticIntensity.normal => l10n.hapticNormal,
+                  HapticIntensity.strong => l10n.hapticStrong,
+                };
+                return ChoiceChip(
+                  label: Text(label),
+                  selected: progress.hapticIntensity == h,
+                  onSelected: (_) {
+                    soundService.playUiTap();
+                    onProgressChanged(
+                      progress.copyWith(
+                        hapticIntensity: h,
+                        hapticsEnabled: h.enabled,
+                      ),
+                    );
+                  },
+                );
+              }).toList(),
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
@@ -396,14 +469,40 @@ class StatsSettingsScreen extends StatelessWidget {
                 onProgressChanged(progress.copyWith(pressureFlowEnabled: v));
               },
             ),
+            Text(
+              l10n.colorModeTitle,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              children: ColorMode.values.map((m) {
+                final label = switch (m) {
+                  ColorMode.normal => l10n.colorModeNormal,
+                  ColorMode.deuteranopia => l10n.colorModeDeuteranopia,
+                  ColorMode.protanopia => l10n.colorModeProtanopia,
+                  ColorMode.tritanopia => l10n.colorModeTritanopia,
+                };
+                return ChoiceChip(
+                  label: Text(label),
+                  selected: progress.colorMode == m,
+                  onSelected: (_) {
+                    soundService.playUiTap();
+                    onProgressChanged(progress.copyWith(colorMode: m));
+                  },
+                );
+              }).toList(),
+            ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: Text(l10n.tapFieldAutoAim),
-              subtitle: Text(l10n.tapFieldAutoAimSubtitle),
-              value: progress.touchAnywhereAim,
+              title: Text(l10n.highContrastHud),
+              subtitle: Text(l10n.highContrastHudSubtitle),
+              value: progress.highContrastHud,
               onChanged: (v) {
                 soundService.playUiTap();
-                onProgressChanged(progress.copyWith(touchAnywhereAim: v));
+                onProgressChanged(progress.copyWith(highContrastHud: v));
               },
             ),
             SwitchListTile.adaptive(

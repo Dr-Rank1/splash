@@ -27,6 +27,7 @@ void main() {
       starsByLevel: {1: 3, 2: 2, 20: 3},
       autoFlowOnAim: true,
       tiltToAim: true,
+      aimScheme: AimScheme.joystick,
       joystickAim: true,
       dailyScratchDate: '2026-12-07',
       equippedHat: CharacterHat.wizardHat,

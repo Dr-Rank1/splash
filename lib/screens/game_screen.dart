@@ -14,9 +14,12 @@ import 'package:showcaseview/showcaseview.dart';
 import 'package:toastification/toastification.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../aim/assist_profile.dart';
+import '../aim/slingshot_math.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
+import '../hud/hud_logic.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
@@ -28,7 +31,6 @@ import '../services/shader_service.dart';
 import '../services/share_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
-import '../hud/hud_logic.dart';
 import '../widgets/game_hud_bus.dart';
 import '../widgets/hud/conditions_strip.dart';
 import '../widgets/hud/flow_cluster.dart';
@@ -109,6 +111,15 @@ class _GameScreenState extends State<GameScreen>
   SupplyKind? _flyingSupply;
   final GlobalKey _metersKey = GlobalKey();
   final GlobalKey _pouchKey = GlobalKey();
+
+  int _failsOnCurrentStage = 0;
+  bool _assistPromptShown = false;
+  bool _showHintChip = false;
+  List<Offset>? _hintArc;
+  Timer? _hintTimer;
+  Offset? _slingshotStart;
+  Offset? _slingshotPull;
+  double _lastSlingForceRatio = 0;
   StreamSubscription<AccelerometerEvent>? _accelSub;
   double _tiltBaseline = 0.0;
   bool _hasTiltBaseline = false;
@@ -240,7 +251,14 @@ class _GameScreenState extends State<GameScreen>
           }
           final delta = (event.x - _tiltBaseline).clamp(-4.5, 4.5);
           if (delta.abs() > 0.25) {
-            _engine.setAim(angleDeg: _engine.aimAngleDeg + delta * 0.65);
+            final sens = _localProgress.aimSensitivity.clamp(0.5, 2.0);
+            final target = _engine.aimAngleDeg + delta * 0.65 * sens;
+            final smooth = _localProgress.aimSmoothing.clamp(0.0, 1.0);
+            final t = (1.0 - smooth * 0.85).clamp(0.12, 1.0);
+            _engine.setAim(
+              angleDeg: _engine.aimAngleDeg +
+                  (target - _engine.aimAngleDeg) * t,
+            );
           }
         },
         onError: (_) {},
@@ -366,6 +384,7 @@ class _GameScreenState extends State<GameScreen>
     _gamepadSub?.cancel();
     _ticker.dispose();
     _focusNode.dispose();
+    _hintTimer?.cancel();
     super.dispose();
   }
 
@@ -483,8 +502,13 @@ class _GameScreenState extends State<GameScreen>
     };
   }
 
+  LevelConfig _applyAssist(LevelConfig base) {
+    if (!_localProgress.assistMode) return base;
+    return AssistProfile.relaxed.applyTo(base);
+  }
+
   LevelConfig _buildLevel(int index) {
-    return switch (widget.mode) {
+    final raw = switch (widget.mode) {
       GameMode.campaignSingle ||
       GameMode.classicSurvival =>
         LevelCatalog.forCampaignIndex(index),
@@ -521,6 +545,7 @@ class _GameScreenState extends State<GameScreen>
           );
         }(),
     };
+    return _applyAssist(raw);
   }
 
   void _onTick(Duration elapsed) {
@@ -567,16 +592,27 @@ class _GameScreenState extends State<GameScreen>
       }
 
       _applyKeyboardAim(dt);
-      if (_localProgress.joystickAim && _joystickDelta != Offset.zero) {
+      if (_localProgress.aimScheme == AimScheme.joystick &&
+          _joystickDelta != Offset.zero) {
+        final sens = _aimSens;
+        final targetAngle =
+            _engine.aimAngleDeg + (-_joystickDelta.dy) * 46.0 * dt * sens;
+        final targetForce =
+            _engine.aimForce + _joystickDelta.dx * 0.55 * dt * sens;
         _engine.setAim(
-          angleDeg: _engine.aimAngleDeg + (-_joystickDelta.dy) * 46.0 * dt,
-          force: _engine.aimForce + _joystickDelta.dx * 0.55 * dt,
+          angleDeg: _blendAim(_engine.aimAngleDeg, targetAngle),
+          force: _blendAim(_engine.aimForce, targetForce),
         );
       }
       if (_gamepadStick != Offset.zero) {
+        final sens = _aimSens;
+        final targetAngle =
+            _engine.aimAngleDeg + _gamepadStick.dy * 48.0 * dt * sens;
+        final targetForce =
+            _engine.aimForce + _gamepadStick.dx * 0.55 * dt * sens;
         _engine.setAim(
-          angleDeg: _engine.aimAngleDeg + _gamepadStick.dy * 48.0 * dt,
-          force: _engine.aimForce + _gamepadStick.dx * 0.55 * dt,
+          angleDeg: _blendAim(_engine.aimAngleDeg, targetAngle),
+          force: _blendAim(_engine.aimForce, targetForce),
         );
       }
       if (_gamepadPressureAxis != 0.0 && _localProgress.pressureFlowEnabled) {
@@ -687,27 +723,51 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
+  double get _aimSens => _localProgress.aimSensitivity.clamp(0.5, 2.0);
+
+  double _blendAim(double current, double target) {
+    final s = _localProgress.aimSmoothing.clamp(0.0, 1.0);
+    final t = (1.0 - s * 0.85).clamp(0.12, 1.0);
+    return current + (target - current) * t;
+  }
+
   void _applyKeyboardAim(double dt) {
+    final sens = _aimSens;
+    var angle = _engine.aimAngleDeg;
+    var force = _engine.aimForce;
     if (_heldKeys.contains(LogicalKeyboardKey.arrowUp) ||
         _heldKeys.contains(LogicalKeyboardKey.keyW)) {
-      _engine.setAim(angleDeg: _engine.aimAngleDeg + 46.0 * dt);
+      angle += 46.0 * dt * sens;
     }
     if (_heldKeys.contains(LogicalKeyboardKey.arrowDown) ||
         _heldKeys.contains(LogicalKeyboardKey.keyS)) {
-      _engine.setAim(angleDeg: _engine.aimAngleDeg - 46.0 * dt);
+      angle -= 46.0 * dt * sens;
     }
     if (_heldKeys.contains(LogicalKeyboardKey.arrowRight) ||
         _heldKeys.contains(LogicalKeyboardKey.keyD)) {
-      _engine.setAim(force: _engine.aimForce + 0.55 * dt);
+      force += 0.55 * dt * sens;
     }
     if (_heldKeys.contains(LogicalKeyboardKey.arrowLeft) ||
         _heldKeys.contains(LogicalKeyboardKey.keyA)) {
-      _engine.setAim(force: _engine.aimForce - 0.55 * dt);
+      force -= 0.55 * dt * sens;
     }
+    _engine.setAim(
+      angleDeg: _blendAim(_engine.aimAngleDeg, angle),
+      force: _blendAim(_engine.aimForce, force),
+    );
   }
 
   void _finalizeWin() {
     var res = _engine.buildWinResult();
+    if (_localProgress.assistMode) {
+      res = res.copyWith(
+        stars: AssistProfile.relaxed.capStars(res.stars),
+        assistUsed: true,
+      );
+    }
+    _failsOnCurrentStage = 0;
+    _showHintChip = false;
+    _clearHintArc();
 
     // 2-Player Party pass-and-play turn 1 -> hand over to Player 2
     if (widget.mode == GameMode.partyPass && _partyTurn == 1) {
@@ -912,8 +972,108 @@ class _GameScreenState extends State<GameScreen>
     widget.onLevelWon?.call(res);
   }
 
+  void _clearHintArc() {
+    _hintTimer?.cancel();
+    _hintTimer = null;
+    _hintArc = null;
+  }
+
+  void _refreshHintChipVisibility() {
+    final decision = decideHintArc(
+      level: _currentLevel,
+      savedBestArc: _localProgress.bestArcByLevel[_currentLevel.index],
+    );
+    _showHintChip = _failsOnCurrentStage >= 2 && decision != null;
+  }
+
+  Future<void> _activateHint({required bool useAd}) async {
+    final decision = decideHintArc(
+      level: _currentLevel,
+      savedBestArc: _localProgress.bestArcByLevel[_currentLevel.index],
+    );
+    if (decision == null) return;
+
+    if (useAd) {
+      final ok = await widget.adService?.showRewardedAd() ?? false;
+      if (!ok || !mounted) return;
+    } else {
+      if (_localProgress.coins < 15) return;
+      final updated = _localProgress.copyWith(coins: _localProgress.coins - 15);
+      _localProgress = updated;
+      widget.onProgressChanged(updated);
+    }
+
+    List<Offset> arc;
+    if (decision.source == HintArcSource.savedBest) {
+      arc = [
+        for (final pt in decision.savedArc!)
+          if (pt.length >= 2) Offset(pt[0], pt[1]),
+      ];
+    } else {
+      final target = Offset(
+        _engine.currentToiletX,
+        _engine.currentBowlRimY - 8,
+      );
+      _engine.solveAimForWorldPoint(target);
+      arc = _engine.computeSightStub(steps: 22, totalTime: 6.0);
+    }
+    _clearHintArc();
+    setState(() => _hintArc = arc);
+    _hintTimer = Timer(const Duration(seconds: 6), () {
+      if (mounted) setState(_clearHintArc);
+    });
+  }
+
+  void _maybeSuggestAssist() {
+    if (_assistPromptShown ||
+        _localProgress.assistMode ||
+        _failsOnCurrentStage < 4 ||
+        widget.mode == GameMode.sandbox) {
+      return;
+    }
+    _assistPromptShown = true;
+    final l10n = context.l10n;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final enable = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.assistSuggestTitle),
+          content: Text(l10n.assistSuggestBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.assistKeepTrying),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.assistEnable),
+            ),
+          ],
+        ),
+      );
+      if (enable == true && mounted) {
+        final updated = _localProgress.copyWith(assistMode: true);
+        _localProgress = updated;
+        widget.onProgressChanged(updated);
+        final ang = _engine.aimAngleDeg;
+        final force = _engine.aimForce;
+        _currentLevel = _buildLevel(_currentLevel.index);
+        _engine.resetForLevel(
+          _currentLevel,
+          initialAngleDeg: ang,
+          initialForce: force,
+        );
+        setState(() {});
+      }
+    });
+  }
+
   void _handleAttemptFail() {
     if (widget.mode == GameMode.sandbox) return;
+    _failsOnCurrentStage++;
+    _refreshHintChipVisibility();
+    _maybeSuggestAssist();
     if (widget.mode == GameMode.partyPass && _partyTurn == 1) {
       _partyP1Result = LevelResult(
         levelIndex: _currentLevel.index,
@@ -1075,6 +1235,10 @@ class _GameScreenState extends State<GameScreen>
     widget.soundService.setRoomAcoustics(_currentLevel.scene);
     _lastResult = null;
     _surgeBannerSec = 0.0;
+    _failsOnCurrentStage = 0;
+    _assistPromptShown = false;
+    _showHintChip = false;
+    _clearHintArc();
     _refreshGadgetTip();
     _phase = GamePhase.playing;
     setState(() {});
@@ -1094,18 +1258,32 @@ class _GameScreenState extends State<GameScreen>
       return;
     }
     _draggingP2Aim = false;
-    final knob = WorldViewport.arrowKnobWorld(_engine);
-    final distToKnob = (worldPos - knob).distance;
-
     _hud.isDraggingAim = true;
     _dragLastScreen = details.localPosition;
-    _directKnobDrag = distToKnob < 68.0 ||
-        (worldPos - _engine.nozzleOrigin).distance < 115.0;
 
-    if (_directKnobDrag) {
-      _updateAimFromWorldPoint(worldPos);
+    final scheme = _localProgress.aimScheme;
+    if (scheme == AimScheme.slingshot) {
+      if (!isInSlingshotZone(worldPos)) {
+        _hud.isDraggingAim = false;
+        return;
+      }
+      _slingshotStart = worldPos;
+      _slingshotPull = worldPos;
+      _lastSlingForceRatio = 0;
+      _directKnobDrag = false;
+    } else if (scheme == AimScheme.knob || scheme == AimScheme.tapToAim) {
+      final knob = WorldViewport.arrowKnobWorld(_engine);
+      final distToKnob = (worldPos - knob).distance;
+      _directKnobDrag = distToKnob < 68.0 ||
+          (worldPos - _engine.nozzleOrigin).distance < 115.0;
+      if (_directKnobDrag) {
+        _updateAimFromWorldPoint(worldPos);
+      }
+    } else {
+      _directKnobDrag = false;
     }
-    if (_localProgress.autoFlowOnAim) {
+
+    if (_localProgress.autoFlowOnAim && scheme != AimScheme.slingshot) {
       _engine.isFlowing = true;
     }
     setState(() {});
@@ -1121,16 +1299,41 @@ class _GameScreenState extends State<GameScreen>
       return;
     }
     if (!_hud.isDraggingAim) return;
+    final worldPos = WorldViewport.toWorld(details.localPosition, _canvasSize);
+
+    if (_localProgress.aimScheme == AimScheme.slingshot &&
+        _slingshotStart != null) {
+      _slingshotPull = worldPos;
+      final result = slingshotAimFromDrag(
+        dragStart: _slingshotStart!,
+        dragCurrent: worldPos,
+        aimSnap: _localProgress.aimSnap,
+      );
+      final ticks = crossedForceTicks(
+        previousRatio: _lastSlingForceRatio,
+        nextRatio: result.forceRatio,
+      );
+      _lastSlingForceRatio = result.forceRatio;
+      _engine.setAim(angleDeg: result.angleDeg, force: result.force);
+      if (ticks.isNotEmpty &&
+          _localProgress.hapticIntensity.enabled &&
+          _localProgress.hapticsEnabled) {
+        HapticFeedback.selectionClick();
+      }
+      setState(() {});
+      return;
+    }
+
     if (_directKnobDrag) {
-      final worldPos =
-          WorldViewport.toWorld(details.localPosition, _canvasSize);
       _updateAimFromWorldPoint(worldPos);
-    } else if (_dragLastScreen != null) {
+    } else if (_dragLastScreen != null &&
+        _localProgress.aimScheme == AimScheme.knob) {
       final delta = details.localPosition - _dragLastScreen!;
       _dragLastScreen = details.localPosition;
+      final sens = _aimSens;
       _engine.setAim(
-        angleDeg: _engine.aimAngleDeg - delta.dy * 0.25,
-        force: _engine.aimForce + delta.dx * 0.0025,
+        angleDeg: _engine.aimAngleDeg - delta.dy * 0.25 * sens,
+        force: _engine.aimForce + delta.dx * 0.0025 * sens,
       );
     }
     setState(() {});
@@ -1141,6 +1344,9 @@ class _GameScreenState extends State<GameScreen>
     _draggingP2Aim = false;
     _directKnobDrag = false;
     _dragLastScreen = null;
+    _slingshotStart = null;
+    _slingshotPull = null;
+    _lastSlingForceRatio = 0;
     if (_localProgress.autoFlowOnAim) {
       _engine.isFlowing = false;
     }
@@ -1176,7 +1382,8 @@ class _GameScreenState extends State<GameScreen>
         return;
       }
     }
-    if (_localProgress.touchAnywhereAim && worldPos.dx > 210.0) {
+    if (_localProgress.aimScheme == AimScheme.tapToAim &&
+        worldPos.dx > 210.0) {
       _engine.solveAimForWorldPoint(worldPos);
       setState(() {});
     }
@@ -1522,7 +1729,9 @@ class _GameScreenState extends State<GameScreen>
                         engine: _engine,
                         palette: palette,
                         ambientTime: _hud.ambientTime,
-                        showTrajectoryHint: showSight,
+                        showTrajectoryHint: showSight ||
+                            _localProgress.assistMode ||
+                            _hud.isDraggingAim,
                         reducedMotion: _localProgress.reducedMotion,
                         isDraggingAim: _hud.isDraggingAim,
                         cameraShake: _hud.cameraShake,
@@ -1537,6 +1746,11 @@ class _GameScreenState extends State<GameScreen>
                         ghostArc: widget.mode == GameMode.campaignSingle
                             ? _localProgress.bestArcByLevel[_currentLevel.index]
                             : null,
+                        hintArc: _hintArc,
+                        slingshotPullPoint: _slingshotPull,
+                        streamPalette: ColorModePalette.forMode(
+                          _localProgress.colorMode,
+                        ),
                         backdropCache: _backdropCache,
                         quality: _quality,
                         resolveCallout: l10n.callout,
@@ -1795,6 +2009,49 @@ class _GameScreenState extends State<GameScreen>
                     ),
                   ),
 
+                if (_showHintChip &&
+                    _phase == GamePhase.playing &&
+                    _hintArc == null)
+                  Positioned(
+                    right: 12,
+                    top: compact ? 110 : 128,
+                    child: SafeArea(
+                      bottom: false,
+                      child: Material(
+                        color: AppColors.surface.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(18),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.hintChipLabel,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              TextButton(
+                                onPressed: () => _activateHint(useAd: false),
+                                child: Text(l10n.hintChipCoins(15)),
+                              ),
+                              if (widget.adService != null)
+                                TextButton(
+                                  onPressed: () => _activateHint(useAd: true),
+                                  child: Text(l10n.hintChipWatchAd),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
                 if (showHintBanner)
                   Positioned(
                     bottom: compact ? 64 : 74,
@@ -1856,7 +2113,7 @@ class _GameScreenState extends State<GameScreen>
                     ),
                   ),
 
-                if (_localProgress.joystickAim &&
+                if (_localProgress.aimScheme == AimScheme.joystick &&
                     widget.mode != GameMode.splitDuel &&
                     _phase == GamePhase.playing)
                   Positioned(

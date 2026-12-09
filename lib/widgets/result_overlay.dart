@@ -220,7 +220,8 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
             child: SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
-                child: widget.reducedMotion
+                child: (widget.reducedMotion ||
+                        widget.phase == GamePhase.lostAttempt)
                     ? card
                     : card
                         .animate()
@@ -687,29 +688,31 @@ class _GameOverlayModalState extends State<GameOverlayModal> {
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: TactileButton(
-                onPressed: widget.onMenu,
-                backgroundColor: AppColors.surfaceAlt,
-                lipColor: AppColors.borderLip,
-                foregroundColor: AppColors.ink,
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                child: Center(child: Text(l10n.menu)),
+        const SizedBox(height: 18),
+        SizedBox(
+          width: double.infinity,
+          child: TactileButton(
+            onPressed: widget.onRetry,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                l10n.retryNow,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: TactileButton(
-                onPressed: widget.onRetry,
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                child: Center(child: Text(l10n.tryAgain)),
-              ),
-            ),
-          ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        TactileButton(
+          onPressed: widget.onMenu,
+          backgroundColor: AppColors.surfaceAlt,
+          lipColor: AppColors.borderLip,
+          foregroundColor: AppColors.ink,
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: Center(child: Text(l10n.menu)),
         ),
       ],
     );

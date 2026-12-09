@@ -2418,4 +2418,101 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gadgetTipBossBody =>
       'Boss gadgets react — keep filling while they move.';
+
+  @override
+  String get retryNow => 'Retry';
+
+  @override
+  String get hintChipLabel => 'Hint';
+
+  @override
+  String hintChipCoins(int coins) {
+    return '$coins coins';
+  }
+
+  @override
+  String get hintChipWatchAd => 'Watch ad';
+
+  @override
+  String get assistSuggestTitle => 'Try Relaxed play?';
+
+  @override
+  String get assistSuggestBody =>
+      'A gentler pace with a clearer aim trail. Stars cap at 2 while it\'s on — no shame, just splash.';
+
+  @override
+  String get assistKeepTrying => 'Keep trying';
+
+  @override
+  String get assistEnable => 'Enable Relaxed play';
+
+  @override
+  String get assistMode => 'Relaxed play';
+
+  @override
+  String get assistModeSubtitle =>
+      'Slower focus drain, wider target, more mess room. Stars capped at 2.';
+
+  @override
+  String get aimSchemeTitle => 'Aim style';
+
+  @override
+  String get aimSchemeKnob => 'Knob';
+
+  @override
+  String get aimSchemeSlingshot => 'Slingshot';
+
+  @override
+  String get aimSchemeTapToAim => 'Tap to aim';
+
+  @override
+  String get aimSchemeJoystick => 'Joystick';
+
+  @override
+  String get aimSnap => 'Angle snap';
+
+  @override
+  String get aimSnapSubtitle => 'Soft detent at 0° and 45°';
+
+  @override
+  String get aimSensitivity => 'Aim sensitivity';
+
+  @override
+  String get aimSmoothing => 'Aim smoothing';
+
+  @override
+  String get colorModeTitle => 'Color mode';
+
+  @override
+  String get colorModeNormal => 'Normal';
+
+  @override
+  String get colorModeDeuteranopia => 'Deuteranopia';
+
+  @override
+  String get colorModeProtanopia => 'Protanopia';
+
+  @override
+  String get colorModeTritanopia => 'Tritanopia';
+
+  @override
+  String get highContrastHud => 'High-contrast HUD';
+
+  @override
+  String get highContrastHudSubtitle => 'Stronger borders and ink on meters';
+
+  @override
+  String get hapticIntensityTitle => 'Haptic intensity';
+
+  @override
+  String get hapticOff => 'Off';
+
+  @override
+  String get hapticLow => 'Low';
+
+  @override
+  String get hapticNormal => 'Normal';
+
+  @override
+  String get hapticStrong => 'Strong';
 }

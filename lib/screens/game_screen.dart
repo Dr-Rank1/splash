@@ -208,6 +208,9 @@ class _GameScreenState extends State<GameScreen>
   Offset? _slingshotStart;
   Offset? _slingshotPull;
   double _lastSlingForceRatio = 0;
+  Offset? _gestureStartScreen;
+  Offset? _gestureLastScreen;
+  bool _slingshotArmed = false;
   StreamSubscription<AccelerometerEvent>? _accelSub;
   double _tiltBaseline = 0.0;
   bool _hasTiltBaseline = false;
@@ -2114,24 +2117,47 @@ class _GameScreenState extends State<GameScreen>
 
   bool _draggingP2Aim = false;
 
+  bool _hitLiftableLid(Offset worldPos) {
+    if (!_engine.level.hasLiftableLid) return false;
+    final tx = _engine.currentToiletX;
+    final rimY = _engine.currentBowlRimY;
+    final half = _engine.effectiveHalfWidth + 78;
+    return (worldPos.dx - tx).abs() < half &&
+        worldPos.dy >= rimY - 140 &&
+        worldPos.dy <= WorldMetrics.floorY + 24;
+  }
+
+  void _tryToggleLid(Offset worldPos) {
+    if (!_hitLiftableLid(worldPos)) return;
+    _engine.toggleLid();
+    _syncHudNotifiers();
+    _hud.bumpFrame();
+    widget.soundService.playUiTap();
+  }
+
   void _onPanStart(DragStartDetails details) {
     if (_phase != GamePhase.playing) return;
-    final worldPos = WorldViewport.toWorld(details.localPosition, _canvasSize);
+    final screen = details.localPosition;
+    final worldPos = WorldViewport.toWorld(screen, _canvasSize);
+    _gestureStartScreen = screen;
+    _gestureLastScreen = screen;
+    _slingshotArmed = false;
 
     if (widget.mode == GameMode.splitDuel && worldPos.dx > 500.0) {
       _draggingP2Aim = true;
-      _dragLastScreen = details.localPosition;
+      _dragLastScreen = screen;
       _updateP2AimFromWorldPoint(worldPos);
       setState(() {});
       return;
     }
     _draggingP2Aim = false;
     _hud.isDraggingAim = true;
-    _dragLastScreen = details.localPosition;
+    _dragLastScreen = screen;
 
     final scheme = _localProgress.aimScheme;
     if (scheme == AimScheme.slingshot) {
       if (!isInSlingshotZone(worldPos)) {
+        // Allow a tap on the bowl to lift the lid even outside the sling zone.
         _hud.isDraggingAim = false;
         return;
       }
@@ -2142,10 +2168,16 @@ class _GameScreenState extends State<GameScreen>
     } else if (scheme == AimScheme.knob || scheme == AimScheme.tapToAim) {
       final knob = WorldViewport.arrowKnobWorld(_engine);
       final distToKnob = (worldPos - knob).distance;
-      _directKnobDrag = distToKnob < 68.0 ||
-          (worldPos - _engine.nozzleOrigin).distance < 115.0;
+      final distToNozzle = (worldPos - _engine.aimNozzleOrigin).distance;
+      // Prefer direct aim-toward-finger; fall back to relative drag elsewhere.
+      _directKnobDrag = distToKnob < 96.0 || distToNozzle < 150.0 ||
+          worldPos.dx > 220.0;
       if (_directKnobDrag) {
-        _updateAimFromWorldPoint(worldPos);
+        if (scheme == AimScheme.tapToAim && worldPos.dx > 210.0) {
+          _engine.solveAimForWorldPoint(worldPos);
+        } else {
+          _updateAimFromWorldPoint(worldPos);
+        }
       }
     } else {
       _directKnobDrag = false;
@@ -2159,6 +2191,7 @@ class _GameScreenState extends State<GameScreen>
 
   void _onPanUpdate(DragUpdateDetails details) {
     if (_phase != GamePhase.playing) return;
+    _gestureLastScreen = details.localPosition;
     if (_draggingP2Aim) {
       final worldPos =
           WorldViewport.toWorld(details.localPosition, _canvasSize);
@@ -2168,6 +2201,7 @@ class _GameScreenState extends State<GameScreen>
     }
     if (!_hud.isDraggingAim) return;
     final worldPos = WorldViewport.toWorld(details.localPosition, _canvasSize);
+    final sens = _aimSens;
 
     if (_localProgress.aimScheme == AimScheme.slingshot &&
         _slingshotStart != null) {
@@ -2176,12 +2210,15 @@ class _GameScreenState extends State<GameScreen>
         dragStart: _slingshotStart!,
         dragCurrent: worldPos,
         aimSnap: _localProgress.aimSnap,
+        // Higher sensitivity → shorter pull reaches max force.
+        softMaxPullPx: (150.0 / sens).clamp(90.0, 220.0),
       );
       final ticks = crossedForceTicks(
         previousRatio: _lastSlingForceRatio,
         nextRatio: result.forceRatio,
       );
       _lastSlingForceRatio = result.forceRatio;
+      if (result.forceRatio > 0.04) _slingshotArmed = true;
       _engine.setAim(angleDeg: result.angleDeg, force: result.force);
       if (ticks.isNotEmpty &&
           _localProgress.hapticIntensity.enabled &&
@@ -2193,29 +2230,72 @@ class _GameScreenState extends State<GameScreen>
     }
 
     if (_directKnobDrag) {
-      _updateAimFromWorldPoint(worldPos);
+      if (_localProgress.aimScheme == AimScheme.tapToAim &&
+          worldPos.dx > 210.0) {
+        _engine.solveAimForWorldPoint(worldPos);
+      } else {
+        _updateAimFromWorldPoint(worldPos);
+      }
     } else if (_dragLastScreen != null &&
         _localProgress.aimScheme == AimScheme.knob) {
       final delta = details.localPosition - _dragLastScreen!;
       _dragLastScreen = details.localPosition;
-      final sens = _aimSens;
       _engine.setAim(
-        angleDeg: _engine.aimAngleDeg - delta.dy * 0.25 * sens,
-        force: _engine.aimForce + delta.dx * 0.0025 * sens,
+        angleDeg: _engine.aimAngleDeg - delta.dy * 0.32 * sens,
+        force: _engine.aimForce + delta.dx * 0.0032 * sens,
       );
     }
     setState(() {});
   }
 
   void _onPanEnd(DragEndDetails details) {
+    final start = _gestureStartScreen;
+    final last = _gestureLastScreen ?? start;
+    final travel = (start != null && last != null)
+        ? (last - start).distance
+        : 999.0;
+    final wasSlingArmed = _slingshotArmed;
+    final worldAtEnd = last != null
+        ? WorldViewport.toWorld(last, _canvasSize)
+        : null;
+
     _hud.isDraggingAim = false;
     _draggingP2Aim = false;
     _directKnobDrag = false;
     _dragLastScreen = null;
     _slingshotStart = null;
     _slingshotPull = null;
+    final slingRatio = _lastSlingForceRatio;
     _lastSlingForceRatio = 0;
-    if (_localProgress.autoFlowOnAim) {
+    _slingshotArmed = false;
+    _gestureStartScreen = null;
+    _gestureLastScreen = null;
+
+    // Tiny drag ≈ tap: lift lid or tap-to-aim.
+    if (travel < 22.0 && worldAtEnd != null && _phase == GamePhase.playing) {
+      if (_hitLiftableLid(worldAtEnd)) {
+        _tryToggleLid(worldAtEnd);
+        if (_localProgress.autoFlowOnAim) {
+          _engine.isFlowing = false;
+        }
+        setState(() {});
+        return;
+      }
+      if (_localProgress.aimScheme == AimScheme.tapToAim &&
+          worldAtEnd.dx > 210.0) {
+        _engine.solveAimForWorldPoint(worldAtEnd);
+      }
+    }
+
+    // Slingshot: lift finger to fire the stream.
+    if (wasSlingArmed && slingRatio > 0.04 && _phase == GamePhase.playing) {
+      _engine.isFlowing = true;
+      _syncHudNotifiers();
+      if (_localProgress.hapticIntensity.enabled &&
+          _localProgress.hapticsEnabled) {
+        HapticFeedback.lightImpact();
+      }
+    } else if (_localProgress.autoFlowOnAim) {
       _engine.isFlowing = false;
     }
     setState(() {});
@@ -2239,16 +2319,10 @@ class _GameScreenState extends State<GameScreen>
   void _onTapUp(TapUpDetails details) {
     if (_phase != GamePhase.playing) return;
     final worldPos = WorldViewport.toWorld(details.localPosition, _canvasSize);
-    final tx = _engine.currentToiletX;
-    final rimY = _engine.currentBowlRimY;
-    if ((worldPos.dx - tx).abs() < _engine.level.bowlHalfWidth + 68 &&
-        worldPos.dy >= rimY - 115 &&
-        worldPos.dy <= WorldMetrics.floorY + 12) {
-      if (_engine.level.hasLiftableLid) {
-        _engine.toggleLid();
-        setState(() {});
-        return;
-      }
+    if (_hitLiftableLid(worldPos)) {
+      _tryToggleLid(worldPos);
+      setState(() {});
+      return;
     }
     if (_localProgress.aimScheme == AimScheme.tapToAim &&
         worldPos.dx > 210.0) {
@@ -2258,13 +2332,15 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _updateAimFromWorldPoint(Offset worldPos) {
-    final origin = _engine.nozzleOrigin;
+    final origin = _engine.aimNozzleOrigin;
     final dx = worldPos.dx - origin.dx;
     final dy = origin.dy - worldPos.dy;
     final dist = math.sqrt(dx * dx + dy * dy);
-    if (dx > 8.0) {
-      final deg = math.atan2(dy, dx) * 180.0 / math.pi;
-      final force = ((dist - 52.0) / 92.0).clamp(
+    // Aim toward the finger — even slight left-of-nozzle pulls clamp gently.
+    if (dx.abs() > 4.0 || dy.abs() > 4.0) {
+      final aimDx = dx < 12.0 ? 12.0 : dx;
+      final deg = math.atan2(dy, aimDx) * 180.0 / math.pi;
+      final force = ((dist - 40.0) / 100.0).clamp(
         WorldMetrics.minForce,
         WorldMetrics.maxForce,
       );
@@ -2629,7 +2705,16 @@ class _GameScreenState extends State<GameScreen>
         body: LayoutBuilder(
           builder: (context, constraints) {
             _canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
-            final compact = constraints.maxHeight < 430;
+            // Phone landscape shells are often ~400–440 dp tall.
+            final compact = constraints.maxHeight < 460;
+            final phoneHudScale = clampHudScale(
+              _localProgress.hudScale *
+                  (constraints.maxHeight < 400
+                      ? 0.82
+                      : constraints.maxHeight < 460
+                          ? 0.90
+                          : 1.0),
+            );
             final showSight = widget.mode == GameMode.sandbox
                 ? _sandboxSightOn
                 : _localProgress.showTrajectoryHint;
@@ -2750,12 +2835,12 @@ class _GameScreenState extends State<GameScreen>
                   child: SafeArea(
                     bottom: false,
                     child: Transform.scale(
-                      scale: clampHudScale(_localProgress.hudScale),
+                      scale: phoneHudScale,
                       alignment: Alignment.topCenter,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 6 : 10,
+                          vertical: compact ? 2 : 6,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2770,15 +2855,12 @@ class _GameScreenState extends State<GameScreen>
                                       builder: (context, _) => PauseLidControls(
                                         compact: compact,
                                         lidOpen: _hud.lidOpen.value,
-                                        onFlipLid: (_currentLevel
-                                                    .hasLiftableLid &&
-                                                (_currentLevel
-                                                        .startsWithLidClosed ||
-                                                    !_hud.lidOpen.value))
+                                        onFlipLid: _currentLevel.hasLiftableLid
                                             ? () {
                                                 _engine.toggleLid();
                                                 _syncHudNotifiers();
                                                 _hud.bumpFrame();
+                                                widget.soundService.playUiTap();
                                               }
                                             : null,
                                         onPause: () {
@@ -3151,12 +3233,14 @@ class _GameScreenState extends State<GameScreen>
                   child: SafeArea(
                     top: false,
                     child: Transform.scale(
-                      scale: clampHudScale(_localProgress.hudScale),
+                      scale: phoneHudScale,
                       alignment: Alignment.bottomCenter,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                        padding: EdgeInsets.fromLTRB(
+                          compact ? 8 : 12,
+                          compact ? 2 : 6,
+                          compact ? 8 : 12,
+                          compact ? 8 : 10,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,

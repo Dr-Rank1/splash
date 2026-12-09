@@ -400,9 +400,15 @@ class PhysicsEngine {
     return (aimAngleDeg + sway).clamp(-25.0, 82.0);
   }
 
-  Offset get nozzleOrigin {
+  /// Muzzle used for player aim input / solvers — no sway (must stay stable).
+  Offset get aimNozzleOrigin => _nozzleAtAngle(aimAngleDeg);
+
+  /// Visual muzzle (includes sway / balancing tremor).
+  Offset get nozzleOrigin => _nozzleAtAngle(effectiveAngleDeg);
+
+  Offset _nozzleAtAngle(double angleDeg) {
     final pivot = hipPivot;
-    final rad = effectiveAngleDeg * math.pi / 180.0;
+    final rad = angleDeg * math.pi / 180.0;
     return Offset(
       pivot.dx + math.cos(rad * 0.35) * 26.0,
       pivot.dy - 12.0 - math.sin(rad * 0.35) * 10.0,
@@ -513,7 +519,7 @@ class PhysicsEngine {
 
   /// Analytic + 3-pass wind-compensated solver so tapping anywhere sets an accurate arc!
   void solveAimForWorldPoint(Offset targetPoint) {
-    final origin = nozzleOrigin;
+    final origin = aimNozzleOrigin;
     final dx = (targetPoint.dx - origin.dx).clamp(40.0, 860.0);
     final dy = origin.dy - targetPoint.dy; // positive up
     var aimDx = dx;

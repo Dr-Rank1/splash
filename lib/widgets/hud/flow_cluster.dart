@@ -77,7 +77,7 @@ class _FlowClusterState extends State<FlowCluster> {
         widget.burstMode ? widget.isChargingBurst : widget.isFlowing;
     final latched = widget.toggleMode && widget.isFlowing && !widget.burstMode;
     final patienceWarn = isHudLowResource(widget.patience);
-    final dial = widget.compact ? 80.0 : 88.0;
+    final dial = widget.compact ? 68.0 : 88.0;
     final bg = widget.customColor ??
         (latched
             ? t.goldDeep
@@ -184,6 +184,11 @@ class _FlowClusterState extends State<FlowCluster> {
               behavior: HitTestBehavior.opaque,
               onPointerDown: (e) {
                 if (_activePointer == null) {
+                  // Slingshot release latches flow without a hold — tap FLOW to stop.
+                  if (widget.isFlowing) {
+                    widget.onFlowChanged(false);
+                    return;
+                  }
                   _activePointer = e.pointer;
                   _startY = e.position.dy;
                   _startPressure = widget.flowPressure;

@@ -40,13 +40,13 @@ class MetersCluster extends StatelessWidget {
     final l10n = context.l10n;
     final tankWarn = isHudLowResource(bladder);
     final messWarn = isHudHighMess(messRatio);
-    final gaugeSize = compact ? 56.0 : 68.0;
+    final gaugeSize = compact ? 48.0 : 68.0;
 
     return Container(
       key: anchorKey,
       padding: EdgeInsets.symmetric(
-        horizontal: t.space3,
-        vertical: t.space2,
+        horizontal: compact ? t.space2 : t.space3,
+        vertical: compact ? t.space1 : t.space2,
       ),
       decoration: hudGlassDecoration(
         t,

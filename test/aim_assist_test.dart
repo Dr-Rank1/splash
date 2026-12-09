@@ -100,9 +100,36 @@ void main() {
       );
     });
 
-    test('slingshot zone is left 60%', () {
+    test('slingshot zone is left 72%', () {
       expect(isInSlingshotZone(const Offset(500, 200)), isTrue);
-      expect(isInSlingshotZone(const Offset(700, 200)), isFalse);
+      expect(isInSlingshotZone(const Offset(700, 200)), isTrue);
+      expect(isInSlingshotZone(const Offset(800, 200)), isFalse);
+    });
+  });
+
+  group('stable aim nozzle', () {
+    test('aimNozzleOrigin stays fixed while sway advances', () {
+      final engine = PhysicsEngine(
+        level: const LevelConfig(
+          index: 1,
+          title: 'T',
+          subtitle: 'S',
+          physics: PhysicsParams(
+            density: 1,
+            thrust: 1,
+            spread: 0.1,
+            grogginess: 1.0,
+          ),
+        ),
+      );
+      engine.setAim(angleDeg: 30, force: 0.5);
+      engine.step(1 / 60);
+      engine.step(1 / 60);
+      final a1 = engine.aimNozzleOrigin;
+      engine.step(1 / 30);
+      final a2 = engine.aimNozzleOrigin;
+      expect(a1.dx, closeTo(a2.dx, 1e-9));
+      expect(a1.dy, closeTo(a2.dy, 1e-9));
     });
   });
 

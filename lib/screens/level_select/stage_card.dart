@@ -47,6 +47,7 @@ class _StageCardState extends State<StageCard> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final l10n = context.l10n;
+    final short = MediaQuery.sizeOf(context).height < 440;
     final level = widget.level;
     final progress = widget.progress;
     final stars = progress.starsByLevel[level.index] ?? 0;
@@ -61,7 +62,7 @@ class _StageCardState extends State<StageCard> {
 
     return GlassCard(
       opaque: true,
-      padding: EdgeInsets.all(t.space3),
+      padding: EdgeInsets.all(short ? t.space2 : t.space3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -71,7 +72,7 @@ class _StageCardState extends State<StageCard> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    height: 72,
+                    height: short ? 48 : 72,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(t.radiusSm),
                       child: CachedSceneBackdrop(
@@ -225,7 +226,7 @@ class _StageCardState extends State<StageCard> {
           SplashButton(
             key: const ValueKey('stage_card_play'),
             expanded: true,
-            size: SplashButtonSize.l,
+            size: short ? SplashButtonSize.m : SplashButtonSize.l,
             onPressed: () => widget.onPlay(
               raceGhost: _raceGhost,
               timeAttack: _timeAttack,

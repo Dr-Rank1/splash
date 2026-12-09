@@ -47,8 +47,9 @@ class WorldViewport {
       (s.width <= 0 || s.height <= 0) ? const Size(800, 450) : s;
 
   static Offset arrowKnobWorld(PhysicsEngine engine) {
-    final origin = engine.nozzleOrigin;
-    final rad = engine.effectiveAngleDeg * math.pi / 180.0;
+    // Stable aim angle/origin so the knob tracks the player's intent, not sway.
+    final origin = engine.aimNozzleOrigin;
+    final rad = engine.aimAngleDeg * math.pi / 180.0;
     final len = 52.0 + engine.aimForce * 92.0;
     return Offset(
       origin.dx + math.cos(rad) * len,

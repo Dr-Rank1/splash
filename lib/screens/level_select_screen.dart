@@ -218,7 +218,15 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     final t = context.tokens;
     final l10n = context.l10n;
     final chapterCount = LevelCatalog.chapterCount;
-    final wide = MediaQuery.sizeOf(context).width >= 700;
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 700;
+    final short = size.height < 440;
+    final iconSize = short ? 40.0 : 48.0;
+    final stageCardWidth = size.width >= 900
+        ? 320.0
+        : size.width >= 700
+            ? 260.0
+            : 220.0;
 
     return Scaffold(
       backgroundColor: t.canvas,
@@ -226,24 +234,32 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(t.space2, t.space2, t.space3, 0),
+              padding: EdgeInsets.fromLTRB(
+                t.space1,
+                short ? t.space1 : t.space2,
+                t.space2,
+                0,
+              ),
               child: Row(
                 children: [
                   SplashIconButton(
                     icon: Icons.arrow_back_rounded,
                     tooltip: l10n.cancel,
+                    size: iconSize,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  Flexible(
+                  SizedBox(width: t.space1),
+                  Expanded(
                     child: Text(
                       l10n.stages,
-                      style: t.h2.copyWith(color: t.ink),
+                      style: (short ? t.title : t.h2).copyWith(color: t.ink),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   SplashIconButton(
                     icon: Icons.whatshot_rounded,
+                    size: iconSize,
                     tooltip: widget.progress.activeModifiers.isEmpty
                         ? l10n.heat
                         : l10n.heatCount(
@@ -251,25 +267,27 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                           ),
                     onPressed: _openHeat,
                   ),
-                  Flexible(
-                    child: Text(
-                      '★ ${l10n.starProgress(widget.progress.totalStars, LevelCatalog.maxStars)}',
-                      style: t.label.copyWith(color: t.inkSoft),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
+                  SizedBox(width: t.space1),
+                  Text(
+                    '★ ${l10n.starProgress(widget.progress.totalStars, LevelCatalog.maxStars)}',
+                    style: t.label.copyWith(
+                      color: t.inkSoft,
+                      fontSize: short ? 12 : null,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            SizedBox(height: t.space2),
+            SizedBox(height: short ? t.space1 : t.space2),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: t.space3),
+              padding: EdgeInsets.symmetric(horizontal: t.space2),
               child: Row(
                 children: [
                   SplashIconButton(
                     icon: Icons.chevron_left_rounded,
+                    size: iconSize,
                     tooltip: l10n.previousChapter,
                     onPressed: _chapterIndex > 0
                         ? () => _goChapter(_chapterIndex - 1)
@@ -282,11 +300,19 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         children: List.generate(chapterCount, (ch) {
                           final active = ch == _chapterIndex;
                           return Padding(
-                            padding: EdgeInsets.only(right: t.space2),
+                            padding: EdgeInsets.only(right: t.space1),
                             child: ChoiceChip(
                               selected: active,
-                              avatar: Icon(_chapterIcon(ch), size: 16),
-                              label: Text(l10n.chapterTitle(ch)),
+                              visualDensity: short
+                                  ? VisualDensity.compact
+                                  : VisualDensity.standard,
+                              avatar: Icon(_chapterIcon(ch), size: 14),
+                              label: Text(
+                                short
+                                    ? 'Ch.${ch + 1}'
+                                    : l10n.chapterTitle(ch),
+                                style: TextStyle(fontSize: short ? 11 : 13),
+                              ),
                               onSelected: (_) => _goChapter(ch),
                             ),
                           );
@@ -296,6 +322,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                   ),
                   SplashIconButton(
                     icon: Icons.chevron_right_rounded,
+                    size: iconSize,
                     tooltip: l10n.nextChapter,
                     onPressed: _chapterIndex < chapterCount - 1
                         ? () => _goChapter(_chapterIndex + 1)
@@ -306,7 +333,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             ),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.all(t.space3),
+                padding: EdgeInsets.all(short ? t.space2 : t.space3),
                 child: Row(
                   children: [
                     Expanded(
@@ -331,13 +358,16 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                       ),
                     ),
                     if (wide && _selected != null) ...[
-                      SizedBox(width: t.space3),
+                      SizedBox(width: t.space2),
                       SizedBox(
-                        width: 320,
+                        width: stageCardWidth,
                         child: StageCard(
                           level: _selected!,
                           progress: widget.progress,
-                          onPlay: ({required bool raceGhost, required bool timeAttack}) =>
+                          onPlay: ({
+                            required bool raceGhost,
+                            required bool timeAttack,
+                          }) =>
                               _playLevel(
                             _selected!,
                             raceGhost: raceGhost,
@@ -356,15 +386,15 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               count: chapterCount,
               onDotClicked: _goChapter,
               effect: ExpandingDotsEffect(
-                dotWidth: 6,
-                dotHeight: 6,
-                spacing: 6,
+                dotWidth: short ? 8 : 7,
+                dotHeight: short ? 8 : 7,
+                spacing: 8,
                 expansionFactor: 3,
                 activeDotColor: t.azure,
                 dotColor: t.line,
               ),
             ),
-            SizedBox(height: t.space2),
+            SizedBox(height: short ? t.space1 : t.space2),
             if (widget.adService != null)
               widget.adService!.buildBannerAd(progress: widget.progress),
           ],

@@ -88,9 +88,9 @@ double? _snapAngle(double angleDeg) {
   return null;
 }
 
-/// True when a world-space point is in the slingshot drag zone (left ~60%).
+/// True when a world-space point is in the slingshot drag zone (left ~72%).
 bool isInSlingshotZone(Offset worldPos, {double worldWidth = 1000.0}) {
-  return worldPos.dx <= worldWidth * 0.60;
+  return worldPos.dx <= worldWidth * 0.72;
 }
 
 /// Returns newly crossed force-tick quarters between previous and next ratio.

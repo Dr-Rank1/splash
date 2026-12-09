@@ -25,11 +25,13 @@ class OnboardingAccessibilityPhase extends StatelessWidget {
     final l10n = context.l10n;
     final largerHud = progress.hudScale >= 1.12;
 
+    final short = MediaQuery.sizeOf(context).height < 440;
+
     return ColoredBox(
       color: t.canvas,
       child: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(t.space4),
+          padding: EdgeInsets.all(short ? t.space2 : t.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -37,17 +39,26 @@ class OnboardingAccessibilityPhase extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(onPressed: onSkip, child: Text(l10n.skip)),
               ),
-              Text(l10n.onboardingA11yTitle, style: t.h2.copyWith(color: t.ink)),
-              SizedBox(height: t.space2),
+              Text(
+                l10n.onboardingA11yTitle,
+                style: (short ? t.title : t.h2).copyWith(color: t.ink),
+              ),
+              SizedBox(height: t.space1),
               Text(
                 l10n.onboardingA11yBody,
-                style: t.body.copyWith(color: t.inkSoft),
+                style: t.body.copyWith(
+                  color: t.inkSoft,
+                  fontSize: short ? 12.5 : null,
+                ),
+                maxLines: short ? 2 : 3,
+                overflow: TextOverflow.ellipsis,
               ),
-              SizedBox(height: t.space4),
+              SizedBox(height: short ? t.space2 : t.space4),
               Expanded(
                 child: ListView(
                   children: [
                     GlassCard(
+                      padding: EdgeInsets.all(short ? t.space2 : t.space4),
                       child: Column(
                         children: [
                           SettingTile.switcher(
@@ -62,7 +73,7 @@ class OnboardingAccessibilityPhase extends StatelessWidget {
                             subtitle: l10n.onboardingA11yLargerHudHint,
                             value: largerHud,
                             onChanged: (v) => onChanged(
-                              progress.copyWith(hudScale: v ? 1.2 : 1.0),
+                              progress.copyWith(hudScale: v ? 1.15 : 1.0),
                             ),
                           ),
                           SettingTile.switcher(
@@ -84,9 +95,10 @@ class OnboardingAccessibilityPhase extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: t.space3),
+              SizedBox(height: t.space2),
               SplashButton(
                 expanded: true,
+                size: short ? SplashButtonSize.m : SplashButtonSize.l,
                 onPressed: onContinue,
                 child: Text(l10n.onboardingContinue),
               ),

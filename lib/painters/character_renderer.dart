@@ -21,12 +21,26 @@ class CharacterRenderer {
     CompanionPet equippedPet = CompanionPet.none,
     CharacterMood mood = CharacterMood.calm,
     bool polish = true,
+    double appearanceAlpha = 1.0,
+    bool outlineOnly = false,
   }) {
+    Color fade(Color c) => appearanceAlpha >= 1.0
+        ? c
+        : c.withValues(alpha: (c.a * appearanceAlpha).clamp(0.0, 1.0));
+    Paint fill(Color c) {
+      if (outlineOnly) {
+        return Paint()
+          ..color = fade(AppColors.azure)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6;
+      }
+      return Paint()..color = fade(c);
+    }
     final foot = engine.characterFootPosition;
     final stance = engine.level.stance;
     final outfit = engine.level.outfit;
 
-    if (equippedPet != CompanionPet.none) {
+    if (equippedPet != CompanionPet.none && !outlineOnly) {
       _paintCompanionPet(
         canvas,
         pet: equippedPet,
@@ -39,7 +53,7 @@ class CharacterRenderer {
     }
 
     // Platform prop beneath character for tiptoe or balancing stances!
-    if (stance == CharacterStance.tiptoe) {
+    if (!outlineOnly && stance == CharacterStance.tiptoe) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(foot.dx - 32, foot.dy, 64, 38),
@@ -54,7 +68,7 @@ class CharacterRenderer {
           ..color = const Color(0xFF78350F)
           ..strokeWidth = 3,
       );
-    } else if (stance == CharacterStance.balancing) {
+    } else if (!outlineOnly && stance == CharacterStance.balancing) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(center: Offset(foot.dx, foot.dy + 4), width: 76, height: 10),
@@ -95,9 +109,14 @@ class CharacterRenderer {
     final legH = stance == CharacterStance.crouching ? 50.0 : 82.0;
 
     final colors = _outfitColors(outfit, palette);
-    final pantColor = colors.$1;
-    final shirtColor = colors.$2;
-    final shoeColor = colors.$3;
+    var pantColor = colors.$1;
+    var shirtColor = colors.$2;
+    var shoeColor = colors.$3;
+    if (outlineOnly) {
+      pantColor = AppColors.azure;
+      shirtColor = AppColors.azure;
+      shoeColor = AppColors.azure;
+    }
 
     // Squash / stretch on flow start or hard lean (Medium+ polish).
     final aimLeanAbs = leanDeg.abs();
@@ -118,14 +137,14 @@ class CharacterRenderer {
           Rect.fromLTWH(baseX - 18, footY - 46, 18, 42),
           const Radius.circular(7),
         ),
-        Paint()..color = pantColor,
+        fill(pantColor),
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(baseX + 2, footY - 48, 18, 44),
           const Radius.circular(7),
         ),
-        Paint()..color = pantColor,
+        fill(pantColor),
       );
     } else {
       canvas.drawRRect(
@@ -133,14 +152,14 @@ class CharacterRenderer {
           Rect.fromLTWH(baseX - 18, footY - legH, 16, legH - 6),
           const Radius.circular(7),
         ),
-        Paint()..color = pantColor,
+        fill(pantColor),
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(baseX + 2, footY - legH, 16, legH - 6),
           const Radius.circular(7),
         ),
-        Paint()..color = pantColor,
+        fill(pantColor),
       );
     }
 
@@ -150,14 +169,14 @@ class CharacterRenderer {
         Rect.fromLTWH(baseX - 20, footY - 12, 26, 12),
         const Radius.circular(6),
       ),
-      Paint()..color = shoeColor,
+      fill(shoeColor),
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(baseX + 2, footY - 12, 28, 12),
         const Radius.circular(6),
       ),
-      Paint()..color = shoeColor,
+      fill(shoeColor),
     );
 
     canvas.save();
@@ -165,7 +184,7 @@ class CharacterRenderer {
     canvas.rotate(-leanRad);
 
     // Royal King Cape behind torso
-    if (outfit == CharacterOutfit.king) {
+    if (!outlineOnly && outfit == CharacterOutfit.king) {
       canvas.drawPath(
         Path()
           ..moveTo(-16, -70 + breathe)
@@ -176,7 +195,8 @@ class CharacterRenderer {
       );
     }
     // Hiker Backpack behind torso
-    if (outfit == CharacterOutfit.hiker || outfit == CharacterOutfit.astronaut) {
+    if (!outlineOnly &&
+        (outfit == CharacterOutfit.hiker || outfit == CharacterOutfit.astronaut)) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(-34, -68 + breathe, 16, 48),
@@ -194,8 +214,8 @@ class CharacterRenderer {
       Rect.fromLTWH(-22, -74 + breathe, 44, 78),
       const Radius.circular(14),
     );
-    canvas.drawRRect(shirtRect, Paint()..color = shirtColor);
-    if (polish) {
+    canvas.drawRRect(shirtRect, fill(shirtColor));
+    if (polish && !outlineOnly) {
       // Soft shirt sheen
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -212,7 +232,7 @@ class CharacterRenderer {
       );
     }
 
-    if (outfit == CharacterOutfit.worker) {
+    if (!outlineOnly && outfit == CharacterOutfit.worker) {
       // High-vis vest stripes
       canvas.drawRect(
         Rect.fromLTWH(-18, -42 + breathe, 36, 10),
@@ -227,26 +247,28 @@ class CharacterRenderer {
         Rect.fromLTWH(8, -56 + breathe + armRaise, 24, 13),
         const Radius.circular(6),
       ),
-      Paint()..color = shirtColor,
+      fill(shirtColor),
     );
-    canvas.drawCircle(
-      Offset(33, -49 + breathe + armRaise),
-      6.5,
-      Paint()
-        ..color = outfit == CharacterOutfit.astronaut
-            ? Colors.white
-            : const Color(0xFFF3C3A1),
-    );
+    if (!outlineOnly) {
+      canvas.drawCircle(
+        Offset(33, -49 + breathe + armRaise),
+        6.5,
+        Paint()
+          ..color = outfit == CharacterOutfit.astronaut
+              ? Colors.white
+              : const Color(0xFFF3C3A1),
+      );
+    }
 
     // Head
     final headCenter = Offset(2, -110 + breathe);
     canvas.drawCircle(
       headCenter,
       27,
-      Paint()..color = const Color(0xFFF5C6A5),
+      fill(const Color(0xFFF5C6A5)),
     );
 
-    if (outfit == CharacterOutfit.astronaut) {
+    if (!outlineOnly && outfit == CharacterOutfit.astronaut) {
       // Space helmet bubble + reflective blue visor
       canvas.drawCircle(
         headCenter,
@@ -267,7 +289,7 @@ class CharacterRenderer {
         ),
         Paint()..color = const Color(0xFF0EA5E9),
       );
-    } else {
+    } else if (!outlineOnly) {
       _paintHeadgearAndFace(
         canvas,
         headCenter: headCenter,

@@ -160,7 +160,11 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     );
   }
 
-  void _playLevel(LevelConfig level) {
+  void _playLevel(
+    LevelConfig level, {
+    bool raceGhost = false,
+    bool timeAttack = false,
+  }) {
     widget.soundService.playUiTap();
     Navigator.of(context).push(
       waterWipePageRoute<void>(
@@ -192,9 +196,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           child: StageCard(
             level: level,
             progress: widget.progress,
-            onPlay: () {
+            onPlay: ({required bool raceGhost, required bool timeAttack}) {
               Navigator.pop(ctx);
-              _playLevel(level);
+              _playLevel(level, raceGhost: raceGhost, timeAttack: timeAttack);
             },
             onOpenHeat: _openHeat,
           ),
@@ -327,7 +331,12 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         child: StageCard(
                           level: _selected!,
                           progress: widget.progress,
-                          onPlay: () => _playLevel(_selected!),
+                          onPlay: ({required bool raceGhost, required bool timeAttack}) =>
+                              _playLevel(
+                            _selected!,
+                            raceGhost: raceGhost,
+                            timeAttack: timeAttack,
+                          ),
                           onOpenHeat: _openHeat,
                         ),
                       ),

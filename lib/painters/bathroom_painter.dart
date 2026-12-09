@@ -76,6 +76,7 @@ class BathroomPainter extends CustomPainter {
     this.streamStyle = StreamStyle.classic,
     this.customStreamColor,
     this.ghostArc,
+    this.raceGhostEngine,
     this.hintArc,
     this.slingshotPullPoint,
     this.streamPalette,
@@ -106,6 +107,7 @@ class BathroomPainter extends CustomPainter {
   final StreamStyle streamStyle;
   final Color? customStreamColor;
   final List<List<double>>? ghostArc;
+  final PhysicsEngine? raceGhostEngine;
 
   /// Temporary paid-hint arc (world points).
   final List<Offset>? hintArc;
@@ -323,6 +325,25 @@ class BathroomPainter extends CustomPainter {
     _paintSoapBubbles(canvas);
     _paintMovingBlocker(canvas);
     _paintRigidProps(canvas);
+    final raceGhost = raceGhostEngine;
+    final paintRaceGhost = raceGhost != null &&
+        (q == null || q.allows(Fx.raceGhost));
+    if (paintRaceGhost) {
+      _paintRaceGhostStream(canvas, raceGhost);
+      CharacterRenderer.paintCharacter(
+        canvas,
+        engine: raceGhost,
+        palette: palette,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
+        equippedHat: equippedHat,
+        equippedPet: equippedPet,
+        mood: characterMood,
+        polish: charPolish,
+        appearanceAlpha: 0.35,
+        outlineOnly: true,
+      );
+    }
     CharacterRenderer.paintCharacter(
       canvas,
       engine: engine,
@@ -1436,6 +1457,35 @@ class BathroomPainter extends CustomPainter {
     }
   }
 
+  void _paintRaceGhostStream(Canvas canvas, PhysicsEngine ghost) {
+    final pts = ghost.particles;
+    if (pts.isEmpty) return;
+    final stroke = Paint()
+      ..color = AppColors.azure.withValues(alpha: 0.32)
+      ..strokeWidth = 4.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final dot = Paint()..color = AppColors.azure.withValues(alpha: 0.28);
+
+    for (var i = 1; i < pts.length; i++) {
+      final a = pts[i - 1];
+      final b = pts[i];
+      if (a.owner != b.owner ||
+          a.emissionId != b.emissionId ||
+          (b.seq - a.seq).abs() > 2) {
+        continue;
+      }
+      final distSq =
+          (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
+      if (distSq >= 1900.0) continue;
+      canvas.drawLine(Offset(a.x, a.y), Offset(b.x, b.y), stroke);
+    }
+    for (final p in pts) {
+      if (p.owner != 1) continue;
+      canvas.drawCircle(Offset(p.x, p.y), p.radius * 1.5, dot);
+    }
+  }
+
   void _paintStreamAndParticles(Canvas canvas) {
     final pts = engine.particles;
     if (pts.isEmpty) return;
@@ -1683,7 +1733,16 @@ class BathroomPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant BathroomPainter oldDelegate) {
     // When driven by `repaint:` Listenable, skip expensive equality checks.
-    if (_repaintListenable != null) return false;
-    return true;
+    if (_repaintListenable != null) {
+      if (!identical(oldDelegate.raceGhostEngine, raceGhostEngine)) {
+        return true;
+      }
+      final oldPts = oldDelegate.raceGhostEngine?.particles.length ?? 0;
+      final newPts = raceGhostEngine?.particles.length ?? 0;
+      return oldPts != newPts;
+    }
+    return oldDelegate.raceGhostEngine != raceGhostEngine ||
+        (oldDelegate.raceGhostEngine?.particles.length ?? 0) !=
+            (raceGhostEngine?.particles.length ?? 0);
   }
 }

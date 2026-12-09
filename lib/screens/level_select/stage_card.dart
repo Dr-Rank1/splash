@@ -11,7 +11,7 @@ import '../../ui/tokens/splash_tokens.dart';
 import 'cached_scene_backdrop.dart';
 
 /// Detail card for a selected stage (panel or sheet content).
-class StageCard extends StatelessWidget {
+class StageCard extends StatefulWidget {
   const StageCard({
     super.key,
     required this.level,
@@ -22,16 +22,40 @@ class StageCard extends StatelessWidget {
 
   final LevelConfig level;
   final PlayerProgress progress;
-  final VoidCallback onPlay;
+  final void Function({required bool raceGhost, required bool timeAttack})
+      onPlay;
   final VoidCallback onOpenHeat;
+
+  @override
+  State<StageCard> createState() => _StageCardState();
+}
+
+class _StageCardState extends State<StageCard> {
+  bool _raceGhost = false;
+  bool _timeAttack = false;
+
+  // Temporary English until l10n keys: raceMyGhost, timeAttackToggle,
+  // bestTimeLabel, timeAttackMedal.
+  static String _medalLabel(int medal) => switch (medal) {
+        3 => 'Gold',
+        2 => 'Silver',
+        1 => 'Bronze',
+        _ => 'Bronze',
+      };
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final l10n = context.l10n;
+    final level = widget.level;
+    final progress = widget.progress;
     final stars = progress.starsByLevel[level.index] ?? 0;
     final bestAcc = progress.bestAccuracyByLevel[level.index];
     final hasGhost = (progress.bestArcByLevel[level.index]?.isNotEmpty ?? false);
+    final ghostTape = progress.ghostTapesByLevel[level.index];
+    final canRaceGhost = ghostTape != null && ghostTape.isNotEmpty;
+    final bestTime = progress.bestTimeByLevel[level.index];
+    final medal = progress.timeAttackMedalByLevel[level.index];
     final heatCount = progress.activeModifiers.length;
     final heatBonus = heatCount * EconomyConfig.heatCoinBonusPercent;
 
@@ -138,7 +162,7 @@ class StageCard extends StatelessWidget {
                       if (heatCount > 0)
                         SplashBadge(label: l10n.heatBonusTotal(heatBonus)),
                       TextButton(
-                        onPressed: onOpenHeat,
+                        onPressed: widget.onOpenHeat,
                         child: Text(l10n.heat),
                       ),
                     ],
@@ -158,12 +182,46 @@ class StageCard extends StatelessWidget {
               ),
             ),
           ),
+          if (bestTime != null) ...[
+            SizedBox(height: t.space2),
+            Text(
+              'Best: ${bestTime.toStringAsFixed(1)}s',
+              style: t.caption.copyWith(color: t.inkSoft),
+            ),
+            if (medal != null)
+              Text(
+                _medalLabel(medal),
+                style: t.label.copyWith(color: t.gold),
+              ),
+          ],
+          SizedBox(height: t.space1),
+          SwitchListTile.adaptive(
+            key: const ValueKey('stage_race_ghost'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text('Race my ghost', style: t.caption),
+            value: _raceGhost,
+            onChanged: canRaceGhost
+                ? (v) => setState(() => _raceGhost = v)
+                : null,
+          ),
+          SwitchListTile.adaptive(
+            key: const ValueKey('stage_time_attack'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text('Time Attack', style: t.caption),
+            value: _timeAttack,
+            onChanged: (v) => setState(() => _timeAttack = v),
+          ),
           SizedBox(height: t.space2),
           SplashButton(
             key: const ValueKey('stage_card_play'),
             expanded: true,
             size: SplashButtonSize.l,
-            onPressed: onPlay,
+            onPressed: () => widget.onPlay(
+              raceGhost: _raceGhost,
+              timeAttack: _timeAttack,
+            ),
             child: Text(l10n.playStage),
           ),
         ],

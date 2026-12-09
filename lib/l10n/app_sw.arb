@@ -1,0 +1,922 @@
+{
+  "@@locale": "sw",
+  "accuracy": "USAHIHI",
+  "achBilliardDesc": "Pata bullseye kwa kioo au bumper ya bank.",
+  "achBilliardTitle": "Mchawi wa Bank",
+  "achBlitzDesc": "Pita malengo 4+ katika Blitz ya 60s.",
+  "achBlitzTitle": "Mkimbiaji wa Blitz",
+  "achChampionDesc": "Pata nyota 36+ kwenye ngazi.",
+  "achChampionTitle": "Bingwa Mkuu",
+  "achComboDesc": "Shikilia bullseye 25 mfululizo.",
+  "achComboTitle": "Mfululizo wa Melodi",
+  "achDailyDesc": "Shinda changamoto yoyote ya Kila Siku.",
+  "achDailyTitle": "Mteja wa Kila Siku",
+  "achGentlemanDesc": "Shinda ngazi ya kifuniko bila kugusa kifuniko.",
+  "achGentlemanTitle": "Bwana wa Kifuniko",
+  "achSniperDesc": "Usahihi 100% bila kumwagika sakafuni.",
+  "achSniperTitle": "Sniper Safi",
+  "achStealthDesc": "Maliza raundi ya Kimya chini ya kelele 40%.",
+  "achStealthTitle": "Ninja Kimya",
+  "adSpin": "Spin ya Tangazo",
+  "allowPortrait": "Ruhusu Portrait",
+  "allowPortraitSubtitle": "Wezesha kucheza kwa mkono mmoja kwa portrait",
+  "appTheme": "Mandhari ya App",
+  "appTitle": "Splash!",
+  "arcadeModes": "Modi za Arcade",
+  "blitz60s": "Blitz 60s",
+  "blitzBadge": "Blitz #{cleared} • {sec}s",
+  "@blitzBadge": {
+    "placeholders": {
+      "cleared": {
+        "type": "int"
+      },
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzSubtitle": "Lengo la haraka—jaza kabla muda haujaisha!",
+  "blitzTitle": "Blitz #{n} • {title}",
+  "@blitzTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bonusPrizeWheel": "Gurudumu la Zawadi",
+  "bossRush": "Mshtuko wa Boss",
+  "bossRushTitle": "Boss #{n} • {title}",
+  "@bossRushTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "brandSplash": "SPLASH!",
+  "bullseye": "BULLSEYE",
+  "burst": "Mlipuko",
+  "burst1Hint": "Chaji na achia kwenye Blue Portal!",
+  "burst1Subtitle": "Shikilia FLOW kuchaji mlipuko, achia kuteleport!",
+  "burst1Title": "Mlipuko #{n} • Pigo la Portal",
+  "@burst1Title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "burst2Hint": "Chaji nguvu na achia kuelekea kioo cha juu!",
+  "burst2Subtitle": "Chaji mlipuko mgumu na ricochet kutoka Mirror ya juu!",
+  "burst2Title": "Mlipuko #{n} • Bank ya Kioo",
+  "@burst2Title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "burst3Hint": "Shikilia FLOW kuchaji, achia karibu na ukingo wa vortex!",
+  "burst3Subtitle": "Chaji mlipuko kupitia Vortex ya Zero-G kupinda nyuma ya vizuizi!",
+  "burst3Title": "Mlipuko #{n} • Curve ya Vortex",
+  "@burst3Title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "calloutBankBullseye": "BANK BULLSEYE!",
+  "calloutBankShot": "PIGA BANK!",
+  "calloutBubblePop": "+{count} POP!",
+  "@calloutBubblePop": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calloutBullseye": "BULLSEYE 1.5x",
+  "calloutCoins": "+{count} SARAFU!",
+  "@calloutCoins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calloutExtraTime": "+40% MUDA!",
+  "calloutKnock": "+2 KNOCK!",
+  "calloutLockOpened": "KUFA ULIFUNGUKA!",
+  "calloutMeow": "NYAU!",
+  "calloutReserveTank": "+30% TANKI!",
+  "calloutSensorStunned": "SENSOR IMESIMAMA!",
+  "calloutShatter": "VUNJA!",
+  "calloutSoapDecoy": "SAABUNI YA UDANGANYIFU!",
+  "calloutSpongeSaturated": "IMELowa!",
+  "calloutSquawk": "KELELE!",
+  "calloutSteadyAim": "LENGO THABITI!",
+  "calloutStealthSilent": "SHH... KIMYA!",
+  "calloutSteamBullseye": "MVUA IMETOKA 1.5x!",
+  "calloutWindFlipped": "UPEPO UMEGEUKA!",
+  "cancel": "Ghairi",
+  "chapter1": "Sura 1 Nje",
+  "chapter2": "Sura 2 Pwani na Ufundi",
+  "chapter3": "Sura 3 Porini na Extreme",
+  "chapter4": "Sura 4 Fainali ya Pro",
+  "chapter5": "Sura 5 Trick na Dual",
+  "chapter6": "Sura 6 Vifaa na Boss",
+  "chapterAccuracy": "USAHIHI WA SURA",
+  "charge": "CHAJI",
+  "charging": "INACHAJI!",
+  "claimReward": "Chukua Zawadi",
+  "close": "Funga",
+  "coins": "SARAFU",
+  "coinsCount": "Sarafu {count}",
+  "@coinsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueExtraLife": "Endelea (+1 Hai • {cost})",
+  "@continueExtraLife": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "controlsThemeSection": "VIDhibiti NA MANDHARI",
+  "customizeDyeColor": "Badilisha Rangi ya Dye",
+  "daily": "Kila Siku",
+  "dailyHint": "Mbio ya kila siku! Chukua pete ya sarafu njiani.",
+  "dailyStreak": "Kila Siku {count}d",
+  "@dailyStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySubtitle": "Changamoto ya leo! Maliza mara moja leo kwa Sarafu 2x.",
+  "dailyTitle": "Kila Siku {date} • {world}",
+  "@dailyTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "world": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Maliza",
+  "duel2p": "Pambano 2P",
+  "duelFillLine": "P1 {p1}% dhidi ya P2 {p2}%",
+  "@duelFillLine": {
+    "placeholders": {
+      "p1": {
+        "type": "int"
+      },
+      "p2": {
+        "type": "int"
+      }
+    }
+  },
+  "duelHint": "Kushoto dhidi ya Kulia—mchezaji wa kwanza kujaza 100% anashinda!",
+  "duelSubtitle": "Wachezaji wawili wanakimbia pamoja kutoka Kushoto na Kulia kujaza Fountain ya Kati!",
+  "duelTitle": "Pambano la Fountain 2P",
+  "endless": "Bila Kikomo",
+  "endlessBadge": "#{n} • {score}",
+  "@endlessBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "endlessTitle": "Endless #{n} • {world}",
+  "@endlessTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "world": {
+        "type": "String"
+      }
+    }
+  },
+  "failClockExpiredBodyBlitz": "Ulipita malengo {count} ya Blitz kabla muda haujaisha!",
+  "@failClockExpiredBodyBlitz": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failClockExpiredBodyGeneric": "Saa ya Blitz ya sekunde 60 imeisha!",
+  "failClockExpiredTitle": "Muda Umeisha!",
+  "failFocusLostBody": "Umesubiri sana bila kutiririka na umepoteza umakini.",
+  "failFocusLostTitle": "Umekosa Umakini!",
+  "failOopsBody": "Jaribu tena.",
+  "failOopsTitle": "Lo!",
+  "failOutOfSteamBody": "Tanki yako imekauka kabla lengo haijafika 100%.",
+  "failOutOfSteamTitle": "Tanki Imekauka!",
+  "failTooMuchMessBody": "Mlipuko mengi yamekosa lengo!",
+  "failTooMuchMessTitle": "Uchafu Mwingi!",
+  "failWokeSleeperBody": "Kupiga ukingo kwa kelele na kumwagika kuliamsha rafiki aliyelala!",
+  "failWokeSleeperTitle": "Shhh—Wameamka!",
+  "floorCleanBonus": "Sakafu Safi Kabisa! Bonasi Sarafu +5!",
+  "flow": "FLOW",
+  "flowing": "INATIIRIKA!",
+  "full": "Imejaa",
+  "gamePaused": "Mchezo Umesitishwa",
+  "gaugeBasin": "BASIN",
+  "gaugeBath": "BATH",
+  "gaugeBoat": "BOAT",
+  "gaugeBottle": "BOTTLE",
+  "gaugeBowl": "BOWL",
+  "gaugeBucket": "BUCKET",
+  "gaugeBush": "BUSH",
+  "gaugeCrater": "CRATER",
+  "gaugeCup": "CUP",
+  "gaugeDrain": "DRAIN",
+  "gaugeFire": "FIRE",
+  "gaugeFloat": "FLOAT",
+  "gaugeHatch": "HATCH",
+  "gaugeHoop": "HOOP",
+  "gaugeOasis": "OASIS",
+  "gaugePond": "POND",
+  "gaugeSink": "SINK",
+  "gaugeSnow": "SNOW",
+  "gaugeSpring": "SPRING",
+  "gaugeTank": "TANK",
+  "gaugeThrone": "THRONE",
+  "gaugeTrophy": "TROPHY",
+  "gaugeTrough": "TROUGH",
+  "gaugeUrinal": "URINAL",
+  "gfxAuto": "Otomatiki",
+  "gfxHigh": "Juu",
+  "gfxLow": "Chini",
+  "gfxMedium": "Wastani",
+  "gotIt": "Sawa",
+  "graphicsQuality": "Ubora wa Michoro",
+  "guide": "Mwongozo",
+  "hapticFeedback": "Mtikisiko",
+  "hapticFeedbackSubtitle": "Mtikisiko kidogo unapopiga ukingo na kufunga vifuniko",
+  "hatCrownDesc": "Taji la dhahabu popote.",
+  "hatCrownTitle": "Taji la Kifalme",
+  "hatDefaultDesc": "Kofia asili ya kila ngazi.",
+  "hatDefaultTitle": "Mavazi ya Ngazi",
+  "hatDiverDesc": "Helmet ya bahari ya zamani.",
+  "hatDiverTitle": "Diver ya Shaba",
+  "hatDuckDesc": "Taji la njano la kufurahisha.",
+  "hatDuckTitle": "Bandana ya Bata",
+  "hatPropellerDesc": "Uso wa upinde wa rangi unao zunguka.",
+  "hatPropellerTitle": "Kofia ya Propeller",
+  "hatWizardDesc": "Kofia ya arcana ya sapphire.",
+  "hatWizardTitle": "Koni ya Mchawi",
+  "heat": "Heat",
+  "heatCardsTitle": "Kadi za Heat (+30% Sarafu)",
+  "heatCount": "Heat ({count})",
+  "@heatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heatFogDesc": "Lengo linafichwa na ukungu; angalia mawimbi!",
+  "heatFogTitle": "Ukungu wa Kufunga Macho",
+  "heatHeavyDesc": "Gravity kali inavuta tao chini haraka.",
+  "heatHeavyTitle": "Kushuka 2x nzito",
+  "heatMicroDesc": "Lengo linapungua upana kwa 30%.",
+  "heatMicroTitle": "Lengo Dogo",
+  "heatMonsoonDesc": "Upepo mara mbili na mabadiliko ya mara kwa mara.",
+  "heatMonsoonTitle": "Dhoruba ya Upepo",
+  "hideReplay": "Ficha Rudia",
+  "hitBreakdown": "{bullseye} Bullseye • {normal} Ndani • {rim} Ukingo • {mess} Umwagiko",
+  "@hitBreakdown": {
+    "placeholders": {
+      "bullseye": {
+        "type": "int"
+      },
+      "normal": {
+        "type": "int"
+      },
+      "rim": {
+        "type": "int"
+      },
+      "mess": {
+        "type": "int"
+      }
+    }
+  },
+  "holdToStream": "Shikilia kutiririka",
+  "howToPlayTitle": "Jinsi ya Kucheza Splash!",
+  "hud2nd": "2",
+  "hudMess": "UCHAFU",
+  "hudNoise": "KELELE",
+  "hudTank": "TANKI",
+  "kitLabel": "Kit {n}",
+  "@kitLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kitSave": "+ Hifadhi {n}",
+  "@kitSave": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lab": "Maabara",
+  "labImportHint": "Bandika SPLASH1:...",
+  "labImportTitle": "Ingiza Nambari ya Maabara",
+  "labShareText": "Jaribu ngazi yangu maalum ya Maabara ya Splash!:\n{code}",
+  "@labShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "labShareTitle": "Shiriki Kozi ya Maabara",
+  "labSubtitle": "Kozi maalum na maabara ya fizikia",
+  "labTitle": "Maabara • {world}",
+  "@labTitle": {
+    "placeholders": {
+      "world": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "Lugha",
+  "languageEnglish": "Kiingereza",
+  "languageKiswahili": "Kiswahili",
+  "languageSystem": "Mfumo",
+  "level_10_hint": "Fuata fountain inayoteleza kwenye plaza!",
+  "level_10_subtitle": "Simama juu kidogo na uongoze basini ya marble inayosogea!",
+  "level_10_title": "Fountain ya Plaza",
+  "level_11_hint": "Unatetemeka! Pinga upepo wa barafu na mtikisiko.",
+  "level_11_subtitle": "Unatetemeka kwenye theluji! Piga lengo la theluji kwa upepo wa barafu.",
+  "level_11_title": "Theluji Inayoyeyuka",
+  "level_12_hint": "Ruka kwenye Mirror ya jikoni au vuka counter!",
+  "level_12_subtitle": "Bank kupita sufuria zinazoning'inia hadi sink ya chuma!",
+  "level_12_title": "Mbinu ya Sink ya Jikoni",
+  "level_13_hint": "Trough pana, lakini wewe na gari mnasogea!",
+  "level_13_subtitle": "Nguvu ya watu + gari la trough—baki kwenye lengo!",
+  "level_13_title": "Trough ya Tamasha",
+  "level_14_hint": "Gravity ndogo ya Mwezi na suti inayoea! Tumia nguvu kidogo.",
+  "level_14_subtitle": "Unaelea kwenye gravity ya mwezi! Tao zinaelea mbali.",
+  "level_14_title": "Crater ya Mwezi Zero-G",
+  "level_15_hint": "Angalia kidonge cha Conditions upepo ukipita!",
+  "level_15_subtitle": "Dhoruba hubebesha upepo na shinikizo kila sekunde 3.5!",
+  "level_15_title": "Mfereji wa Vichochoro vya Dhoruba",
+  "level_16_hint": "Inua kifuniko cha dhahabu, vuka mapazia ya velvet!",
+  "level_16_subtitle": "Kifuniko cha dhahabu, mapazia, dasi inayosogea na mawimbi!",
+  "level_16_title": "Ukumbi wa Tahti ya Kifalme",
+  "level_17_hint": "Upepo wa mvuke unabeba mbali—weka pembe ya chini!",
+  "level_17_subtitle": "Mvuke wa jiothermal unabeba mtiririko juu ya miamba!",
+  "level_17_title": "Chemchem ya Moto ya Volkano",
+  "level_18_hint": "Kikombe kidogo—angalia upepo wa kichwa!",
+  "level_18_subtitle": "Kaa chini kwenye green ya golf na tupa sniper kwenye kikombe!",
+  "level_18_title": "Kikombe cha Birdie ya Fairway",
+  "level_19_hint": "Fuata floatie ya pink inayoteleza!",
+  "level_19_subtitle": "Lenga pete inayoteleza kwenye bwawa la turquoise!",
+  "level_19_title": "Float ya Flamingo",
+  "level_1_hint": "Buruta kulenga, shikilia FLOW, piga katikati ya dhahabu!",
+  "level_1_subtitle": "Ghorofa angavu, hewa tulivu. Piga bullseye ya dhahabu kwa kujaza 1.5x!",
+  "level_1_title": "Bafu ya Asubuhi",
+  "level_20_hint": "Swish kutoka juu AU bank kwenye backboard!",
+  "level_20_subtitle": "Bank kutoka backboard ya glasi hadi neti!",
+  "level_20_title": "Bank ya Hoop ya Streetball",
+  "level_21_hint": "Pima mapazia ili kujaza fishbowl!",
+  "level_21_subtitle": "Fishbowl ya glasi nyuma ya mapazia yanayotingika!",
+  "level_21_title": "Fishbowl ya Aquarium",
+  "level_22_hint": "Gati inayotingika + dhoruba—angalia mishale ya upepo!",
+  "level_22_subtitle": "Gati ya chuma inayotingika kwenye dhoruba kali!",
+  "level_22_title": "Hatch ya Submarine",
+  "level_23_hint": "Tawi linalotingika hubadilisha urefu—kaa thabiti!",
+  "level_23_subtitle": "Lenga juu kutoka kwenye tawi linalotingika hadi birdbath ya mbali!",
+  "level_23_title": "Treehouse ya Canopy",
+  "level_24_hint": "Kombe la mshindi—tupa vizuri uchukue trophi!",
+  "level_24_subtitle": "Kikombe cha kombe, dasi, bendera, upepo na mawimbi!",
+  "level_24_title": "Fainali ya Uwanja Mkuu",
+  "level_25_hint": "Ruka bumpers kwa combo—au tupa juu kupitia pete!",
+  "level_25_subtitle": "Ricochet kwenye bumpers za shaba na pitia pete ya dhahabu!",
+  "level_25_title": "Ua wa Pinball",
+  "level_26_hint": "Mimina kwenye gurudumu kwanza—au gusa kifuniko moja kwa moja!",
+  "level_26_subtitle": "Zungusha waterwheel ya shaba ufungue kufuli cha kifalme!",
+  "level_26_title": "Kufuli cha Waterwheel",
+  "level_27_hint": "Malengo mawili! Gawanya mtiririko kwa busara.",
+  "level_27_subtitle": "Lengo pacha! Jaza kichaka na birdbath 50/50.",
+  "level_27_title": "Mabeseni Mawili ya Maua",
+  "level_28_hint": "Tao juu ya paka hadi kwenye mfereji wa dhoruba!",
+  "level_28_subtitle": "Paka mjanja anatembea—piga tao juu yake kwa usafi!",
+  "level_28_title": "Doria ya Paka wa Vichochoro",
+  "level_29_hint": "Lenga kioo cha juu kwa swish safi!",
+  "level_29_subtitle": "Kizuizi cha chini—bank kwenye kioo cha juu hadi hoop!",
+  "level_29_title": "Studio ya Mirror Swish",
+  "level_2_hint": "Mtindo wa kukaa chini! Tupa vizuri kwenye kichaka cha kijani.",
+  "level_2_subtitle": "Kaa chini nyuma ya benchi ya bustani na lenga kichakani!",
+  "level_2_title": "Kichaka cha Bwawa",
+  "level_30_hint": "Epuka njiwa, bounce buoy, na piga mashua!",
+  "level_30_subtitle": "Njiwa, buoy ya pinball na pete mbili juu ya mawimbi!",
+  "level_30_title": "Fainali ya Njiwa wa Ufukwe",
+  "level_31_hint": "Piga kwenye Blue Portal ukae nyuma ya ukuta!",
+  "level_31_subtitle": "Piga kupitia Blue Portal mvua kutoka Orange Portal nyuma ya ukuta!",
+  "level_31_title": "Vault ya Portal",
+  "level_32_hint": "Lenga kupitia fan ya sakafu hadi kwenye urinal!",
+  "level_32_subtitle": "Panda turbine ya sakafu na pop bubbles za sabuni kwa sarafu!",
+  "level_32_title": "Turbine na Sabuni",
+  "level_33_hint": "Zunguka juu ya Vortex AU yeyusha kupitia cube ya barafu!",
+  "level_33_subtitle": "Tumia Purple Vortex kuviringa na yeyusha Kizuizi cha Barafu!",
+  "level_33_title": "Vortex ya Cryo Gravity",
+  "level_34_hint": "Piga Weathervane kwanza ubadilishe upepo—epuka kuosha sponge!",
+  "level_34_subtitle": "Piga weathervane ya shaba ugeuze upepo wa kichwa kuwa nyuma!",
+  "level_34_title": "Weathervane na Sponge",
+  "level_35_hint": "BOSS: Piga Sensor Eye juu ya choo kufunga kifuniko wazi!",
+  "level_35_subtitle": "Sensor inafunga kifuniko kila sekunde 3.5! Piga jicho jekundu kumzima!",
+  "level_35_title": "BOSS: Sensor-Lid Bot",
+  "level_36_hint": "BOSS: Angalia bakuli inayong'aa Dhahabu na epuka decoy za povu!",
+  "level_36_subtitle": "Mabakuli matatu yanayozunguka! Mimina kwenye Gold Dish—epuka Soap Bowls!",
+  "level_36_title": "BOSS: Dish Carousel",
+  "level_3_hint": "Shinikizo kikubwa! Punguza nguvu uipige bwawa.",
+  "level_3_subtitle": "Tupa tao lako kwenye bwawa la lilypad kwingi ya nyasi.",
+  "level_3_title": "Bwawa la Bata",
+  "level_4_hint": "Gravity nzito na mvuke—zima kuni!",
+  "level_4_subtitle": "Zima makaa yanayowaka chini ya misitu ya nyota!",
+  "level_4_title": "Zima Mlilo wa Kambi",
+  "level_5_hint": "Mdomo mdogo! Shinikizo laini kwenye FLOW kupunguza kurudi nyuma.",
+  "level_5_subtitle": "Stendi ndogo ya barabara! Weka shinikizo laini kwenye chupa.",
+  "level_5_title": "Chupa ya Safari",
+  "level_6_hint": "Upepo wa bahari + mashua inayotingika! Lenga mbele kidogo.",
+  "level_6_subtitle": "Simama kwenye uwanja, pitia pete ya sarafu na jaza mashua inayotingika!",
+  "level_6_title": "Mashua Inayotingika",
+  "level_7_hint": "Uko juu kwenye crate—tupa vizuri juu ya chuma!",
+  "level_7_subtitle": "Simama juu kwenye sanduku na tupa juu ya beam hadi ndoo!",
+  "level_7_title": "Ndoo ya Eneo la Kazi",
+  "level_8_hint": "Lengo la ukuta! Pima pengo la mlango.",
+  "level_8_subtitle": "Kikombe cha ukuta juu nyuma ya paneli inayosogea!",
+  "level_8_title": "Dash ya Kikombe cha Ukuta",
+  "level_9_hint": "Tupa juu ya jiwe AU bank kutoka Mirror!",
+  "level_9_subtitle": "Piga kioo cha mchanga na utupe kwenye chemchem ya jangwa!",
+  "level_9_title": "Oasis ya Jangwa",
+  "lid": "KIFUNIKO",
+  "life": "hai",
+  "liftLid": "INUA KIFUNIKO",
+  "liveTour": "Ziara Moja kwa Moja",
+  "lives": "hai",
+  "livesLeft": "{count, plural, =1{hai {count} iliyobaki} other{hai {count} zilizobaki}}",
+  "@livesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "load": "Pakia",
+  "luckySpin": "Spin ya Bahati",
+  "mainMenu": "Menyu Kuu",
+  "masteryBronze": "Shaba",
+  "masteryGold": "Dhahabu",
+  "masteryRookie": "Mwanzo",
+  "masterySilver": "Fedha",
+  "menu": "Menyu",
+  "modes": "Modi",
+  "mopHint": "Telezesha kusafisha ({pct}%)  +5",
+  "@mopHint": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "newRun": "Mbio Mpya",
+  "nextLevel": "Ngazi Inayofuata",
+  "oneThumbAutoFlow": "Auto-Flow kwa Kidole Kimoja",
+  "oneThumbAutoFlowSubtitle": "Mtiririko unaanza moja kwa moja unapolenga kwa kuburuta",
+  "p1Flow": "P1 FLOW",
+  "p2Flow": "P2 FLOW",
+  "painterBankMirror": "KIOO CHA BANK",
+  "painterSleepAlert": "!?",
+  "painterSleepHey": "HEY!",
+  "painterSleepZzz": "Zzz",
+  "painterTapToLift": "GUSA KUINUA!",
+  "party2p": "Sherehe 2P",
+  "partyP1Short": "Mchezaji 1 hakufika! Mchezaji 2, maliza vizuri ushinde!",
+  "partyP1Wins": "Mchezaji 1 Ameshinda! ({p1}% dhidi ya {p2}%)",
+  "@partyP1Wins": {
+    "placeholders": {
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "partyP2Wins": "Mchezaji 2 Ameshinda! ({p2}% dhidi ya {p1}%)",
+  "@partyP2Wins": {
+    "placeholders": {
+      "p2": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "passPhoneP2": "Mpe Simu Mchezaji wa 2!",
+  "pause": "Sitisha",
+  "pauseBody": "Pumua kidogo—lengo linakungoja.",
+  "perfOverlayLocked": "Perf overlay imefungwa",
+  "perfOverlayUnlocked": "Perf overlay imefunguliwa",
+  "petCatDesc": "Hufunika macho ukiwa umewaga sakafu!",
+  "petCatTitle": "Paka wa Hosteli",
+  "petCrabDesc": "Kaa wa pwani inapiga makofi.",
+  "petCrabTitle": "Kaa wa Ufukwe",
+  "petDuckDesc": "Bata wa mpira anacheza combo.",
+  "petDuckTitle": "Rafiki wa Quack",
+  "petFrogDesc": "Chura wa kijani anaruka bullseye.",
+  "petFrogTitle": "Chura wa Bwawa",
+  "petNoneDesc": "Ngazi safi bila msaidizi.",
+  "petNoneTitle": "Mtendi Solo",
+  "pickCustomStreamColor": "Chagua Rangi ya Mtiririko",
+  "play": "CHEZA",
+  "procClosedLid": "Kifuniko Kilichofungwa",
+  "procHeadwind": "Upepo wa Mbele",
+  "procHeavyDrop": "Kushuka Nzito",
+  "procHighPressure": "Shinikizo Kikubwa",
+  "procLowGravity": "Gravity Ndogo",
+  "procMovingTarget": "Lengo Linalosogea",
+  "procTailwind": "Upepo wa Nyuma",
+  "procWideScatter": "Mtiririko Mpana",
+  "procWildcard": "Raundi ya wildcard!",
+  "quickRetry": "Jaribu Haraka",
+  "realClockSky": "Anga la Saa Halisi",
+  "realClockSkySubtitle": "Linganisha mwanga wa anga na asubuhi/jioni/usiku",
+  "reducedMotion": "Punguza Mwendo",
+  "reducedMotionSubtitle": "Punguza mawingu, upepo wa fan na mapigo",
+  "rememberLastAim": "Kumbuka Lengo la Mwisho",
+  "rememberLastAimSubtitle": "Weka pembe na nguvu ya awali kwa majaribio ya haraka",
+  "replay": "Cheza Tena",
+  "reset": "Weka Upya",
+  "resetCampaignBody": "Hii inafuta ngazi zilizofunguliwa, nyota, na alama za Endless lakini inaweka mipangilio yako.",
+  "resetCampaignTitle": "Weka Upya Kampeni na Alama?",
+  "resetStats": "Weka Upya Takwimu",
+  "restart": "Anza Upya",
+  "restartFromLevel1": "Anza Upya Ngazi 1",
+  "resume": "Endelea",
+  "rewardCoins25Body": "Zawadi imeongezwa kwenye mfuko wako wa vifaa.",
+  "rewardCoins25Title": "+25 Sarafu",
+  "roomThemeAutoDesc": "Fuata rangi za sura kila ngazi.",
+  "roomThemeAutoTitle": "Sura Otomatiki",
+  "roomThemeBlueprintDesc": "Karatasi ya michoro ya kiufundi.",
+  "roomThemeBlueprintTitle": "Blueprint",
+  "roomThemeCitrusDesc": "Rangisi ya machungwa.",
+  "roomThemeCitrusTitle": "Sorbet ya Citrus",
+  "roomThemeMatchaDesc": "Kijani cha bustani.",
+  "roomThemeMatchaTitle": "Uwanja wa Matcha",
+  "roomThemeMoonDesc": "Mwangaza wa usiku wa manane.",
+  "roomThemeMoonTitle": "Moonlight",
+  "roomThemeNordicDesc": "Mbao za Skandi na nyeupe laini.",
+  "roomThemeNordicTitle": "Mbao za Nordic",
+  "roomThemePastelDesc": "Vibe ya diner ya pastel.",
+  "roomThemePastelTitle": "Arcade ya Pastel",
+  "roomThemeSunnyDesc": "Kaa za loft zenye joto.",
+  "roomThemeSunnyTitle": "Loft ya Jua",
+  "roomThemeZenDesc": "Bluu tulivu za spa.",
+  "roomThemeZenTitle": "Spa ya Amani",
+  "runOver": "Mbio Zimeisha!",
+  "scratchBonusReady": "TIKETI YA KUARUZA IMEWAKA",
+  "scratchComeBack": "Fungua tiketi nyingine au rudi kesho.",
+  "scratchDailyClaimed": "TIKETI YA KILA SIKU IMECHUKULIWA",
+  "scratchFreeDaily": "TIKETI YA BONASI YA KILA SIKU",
+  "scratchNewTicket": "Tiketi Mpya",
+  "scratchNextTicket": "Tiketi inayofuata inasubiri!",
+  "scratchPrizeCoins20": "+20 Sarafu",
+  "scratchPrizeCoins35": "+35 Sarafu",
+  "scratchPrizeExtraTime": "+1 Muda Zaidi & Sarafu +10",
+  "scratchPrizeJackpot50": "Jackpot Sarafu +50!",
+  "scratchPrizeReserveTank": "+1 Tanki ya Akiba & Sarafu +10",
+  "scratchPrizeSteadyHand": "+1 Mikono Imara & Sarafu +10",
+  "scratchQuickScratch": "Kwaruza Haraka",
+  "scratchRubFoil": "Sugua foil ya chuma kuonyesha zawadi yako.",
+  "scratchTicketScratched": "Tiketi Imekwaruzwa!",
+  "settings": "Mipangilio",
+  "share": "Shiriki",
+  "shareClearedLevel": "Nilipita Ngazi {level} kwenye Splash! kwa usahihi {pct}%!",
+  "@shareClearedLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "shareClearedLevelFallback": "Nilipita Ngazi {level} kwenye Splash! kwa usahihi {pct}%!",
+  "@shareClearedLevelFallback": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePostcard": "Shiriki Kadi",
+  "skip": "Ruka",
+  "slideFlowPressure": "Telezesha FLOW kwa Shinikizo",
+  "slideFlowPressureSubtitle": "Buruta juu/chini kwenye FLOW kurekebisha shinikizo",
+  "soundEffects": "Sauti",
+  "soundEffectsSubtitle": "Mlipuko, sauti za porcelain na chimes za flush",
+  "spin": "Zungusha!",
+  "spinning": "Inazunguka...",
+  "stageLine": "Ngazi {n} • {title}",
+  "@stageLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "stages": "Ngazi",
+  "startP2Turn": "Anza Zamu ya Mchezaji 2",
+  "startStream": "Anza mtiririko",
+  "statBlitzBest": "Bora ya Blitz 60s",
+  "statBlitzBestValue": "Malengo {n}",
+  "@statBlitzBestValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statBossRush": "Bora ya Boss Rush",
+  "statBossRushValue": "{n} Zimepitwa",
+  "@statBossRushValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statCoins": "Sarafu",
+  "statDailyStreak": "Mfululizo wa Kila Siku",
+  "statDailyStreakValue": "Siku {n}",
+  "@statDailyStreakValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statEndlessScore": "Alama Bora ya Endless",
+  "statEndlessStreak": "Mfululizo Bora wa Endless",
+  "statEndlessStreakValue": "Raundi {n}",
+  "@statEndlessStreakValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statFlushes": "Flush Safi Jumla",
+  "statHighestLevel": "Ngazi ya Juu Iliyofunguliwa",
+  "statHighestLevelValue": "Ngazi {n}",
+  "@statHighestLevelValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statStars": "Nyota Zilizopatikana",
+  "statStickers": "Stika Zilizopatikana",
+  "statStickersValue": "{earned}/{total}",
+  "@statStickersValue": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSection": "TAKWIMU",
+  "statsSettingsTitle": "TAKWIMU NA MIPANGILIO",
+  "stealth": "Kimya",
+  "stealthHint": "Modi ya kimya! Bullseye katikati ni kimya; makosa huleta kelele.",
+  "stealthSubtitle": "Shhh! Lenga katikati. Kumwagika na kupiga ukingo huamsha aliyelala!",
+  "stealthTitle": "Stealth #{n} • {title}",
+  "@stealthTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerEarned": "Imepatikana",
+  "stockCount": "Hifadhi: {current}/{max}",
+  "@stockCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "stopStream": "Simamisha mtiririko",
+  "streamChampagneDesc": "Fizz ya joto na pete za cheche.",
+  "streamChampagneTitle": "Champagne",
+  "streamClassicDesc": "Tao la dhahabu lililosaini.",
+  "streamClassicTitle": "Dhahabu Klasiki",
+  "streamCustomDesc": "Chagua rangi yako ya maji.",
+  "streamCustomTitle": "Rangi Maalum",
+  "streamFrostDesc": "Mwangaza wa buluu baridi.",
+  "streamFrostTitle": "Slush ya Barafu",
+  "streamRainbowDesc": "Tone za upinde zenye pastel.",
+  "streamRainbowTitle": "Prism ya Pastel",
+  "streamSodaDesc": "Tone za soda zenye bubbles.",
+  "streamSodaTitle": "Soda Inayopiga",
+  "streamStardustDesc": "Cheche za comet za dhahabu.",
+  "streamStardustTitle": "Stardust ya Azure",
+  "supplyBag": "Mfuko wa Vifaa",
+  "supplyExtraChanceDesc": "Toa Hai +1 au endelea baada ya kushindwa.",
+  "supplyExtraChanceShort": "+1 Hai",
+  "supplyExtraChanceTitle": "Nafasi Zaidi",
+  "supplyExtraTimeDesc": "Ongeza Umakini +40% mara moja katikati ya raundi.",
+  "supplyExtraTimeShort": "+Muda",
+  "supplyExtraTimeTitle": "Muda Zaidi",
+  "supplyReserveTankDesc": "Jaza upya uwezo wa tanki +30% katikati ya raundi.",
+  "supplyReserveTankShort": "+Tanki",
+  "supplyReserveTankTitle": "Tanki ya Akiba",
+  "supplySteadyAimDesc": "Punguza mtikisiko na spray kwa 50% kwa raundi hii.",
+  "supplySteadyAimShort": "Thabiti",
+  "supplySteadyAimTitle": "Lengo Thabiti",
+  "survival": "Kuishi",
+  "tabScratch": "Kwaruza",
+  "tabStickers": "Stika",
+  "tabSupplies": "Vifaa",
+  "tabThemes": "Mandhari",
+  "tabWardrobe": "Gardero",
+  "tapFieldAutoAim": "Gusa Uwanja Auto-Aim",
+  "tapFieldAutoAimSubtitle": "Gusa uwanja ili tao ielekee kidole chako",
+  "tapToToggleFlow": "Gusa Kuwasha/Zima FLOW",
+  "tapToToggleFlowSubtitle": "Gusa FLOW mara moja kuanza/kuacha badala ya kushikilia",
+  "targetMastery": "USTADI WA LENGO",
+  "themeDark": "Giza",
+  "themeLight": "Mwanga",
+  "themeSystem": "Mfumo",
+  "tiltPhoneToAim": "Inua Simu Kulenga",
+  "tiltPhoneToAimSubtitle": "Tumia sensor ya simu kugeuza pembe ya mtiririko",
+  "timesUp": "Muda Umeisha!",
+  "tipAimBody": "Buruta mshale unaoangaza (au buruta mahali popote) kuweka pembe na nguvu ya mtiririko. Washa One-Thumb Auto-Flow kwenye Mipangilio ili mtiririko uanze moja kwa moja unapoburuta!",
+  "tipAimTitle": "Lenga na Rekebisha Nguvu",
+  "tipBullseyeBody": "Kupiga katikati ya pete ya dhahabu kunajaza bakuli haraka mara 1.5 na kuongeza mfululizo wa combo.",
+  "tipBullseyeTitle": "Piga Lengo la Dhahabu (Kujaza 1.5x!)",
+  "tipLidsBody": "Gusa kifuniko kilichofungwa kwanza. Kwenye ngazi za trick, piga kioo cha Bank kwa pointi za bonasi!",
+  "tipLidsTitle": "Gusa Vifuniko na Kioo cha Bank",
+  "tipPhysicsBody": "Angalia Gravity, Pressure, Spray, upepo, Portal, na Props za fizikia.",
+  "tipPhysicsTitle": "Fizikia ya Ngazi",
+  "tourBadgeBody": "Fuata hai, alama, na mfululizo wa bullseye.",
+  "tourBadgeTitle": "Ngazi na Combo",
+  "tourFlowBody": "Shikilia kutoa maji (au buruta wima kurekebisha shinikizo!).",
+  "tourFlowTitle": "Vali ya FLOW",
+  "tourMetersBody": "Fuata kujaza, shinikizo la tanki na fungua vifaa hapa.",
+  "tourMetersTitle": "Bakuli na Mfuko wa Vifaa",
+  "tourPhysicsBody": "Angalia Gravity (G), Pressure (P), Spread (S) na mipigo ya upepo hapa.",
+  "tourPhysicsTitle": "Taarifa za Fizikia",
+  "trainingSightDots": "Nukta za Mafunzo",
+  "trainingSightDotsSubtitle": "Onyesha nukta za tao za sekunde 0.22 kutoka mlango",
+  "tryAgain": "Jaribu Tena",
+  "useExtraChanceBag": "Tumia Nafasi Zaidi ({count} kwenye mfuko)",
+  "@useExtraChanceBag": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionLabel": "Splash! {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "virtualThumbstick": "Joystick ya Skrini",
+  "virtualThumbstickSubtitle": "Onyesha joystick kwa lengo sahihi na nguvu",
+  "wardrobeHats": "KOFIA",
+  "wardrobeLoadoutTitle": "VIFAA VYA HARAKA (HIFADHI & BADILISHA)",
+  "wardrobePets": "WASIOZI WA PEMBENI",
+  "wardrobeStreams": "MITIRIRIKO",
+  "watchAdLife": "Tazama Tangazo -> Hai +1 Bure",
+  "wheelBonusTitle": "Bonasi ya Gurudumu!",
+  "win2pMatchComplete": "Mechi ya 2P Imekamilika",
+  "winAllStagesMastered": "Ngazi Zote Zimeshindwa",
+  "winBlitzComplete": "Blitz Imekamilika ({n})",
+  "@winBlitzComplete": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "winBossDefeated": "Boss Ameshindwa",
+  "winBurstComplete": "Mlipuko Umekamilika",
+  "winCleanSplash": "Splash Safi",
+  "winDailyCleared": "Kila Siku Imepitwa",
+  "winStageClear": "Ngazi {n} Imepitwa",
+  "@winStageClear": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "winStealthClear": "Kimya Imepitwa",
+  "wonPrize": "Umeshinda {prize}!",
+  "@wonPrize": {
+    "placeholders": {
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
+  "world01": "Bafu ya Jua",
+  "world02": "Hifadhi ya Jiji",
+  "world03": "Ziwa la Msitu",
+  "world04": "Kambi ya Misonobari",
+  "world05": "Stendi ya Barabara",
+  "world06": "Ufukwe wa Bahari",
+  "world07": "Eneo la Kazi",
+  "world08": "Tile ya Subway",
+  "world09": "Jangwa Nyekundu",
+  "world10": "Uwanja wa Marumaru",
+  "world11": "Kilele cha Theluji",
+  "world12": "Jikoni Nyumbani",
+  "world13": "Tamasha la Muziki",
+  "world14": "Uso wa Mwezi",
+  "world15": "Vichochoro vya Mvua",
+  "world16": "Ukumbi wa Kifalme",
+  "world17": "Ukingo wa Volkano",
+  "world18": "Uwanja wa Golf",
+  "world19": "Sherehe ya Bwawa",
+  "world20": "Uwanja wa Mitaani",
+  "world21": "Galeri ya Jua",
+  "world22": "Samaki wa Submarine",
+  "world23": "Tawi la Canopy",
+  "world24": "Uwanja Mkuu",
+  "world25": "Ua wa Pinball",
+  "world26": "Kufuli cha Millstream",
+  "world27": "Meadow Pacha",
+  "world28": "Paka wa Mtaa",
+  "world29": "Gym ya Bank Shot",
+  "world30": "Ufukwe wa Njiwa",
+  "world31": "Portal Vault",
+  "world32": "Turbine Wash",
+  "world33": "Cryo Crater",
+  "world34": "Gale Sponge",
+  "world35": "Sensor Bot",
+  "world36": "Carousel Boss",
+  "worldFallback": "Ulimwengu #{index}",
+  "@worldFallback": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  }
+}

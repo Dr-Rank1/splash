@@ -1,0 +1,922 @@
+{
+  "@@locale": "en",
+  "accuracy": "ACCURACY",
+  "achBilliardDesc": "Score bullseye via mirror or bumper bank.",
+  "achBilliardTitle": "Bank Wizard",
+  "achBlitzDesc": "Clear 4+ targets in one 60s Blitz.",
+  "achBlitzTitle": "Blitz Sprinter",
+  "achChampionDesc": "Earn 36+ stars across stages.",
+  "achChampionTitle": "Grand Champion",
+  "achComboDesc": "Hold 25x bullseyes in one streak.",
+  "achComboTitle": "Melody Streak",
+  "achDailyDesc": "Beat any Daily Seed Challenge.",
+  "achDailyTitle": "Daily Regular",
+  "achGentlemanDesc": "Win a closed-lid stage cleanly without hitting the lid.",
+  "achGentlemanTitle": "Lid Gentleman",
+  "achSniperDesc": "100% accuracy & 0 floor spill win.",
+  "achSniperTitle": "Sniper Clean",
+  "achStealthDesc": "Clear a Stealth round under 40% noise.",
+  "achStealthTitle": "Silent Ninja",
+  "adSpin": "Ad Spin",
+  "allowPortrait": "Allow Portrait Play",
+  "allowPortraitSubtitle": "Unlock one-handed portrait screen orientation",
+  "appTheme": "App Theme",
+  "appTitle": "Splash!",
+  "arcadeModes": "Arcade Modes",
+  "blitz60s": "60s Blitz",
+  "blitzBadge": "Blitz #{cleared} • {sec}s",
+  "@blitzBadge": {
+    "placeholders": {
+      "cleared": {
+        "type": "int"
+      },
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzSubtitle": "Quick target—fill fast before time runs out!",
+  "blitzTitle": "Blitz #{n} • {title}",
+  "@blitzTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bonusPrizeWheel": "Bonus Prize Wheel",
+  "bossRush": "Boss Rush",
+  "bossRushTitle": "Boss #{n} • {title}",
+  "@bossRushTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "brandSplash": "SPLASH!",
+  "bullseye": "BULLSEYE",
+  "burst": "Burst",
+  "burst1Hint": "Charge & release into the Blue Portal!",
+  "burst1Subtitle": "Hold FLOW to charge a concentrated water burst, release to teleport!",
+  "burst1Title": "Burst #{n} • Portal Shot",
+  "@burst1Title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "burst2Hint": "Charge power & release toward the top mirror!",
+  "burst2Subtitle": "Charge a tight burst and ricochet cleanly off the top Mirror!",
+  "burst2Title": "Burst #{n} • Mirror Bank",
+  "@burst2Title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "burst3Hint": "Hold FLOW to charge, release near the vortex rim!",
+  "burst3Subtitle": "Charge burst through the Zero-G Vortex to curve behind blocks!",
+  "burst3Title": "Burst #{n} • Vortex Curve",
+  "@burst3Title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "calloutBankBullseye": "BANK BULLSEYE!",
+  "calloutBankShot": "BANK SHOT!",
+  "calloutBubblePop": "+{count} POP!",
+  "@calloutBubblePop": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calloutBullseye": "BULLSEYE 1.5x",
+  "calloutCoins": "+{count} COINS!",
+  "@calloutCoins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calloutExtraTime": "+40% TIME!",
+  "calloutKnock": "+2 KNOCK!",
+  "calloutLockOpened": "LOCK OPENED!",
+  "calloutMeow": "MEOW!",
+  "calloutReserveTank": "+30% TANK!",
+  "calloutSensorStunned": "SENSOR STUNNED!",
+  "calloutShatter": "SHATTER!",
+  "calloutSoapDecoy": "SOAP DECOY!",
+  "calloutSpongeSaturated": "SATURATED!",
+  "calloutSquawk": "SQUAWK!",
+  "calloutSteadyAim": "STEADY AIM!",
+  "calloutStealthSilent": "SHH... SILENT!",
+  "calloutSteamBullseye": "STEAM OUT 1.5x!",
+  "calloutWindFlipped": "WIND FLIPPED!",
+  "cancel": "Cancel",
+  "chapter1": "Ch.1 Outdoors",
+  "chapter2": "Ch.2 Coast & Craft",
+  "chapter3": "Ch.3 Wild & Extreme",
+  "chapter4": "Ch.4 Pro Finale",
+  "chapter5": "Ch.5 Trick & Dual",
+  "chapter6": "Ch.6 Gadgets & Bosses",
+  "chapterAccuracy": "CHAPTER ACCURACY",
+  "charge": "CHARGE",
+  "charging": "CHARGING!",
+  "claimReward": "Claim Reward",
+  "close": "Close",
+  "coins": "COINS",
+  "coinsCount": "{count} Coins",
+  "@coinsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueExtraLife": "Continue (+1 Life • {cost})",
+  "@continueExtraLife": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "controlsThemeSection": "CONTROLS & THEME",
+  "customizeDyeColor": "Customize Dye Color",
+  "daily": "Daily",
+  "dailyHint": "Daily seeded run! Snag the coin ring on your way down.",
+  "dailyStreak": "Daily {count}d",
+  "@dailyStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySubtitle": "Daily seeded challenge! Clear once today for 2x Coins.",
+  "dailyTitle": "Daily {date} • {world}",
+  "@dailyTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "world": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Done",
+  "duel2p": "2P Duel",
+  "duelFillLine": "P1 {p1}% vs P2 {p2}%",
+  "@duelFillLine": {
+    "placeholders": {
+      "p1": {
+        "type": "int"
+      },
+      "p2": {
+        "type": "int"
+      }
+    }
+  },
+  "duelHint": "Left vs Right simultaneously—first player to fill 100% wins!",
+  "duelSubtitle": "Both players race at once from Left & Right to fill the Center Fountain!",
+  "duelTitle": "2P Fountain Duel",
+  "endless": "Endless",
+  "endlessBadge": "#{n} • {score}",
+  "@endlessBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "endlessTitle": "Endless #{n} • {world}",
+  "@endlessTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "world": {
+        "type": "String"
+      }
+    }
+  },
+  "failClockExpiredBodyBlitz": "You cleared {count} Blitz targets before time ran out!",
+  "@failClockExpiredBodyBlitz": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failClockExpiredBodyGeneric": "60-second Blitz clock ran out!",
+  "failClockExpiredTitle": "Clock Expired!",
+  "failFocusLostBody": "You waited too long without flowing and lost focus.",
+  "failFocusLostTitle": "Focus Lost!",
+  "failOopsBody": "Give it another shot.",
+  "failOopsTitle": "Oops!",
+  "failOutOfSteamBody": "Your tank ran dry before the target reached 100%.",
+  "failOutOfSteamTitle": "Out of Steam!",
+  "failTooMuchMessBody": "Too many stray splashes missed the target!",
+  "failTooMuchMessTitle": "Too Much Mess!",
+  "failWokeSleeperBody": "Loud rim hits & spills woke the sleeping buddy!",
+  "failWokeSleeperTitle": "Shhh—They Woke Up!",
+  "floorCleanBonus": "Floor Squeaky Clean! +5 Coins Bonus!",
+  "flow": "FLOW",
+  "flowing": "FLOWING!",
+  "full": "Full",
+  "gamePaused": "Game Paused",
+  "gaugeBasin": "BASIN",
+  "gaugeBath": "BATH",
+  "gaugeBoat": "BOAT",
+  "gaugeBottle": "BOTTLE",
+  "gaugeBowl": "BOWL",
+  "gaugeBucket": "BUCKET",
+  "gaugeBush": "BUSH",
+  "gaugeCrater": "CRATER",
+  "gaugeCup": "CUP",
+  "gaugeDrain": "DRAIN",
+  "gaugeFire": "FIRE",
+  "gaugeFloat": "FLOAT",
+  "gaugeHatch": "HATCH",
+  "gaugeHoop": "HOOP",
+  "gaugeOasis": "OASIS",
+  "gaugePond": "POND",
+  "gaugeSink": "SINK",
+  "gaugeSnow": "SNOW",
+  "gaugeSpring": "SPRING",
+  "gaugeTank": "TANK",
+  "gaugeThrone": "THRONE",
+  "gaugeTrophy": "TROPHY",
+  "gaugeTrough": "TROUGH",
+  "gaugeUrinal": "URINAL",
+  "gfxAuto": "Auto",
+  "gfxHigh": "High",
+  "gfxLow": "Low",
+  "gfxMedium": "Medium",
+  "gotIt": "Got It",
+  "graphicsQuality": "Graphics Quality",
+  "guide": "Guide",
+  "hapticFeedback": "Haptic Feedback",
+  "hapticFeedbackSubtitle": "Subtle vibrations on rim hits & lid snaps",
+  "hatCrownDesc": "Golden monarch crown anywhere.",
+  "hatCrownTitle": "Royal Crown",
+  "hatDefaultDesc": "Uses each stage’s native headgear.",
+  "hatDefaultTitle": "Stage Outfit",
+  "hatDiverDesc": "Retro brass deep-sea porthole helm.",
+  "hatDiverTitle": "Brass Diver",
+  "hatDuckDesc": "Cheerful sunny yellow bath band.",
+  "hatDuckTitle": "Duck Bandana",
+  "hatPropellerDesc": "Spinning rainbow beanie blade.",
+  "hatPropellerTitle": "Propeller Cap",
+  "hatWizardDesc": "Starry sapphire arcana hat.",
+  "hatWizardTitle": "Wizard Cone",
+  "heat": "Heat",
+  "heatCardsTitle": "Heat Challenge Cards (+30% Coins)",
+  "heatCount": "Heat ({count})",
+  "@heatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heatFogDesc": "Target fades behind mist; watch ripples!",
+  "heatFogTitle": "Blindfold Fog",
+  "heatHeavyDesc": "Stronger gravity pulls arcs down fast.",
+  "heatHeavyTitle": "2x Heavy Drop",
+  "heatMicroDesc": "Shrinks target width by 30%.",
+  "heatMicroTitle": "Micro Target",
+  "heatMonsoonDesc": "Doubles wind drift and frequent shifts.",
+  "heatMonsoonTitle": "Gust Storm",
+  "hideReplay": "Hide Replay",
+  "hitBreakdown": "{bullseye} Bullseye • {normal} In • {rim} Rim • {mess} Spill",
+  "@hitBreakdown": {
+    "placeholders": {
+      "bullseye": {
+        "type": "int"
+      },
+      "normal": {
+        "type": "int"
+      },
+      "rim": {
+        "type": "int"
+      },
+      "mess": {
+        "type": "int"
+      }
+    }
+  },
+  "holdToStream": "Hold to stream",
+  "howToPlayTitle": "How to Play Splash!",
+  "hud2nd": "2ND",
+  "hudMess": "MESS",
+  "hudNoise": "NOISE",
+  "hudTank": "TANK",
+  "kitLabel": "Kit {n}",
+  "@kitLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kitSave": "+ Save {n}",
+  "@kitSave": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lab": "Lab",
+  "labImportHint": "Paste SPLASH1:...",
+  "labImportTitle": "Import Lab Code",
+  "labShareText": "Try my Splash! custom Physics Lab stage:\n{code}",
+  "@labShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "labShareTitle": "Share Lab Course",
+  "labSubtitle": "Custom course & physics lab",
+  "labTitle": "Lab • {world}",
+  "@labTitle": {
+    "placeholders": {
+      "world": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageKiswahili": "Kiswahili",
+  "languageSystem": "System",
+  "level_10_hint": "Track the gliding marble fountain across the plaza!",
+  "level_10_subtitle": "Tiptoe high and lead a moving marble fountain basin!",
+  "level_10_title": "Plaza Fountain",
+  "level_11_hint": "You are shivering! Counter the icy headwind & wobble.",
+  "level_11_subtitle": "Shivering in alpine snow! Hit the snow target in icy gusts.",
+  "level_11_title": "Blizzard Meltdown",
+  "level_12_hint": "Bounce off the kitchen Mirror or clear the counter!",
+  "level_12_subtitle": "Bank past hanging pans into the stainless kitchen sink!",
+  "level_12_title": "Kitchen Sink Trick",
+  "level_13_hint": "Wide trough, but both you and the cart are moving!",
+  "level_13_subtitle": "Dizzy crowd energy + rolling trough cart—stay on target!",
+  "level_13_title": "Festival Trough",
+  "level_14_hint": "Low Moon gravity & floating suit! Use gentle force.",
+  "level_14_subtitle": "Floating in lunar gravity! Ultra-floaty stream arcs far.",
+  "level_14_title": "Moon Crater Zero-G",
+  "level_15_hint": "Watch the Conditions pill when storm gusts shift!",
+  "level_15_subtitle": "Shifting alley squalls change wind & pressure every 3.5s!",
+  "level_15_title": "Stormy Alley Drain",
+  "level_16_hint": "Lift the golden lid, clear the velvet curtain!",
+  "level_16_subtitle": "Closed golden lid, royal curtains, moving dais & surges!",
+  "level_16_title": "Royal Throne Hall",
+  "level_17_hint": "Thermal tailwind & steam updrafts carry far—keep a low angle!",
+  "level_17_subtitle": "Geothermal updrafts make your stream float across basalt rocks!",
+  "level_17_title": "Volcano Hot Spring",
+  "level_18_hint": "Small golf cup on the green—watch the gentle headwind!",
+  "level_18_subtitle": "Crouch on the golf green and sink a tight sniper shot in the cup!",
+  "level_18_title": "Fairway Birdie Cup",
+  "level_19_hint": "Track the pink floatie gliding across the pool!",
+  "level_19_subtitle": "Aim into a drifting inflatable ring across the turquoise pool!",
+  "level_19_title": "Flamingo Pool Float",
+  "level_1_hint": "Drag to aim, hold FLOW, hit the gold center!",
+  "level_1_subtitle": "Bright loft, calm air. Hit the gold bullseye for 1.5x fill!",
+  "level_1_title": "Morning Bathroom",
+  "level_20_hint": "Swish directly from above OR bank off the backboard!",
+  "level_20_subtitle": "Bank cleanly off the elevated glass backboard into the net!",
+  "level_20_title": "Streetball Hoop Bank",
+  "level_21_hint": "Time the gallery curtain to top up the fishbowl!",
+  "level_21_subtitle": "Elevated glass fishbowl behind a swaying gallery curtain!",
+  "level_21_title": "Aquarium Fishbowl",
+  "level_22_hint": "Rocking deck + gale-force squalls—watch the wind arrows!",
+  "level_22_subtitle": "Rocking steel sub deck in fierce sea squalls and surging wind!",
+  "level_22_title": "Submarine Hatch",
+  "level_23_hint": "Swaying branch shifts your launch height—stay steady!",
+  "level_23_subtitle": "Aim high from a swaying tree branch into a distant birdbath!",
+  "level_23_title": "Canopy Treehouse",
+  "level_24_hint": "The Grand Championship—sink it cleanly to claim the trophy!",
+  "level_24_subtitle": "Championship trophy cup, moving dais, banners, wind & surges!",
+  "level_24_title": "Grand Stadium Finale",
+  "level_25_hint": "Bounce off bumpers for combo points—or lob high through the coin ring!",
+  "level_25_subtitle": "Ricochet off bouncy brass bumpers & thread the gold coin ring!",
+  "level_25_title": "Pinball Courtyard",
+  "level_26_hint": "Pour onto the spinning brass wheel first—or tap the lid directly!",
+  "level_26_subtitle": "Spin the overhead brass waterwheel to pop the royal latch open!",
+  "level_26_title": "Waterwheel Lock",
+  "level_27_hint": "Dual targets! Split your stream smoothly between the birdbath and bush.",
+  "level_27_subtitle": "Dual-target lawn! Fill both the leafy bush and birdbath 50/50.",
+  "level_27_title": "Twin Flower Basins",
+  "level_28_hint": "Arc high above the strutting cat into the storm drain!",
+  "level_28_subtitle": "A sassy cat patrols the alley—time your arc cleanly overhead!",
+  "level_28_title": "Alley Cat Patrol",
+  "level_29_hint": "Aim high into the overhead mirror to bank a clean swish!",
+  "level_29_subtitle": "Low blocker seals the lane—bank off the high mirror into the hoop!",
+  "level_29_title": "Mirror Swish Studio",
+  "level_2_hint": "Low crouch stance! Lob right into the leafy green bush.",
+  "level_2_subtitle": "Crouch behind the park bench and aim cleanly into the bush!",
+  "level_2_title": "Park Hedge Bush",
+  "level_30_hint": "Dodge the seagull, ride the buoy bounce, and splash the boat!",
+  "level_30_subtitle": "Swooping seagull, pinball buoy & twin coin rings over rough waves!",
+  "level_30_title": "Pier Seagull Finale",
+  "level_31_hint": "Shoot into the Blue Portal to warp directly behind the wall!",
+  "level_31_subtitle": "Shoot forward through the Blue Portal to rain from the Orange Portal behind the vault wall!",
+  "level_31_title": "Portal Vault",
+  "level_32_hint": "Aim through the floor fan plume to lift cleanly into the urinal!",
+  "level_32_subtitle": "Ride the upward floor turbine fan & pop drifting soap bubbles for bonus coins!",
+  "level_32_title": "Turbine & Soap Bubbles",
+  "level_33_hint": "Orbit above the Vortex OR melt through the Ice Cube barrier!",
+  "level_33_subtitle": "Use the Zero-G Purple Vortex to curve around & melt the Ice Barrier!",
+  "level_33_title": "Cryo Gravity Vortex",
+  "level_34_hint": "Hit the Weathervane first to reverse wind—avoid soaking the sponge!",
+  "level_34_subtitle": "Splash the brass weathervane to flip fierce headwinds into tailwinds!",
+  "level_34_title": "Weathervane & Sponge",
+  "level_35_hint": "BOSS: Splash the red Sensor Eye above the toilet to lock the lid open!",
+  "level_35_subtitle": "Auto-sensor slams the lid every 3.5s! Splash its glowing red eye to stun it!",
+  "level_35_title": "BOSS: Sensor-Lid Bot",
+  "level_36_hint": "BOSS: Watch which bowl glows Gold and dodge the foamy decoys!",
+  "level_36_subtitle": "Three rotating bowls! Pour into the shimmering Gold Dish—avoid foaming Soap Bowls!",
+  "level_36_title": "BOSS: Dish Carousel",
+  "level_3_hint": "High pressure! Ease back on power to splash the pond.",
+  "level_3_subtitle": "Land your arc on the lilypad pond across the meadow.",
+  "level_3_title": "Forest Duck Pond",
+  "level_4_hint": "Heavy gravity & rising steam drafts—douse the logs!",
+  "level_4_subtitle": "Extinguish the crackling embers under the starry pines!",
+  "level_4_title": "Douse the Campfire",
+  "level_5_hint": "Narrow mouth! Feather pressure smoothly on FLOW for less splash-back.",
+  "level_5_subtitle": "Tight highway rest stop! Feather gentle pressure into the bottle.",
+  "level_5_title": "Road-Trip Bottle",
+  "level_6_hint": "Sea headwind + rocking boat! Aim slightly farther forward.",
+  "level_6_subtitle": "Balance on the dock, grab the coin ring & fill the drifting boat!",
+  "level_6_title": "Bobbing Rowboat",
+  "level_7_hint": "Elevated on a crate—lob cleanly over the steel beam!",
+  "level_7_subtitle": "Stand tall on a crate and lob over a girder into the bucket!",
+  "level_7_title": "Job-Site Bucket",
+  "level_8_hint": "Elevated wall target! Time the gap past the stall door.",
+  "level_8_subtitle": "High wall-mounted urinal behind a moving stall panel!",
+  "level_8_title": "Wall Urinal Dash",
+  "level_9_hint": "Lob over the boulder OR bank off the sunlit Mirror!",
+  "level_9_subtitle": "Bank off a canyon sandstone mirror into the desert spring!",
+  "level_9_title": "Desert Cactus Oasis",
+  "lid": "LID",
+  "life": "life",
+  "liftLid": "LIFT LID",
+  "liveTour": "Live Tour",
+  "lives": "lives",
+  "livesLeft": "{count, plural, =1{{count} life left} other{{count} lives left}}",
+  "@livesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "load": "Load",
+  "luckySpin": "Lucky Spin",
+  "mainMenu": "Main Menu",
+  "masteryBronze": "Bronze",
+  "masteryGold": "Gold",
+  "masteryRookie": "Rookie",
+  "masterySilver": "Silver",
+  "menu": "Menu",
+  "modes": "Modes",
+  "mopHint": "Swipe to mop spills ({pct}%)  +5",
+  "@mopHint": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "newRun": "New Run",
+  "nextLevel": "Next Level",
+  "oneThumbAutoFlow": "One-Thumb Auto-Flow",
+  "oneThumbAutoFlowSubtitle": "Stream automatically while dragging to aim",
+  "p1Flow": "P1 FLOW",
+  "p2Flow": "P2 FLOW",
+  "painterBankMirror": "BANK MIRROR",
+  "painterSleepAlert": "!?",
+  "painterSleepHey": "HEY!",
+  "painterSleepZzz": "Zzz",
+  "painterTapToLift": "TAP TO LIFT!",
+  "party2p": "2P Party",
+  "partyP1Short": "Player 1 fell short! Player 2, finish cleanly to win!",
+  "partyP1Wins": "Player 1 Wins! ({p1}% vs {p2}%)",
+  "@partyP1Wins": {
+    "placeholders": {
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "partyP2Wins": "Player 2 Wins! ({p2}% vs {p1}%)",
+  "@partyP2Wins": {
+    "placeholders": {
+      "p2": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "passPhoneP2": "Pass Phone to Player 2!",
+  "pause": "Pause",
+  "pauseBody": "Take a breather—the target is waiting.",
+  "perfOverlayLocked": "Perf overlay locked",
+  "perfOverlayUnlocked": "Perf overlay unlocked",
+  "petCatDesc": "Covers eyes on floor spills!",
+  "petCatTitle": "Dorm Cat",
+  "petCrabDesc": "Snappy beach crab waving claws.",
+  "petCrabTitle": "Pier Crab",
+  "petDuckDesc": "Bouncy rubber duck cheering combos.",
+  "petDuckTitle": "Quack Buddy",
+  "petFrogDesc": "Green frog that hops on bullseyes.",
+  "petFrogTitle": "Pond Frog",
+  "petNoneDesc": "Clean stage without a sidekick.",
+  "petNoneTitle": "Solo Mode",
+  "pickCustomStreamColor": "Pick Custom Stream Color",
+  "play": "PLAY",
+  "procClosedLid": "Closed Lid",
+  "procHeadwind": "Headwind",
+  "procHeavyDrop": "Heavy Drop",
+  "procHighPressure": "High Pressure",
+  "procLowGravity": "Low Gravity",
+  "procMovingTarget": "Moving Target",
+  "procTailwind": "Tailwind",
+  "procWideScatter": "Wide Scatter",
+  "procWildcard": "Wildcard round!",
+  "quickRetry": "Quick Retry",
+  "realClockSky": "Real-Clock Sky Sync",
+  "realClockSkySubtitle": "Match window sky lighting to morning/sunset/night hours",
+  "reducedMotion": "Reduced Motion",
+  "reducedMotionSubtitle": "Minimize ambient clouds, fan spin & pulses",
+  "rememberLastAim": "Remember Last Aim",
+  "rememberLastAimSubtitle": "Keep previous angle & force on quick retries",
+  "replay": "Replay",
+  "reset": "Reset",
+  "resetCampaignBody": "This clears your unlocked levels, stars, and Endless high scores while keeping your settings.",
+  "resetCampaignTitle": "Reset Campaign & Scores?",
+  "resetStats": "Reset Stats",
+  "restart": "Restart",
+  "restartFromLevel1": "Restart From Level 1",
+  "resume": "Resume",
+  "rewardCoins25Body": "Reward added to your supply bag.",
+  "rewardCoins25Title": "+25 Coins",
+  "roomThemeAutoDesc": "Follows each chapter palette.",
+  "roomThemeAutoTitle": "Auto Chapter",
+  "roomThemeBlueprintDesc": "Technical blueprint paper.",
+  "roomThemeBlueprintTitle": "Blueprint",
+  "roomThemeCitrusDesc": "Zesty citrus sorbet pop.",
+  "roomThemeCitrusTitle": "Citrus Sorbet",
+  "roomThemeMatchaDesc": "Garden green court.",
+  "roomThemeMatchaTitle": "Matcha Court",
+  "roomThemeMoonDesc": "Deep midnight glow.",
+  "roomThemeMoonTitle": "Moonlight",
+  "roomThemeNordicDesc": "Scandi wood & soft whites.",
+  "roomThemeNordicTitle": "Nordic Wood",
+  "roomThemePastelDesc": "Retro pastel diner vibe.",
+  "roomThemePastelTitle": "Pastel Arcade",
+  "roomThemeSunnyDesc": "Warm bright loft tiles.",
+  "roomThemeSunnyTitle": "Sunny Loft",
+  "roomThemeZenDesc": "Cool calm spa blues.",
+  "roomThemeZenTitle": "Zen Spa",
+  "runOver": "Run Over!",
+  "scratchBonusReady": "BONUS SCRATCH TICKET READY",
+  "scratchComeBack": "Unlock another ticket or check back tomorrow.",
+  "scratchDailyClaimed": "DAILY TICKET CLAIMED",
+  "scratchFreeDaily": "FREE DAILY BONUS TICKET",
+  "scratchNewTicket": "New Ticket",
+  "scratchNextTicket": "Next ticket awaits!",
+  "scratchPrizeCoins20": "+20 Coins",
+  "scratchPrizeCoins35": "+35 Coins",
+  "scratchPrizeExtraTime": "+1 Extra Time & +10 Coins",
+  "scratchPrizeJackpot50": "+50 Coins Jackpot!",
+  "scratchPrizeReserveTank": "+1 Reserve Tank & +10 Coins",
+  "scratchPrizeSteadyHand": "+1 Steady Hand & +10 Coins",
+  "scratchQuickScratch": "Quick Scratch",
+  "scratchRubFoil": "Rub the metallic foil to reveal your reward.",
+  "scratchTicketScratched": "Ticket Scratched!",
+  "settings": "Settings",
+  "share": "Share",
+  "shareClearedLevel": "Cleared Lv.{level} on Splash! with {pct}% accuracy!",
+  "@shareClearedLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "shareClearedLevelFallback": "I cleared Level {level} in Splash! with {pct}% accuracy!",
+  "@shareClearedLevelFallback": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePostcard": "Share Postcard",
+  "skip": "Skip",
+  "slideFlowPressure": "Slide FLOW for Pressure",
+  "slideFlowPressureSubtitle": "Drag up/down on FLOW pill to adjust water pressure",
+  "soundEffects": "Sound Effects",
+  "soundEffectsSubtitle": "Splashes, porcelain clinks & flush chimes",
+  "spin": "Spin!",
+  "spinning": "Spinning...",
+  "stageLine": "Stage {n} • {title}",
+  "@stageLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "stages": "Stages",
+  "startP2Turn": "Start Player 2 Turn",
+  "startStream": "Start stream",
+  "statBlitzBest": "60s Blitz Best",
+  "statBlitzBestValue": "{n} Targets",
+  "@statBlitzBestValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statBossRush": "Boss Rush Best",
+  "statBossRushValue": "{n} Cleared",
+  "@statBossRushValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statCoins": "Coins",
+  "statDailyStreak": "Daily Streak",
+  "statDailyStreakValue": "{n} Days",
+  "@statDailyStreakValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statEndlessScore": "Endless Best Score",
+  "statEndlessStreak": "Endless Best Streak",
+  "statEndlessStreakValue": "{n} Rounds",
+  "@statEndlessStreakValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statFlushes": "Total Clean Flushes",
+  "statHighestLevel": "Highest Level Unlocked",
+  "statHighestLevelValue": "Level {n}",
+  "@statHighestLevelValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statStars": "Stars Earned",
+  "statStickers": "Stickers Earned",
+  "statStickersValue": "{earned}/{total}",
+  "@statStickersValue": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSection": "STATS",
+  "statsSettingsTitle": "STATS & SETTINGS",
+  "stealth": "Stealth",
+  "stealthHint": "Stealth mode! Center bullseyes stay silent; misses make noise.",
+  "stealthSubtitle": "Shhh! Aim dead-center water. Floor spills & rim hits wake the sleeper!",
+  "stealthTitle": "Stealth #{n} • {title}",
+  "@stealthTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerEarned": "Earned",
+  "stockCount": "Stock: {current}/{max}",
+  "@stockCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "stopStream": "Stop stream",
+  "streamChampagneDesc": "Rich warm fizz with sparkle rings.",
+  "streamChampagneTitle": "Champagne",
+  "streamClassicDesc": "Crisp signature golden arc.",
+  "streamClassicTitle": "Golden Classic",
+  "streamCustomDesc": "Pick any custom liquid color.",
+  "streamCustomTitle": "Custom Dye",
+  "streamFrostDesc": "Chilled ice-blue shimmer.",
+  "streamFrostTitle": "Frost Slush",
+  "streamRainbowDesc": "Clean cycling pastel rainbow drops.",
+  "streamRainbowTitle": "Pastel Prism",
+  "streamSodaDesc": "Clear bubbly fizz droplets.",
+  "streamSodaTitle": "Sparkling Soda",
+  "streamStardustDesc": "Cobalt & gold comet sparkles.",
+  "streamStardustTitle": "Azure Stardust",
+  "supplyBag": "Supply Bag",
+  "supplyExtraChanceDesc": "Grants +1 Heart or continues a failed run.",
+  "supplyExtraChanceShort": "+1 Life",
+  "supplyExtraChanceTitle": "Extra Chance",
+  "supplyExtraTimeDesc": "Adds +40% Focus immediately mid-round.",
+  "supplyExtraTimeShort": "+Time",
+  "supplyExtraTimeTitle": "Extra Time",
+  "supplyReserveTankDesc": "Refills +30% tank capacity mid-round for calibration.",
+  "supplyReserveTankShort": "+Tank",
+  "supplyReserveTankTitle": "Reserve Tank",
+  "supplySteadyAimDesc": "Cuts aim wobble & stream spray by 50% for the round.",
+  "supplySteadyAimShort": "Steady",
+  "supplySteadyAimTitle": "Steady Aim",
+  "survival": "Survival",
+  "tabScratch": "Scratch",
+  "tabStickers": "Stickers",
+  "tabSupplies": "Supplies",
+  "tabThemes": "Themes",
+  "tabWardrobe": "Wardrobe",
+  "tapFieldAutoAim": "Tap Field Auto-Aim",
+  "tapFieldAutoAimSubtitle": "Tap playfield to solve arc directly toward finger",
+  "tapToToggleFlow": "Tap-to-Toggle Flow",
+  "tapToToggleFlowSubtitle": "Tap FLOW once to start/stop instead of holding",
+  "targetMastery": "TARGET MASTERY",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "System",
+  "tiltPhoneToAim": "Tilt Phone to Aim",
+  "tiltPhoneToAimSubtitle": "Use device tilt sensor to steer stream angle",
+  "timesUp": "Time’s Up!",
+  "tipAimBody": "Drag the glowing arrow tip (or drag anywhere on screen) to set angle and stream power. Turn on One-Thumb Auto-Flow in Settings to stream automatically while dragging!",
+  "tipAimTitle": "Aim & Adjust Force",
+  "tipBullseyeBody": "Landing dead-center inside the gold target ring fills the bowl 1.5x faster and builds Streak Combos.",
+  "tipBullseyeTitle": "Hit the Gold Bullseye (1.5x Fill!)",
+  "tipLidsBody": "Tap a closed toilet lid to flip it up first. On trick levels, bounce off angled Bank Mirrors for bonus points!",
+  "tipLidsTitle": "Tap Closed Lids & Bank Mirrors",
+  "tipPhysicsBody": "Watch for Gravity, Pressure, Spray, Air Drafts, Portals, and Physics Props.",
+  "tipPhysicsTitle": "Stage Physics",
+  "tourBadgeBody": "Track lives, score, and active bullseye streaks.",
+  "tourBadgeTitle": "Stage & Combos",
+  "tourFlowBody": "Hold to pour (or drag vertically to adjust pressure!).",
+  "tourFlowTitle": "FLOW Valve",
+  "tourMetersBody": "Monitor fill meter, tank pressure & open quick boosts here.",
+  "tourMetersTitle": "Bowl & Supply Pouch",
+  "tourPhysicsBody": "Watch Gravity (G), Pressure (P), Spread (S) & wind gusts here.",
+  "tourPhysicsTitle": "Physics Readout",
+  "trainingSightDots": "Training Sight Dots",
+  "trainingSightDotsSubtitle": "Show initial 0.22s arc dots from nozzle",
+  "tryAgain": "Try Again",
+  "useExtraChanceBag": "Use Extra Chance ({count} in bag)",
+  "@useExtraChanceBag": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionLabel": "Splash! {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "virtualThumbstick": "Virtual Thumbstick",
+  "virtualThumbstickSubtitle": "Show on-screen analog stick for fine aim & force",
+  "wardrobeHats": "HATS",
+  "wardrobeLoadoutTitle": "QUICK LOADOUT KITS (SAVE & SWAP)",
+  "wardrobePets": "SIDEKICK PETS",
+  "wardrobeStreams": "STREAM STYLES",
+  "watchAdLife": "Watch Short Ad -> Free +1 Life",
+  "wheelBonusTitle": "Wheel Bonus!",
+  "win2pMatchComplete": "2P Match Complete",
+  "winAllStagesMastered": "All Stages Mastered",
+  "winBlitzComplete": "Blitz Complete ({n})",
+  "@winBlitzComplete": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "winBossDefeated": "Boss Defeated",
+  "winBurstComplete": "Burst Complete",
+  "winCleanSplash": "Clean Splash",
+  "winDailyCleared": "Daily Cleared",
+  "winStageClear": "Stage {n} Clear",
+  "@winStageClear": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "winStealthClear": "Stealth Clear",
+  "wonPrize": "Won {prize}!",
+  "@wonPrize": {
+    "placeholders": {
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
+  "world01": "Sunny Bathroom",
+  "world02": "City Park",
+  "world03": "Forest Lake",
+  "world04": "Pine Camp",
+  "world05": "Highway Stop",
+  "world06": "Ocean Pier",
+  "world07": "Job Site",
+  "world08": "Subway Tile",
+  "world09": "Red Desert",
+  "world10": "Marble Plaza",
+  "world11": "Snowy Peak",
+  "world12": "Home Kitchen",
+  "world13": "Music Fest",
+  "world14": "Lunar Surface",
+  "world15": "Rainy Alley",
+  "world16": "Royal Hall",
+  "world17": "Volcano Rim",
+  "world18": "Golf Fairway",
+  "world19": "Pool Party",
+  "world20": "Street Court",
+  "world21": "Sunlit Gallery",
+  "world22": "Submarine Deck",
+  "world23": "Canopy Branch",
+  "world24": "Grand Stadium",
+  "world25": "Pinball Patio",
+  "world26": "Millstream Lock",
+  "world27": "Twin Meadow",
+  "world28": "Backstreet Cat",
+  "world29": "Bank Shot Gym",
+  "world30": "Seagull Pier",
+  "world31": "Portal Vault",
+  "world32": "Turbine Wash",
+  "world33": "Cryo Crater",
+  "world34": "Gale Sponge",
+  "world35": "Sensor Bot",
+  "world36": "Carousel Boss",
+  "worldFallback": "World #{index}",
+  "@worldFallback": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  }
+}

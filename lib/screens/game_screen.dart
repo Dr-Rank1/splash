@@ -20,6 +20,7 @@ import '../data/economy_config.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../challenge/challenge_codec.dart';
+import '../live/live_services.dart';
 import '../gauntlet/gauntlet_perks.dart';
 import '../gauntlet/gauntlet_run.dart';
 import '../ghost/input_tape.dart';
@@ -73,6 +74,7 @@ class GameScreen extends StatefulWidget {
     required this.onProgressChanged,
     this.adService,
     this.shaderService,
+    this.liveServices,
     this.onLevelWon,
     this.startTour = false,
     this.tutorialMode = false,
@@ -95,6 +97,7 @@ class GameScreen extends StatefulWidget {
   final MusicService? musicService;
   final AdService? adService;
   final ShaderService? shaderService;
+  final LiveServices? liveServices;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final ValueChanged<LevelResult>? onLevelWon;
 
@@ -315,6 +318,54 @@ class _GameScreenState extends State<GameScreen>
     );
     _localProgress = updated;
     widget.onProgressChanged(updated);
+  }
+
+  void _publishLiveWin(
+    PlayerProgress updated,
+    LevelResult res,
+    List<AchievementId> newlyUnlocked,
+  ) {
+    final live = widget.liveServices;
+    if (live == null) return;
+    live.telemetry.levelEnd(
+      level: res.levelIndex,
+      mode: widget.mode.name,
+      win: true,
+      stars: res.stars,
+      timeSec: res.elapsedSec,
+    );
+    live.sync.scheduleUpload(updated);
+    final boards = live.leaderboards;
+    switch (widget.mode) {
+      case GameMode.endless:
+        unawaited(boards.submitEndless(updated.endlessBestScore));
+      case GameMode.blitz:
+        unawaited(boards.submitBlitz(updated.blitzBestCount));
+      case GameMode.bossRush:
+        unawaited(boards.submitBossRush(updated.bossRushBest));
+      case GameMode.gauntlet:
+        if (widget.gauntletWeekly) {
+          unawaited(
+            boards.submitWeeklyGauntlet(updated.weeklyGauntletBestDepth),
+          );
+        }
+      case GameMode.daily:
+        final score =
+            (res.stars * 10000) + (res.accuracy * 1000).round() + res.score;
+        if (score > updated.dailyBestScore) {
+          final next = updated.copyWith(dailyBestScore: score);
+          _localProgress = next;
+          widget.onProgressChanged(next);
+          unawaited(boards.submitDaily(score));
+        } else {
+          unawaited(boards.submitDaily(score));
+        }
+      default:
+        break;
+    }
+    for (final id in newlyUnlocked) {
+      unawaited(boards.unlockAchievement(id));
+    }
   }
 
   @override
@@ -1561,6 +1612,7 @@ class _GameScreenState extends State<GameScreen>
     _phase = GamePhase.won;
     _localProgress = updated;
     widget.onProgressChanged(updated);
+    _publishLiveWin(updated, res, newlyUnlocked);
     if (widget.mode == GameMode.gauntlet) {
       _onGauntletWinFinished();
       return;

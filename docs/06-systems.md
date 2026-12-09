@@ -59,7 +59,10 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `totalPlaySeconds` — accumulated in `GameScreen` while a round is open
 - `joinedAtMs` — stamped on first save
 - `dailyHistory` — compact capped list of daily date keys (max 56) for the Profile heat-map
-- `analyticsConsent` — stored now; analytics wiring later
+- `analyticsConsent` — gates `Telemetry` (Firebase Analytics when configured)
+- `updatedAtMs` — cloud conflict clock (coins/supplies follow the later device)
+- `cloudBackupDismissed` — hides the Sign-in backup card
+- `dailyBestScore` — best Daily score for Play Games
 - `masterVolume` / `musicVolume` / `sfxVolume` / `ambienceVolume` (0–1; wired to `SoundService` + `MusicService`)
 - `onboardingVersion` — completed onboarding script version (`0` = not finished; missing key on load ⇒ treat as current for legacy saves)
 - `onboardingStep` — resume index within the script (`OnboardingConfig` phase constants)
@@ -243,7 +246,11 @@ Provider interface (`AdProvider`) with **Unity** (default) and **AdMob** backend
 
 ## Economy (`lib/data/economy_config.dart`)
 
-Single source for coin rewards, prices, caps, ad frequency, and IAP grants. Chapter-chest helpers in `lib/config/economy_config.dart` re-export those values. Remote Config overrides come later.
+Single source for coin rewards, prices, caps, ad frequency, and IAP grants. Chapter-chest helpers in `lib/config/economy_config.dart` re-export those values. Ad frequency / hint / rewarded-coin tunables read `RemoteOverrides` (Firebase Remote Config when configured; else compiled defaults).
+
+## Live services (`lib/live/`)
+
+Optional Auth, Cloud Save, Play Games leaderboards, Telemetry, Remote Config, Crashlytics. All behind interfaces with no-op defaults — see **`docs/live-services-setup.md`**. App is fully playable with zero Firebase/Play config.
 
 ---
 

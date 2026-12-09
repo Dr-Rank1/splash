@@ -1494,6 +1494,40 @@
   "resetTypeHint": "Type RESET",
   "analyticsConsent": "Analytics",
   "analyticsConsentHint": "Help improve Splash with anonymous usage data",
+  "cloudBackupTitle": "Sign in to back up your progress",
+  "cloudBackupSubtitle": "Save across reinstalls with Google",
+  "cloudBackupCta": "Sign in",
+  "cloudBackupUnavailable": "Cloud backup isn’t set up on this build.",
+  "cloudBackupFailed": "Couldn’t sign in. Try again later.",
+  "cloudBackupSuccess": "Progress backed up.",
+  "cloudBackupSignedIn": "Cloud backup on",
+  "cloudBackupSignedInHint": "Your progress syncs when you pause or win",
+  "cloudBackupLinkGoogle": "Link Google account",
+  "cloudBackupSignOut": "Sign out of backup",
+  "chooseProgressTitle": "Choose progress",
+  "chooseProgressBody": "This device and the cloud have very different saves. Which should we keep?",
+  "chooseProgressLocalSummary": "This device — stage {level}, {stars}★, {coins} coins",
+  "@chooseProgressLocalSummary": {
+    "placeholders": {
+      "level": { "type": "int" },
+      "stars": { "type": "int" },
+      "coins": { "type": "int" }
+    }
+  },
+  "chooseProgressCloudSummary": "Cloud — stage {level}, {stars}★, {coins} coins",
+  "@chooseProgressCloudSummary": {
+    "placeholders": {
+      "level": { "type": "int" },
+      "stars": { "type": "int" },
+      "coins": { "type": "int" }
+    }
+  },
+  "chooseProgressKeepLocal": "Keep this device",
+  "chooseProgressTakeCloud": "Use cloud save",
+  "leaderboards": "Leaderboards",
+  "leaderboardsHint": "Compare Endless, Blitz, and more",
+  "forceUpdateTitle": "Update required",
+  "forceUpdateBody": "Please install the latest Splash! to keep playing.",
   "privacyPolicy": "Privacy policy",
   "privacyPolicyHint": "How we handle your data",
   "supportLink": "Support",

@@ -143,6 +143,9 @@ class ProgressCodec {
       'freeCoinsDayKey': progress.freeCoinsDayKey,
       'lastFreeCoinsAtMs': progress.lastFreeCoinsAtMs,
       'umpConsentStatus': progress.umpConsentStatus,
+      'updatedAtMs': progress.updatedAtMs,
+      'cloudBackupDismissed': progress.cloudBackupDismissed,
+      'dailyBestScore': progress.dailyBestScore,
     };
   }
 
@@ -445,6 +448,12 @@ class ProgressCodec {
           ((decoded['lastFreeCoinsAtMs'] as num?)?.toInt() ?? 0)
               .clamp(0, 4102444800000),
       umpConsentStatus: (decoded['umpConsentStatus'] as String?) ?? 'unknown',
+      updatedAtMs: ((decoded['updatedAtMs'] as num?)?.toInt() ?? 0)
+          .clamp(0, 4102444800000),
+      cloudBackupDismissed:
+          (decoded['cloudBackupDismissed'] as bool?) ?? false,
+      dailyBestScore:
+          ((decoded['dailyBestScore'] as num?)?.toInt() ?? 0).clamp(0, 999999999),
     );
   }
 
@@ -646,6 +655,8 @@ class ProgressCodec {
       removeAds: current.removeAds,
       starterPackPurchased: current.starterPackPurchased,
       umpConsentStatus: current.umpConsentStatus,
+      cloudBackupDismissed: current.cloudBackupDismissed,
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
     );
   }
 }

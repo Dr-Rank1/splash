@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n_ext.dart';
+import '../live/live_services.dart';
 import '../models/game_models.dart';
 import '../services/sound_service.dart';
 import '../ui/ui.dart';
@@ -16,12 +17,14 @@ class StatsSettingsScreen extends StatefulWidget {
     required this.soundService,
     required this.onProgressChanged,
     required this.onResetStats,
+    this.liveServices,
   });
 
   final PlayerProgress progress;
   final SoundService soundService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final Future<void> Function() onResetStats;
+  final LiveServices? liveServices;
 
   @override
   State<StatsSettingsScreen> createState() => _StatsSettingsScreenState();
@@ -73,6 +76,7 @@ class _StatsSettingsScreenState extends State<StatsSettingsScreen> {
             soundService: widget.soundService,
             onProgressChanged: _commit,
             onResetStats: widget.onResetStats,
+            liveServices: widget.liveServices,
           );
 
     return Scaffold(

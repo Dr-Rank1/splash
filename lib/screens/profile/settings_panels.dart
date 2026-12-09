@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../iap/iap_service.dart';
+import '../../live/live_services.dart';
 import '../../models/game_models.dart';
 import '../../services/sound_service.dart';
 import 'profile_rail.dart';
@@ -17,6 +18,7 @@ class SettingsCategoryPanel extends StatelessWidget {
     required this.soundService,
     required this.onProgressChanged,
     required this.onResetStats,
+    this.liveServices,
   });
 
   final ProfileRailTab tab;
@@ -24,6 +26,7 @@ class SettingsCategoryPanel extends StatelessWidget {
   final SoundService soundService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final Future<void> Function() onResetStats;
+  final LiveServices? liveServices;
 
   void _tap(PlayerProgress next) {
     soundService.playUiTap();
@@ -63,6 +66,7 @@ class SettingsCategoryPanel extends StatelessWidget {
           onChanged: _tap,
           onResetStats: onResetStats,
           soundService: soundService,
+          liveServices: liveServices,
           onRestorePurchases: () async {
             final iap = IapService();
             await iap.init();

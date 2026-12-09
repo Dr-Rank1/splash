@@ -1,7 +1,13 @@
+import '../live/remote_config_service.dart';
+
 /// Central coin costs, supply caps, and reward amounts.
 /// Values match the legacy hardcoded economy (no balance changes).
+/// Ad frequency and a few tunables can be overridden by [RemoteOverrides].
 class EconomyConfig {
   EconomyConfig._();
+
+  static int _remoteInt(String key, int fallback) =>
+      RemoteOverrides.active.intFor(key, fallback);
 
   // --- Supplies (by SupplyKind.id) ---
   static const int supplyExtraTimeCost = 25;
@@ -85,7 +91,9 @@ class EconomyConfig {
       };
 
   // --- Rewards ---
-  static const int rewardedAdCoins = 25;
+  static const int rewardedAdCoinsDefault = 25;
+  static int get rewardedAdCoins =>
+      _remoteInt('rewarded_ad_coins', rewardedAdCoinsDefault);
   static const int scratchCoins20 = 20;
   static const int scratchCoins35 = 35;
   static const int scratchJackpotCoins = 50;
@@ -142,7 +150,9 @@ class EconomyConfig {
   static const int sideQuestsPerStage = 3;
 
   // --- Hint ---
-  static const int hintCoinCost = 15;
+  static const int hintCoinCostDefault = 15;
+  static int get hintCoinCost =>
+      _remoteInt('hint_coin_cost', hintCoinCostDefault);
 
   // --- Chapter chests (also mirrored for map UI) ---
   static const int chapterChestMidStars = 9;
@@ -151,24 +161,28 @@ class EconomyConfig {
   static const int chapterChestFullCoins = 80;
   static const int heatCoinBonusPercent = 30;
 
-  // --- Ads frequency / caps ---
+  // --- Ads frequency / caps (Remote Config overridable) ---
   /// Stages 1–5 never show interstitials (highestUnlocked ≤ this).
   static const int adInterstitialMinStage = 5;
 
   /// Minimum lifetime clears before first interstitial.
   static const int adInterstitialMinClears = 3;
 
-  /// Seconds between interstitials.
-  static const int adInterstitialCooldownSec = 120;
+  static const int adInterstitialCooldownSecDefault = 120;
+  static int get adInterstitialCooldownSec =>
+      _remoteInt('ad_interstitial_cooldown_sec', adInterstitialCooldownSecDefault);
 
-  /// Max interstitials per calendar day.
-  static const int adInterstitialDailyCap = 8;
+  static const int adInterstitialDailyCapDefault = 8;
+  static int get adInterstitialDailyCap =>
+      _remoteInt('ad_interstitial_daily_cap', adInterstitialDailyCapDefault);
 
-  /// Free Coins rewarded ads per day.
-  static const int adFreeCoinsDailyCap = 5;
+  static const int adFreeCoinsDailyCapDefault = 5;
+  static int get adFreeCoinsDailyCap =>
+      _remoteInt('ad_free_coins_daily_cap', adFreeCoinsDailyCapDefault);
 
-  /// Seconds between Free Coins rewarded ads.
-  static const int adFreeCoinsCooldownSec = 180;
+  static const int adFreeCoinsCooldownSecDefault = 180;
+  static int get adFreeCoinsCooldownSec =>
+      _remoteInt('ad_free_coins_cooldown_sec', adFreeCoinsCooldownSecDefault);
 
   // --- IAP coin packs (soft currency grants) ---
   static const int iapCoinsSmall = 200;

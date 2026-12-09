@@ -8,11 +8,13 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n_ext.dart';
+import '../../live/live_services.dart';
 import '../../models/game_models.dart';
 import '../../services/app_links.dart';
 import '../../services/progress_codec.dart';
 import '../../services/sound_service.dart';
 import '../../ui/ui.dart';
+import '../../widgets/cloud_backup_card.dart';
 import '../../widgets/perf_overlay.dart';
 import '../dev/design_gallery_screen.dart';
 import 'settings_scroll.dart';
@@ -26,6 +28,7 @@ class DataPrivacySettingsPanel extends StatelessWidget {
     required this.onResetStats,
     required this.soundService,
     this.onRestorePurchases,
+    this.liveServices,
   });
 
   final PlayerProgress progress;
@@ -33,6 +36,7 @@ class DataPrivacySettingsPanel extends StatelessWidget {
   final Future<void> Function() onResetStats;
   final SoundService soundService;
   final Future<void> Function()? onRestorePurchases;
+  final LiveServices? liveServices;
 
   Future<void> _export(BuildContext context) async {
     final l10n = context.l10n;
@@ -169,8 +173,56 @@ class DataPrivacySettingsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final live = liveServices;
+    final user = live?.auth.currentUser;
     return SettingsScrollList(
       children: [
+        if (live != null) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: CloudBackupCard(
+              progress: progress,
+              live: live,
+              onProgressChanged: onChanged,
+            ),
+          ),
+          if (user != null)
+            SettingTile.action(
+              title: l10n.cloudBackupSignedIn,
+              subtitle: user.isGoogleLinked
+                  ? l10n.cloudBackupSignedInHint
+                  : l10n.cloudBackupLinkGoogle,
+              onTap: () async {
+                soundService.playUiTap();
+                if (!user.isGoogleLinked) {
+                  await live.auth.linkGoogle();
+                }
+                await live.sync.pullAndMerge(progress);
+              },
+            ),
+          if (user != null)
+            SettingTile.action(
+              title: l10n.cloudBackupSignOut,
+              subtitle: user.uid,
+              onTap: () async {
+                soundService.playUiTap();
+                await live.auth.signOut();
+                onChanged(progress);
+              },
+            ),
+          SettingTile.action(
+            title: l10n.leaderboards,
+            subtitle: l10n.leaderboardsHint,
+            onTap: () async {
+              soundService.playUiTap();
+              if (!live.leaderboards.isSignedIn) {
+                await live.leaderboards.signIn();
+              }
+              await live.leaderboards.syncFromProgress(progress);
+              await live.leaderboards.showLeaderboards();
+            },
+          ),
+        ],
         SettingTile.action(
           title: l10n.exportProgress,
           subtitle: l10n.exportProgressHint,

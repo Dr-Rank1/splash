@@ -4,6 +4,7 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../config/economy_config.dart';
 import '../data/levels.dart';
 import '../l10n/l10n_ext.dart';
+import '../live/live_services.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
 import '../services/music_service.dart';
@@ -28,6 +29,7 @@ class LevelSelectScreen extends StatefulWidget {
     required this.onProgressChanged,
     this.adService,
     this.shaderService,
+    this.liveServices,
   });
 
   final PlayerProgress progress;
@@ -36,6 +38,7 @@ class LevelSelectScreen extends StatefulWidget {
   final ValueChanged<PlayerProgress> onProgressChanged;
   final AdService? adService;
   final ShaderService? shaderService;
+  final LiveServices? liveServices;
 
   @override
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
@@ -176,6 +179,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           musicService: widget.musicService,
           adService: widget.adService,
           shaderService: widget.shaderService,
+          liveServices: widget.liveServices,
           onProgressChanged: widget.onProgressChanged,
           raceGhost: raceGhost,
           timeAttack: timeAttack,

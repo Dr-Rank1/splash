@@ -2884,6 +2884,74 @@ class AppLocalizationsSw extends AppLocalizations {
       'Saidia kuboresha Splash kwa data isiyojulikana';
 
   @override
+  String get cloudBackupTitle => 'Ingia ili kuhifadhi maendeleo yako';
+
+  @override
+  String get cloudBackupSubtitle => 'Hifadhi kwenye vifaa vyako kwa Google';
+
+  @override
+  String get cloudBackupCta => 'Ingia';
+
+  @override
+  String get cloudBackupUnavailable =>
+      'Hifadhi ya wingu haijawekwa kwenye toleo hili.';
+
+  @override
+  String get cloudBackupFailed => 'Imeshindwa kuingia. Jaribu tena baadaye.';
+
+  @override
+  String get cloudBackupSuccess => 'Maendeleo yamehifadhiwa.';
+
+  @override
+  String get cloudBackupSignedIn => 'Hifadhi ya wingu imewashwa';
+
+  @override
+  String get cloudBackupSignedInHint =>
+      'Maendeleo yanasawazishwa unaposimamisha au kushinda';
+
+  @override
+  String get cloudBackupLinkGoogle => 'Unganisha akaunti ya Google';
+
+  @override
+  String get cloudBackupSignOut => 'Toka kwenye hifadhi';
+
+  @override
+  String get chooseProgressTitle => 'Chagua maendeleo';
+
+  @override
+  String get chooseProgressBody =>
+      'Kifaa hiki na wingu vina hifadhi tofauti sana. Tutumie ipi?';
+
+  @override
+  String chooseProgressLocalSummary(int level, int stars, int coins) {
+    return 'Kifaa hiki — hatua $level, $stars★, sarafu $coins';
+  }
+
+  @override
+  String chooseProgressCloudSummary(int level, int stars, int coins) {
+    return 'Wingu — hatua $level, $stars★, sarafu $coins';
+  }
+
+  @override
+  String get chooseProgressKeepLocal => 'Weka cha kifaa hiki';
+
+  @override
+  String get chooseProgressTakeCloud => 'Tumia hifadhi ya wingu';
+
+  @override
+  String get leaderboards => 'Ubao wa viongozi';
+
+  @override
+  String get leaderboardsHint => 'Linganisha Endless, Blitz, na zaidi';
+
+  @override
+  String get forceUpdateTitle => 'Sasisho linahitajika';
+
+  @override
+  String get forceUpdateBody =>
+      'Tafadhali sakinisha Splash! ya hivi karibuni ili kuendelea kucheza.';
+
+  @override
   String get privacyPolicy => 'Sera ya faragha';
 
   @override

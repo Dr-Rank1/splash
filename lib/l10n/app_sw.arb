@@ -1494,6 +1494,40 @@
   "resetTypeHint": "Andika RESET",
   "analyticsConsent": "Uchanganuzi",
   "analyticsConsentHint": "Saidia kuboresha Splash kwa data isiyojulikana",
+  "cloudBackupTitle": "Ingia ili kuhifadhi maendeleo yako",
+  "cloudBackupSubtitle": "Hifadhi kwenye vifaa vyako kwa Google",
+  "cloudBackupCta": "Ingia",
+  "cloudBackupUnavailable": "Hifadhi ya wingu haijawekwa kwenye toleo hili.",
+  "cloudBackupFailed": "Imeshindwa kuingia. Jaribu tena baadaye.",
+  "cloudBackupSuccess": "Maendeleo yamehifadhiwa.",
+  "cloudBackupSignedIn": "Hifadhi ya wingu imewashwa",
+  "cloudBackupSignedInHint": "Maendeleo yanasawazishwa unaposimamisha au kushinda",
+  "cloudBackupLinkGoogle": "Unganisha akaunti ya Google",
+  "cloudBackupSignOut": "Toka kwenye hifadhi",
+  "chooseProgressTitle": "Chagua maendeleo",
+  "chooseProgressBody": "Kifaa hiki na wingu vina hifadhi tofauti sana. Tutumie ipi?",
+  "chooseProgressLocalSummary": "Kifaa hiki — hatua {level}, {stars}★, sarafu {coins}",
+  "@chooseProgressLocalSummary": {
+    "placeholders": {
+      "level": { "type": "int" },
+      "stars": { "type": "int" },
+      "coins": { "type": "int" }
+    }
+  },
+  "chooseProgressCloudSummary": "Wingu — hatua {level}, {stars}★, sarafu {coins}",
+  "@chooseProgressCloudSummary": {
+    "placeholders": {
+      "level": { "type": "int" },
+      "stars": { "type": "int" },
+      "coins": { "type": "int" }
+    }
+  },
+  "chooseProgressKeepLocal": "Weka cha kifaa hiki",
+  "chooseProgressTakeCloud": "Tumia hifadhi ya wingu",
+  "leaderboards": "Ubao wa viongozi",
+  "leaderboardsHint": "Linganisha Endless, Blitz, na zaidi",
+  "forceUpdateTitle": "Sasisho linahitajika",
+  "forceUpdateBody": "Tafadhali sakinisha Splash! ya hivi karibuni ili kuendelea kucheza.",
   "privacyPolicy": "Sera ya faragha",
   "privacyPolicyHint": "Jinsi tunavyoshughulikia data yako",
   "supportLink": "Msaada",

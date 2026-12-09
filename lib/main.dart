@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:splash_arcade/l10n/app_localizations.dart';
 import 'package:toastification/toastification.dart';
 
+import 'live/live_services.dart';
 import 'models/game_models.dart';
 import 'onboarding/onboarding_config.dart';
 import 'screens/home_screen.dart';
@@ -15,6 +16,7 @@ import 'services/progress_repository.dart';
 import 'services/shader_service.dart';
 import 'services/sound_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/choose_progress_dialog.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +32,6 @@ Future<void> main() async {
 
   final soundService = SoundService();
   final musicService = MusicService();
-  // Lazy / background audio init — first SFX may soft-miss until ready.
   unawaited(soundService.init());
   unawaited(musicService.init().then((_) {
     musicService.applyVolumes(
@@ -45,6 +46,10 @@ Future<void> main() async {
   unawaited(adService.init());
   final shaderService = ShaderService();
   unawaited(shaderService.init());
+
+  // Live services start as no-ops; Firebase upgrade is async and never blocks.
+  final liveServices = LiveServices.noop();
+  liveServices.telemetry.setConsent(initialProgress.analyticsConsent);
 
   String? initialShortcut;
   try {
@@ -62,8 +67,26 @@ Future<void> main() async {
       musicService: musicService,
       adService: adService,
       shaderService: shaderService,
+      liveServices: liveServices,
       initialShortcut: initialShortcut,
     ),
+  );
+
+  unawaited(
+    LiveServices.bootstrap().then((upgraded) {
+      liveServices.auth = upgraded.auth;
+      liveServices.cloudSave = upgraded.cloudSave;
+      liveServices.leaderboards = upgraded.leaderboards;
+      liveServices.telemetry = upgraded.telemetry
+        ..setConsent(initialProgress.analyticsConsent);
+      liveServices.remoteConfig = upgraded.remoteConfig;
+      liveServices.crashReporting = upgraded.crashReporting;
+      final choice = liveServices.sync.onNeedChoice;
+      liveServices.sync
+        ..auth = upgraded.auth
+        ..store = upgraded.cloudSave
+        ..onNeedChoice = choice;
+    }),
   );
 }
 
@@ -74,6 +97,7 @@ class SplashApp extends StatefulWidget {
     required this.initialProgress,
     required this.soundService,
     required this.musicService,
+    required this.liveServices,
     this.adService,
     this.shaderService,
     this.initialShortcut,
@@ -83,6 +107,7 @@ class SplashApp extends StatefulWidget {
   final PlayerProgress initialProgress;
   final SoundService soundService;
   final MusicService musicService;
+  final LiveServices liveServices;
   final AdService? adService;
   final ShaderService? shaderService;
   final String? initialShortcut;
@@ -94,6 +119,8 @@ class SplashApp extends StatefulWidget {
 class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
   late PlayerProgress _progress;
   bool _pulsePlay = false;
+  DateTime? _sessionStarted;
+  final _navKey = GlobalKey<NavigatorState>();
 
   bool get _needsOnboarding =>
       _progress.onboardingVersion < OnboardingConfig.currentVersion;
@@ -103,13 +130,37 @@ class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _progress = widget.initialProgress;
+    _sessionStarted = DateTime.now();
     _syncSoundSettings();
     _syncOrientations();
+    widget.liveServices.sync.onNeedChoice = _onCloudChoice;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_pullCloudIfSignedIn());
+    });
+  }
+
+  Future<bool?> _onCloudChoice(PlayerProgress local, PlayerProgress remote) {
+    final ctx = _navKey.currentContext;
+    if (ctx == null) return Future.value(null);
+    return showChooseProgressDialog(
+      context: ctx,
+      local: local,
+      remote: remote,
+    );
+  }
+
+  Future<void> _pullCloudIfSignedIn() async {
+    if (!widget.liveServices.sync.isActive) return;
+    final merged = await widget.liveServices.sync.pullAndMerge(_progress);
+    if (merged != null && mounted) {
+      _updateProgress(merged);
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.liveServices.dispose();
     super.dispose();
   }
 
@@ -118,12 +169,20 @@ class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       widget.musicService.pauseAll();
-      // End of first session → allow interstitials on later visits.
       if (_progress.adSessionIndex == 0) {
         _updateProgress(_progress.copyWith(adSessionIndex: 1));
       }
+      final started = _sessionStarted;
+      if (started != null) {
+        final secs = DateTime.now().difference(started).inSeconds;
+        if (secs > 0) {
+          widget.liveServices.telemetry.sessionLength(secs);
+        }
+      }
+      widget.liveServices.sync.scheduleUpload(_progress);
     } else if (state == AppLifecycleState.resumed) {
       widget.musicService.resumeAll();
+      _sessionStarted = DateTime.now();
     }
   }
 
@@ -159,14 +218,22 @@ class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
 
   void _updateProgress(PlayerProgress next) {
     final orientChanged = next.allowPortrait != _progress.allowPortrait;
+    final consentChanged = next.analyticsConsent != _progress.analyticsConsent;
+    final stamped = next.copyWith(
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
     setState(() {
-      _progress = next;
+      _progress = stamped;
       _syncSoundSettings();
     });
     if (orientChanged) {
       _syncOrientations();
     }
-    unawaited(widget.repository.save(next));
+    if (consentChanged) {
+      widget.liveServices.telemetry.setConsent(stamped.analyticsConsent);
+    }
+    unawaited(widget.repository.save(stamped));
+    widget.liveServices.sync.scheduleUpload(stamped);
   }
 
   Future<void> _resetStats() async {
@@ -188,6 +255,7 @@ class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return ToastificationWrapper(
       child: MaterialApp(
+        navigatorKey: _navKey,
         title: 'Splash!',
         debugShowCheckedModeBanner: false,
         locale: _progress.localeCode == null
@@ -221,6 +289,7 @@ class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
                 musicService: widget.musicService,
                 adService: widget.adService,
                 shaderService: widget.shaderService,
+                liveServices: widget.liveServices,
                 onProgressChanged: _updateProgress,
                 onResetStats: _resetStats,
                 initialShortcut: widget.initialShortcut,

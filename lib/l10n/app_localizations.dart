@@ -5264,6 +5264,126 @@ abstract class AppLocalizations {
   /// **'Help improve Splash with anonymous usage data'**
   String get analyticsConsentHint;
 
+  /// No description provided for @cloudBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up your progress'**
+  String get cloudBackupTitle;
+
+  /// No description provided for @cloudBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save across reinstalls with Google'**
+  String get cloudBackupSubtitle;
+
+  /// No description provided for @cloudBackupCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get cloudBackupCta;
+
+  /// No description provided for @cloudBackupUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup isn’t set up on this build.'**
+  String get cloudBackupUnavailable;
+
+  /// No description provided for @cloudBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t sign in. Try again later.'**
+  String get cloudBackupFailed;
+
+  /// No description provided for @cloudBackupSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress backed up.'**
+  String get cloudBackupSuccess;
+
+  /// No description provided for @cloudBackupSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup on'**
+  String get cloudBackupSignedIn;
+
+  /// No description provided for @cloudBackupSignedInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress syncs when you pause or win'**
+  String get cloudBackupSignedInHint;
+
+  /// No description provided for @cloudBackupLinkGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Google account'**
+  String get cloudBackupLinkGoogle;
+
+  /// No description provided for @cloudBackupSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of backup'**
+  String get cloudBackupSignOut;
+
+  /// No description provided for @chooseProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose progress'**
+  String get chooseProgressTitle;
+
+  /// No description provided for @chooseProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device and the cloud have very different saves. Which should we keep?'**
+  String get chooseProgressBody;
+
+  /// No description provided for @chooseProgressLocalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'This device — stage {level}, {stars}★, {coins} coins'**
+  String chooseProgressLocalSummary(int level, int stars, int coins);
+
+  /// No description provided for @chooseProgressCloudSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud — stage {level}, {stars}★, {coins} coins'**
+  String chooseProgressCloudSummary(int level, int stars, int coins);
+
+  /// No description provided for @chooseProgressKeepLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this device'**
+  String get chooseProgressKeepLocal;
+
+  /// No description provided for @chooseProgressTakeCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cloud save'**
+  String get chooseProgressTakeCloud;
+
+  /// No description provided for @leaderboards.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboards'**
+  String get leaderboards;
+
+  /// No description provided for @leaderboardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare Endless, Blitz, and more'**
+  String get leaderboardsHint;
+
+  /// No description provided for @forceUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get forceUpdateTitle;
+
+  /// No description provided for @forceUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please install the latest Splash! to keep playing.'**
+  String get forceUpdateBody;
+
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:

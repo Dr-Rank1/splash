@@ -1299,6 +1299,9 @@ class PlayerProgress {
     this.freeCoinsDayKey,
     this.lastFreeCoinsAtMs = 0,
     this.umpConsentStatus = 'unknown',
+    this.updatedAtMs = 0,
+    this.cloudBackupDismissed = false,
+    this.dailyBestScore = 0,
   });
 
   factory PlayerProgress.initial() {
@@ -1506,6 +1509,15 @@ class PlayerProgress {
   /// UMP / privacy consent placeholder: unknown | required | obtained | notRequired.
   final String umpConsentStatus;
 
+  /// Wall-clock ms for cloud conflict (coins/supplies follow the later device).
+  final int updatedAtMs;
+
+  /// Player dismissed the "Sign in to back up" card.
+  final bool cloudBackupDismissed;
+
+  /// Best Daily Challenge score submitted this device (for PGS).
+  final int dailyBestScore;
+
   static const _unset = Object();
   static const int dailyHistoryCap = 56;
   static const int displayNameMaxLen = 16;
@@ -1667,6 +1679,9 @@ class PlayerProgress {
     Object? freeCoinsDayKey = _unset,
     int? lastFreeCoinsAtMs,
     String? umpConsentStatus,
+    int? updatedAtMs,
+    bool? cloudBackupDismissed,
+    int? dailyBestScore,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1798,6 +1813,10 @@ class PlayerProgress {
           : freeCoinsDayKey as String?,
       lastFreeCoinsAtMs: lastFreeCoinsAtMs ?? this.lastFreeCoinsAtMs,
       umpConsentStatus: umpConsentStatus ?? this.umpConsentStatus,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      cloudBackupDismissed:
+          cloudBackupDismissed ?? this.cloudBackupDismissed,
+      dailyBestScore: dailyBestScore ?? this.dailyBestScore,
     );
   }
 }

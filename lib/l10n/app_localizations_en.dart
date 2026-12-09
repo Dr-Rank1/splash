@@ -2908,6 +2908,74 @@ class AppLocalizationsEn extends AppLocalizations {
       'Help improve Splash with anonymous usage data';
 
   @override
+  String get cloudBackupTitle => 'Sign in to back up your progress';
+
+  @override
+  String get cloudBackupSubtitle => 'Save across reinstalls with Google';
+
+  @override
+  String get cloudBackupCta => 'Sign in';
+
+  @override
+  String get cloudBackupUnavailable =>
+      'Cloud backup isn’t set up on this build.';
+
+  @override
+  String get cloudBackupFailed => 'Couldn’t sign in. Try again later.';
+
+  @override
+  String get cloudBackupSuccess => 'Progress backed up.';
+
+  @override
+  String get cloudBackupSignedIn => 'Cloud backup on';
+
+  @override
+  String get cloudBackupSignedInHint =>
+      'Your progress syncs when you pause or win';
+
+  @override
+  String get cloudBackupLinkGoogle => 'Link Google account';
+
+  @override
+  String get cloudBackupSignOut => 'Sign out of backup';
+
+  @override
+  String get chooseProgressTitle => 'Choose progress';
+
+  @override
+  String get chooseProgressBody =>
+      'This device and the cloud have very different saves. Which should we keep?';
+
+  @override
+  String chooseProgressLocalSummary(int level, int stars, int coins) {
+    return 'This device — stage $level, $stars★, $coins coins';
+  }
+
+  @override
+  String chooseProgressCloudSummary(int level, int stars, int coins) {
+    return 'Cloud — stage $level, $stars★, $coins coins';
+  }
+
+  @override
+  String get chooseProgressKeepLocal => 'Keep this device';
+
+  @override
+  String get chooseProgressTakeCloud => 'Use cloud save';
+
+  @override
+  String get leaderboards => 'Leaderboards';
+
+  @override
+  String get leaderboardsHint => 'Compare Endless, Blitz, and more';
+
+  @override
+  String get forceUpdateTitle => 'Update required';
+
+  @override
+  String get forceUpdateBody =>
+      'Please install the latest Splash! to keep playing.';
+
+  @override
   String get privacyPolicy => 'Privacy policy';
 
   @override

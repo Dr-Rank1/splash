@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
 import '../l10n/l10n_ext.dart';
+import '../live/force_update.dart';
+import '../live/live_services.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
 import '../services/music_service.dart';
 import '../services/shader_service.dart';
 import '../services/sound_service.dart';
+import '../widgets/cloud_backup_card.dart';
 import '../ui/components/splash_button.dart';
 import '../ui/tokens/splash_tokens.dart';
 import '../meta/meta_progress.dart';
@@ -45,6 +49,7 @@ class HomeScreen extends StatefulWidget {
     required this.onResetStats,
     this.adService,
     this.shaderService,
+    this.liveServices,
     this.initialShortcut,
     this.pulsePlay = false,
     this.onPulsePlayConsumed,
@@ -55,6 +60,7 @@ class HomeScreen extends StatefulWidget {
   final MusicService? musicService;
   final AdService? adService;
   final ShaderService? shaderService;
+  final LiveServices? liveServices;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final Future<void> Function() onResetStats;
   final String? initialShortcut;
@@ -105,6 +111,30 @@ class _HomeScreenState extends State<HomeScreen>
         }
       });
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_maybeForceUpdate());
+    });
+  }
+
+  Future<void> _maybeForceUpdate() async {
+    final live = widget.liveServices;
+    if (live == null || !mounted) return;
+    final min = live.remoteConfig.minAppVersion;
+    if (min == '0.0.0' || min.isEmpty) return;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (!mounted) return;
+      if (!isBelowMinVersion(info.version, min)) return;
+      final l10n = context.l10n;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.forceUpdateTitle),
+          content: Text(l10n.forceUpdateBody),
+        ),
+      );
+    } catch (_) {}
   }
 
   @override
@@ -185,6 +215,7 @@ class _HomeScreenState extends State<HomeScreen>
       musicService: widget.musicService,
       adService: widget.adService,
       shaderService: widget.shaderService,
+      liveServices: widget.liveServices,
       onProgressChanged: widget.onProgressChanged,
       startTour: startTour && !tutorialMode,
       tutorialMode: tutorialMode,
@@ -210,6 +241,7 @@ class _HomeScreenState extends State<HomeScreen>
           musicService: widget.musicService,
           adService: widget.adService,
           shaderService: widget.shaderService,
+          liveServices: widget.liveServices,
           onProgressChanged: widget.onProgressChanged,
         ),
         origin: origin,
@@ -227,9 +259,21 @@ class _HomeScreenState extends State<HomeScreen>
           soundService: widget.soundService,
           onProgressChanged: widget.onProgressChanged,
           onResetStats: widget.onResetStats,
+          liveServices: widget.liveServices,
         ),
       ),
     );
+  }
+
+  Future<void> _openLeaderboards() async {
+    widget.soundService.playUiTap();
+    final live = widget.liveServices;
+    if (live == null) return;
+    if (!live.leaderboards.isSignedIn) {
+      await live.leaderboards.signIn();
+    }
+    await live.leaderboards.syncFromProgress(widget.progress);
+    await live.leaderboards.showLeaderboards();
   }
 
   void _openArcade({Offset? origin}) {
@@ -472,6 +516,16 @@ class _HomeScreenState extends State<HomeScreen>
                           },
                         ),
                       ],
+                      if (widget.liveServices != null &&
+                          widget.progress.highestUnlockedLevel >= 5) ...[
+                        SizedBox(height: t.space1),
+                        CloudBackupCard(
+                          progress: widget.progress,
+                          live: widget.liveServices!,
+                          onProgressChanged: widget.onProgressChanged,
+                          compact: true,
+                        ),
+                      ],
                       SizedBox(height: short ? 2 : t.space2),
                       Row(
                         children: [
@@ -482,8 +536,27 @@ class _HomeScreenState extends State<HomeScreen>
                             onPlaySfx: widget.soundService.playUiTap,
                             child: Text(l10n.howToPlay),
                           ),
+                          if (widget.liveServices?.leaderboards.isSignedIn ==
+                              true) ...[
+                            SizedBox(width: t.space2),
+                            SplashButton(
+                              variant: SplashButtonVariant.secondary,
+                              size: SplashButtonSize.s,
+                              onPressed: _openLeaderboards,
+                              onPlaySfx: widget.soundService.playUiTap,
+                              child: Text(l10n.leaderboards),
+                            ),
+                          ],
                           SizedBox(width: t.space3),
-                          const Expanded(child: HomeEventBanner()),
+                          Expanded(
+                            child: HomeEventBanner(
+                              config: widget
+                                  .liveServices?.remoteConfig.eventBanner,
+                              enabled: widget.liveServices?.remoteConfig
+                                      .featureEnabled('event_banner') ==
+                                  true,
+                            ),
+                          ),
                         ],
                       ),
                     ],

@@ -34,8 +34,13 @@ class ProgressRepository {
   }
 
   Future<void> save(PlayerProgress progress) async {
+    final stamped = progress.updatedAtMs > 0
+        ? progress
+        : progress.copyWith(
+            updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          );
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_keyProgress, ProgressCodec.encode(progress));
+    await prefs.setString(_keyProgress, ProgressCodec.encode(stamped));
   }
 
   Future<PlayerProgress> resetStatsKeepSettings(PlayerProgress current) async {

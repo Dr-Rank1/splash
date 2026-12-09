@@ -319,6 +319,10 @@ extension SplashCalloutL10n on AppLocalizations {
         CharacterHat.wizardHat => hatWizardTitle,
         CharacterHat.diverHelmet => hatDiverTitle,
         CharacterHat.crown => hatCrownTitle,
+        CharacterHat.cowboyHat => hatCowboyTitle,
+        CharacterHat.partyCone => hatPartyTitle,
+        CharacterHat.snorkelMask => hatSnorkelTitle,
+        CharacterHat.flowerCrown => hatFlowerTitle,
       };
 
   String hatDesc(CharacterHat h) => switch (h) {
@@ -328,6 +332,10 @@ extension SplashCalloutL10n on AppLocalizations {
         CharacterHat.wizardHat => hatWizardDesc,
         CharacterHat.diverHelmet => hatDiverDesc,
         CharacterHat.crown => hatCrownDesc,
+        CharacterHat.cowboyHat => hatCowboyDesc,
+        CharacterHat.partyCone => hatPartyDesc,
+        CharacterHat.snorkelMask => hatSnorkelDesc,
+        CharacterHat.flowerCrown => hatFlowerDesc,
       };
 
   String streamTitle(StreamStyle s) => switch (s) {
@@ -338,6 +346,9 @@ extension SplashCalloutL10n on AppLocalizations {
         StreamStyle.goldenChampagne => streamChampagneTitle,
         StreamStyle.rainbowPrism => streamRainbowTitle,
         StreamStyle.custom => streamCustomTitle,
+        StreamStyle.lavaGlow => streamLavaTitle,
+        StreamStyle.mintTea => streamMintTitle,
+        StreamStyle.neonPulse => streamNeonTitle,
       };
 
   String streamDesc(StreamStyle s) => switch (s) {
@@ -348,6 +359,9 @@ extension SplashCalloutL10n on AppLocalizations {
         StreamStyle.goldenChampagne => streamChampagneDesc,
         StreamStyle.rainbowPrism => streamRainbowDesc,
         StreamStyle.custom => streamCustomDesc,
+        StreamStyle.lavaGlow => streamLavaDesc,
+        StreamStyle.mintTea => streamMintDesc,
+        StreamStyle.neonPulse => streamNeonDesc,
       };
 
   String petTitle(CompanionPet p) => switch (p) {
@@ -356,6 +370,9 @@ extension SplashCalloutL10n on AppLocalizations {
         CompanionPet.frog => petFrogTitle,
         CompanionPet.crab => petCrabTitle,
         CompanionPet.sleepyCat => petCatTitle,
+        CompanionPet.penguin => petPenguinTitle,
+        CompanionPet.otter => petOtterTitle,
+        CompanionPet.pigeon => petPigeonTitle,
       };
 
   String petDesc(CompanionPet p) => switch (p) {
@@ -364,6 +381,9 @@ extension SplashCalloutL10n on AppLocalizations {
         CompanionPet.frog => petFrogDesc,
         CompanionPet.crab => petCrabDesc,
         CompanionPet.sleepyCat => petCatDesc,
+        CompanionPet.penguin => petPenguinDesc,
+        CompanionPet.otter => petOtterDesc,
+        CompanionPet.pigeon => petPigeonDesc,
       };
 
   String themeLabel(BathroomTheme t) => switch (t) {
@@ -376,6 +396,8 @@ extension SplashCalloutL10n on AppLocalizations {
         BathroomTheme.matchaGarden => roomThemeMatchaTitle,
         BathroomTheme.citrusSorbet => roomThemeCitrusTitle,
         BathroomTheme.blueprintPaper => roomThemeBlueprintTitle,
+        BathroomTheme.coralReef => roomThemeCoralTitle,
+        BathroomTheme.inkNoir => roomThemeNoirTitle,
       };
 
   String modifierTitle(ChallengeModifier m) => switch (m) {

@@ -1449,6 +1449,14 @@ class BathroomPainter extends CustomPainter {
           final core = Color.lerp(base, Colors.white, 0.42) ?? base;
           return (edge, core);
         }(),
+      StreamStyle.lavaGlow =>
+        (const Color(0xFFEA580C), const Color(0xFFFDE047)),
+      StreamStyle.mintTea =>
+        (const Color(0xFF0F766E), const Color(0xFFA7F3D0)),
+      StreamStyle.neonPulse => (
+          HSLColor.fromAHSL(1.0, 300 + (seq % 20) * 2.0, 0.95, 0.55).toColor(),
+          HSLColor.fromAHSL(1.0, 300 + (seq % 20) * 2.0, 0.90, 0.78).toColor(),
+        ),
     };
   }
 

@@ -33,7 +33,7 @@ There is **no** global state library (no Riverpod/Bloc). Progress flows down thr
 │  └─ HomeScreen                                          │
 │       ├─ LevelSelectScreen ──► GameScreen               │
 │       ├─ StatsSettingsScreen                            │
-│       ├─ SupplyShopDialog                               │
+│       ├─ ShopScreen / LockerScreen                      │
 │       └─ GameScreen (direct modes: endless/daily/lab…)  │
 └─────────────────────────────────────────────────────────┘
                            │

@@ -2496,6 +2496,153 @@ class AppLocalizationsSw extends AppLocalizations {
   String get hapticStrong => 'Imara';
 
   @override
+  String get hatCowboyTitle => 'Kowboi';
+
+  @override
+  String get hatCowboyDesc => 'Kofia pana na bandana nyekundu.';
+
+  @override
+  String get hatPartyTitle => 'Koni ya Sherehe';
+
+  @override
+  String get hatPartyDesc => 'Koni yenye nukta inayoyumba.';
+
+  @override
+  String get hatSnorkelTitle => 'Barakoa ya Snorkel';
+
+  @override
+  String get hatSnorkelDesc => 'Barakoa ya maji na bomba lililopinda.';
+
+  @override
+  String get hatFlowerTitle => 'Taji ya Maua';
+
+  @override
+  String get hatFlowerDesc => 'Petali laini na pete ya majani.';
+
+  @override
+  String get streamLavaTitle => 'Mwanga wa Lava';
+
+  @override
+  String get streamLavaDesc => 'Mkondo wa machungwa-nyekundu.';
+
+  @override
+  String get streamMintTitle => 'Chai ya Minti';
+
+  @override
+  String get streamMintDesc => 'Tone za chai ya kijani baridi.';
+
+  @override
+  String get streamNeonTitle => 'Neon Pulse';
+
+  @override
+  String get streamNeonDesc => 'Mkondo wa magenta wa umeme.';
+
+  @override
+  String get petPenguinTitle => 'Penguin';
+
+  @override
+  String get petPenguinDesc => 'Hutembea na kupiga mabawa kwa combo.';
+
+  @override
+  String get petOtterTitle => 'Otter';
+
+  @override
+  String get petOtterDesc => 'Huelea mgongoni na kokoto kung\'aa.';
+
+  @override
+  String get petPigeonTitle => 'Njiwa';
+
+  @override
+  String get petPigeonDesc => 'Huchuna sakafu na kulia kwa bullseye.';
+
+  @override
+  String get roomThemeCoralTitle => 'Coral Reef';
+
+  @override
+  String get roomThemeCoralDesc => 'Rangi za waridi na teal.';
+
+  @override
+  String get roomThemeNoirTitle => 'Ink Noir';
+
+  @override
+  String get roomThemeNoirDesc => 'Bafu yenye giza la wino.';
+
+  @override
+  String get shopTabFeatured => 'Maalum';
+
+  @override
+  String get shopTabBoosts => 'Boosts';
+
+  @override
+  String get shopTabCosmetics => 'Mapambo';
+
+  @override
+  String get shopTabCoins => 'Sarafu';
+
+  @override
+  String get shopTabFree => 'Bure';
+
+  @override
+  String get shopFeaturedTitle => 'Maalum ya leo';
+
+  @override
+  String shopFeaturedCountdown(String time) {
+    return 'Inaanza upya baada ya $time';
+  }
+
+  @override
+  String get shopBoostsTitle => 'Boosts';
+
+  @override
+  String get shopFreeTitle => 'Zawadi bure';
+
+  @override
+  String get shopThemesTab => 'Mandhari';
+
+  @override
+  String get shopNewBadge => 'MPYA';
+
+  @override
+  String get shopOwned => 'Unamiliki';
+
+  @override
+  String get shopEquipped => 'Imewekwa';
+
+  @override
+  String get shopBuy => 'Nunua';
+
+  @override
+  String get shopEquip => 'Vaa';
+
+  @override
+  String get shopGetCoins => 'Pata sarafu';
+
+  @override
+  String get shopSelectItem => 'Chagua kipengee';
+
+  @override
+  String get shopCoinsSoon => 'Pakiti za sarafu zinakuja.';
+
+  @override
+  String shopRewardedCoinsHint(int coins) {
+    return 'Tazama tangazo fupi kwa +$coins sarafu.';
+  }
+
+  @override
+  String get lockerTitle => 'Locker';
+
+  @override
+  String get lockerLoadouts => 'Vifaa';
+
+  @override
+  String get lockerStickers => 'Stika';
+
+  @override
+  String lockerThemeCycle(String name) {
+    return 'Mandhari: $name — gusa kubadilisha';
+  }
+
+  @override
   String get home => 'Nyumbani';
 
   @override

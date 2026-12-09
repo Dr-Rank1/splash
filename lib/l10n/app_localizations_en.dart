@@ -2517,6 +2517,153 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hapticStrong => 'Strong';
 
   @override
+  String get hatCowboyTitle => 'Trail Cowboy';
+
+  @override
+  String get hatCowboyDesc => 'Wide brim and a jaunty red bandana.';
+
+  @override
+  String get hatPartyTitle => 'Party Cone';
+
+  @override
+  String get hatPartyDesc => 'Polka-dot celebration cone that wobbles.';
+
+  @override
+  String get hatSnorkelTitle => 'Snorkel Mask';
+
+  @override
+  String get hatSnorkelDesc => 'Aqua mask with a curly breathing tube.';
+
+  @override
+  String get hatFlowerTitle => 'Blossom Crown';
+
+  @override
+  String get hatFlowerDesc => 'Soft petals and leafy glow ring.';
+
+  @override
+  String get streamLavaTitle => 'Lava Glow';
+
+  @override
+  String get streamLavaDesc => 'Molten orange-red ember stream.';
+
+  @override
+  String get streamMintTitle => 'Mint Tea';
+
+  @override
+  String get streamMintDesc => 'Cool green tea droplets.';
+
+  @override
+  String get streamNeonTitle => 'Neon Pulse';
+
+  @override
+  String get streamNeonDesc => 'Electric magenta arc pulses.';
+
+  @override
+  String get petPenguinTitle => 'Chill Penguin';
+
+  @override
+  String get petPenguinDesc => 'Waddles and flaps when you combo.';
+
+  @override
+  String get petOtterTitle => 'River Otter';
+
+  @override
+  String get petOtterDesc => 'Floats on its back with a shiny pebble.';
+
+  @override
+  String get petPigeonTitle => 'City Pigeon';
+
+  @override
+  String get petPigeonDesc => 'Pecks the floor and coos on bullseyes.';
+
+  @override
+  String get roomThemeCoralTitle => 'Coral Reef';
+
+  @override
+  String get roomThemeCoralDesc => 'Warm reef pinks and teal mats.';
+
+  @override
+  String get roomThemeNoirTitle => 'Ink Noir';
+
+  @override
+  String get roomThemeNoirDesc => 'Moody ink-dark bathroom night.';
+
+  @override
+  String get shopTabFeatured => 'Featured';
+
+  @override
+  String get shopTabBoosts => 'Boosts';
+
+  @override
+  String get shopTabCosmetics => 'Cosmetics';
+
+  @override
+  String get shopTabCoins => 'Coins';
+
+  @override
+  String get shopTabFree => 'Free';
+
+  @override
+  String get shopFeaturedTitle => 'Daily featured';
+
+  @override
+  String shopFeaturedCountdown(String time) {
+    return 'Resets in $time';
+  }
+
+  @override
+  String get shopBoostsTitle => 'Boosts';
+
+  @override
+  String get shopFreeTitle => 'Free rewards';
+
+  @override
+  String get shopThemesTab => 'Themes';
+
+  @override
+  String get shopNewBadge => 'NEW';
+
+  @override
+  String get shopOwned => 'Owned';
+
+  @override
+  String get shopEquipped => 'Equipped';
+
+  @override
+  String get shopBuy => 'Buy';
+
+  @override
+  String get shopEquip => 'Equip';
+
+  @override
+  String get shopGetCoins => 'Get coins';
+
+  @override
+  String get shopSelectItem => 'Select an item';
+
+  @override
+  String get shopCoinsSoon => 'Coin packs coming soon.';
+
+  @override
+  String shopRewardedCoinsHint(int coins) {
+    return 'Watch a short ad for +$coins coins.';
+  }
+
+  @override
+  String get lockerTitle => 'Locker';
+
+  @override
+  String get lockerLoadouts => 'Loadouts';
+
+  @override
+  String get lockerStickers => 'Stickers';
+
+  @override
+  String lockerThemeCycle(String name) {
+    return 'Theme: $name — tap to cycle';
+  }
+
+  @override
   String get home => 'Home';
 
   @override

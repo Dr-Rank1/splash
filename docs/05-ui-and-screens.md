@@ -66,7 +66,7 @@ Bottom: How to Play + feature-flag `HomeEventBanner` (off by default). Theme cyc
 | Stages | `LevelSelectScreen` (WaterWipe) |
 | Endless / Daily / Lab / Split Duel | matching `GameScreen` modes |
 | Arcade | full-screen `ArcadeModeScreen` grid (rules, difficulty, How it works sheet) |
-| Shop / chest | `SupplyShopDialog` |
+| Shop / chest | `ShopScreen` (Free tab for chest) / `LockerScreen` |
 | Settings | `StatsSettingsScreen` |
 | How to Play | `HowToPlayDialog` (+ optional Live Tour) |
 
@@ -154,15 +154,19 @@ Reward ceremony on win / tailored loss / game-over continue:
 - Design tokens, gradient glow panel, Semantics throughout
 - Actions: Next (gold), Retry, Home, Share, Party handoff messaging
 
-### Supply Shop Dialog (`supply_shop_dialog.dart`)
+### Shop (`shop_screen.dart`) + Locker (`locker_screen.dart`)
 
-Tabs / sections roughly:
+Full-screen Shop replaces the old supply dialog. Left rail tabs:
 
-1. **Boosts** — buy Extra Time / Extra Chance / Steady Aim / Reserve Tank with coins (stock caps)
-2. **Cosmetics** — hats, stream styles (incl. custom dye color picker), pets, paid themes
-3. **Loadouts** — save/apply quick cosmetic presets
-4. **Daily Scratch** — `scratcher` foil card once/day (optionally unlocked via rewarded ad)
-5. **Rewarded coins** — watch ad → +25 coins
+1. **Featured** — 3 daily rotating cosmetic offers seeded by calendar date, with countdown
+2. **Boosts** — Extra Time / Extra Chance / Steady Aim / Reserve Tank with stock/cap bars
+3. **Cosmetics** — Hats / Streams / Pets / Themes sub-tabs; rarity frames; NEW / owned / equipped; live `CharacterRenderer` preview with Buy/Equip (or Get coins → Free tab)
+4. **Coins** — hidden until a later IAP prompt (`showIapTab`)
+5. **Free** — rewarded coins (+25 via `EconomyConfig`) and Daily Scratch ticket
+
+**Locker** (Home entry): owned cosmetics grid, 4 named loadout slots, bathroom theme cycle, stickers, same live preview + custom dye.
+
+Coin costs, supply caps and reward amounts live in `EconomyConfig` (legacy values preserved). Scratch prize types: `lib/widgets/shop/scratch_prize.dart`.
 
 ### How To Play
 

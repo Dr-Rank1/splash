@@ -13,12 +13,14 @@ class HomeTopBar extends StatelessWidget {
     super.key,
     required this.progress,
     required this.onOpenShop,
+    required this.onOpenLocker,
     required this.onOpenSettings,
     required this.onOpenDailyChest,
   });
 
   final PlayerProgress progress;
   final VoidCallback onOpenShop;
+  final VoidCallback onOpenLocker;
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenDailyChest;
 
@@ -67,12 +69,18 @@ class HomeTopBar extends StatelessWidget {
                 ),
               ),
             ),
-            if (!narrow)
+            if (!narrow) ...[
               SplashIconButton(
                 icon: Icons.shopping_bag_rounded,
                 tooltip: l10n.shop,
                 onPressed: onOpenShop,
               ),
+              SplashIconButton(
+                icon: Icons.checkroom_rounded,
+                tooltip: l10n.lockerTitle,
+                onPressed: onOpenLocker,
+              ),
+            ],
             SplashIconButton(
               icon: Icons.settings_rounded,
               tooltip: l10n.settings,
@@ -178,6 +186,10 @@ class _PlayerChip extends StatelessWidget {
         CharacterHat.wizardHat => Icons.star_rounded,
         CharacterHat.diverHelmet => Icons.sailing_rounded,
         CharacterHat.crown => Icons.workspace_premium_rounded,
+        CharacterHat.cowboyHat => Icons.south_america_rounded,
+        CharacterHat.partyCone => Icons.celebration_rounded,
+        CharacterHat.snorkelMask => Icons.water_rounded,
+        CharacterHat.flowerCrown => Icons.local_florist_rounded,
         CharacterHat.stageDefault => Icons.face_rounded,
       };
 }

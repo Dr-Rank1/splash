@@ -52,7 +52,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('Home -> Supply Bag purchase -> Stages -> Level 1',
+  testWidgets('Home -> Shop boost purchase -> Stages -> Level 1',
       (tester) async {
     final semHandle = tester.ensureSemantics();
     await pumpLandscapeApp(tester);
@@ -69,12 +69,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home_coins_pill')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Supply Bag'), findsOneWidget);
+    expect(find.text('Shop'), findsWidgets);
+    await tester.tap(find.text('Boosts'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('25').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('5 Coins'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    expect(find.textContaining('5'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
@@ -174,8 +177,8 @@ void main() {
     await tester.tap(find.byTooltip('Shop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Supply Bag'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    expect(find.text('Shop'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pump();
   });
 

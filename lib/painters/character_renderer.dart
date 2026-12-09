@@ -569,6 +569,89 @@ class CharacterRenderer {
             ..close(),
           Paint()..color = AppColors.gold,
         );
+      case CharacterHat.cowboyHat:
+        canvas.drawOval(
+          Rect.fromCenter(
+              center: headCenter + const Offset(0, -22), width: 78, height: 14),
+          Paint()..color = const Color(0xFF92400E),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+                center: headCenter + const Offset(0, -32),
+                width: 36,
+                height: 18),
+            const Radius.circular(6),
+          ),
+          Paint()..color = const Color(0xFFB45309),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(headCenter.dx - 10, headCenter.dy - 8, 20, 6),
+          Paint()..color = const Color(0xFFDC2626),
+        );
+      case CharacterHat.partyCone:
+        final wobble =
+            reducedMotion ? 0.0 : math.sin(ambientTime * 6.0) * 4.0;
+        canvas.drawPath(
+          Path()
+            ..moveTo(headCenter.dx - 16 + wobble, headCenter.dy - 18)
+            ..lineTo(headCenter.dx + wobble, headCenter.dy - 58)
+            ..lineTo(headCenter.dx + 16 + wobble, headCenter.dy - 18)
+            ..close(),
+          Paint()..color = const Color(0xFFEC4899),
+        );
+        for (final dx in [-8.0, 0.0, 8.0]) {
+          canvas.drawCircle(
+            headCenter + Offset(dx + wobble, -30),
+            2.5,
+            Paint()..color = Colors.white,
+          );
+        }
+      case CharacterHat.snorkelMask:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+                center: headCenter + const Offset(0, -2),
+                width: 44,
+                height: 28),
+            const Radius.circular(12),
+          ),
+          Paint()..color = const Color(0xFF0EA5E9).withValues(alpha: 0.55),
+        );
+        canvas.drawCircle(
+          headCenter + const Offset(18, -28),
+          5,
+          Paint()..color = const Color(0xFF64748B),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(headCenter.dx + 18, headCenter.dy - 28)
+            ..quadraticBezierTo(
+              headCenter.dx + 36,
+              headCenter.dy - 48,
+              headCenter.dx + 28,
+              headCenter.dy - 62,
+            ),
+          Paint()
+            ..color = const Color(0xFF94A3B8)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4
+            ..strokeCap = StrokeCap.round,
+        );
+      case CharacterHat.flowerCrown:
+        for (var i = 0; i < 5; i++) {
+          final a = -math.pi / 2 + i * (math.pi / 5);
+          final c = headCenter + Offset(math.cos(a) * 22, math.sin(a) * 14 - 22);
+          canvas.drawCircle(
+            c,
+            6,
+            Paint()
+              ..color = i.isEven
+                  ? const Color(0xFFF9A8D4)
+                  : const Color(0xFFFDE68A),
+          );
+          canvas.drawCircle(c, 2.2, Paint()..color = const Color(0xFFF59E0B));
+        }
     }
   }
 
@@ -638,6 +721,49 @@ class CharacterRenderer {
           pos + const Offset(9, -25),
           panicked ? 3.5 : 2,
           Paint()..color = panicked ? AppColors.coral : AppColors.ink,
+        );
+      case CompanionPet.penguin:
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -14), width: 22, height: 28),
+          Paint()..color = const Color(0xFF1E293B),
+        );
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -12), width: 12, height: 18),
+          Paint()..color = Colors.white,
+        );
+        canvas.drawCircle(pos + const Offset(0, -30), 8, Paint()..color = const Color(0xFF1E293B));
+        canvas.drawPath(
+          Path()
+            ..moveTo(pos.dx + 6, pos.dy - 30)
+            ..lineTo(pos.dx + 16, pos.dy - 28)
+            ..lineTo(pos.dx + 6, pos.dy - 26)
+            ..close(),
+          Paint()..color = const Color(0xFFF97316),
+        );
+      case CompanionPet.otter:
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -10), width: 34, height: 16),
+          Paint()..color = const Color(0xFF92400E),
+        );
+        canvas.drawCircle(pos + const Offset(14, -16), 8, Paint()..color = const Color(0xFFB45309));
+        canvas.drawCircle(pos + const Offset(16, -18), 1.8, Paint()..color = AppColors.ink);
+        canvas.drawCircle(
+          pos + const Offset(-2, -16),
+          4,
+          Paint()..color = const Color(0xFF94A3B8),
+        );
+      case CompanionPet.pigeon:
+        canvas.drawOval(
+          Rect.fromCenter(center: pos + const Offset(0, -12), width: 24, height: 16),
+          Paint()..color = const Color(0xFF94A3B8),
+        );
+        canvas.drawCircle(pos + const Offset(10, -20), 7, Paint()..color = const Color(0xFF64748B));
+        canvas.drawCircle(pos + const Offset(12, -21), 1.6, Paint()..color = AppColors.ink);
+        final peck = reducedMotion ? 0.0 : math.sin(ambientTime * 9.0) * 2.0;
+        canvas.drawOval(
+          Rect.fromCenter(
+              center: pos + Offset(17, -18 + peck), width: 7, height: 3),
+          Paint()..color = const Color(0xFFF59E0B),
         );
     }
 

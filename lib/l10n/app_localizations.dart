@@ -4538,6 +4538,288 @@ abstract class AppLocalizations {
   /// **'Strong'**
   String get hapticStrong;
 
+  /// No description provided for @hatCowboyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail Cowboy'**
+  String get hatCowboyTitle;
+
+  /// No description provided for @hatCowboyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide brim and a jaunty red bandana.'**
+  String get hatCowboyDesc;
+
+  /// No description provided for @hatPartyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Party Cone'**
+  String get hatPartyTitle;
+
+  /// No description provided for @hatPartyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Polka-dot celebration cone that wobbles.'**
+  String get hatPartyDesc;
+
+  /// No description provided for @hatSnorkelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snorkel Mask'**
+  String get hatSnorkelTitle;
+
+  /// No description provided for @hatSnorkelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Aqua mask with a curly breathing tube.'**
+  String get hatSnorkelDesc;
+
+  /// No description provided for @hatFlowerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blossom Crown'**
+  String get hatFlowerTitle;
+
+  /// No description provided for @hatFlowerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft petals and leafy glow ring.'**
+  String get hatFlowerDesc;
+
+  /// No description provided for @streamLavaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lava Glow'**
+  String get streamLavaTitle;
+
+  /// No description provided for @streamLavaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Molten orange-red ember stream.'**
+  String get streamLavaDesc;
+
+  /// No description provided for @streamMintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint Tea'**
+  String get streamMintTitle;
+
+  /// No description provided for @streamMintDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool green tea droplets.'**
+  String get streamMintDesc;
+
+  /// No description provided for @streamNeonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Neon Pulse'**
+  String get streamNeonTitle;
+
+  /// No description provided for @streamNeonDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric magenta arc pulses.'**
+  String get streamNeonDesc;
+
+  /// No description provided for @petPenguinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chill Penguin'**
+  String get petPenguinTitle;
+
+  /// No description provided for @petPenguinDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Waddles and flaps when you combo.'**
+  String get petPenguinDesc;
+
+  /// No description provided for @petOtterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'River Otter'**
+  String get petOtterTitle;
+
+  /// No description provided for @petOtterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Floats on its back with a shiny pebble.'**
+  String get petOtterDesc;
+
+  /// No description provided for @petPigeonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'City Pigeon'**
+  String get petPigeonTitle;
+
+  /// No description provided for @petPigeonDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pecks the floor and coos on bullseyes.'**
+  String get petPigeonDesc;
+
+  /// No description provided for @roomThemeCoralTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral Reef'**
+  String get roomThemeCoralTitle;
+
+  /// No description provided for @roomThemeCoralDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm reef pinks and teal mats.'**
+  String get roomThemeCoralDesc;
+
+  /// No description provided for @roomThemeNoirTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink Noir'**
+  String get roomThemeNoirTitle;
+
+  /// No description provided for @roomThemeNoirDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Moody ink-dark bathroom night.'**
+  String get roomThemeNoirDesc;
+
+  /// No description provided for @shopTabFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get shopTabFeatured;
+
+  /// No description provided for @shopTabBoosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Boosts'**
+  String get shopTabBoosts;
+
+  /// No description provided for @shopTabCosmetics.
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmetics'**
+  String get shopTabCosmetics;
+
+  /// No description provided for @shopTabCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get shopTabCoins;
+
+  /// No description provided for @shopTabFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get shopTabFree;
+
+  /// No description provided for @shopFeaturedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily featured'**
+  String get shopFeaturedTitle;
+
+  /// No description provided for @shopFeaturedCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets in {time}'**
+  String shopFeaturedCountdown(String time);
+
+  /// No description provided for @shopBoostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boosts'**
+  String get shopBoostsTitle;
+
+  /// No description provided for @shopFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free rewards'**
+  String get shopFreeTitle;
+
+  /// No description provided for @shopThemesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes'**
+  String get shopThemesTab;
+
+  /// No description provided for @shopNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get shopNewBadge;
+
+  /// No description provided for @shopOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get shopOwned;
+
+  /// No description provided for @shopEquipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipped'**
+  String get shopEquipped;
+
+  /// No description provided for @shopBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get shopBuy;
+
+  /// No description provided for @shopEquip.
+  ///
+  /// In en, this message translates to:
+  /// **'Equip'**
+  String get shopEquip;
+
+  /// No description provided for @shopGetCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Get coins'**
+  String get shopGetCoins;
+
+  /// No description provided for @shopSelectItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an item'**
+  String get shopSelectItem;
+
+  /// No description provided for @shopCoinsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin packs coming soon.'**
+  String get shopCoinsSoon;
+
+  /// No description provided for @shopRewardedCoinsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad for +{coins} coins.'**
+  String shopRewardedCoinsHint(int coins);
+
+  /// No description provided for @lockerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Locker'**
+  String get lockerTitle;
+
+  /// No description provided for @lockerLoadouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Loadouts'**
+  String get lockerLoadouts;
+
+  /// No description provided for @lockerStickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get lockerStickers;
+
+  /// No description provided for @lockerThemeCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: {name} — tap to cycle'**
+  String lockerThemeCycle(String name);
+
   /// No description provided for @home.
   ///
   /// In en, this message translates to:

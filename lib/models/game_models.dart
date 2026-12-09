@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import '../aim/aim_scheme.dart';
 import '../aim/color_mode.dart';
+import '../data/economy_config.dart';
 import '../theme/app_theme.dart';
 
 export '../aim/aim_scheme.dart' show AimScheme;
@@ -125,24 +126,34 @@ enum CharacterStance {
 
 /// Unlockable headgear cosmetic wearable in any level or mode.
 enum CharacterHat {
-  stageDefault('default', 'Stage Outfit', cost: 0, description: 'Uses each stage’s native headgear.'),
-  propellerCap('propeller', 'Propeller Cap', cost: 35, description: 'Spinning rainbow beanie blade.'),
-  duckFloat('duck_hat', 'Duck Bandana', cost: 40, description: 'Cheerful sunny yellow bath band.'),
-  wizardHat('wizard', 'Wizard Cone', cost: 50, description: 'Starry sapphire arcana hat.'),
-  diverHelmet('diver', 'Brass Diver', cost: 55, description: 'Retro brass deep-sea porthole helm.'),
-  crown('crown', 'Royal Crown', cost: 70, description: 'Golden monarch crown anywhere.');
+  stageDefault('default', 'Stage Outfit',
+      description: 'Uses each stage’s native headgear.'),
+  propellerCap('propeller', 'Propeller Cap',
+      description: 'Spinning rainbow beanie blade.'),
+  duckFloat('duck_hat', 'Duck Bandana',
+      description: 'Cheerful sunny yellow bath band.'),
+  wizardHat('wizard', 'Wizard Cone',
+      description: 'Starry sapphire arcana hat.'),
+  diverHelmet('diver', 'Brass Diver',
+      description: 'Retro brass deep-sea porthole helm.'),
+  crown('crown', 'Royal Crown', description: 'Golden monarch crown anywhere.'),
+  cowboyHat('cowboy', 'Trail Cowboy',
+      description: 'Wide brim and a jaunty red bandana.'),
+  partyCone('party', 'Party Cone',
+      description: 'Polka-dot celebration cone that wobbles.'),
+  snorkelMask('snorkel', 'Snorkel Mask',
+      description: 'Aqua mask with a curly breathing tube.'),
+  flowerCrown('flower', 'Blossom Crown',
+      description: 'Soft petals and leafy glow ring.');
 
-  const CharacterHat(
-    this.id,
-    this.title, {
-    required this.cost,
-    required this.description,
-  });
+  const CharacterHat(this.id, this.title, {required this.description});
 
   final String id;
   final String title;
-  final int cost;
   final String description;
+
+  /// Coin cost from [EconomyConfig] (legacy values preserved).
+  int get cost => EconomyConfig.hatCostById(id);
 
   static CharacterHat fromId(String? id) => CharacterHat.values.firstWhere(
         (h) => h.id == id,
@@ -152,25 +163,29 @@ enum CharacterHat {
 
 /// Unlockable visual stream & trail styles.
 enum StreamStyle {
-  classic('classic', 'Golden Classic', cost: 0, description: 'Crisp signature golden arc.'),
-  sparklingSoda('soda', 'Sparkling Soda', cost: 30, description: 'Clear bubbly fizz droplets.'),
-  frostSlush('frost', 'Frost Slush', cost: 35, description: 'Chilled ice-blue shimmer.'),
-  stardust('stardust', 'Azure Stardust', cost: 45, description: 'Cobalt & gold comet sparkles.'),
-  goldenChampagne('champagne', 'Champagne', cost: 55, description: 'Rich warm fizz with sparkle rings.'),
-  rainbowPrism('rainbow', 'Pastel Prism', cost: 65, description: 'Clean cycling pastel rainbow drops.'),
-  custom('custom', 'Custom Dye', cost: 40, description: 'Pick any custom liquid color.');
+  classic('classic', 'Golden Classic',
+      description: 'Crisp signature golden arc.'),
+  sparklingSoda('soda', 'Sparkling Soda',
+      description: 'Clear bubbly fizz droplets.'),
+  frostSlush('frost', 'Frost Slush', description: 'Chilled ice-blue shimmer.'),
+  stardust('stardust', 'Azure Stardust',
+      description: 'Cobalt & gold comet sparkles.'),
+  goldenChampagne('champagne', 'Champagne',
+      description: 'Rich warm fizz with sparkle rings.'),
+  rainbowPrism('rainbow', 'Pastel Prism',
+      description: 'Clean cycling pastel rainbow drops.'),
+  custom('custom', 'Custom Dye', description: 'Pick any custom liquid color.'),
+  lavaGlow('lava', 'Lava Glow', description: 'Molten orange-red ember stream.'),
+  mintTea('mint', 'Mint Tea', description: 'Cool green tea droplets.'),
+  neonPulse('neon', 'Neon Pulse', description: 'Electric magenta arc pulses.');
 
-  const StreamStyle(
-    this.id,
-    this.title, {
-    required this.cost,
-    required this.description,
-  });
+  const StreamStyle(this.id, this.title, {required this.description});
 
   final String id;
   final String title;
-  final int cost;
   final String description;
+
+  int get cost => EconomyConfig.streamCostById(id);
 
   static StreamStyle fromId(String? id) => StreamStyle.values.firstWhere(
         (s) => s.id == id,
@@ -180,23 +195,28 @@ enum StreamStyle {
 
 /// Tiny animated pocket mascot perched beside the player.
 enum CompanionPet {
-  none('none', 'Solo Mode', cost: 0, description: 'Clean stage without a sidekick.'),
-  rubberDuck('duck', 'Quack Buddy', cost: 25, description: 'Bouncy rubber duck cheering combos.'),
-  frog('frog', 'Pond Frog', cost: 40, description: 'Green frog that hops on bullseyes.'),
-  crab('crab', 'Pier Crab', cost: 50, description: 'Snappy beach crab waving claws.'),
-  sleepyCat('cat', 'Dorm Cat', cost: 60, description: 'Covers eyes on floor spills!');
+  none('none', 'Solo Mode', description: 'Clean stage without a sidekick.'),
+  rubberDuck('duck', 'Quack Buddy',
+      description: 'Bouncy rubber duck cheering combos.'),
+  frog('frog', 'Pond Frog',
+      description: 'Green frog that hops on bullseyes.'),
+  crab('crab', 'Pier Crab',
+      description: 'Snappy beach crab waving claws.'),
+  sleepyCat('cat', 'Dorm Cat', description: 'Covers eyes on floor spills!'),
+  penguin('penguin', 'Chill Penguin',
+      description: 'Waddles and flaps when you combo.'),
+  otter('otter', 'River Otter',
+      description: 'Floats on its back with a shiny pebble.'),
+  pigeon('pigeon', 'City Pigeon',
+      description: 'Pecks the floor and coos on bullseyes.');
 
-  const CompanionPet(
-    this.id,
-    this.title, {
-    required this.cost,
-    required this.description,
-  });
+  const CompanionPet(this.id, this.title, {required this.description});
 
   final String id;
   final String title;
-  final int cost;
   final String description;
+
+  int get cost => EconomyConfig.petCostById(id);
 
   static CompanionPet fromId(String? id) => CompanionPet.values.firstWhere(
         (p) => p.id == id,
@@ -206,26 +226,28 @@ enum CompanionPet {
 
 /// Sticker-book milestones granting modest coin bonuses.
 enum AchievementId {
-  sniper('sniper', 'Sniper Clean', '100% accuracy & 0 floor spill win.', rewardCoins: 15),
-  billiardPro('billiard', 'Bank Wizard', 'Score bullseye via mirror or bumper bank.', rewardCoins: 15),
-  gentleman('gentleman', 'Lid Gentleman', 'Win a closed-lid stage cleanly without hitting the lid.', rewardCoins: 15),
-  comboMaster('combo25', 'Melody Streak', 'Hold 25x bullseyes in one streak.', rewardCoins: 15),
-  stealthGhost('stealth', 'Silent Ninja', 'Clear a Stealth round under 40% noise.', rewardCoins: 20),
-  blitzRunner('blitz', 'Blitz Sprinter', 'Clear 4+ targets in one 60s Blitz.', rewardCoins: 20),
-  dailyVictor('daily', 'Daily Regular', 'Beat any Daily Seed Challenge.', rewardCoins: 20),
-  campaignChampion('champion', 'Grand Champion', 'Earn 36+ stars across stages.', rewardCoins: 25);
+  sniper('sniper', 'Sniper Clean', '100% accuracy & 0 floor spill win.'),
+  billiardPro(
+      'billiard', 'Bank Wizard', 'Score bullseye via mirror or bumper bank.'),
+  gentleman('gentleman', 'Lid Gentleman',
+      'Win a closed-lid stage cleanly without hitting the lid.'),
+  comboMaster(
+      'combo25', 'Melody Streak', 'Hold 25x bullseyes in one streak.'),
+  stealthGhost(
+      'stealth', 'Silent Ninja', 'Clear a Stealth round under 40% noise.'),
+  blitzRunner(
+      'blitz', 'Blitz Sprinter', 'Clear 4+ targets in one 60s Blitz.'),
+  dailyVictor('daily', 'Daily Regular', 'Beat any Daily Seed Challenge.'),
+  campaignChampion(
+      'champion', 'Grand Champion', 'Earn 36+ stars across stages.');
 
-  const AchievementId(
-    this.id,
-    this.title,
-    this.description, {
-    required this.rewardCoins,
-  });
+  const AchievementId(this.id, this.title, this.description);
 
   final String id;
   final String title;
   final String description;
-  final int rewardCoins;
+
+  int get rewardCoins => EconomyConfig.achievementRewardById(id);
 
   static AchievementId? fromId(String? id) {
     for (final a in AchievementId.values) {
@@ -503,32 +525,24 @@ enum SupplyKind {
     title: 'Extra Time',
     shortLabel: '+Time',
     description: 'Adds +40% Focus immediately mid-round.',
-    cost: 25,
-    maxStock: 5,
   ),
   extraChance(
     id: 'extra_chance',
     title: 'Extra Chance',
     shortLabel: '+1 Life',
     description: 'Grants +1 Heart or continues a failed run.',
-    cost: 40,
-    maxStock: 3,
   ),
   steadyHand(
     id: 'steady_hand',
     title: 'Steady Aim',
     shortLabel: 'Steady',
     description: 'Cuts aim wobble & stream spray by 50% for the round.',
-    cost: 30,
-    maxStock: 5,
   ),
   reserveTank(
     id: 'reserve_tank',
     title: 'Reserve Tank',
     shortLabel: '+Tank',
     description: 'Refills +30% tank capacity mid-round for calibration.',
-    cost: 25,
-    maxStock: 5,
   );
 
   const SupplyKind({
@@ -536,16 +550,15 @@ enum SupplyKind {
     required this.title,
     required this.shortLabel,
     required this.description,
-    required this.cost,
-    required this.maxStock,
   });
 
   final String id;
   final String title;
   final String shortLabel;
   final String description;
-  final int cost;
-  final int maxStock;
+
+  int get cost => EconomyConfig.supplyCostById(id);
+  int get maxStock => EconomyConfig.supplyMaxStockById(id);
 }
 
 class BounceSurface {

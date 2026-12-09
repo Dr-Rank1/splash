@@ -24,6 +24,7 @@ import 'home/home_play_panel.dart';
 import 'home/home_shop_actions.dart';
 import 'home/home_top_bar.dart';
 import 'level_select_screen.dart';
+import 'shop/shop_tabs.dart';
 import 'stats_settings_screen.dart';
 
 /// Top-tier arcade hub: live preview, PLAY continue, mode carousel, arcade grid.
@@ -222,13 +223,23 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  void _openSupplyBag() {
+  void _openSupplyBag({ShopRailTab initialTab = ShopRailTab.featured}) {
     openHomeSupplyBag(
       context: context,
       progress: widget.progress,
       soundService: widget.soundService,
       onProgressChanged: widget.onProgressChanged,
       adService: widget.adService,
+      initialTab: initialTab,
+    );
+  }
+
+  void _openLocker() {
+    openHomeLocker(
+      context: context,
+      progress: widget.progress,
+      soundService: widget.soundService,
+      onProgressChanged: widget.onProgressChanged,
     );
   }
 
@@ -301,8 +312,10 @@ class _HomeScreenState extends State<HomeScreen>
                   HomeTopBar(
                     progress: widget.progress,
                     onOpenShop: _openSupplyBag,
+                    onOpenLocker: _openLocker,
                     onOpenSettings: _openStatsSettings,
-                    onOpenDailyChest: _openSupplyBag,
+                    onOpenDailyChest: () =>
+                        _openSupplyBag(initialTab: ShopRailTab.free),
                   ),
                   SizedBox(height: t.space3),
                   Expanded(

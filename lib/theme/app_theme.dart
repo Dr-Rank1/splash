@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../data/economy_config.dart';
 import '../ui/tokens/splash_tokens.dart';
 
 /// Splash Glass light-palette aliases so existing call sites inherit the new look.
@@ -41,20 +42,23 @@ class AppColors {
 
 /// Selectable visual themes for the bathroom worlds.
 enum BathroomTheme {
-  autoChapter('auto', 'Auto Chapter', cost: 0),
-  sunnyLoft('sunny', 'Sunny Loft', cost: 0),
-  zenSpa('spa', 'Zen Spa', cost: 0),
-  retroDiner('pastel', 'Pastel Arcade', cost: 0),
-  midnightGlow('moonlight', 'Moonlight', cost: 0),
-  nordicWood('nordic', 'Nordic Wood', cost: 25),
-  matchaGarden('matcha', 'Matcha Court', cost: 25),
-  citrusSorbet('citrus', 'Citrus Sorbet', cost: 30),
-  blueprintPaper('blueprint', 'Blueprint', cost: 35);
+  autoChapter('auto', 'Auto Chapter'),
+  sunnyLoft('sunny', 'Sunny Loft'),
+  zenSpa('spa', 'Zen Spa'),
+  retroDiner('pastel', 'Pastel Arcade'),
+  midnightGlow('moonlight', 'Moonlight'),
+  nordicWood('nordic', 'Nordic Wood'),
+  matchaGarden('matcha', 'Matcha Court'),
+  citrusSorbet('citrus', 'Citrus Sorbet'),
+  blueprintPaper('blueprint', 'Blueprint'),
+  coralReef('coral', 'Coral Reef'),
+  inkNoir('noir', 'Ink Noir');
 
-  const BathroomTheme(this.id, this.label, {required this.cost});
+  const BathroomTheme(this.id, this.label);
   final String id;
   final String label;
-  final int cost;
+
+  int get cost => EconomyConfig.themeCostById(id);
 
   bool get isStarterFree => cost == 0;
 
@@ -128,6 +132,8 @@ class RoomThemePalette {
       BathroomTheme.matchaGarden => _matchaGarden,
       BathroomTheme.citrusSorbet => _citrusSorbet,
       BathroomTheme.blueprintPaper => _blueprintPaper,
+      BathroomTheme.coralReef => _coralReef,
+      BathroomTheme.inkNoir => _inkNoir,
     };
   }
 
@@ -328,6 +334,54 @@ class RoomThemePalette {
     pajamaSecondary: Color(0xFF1D4ED8),
     isNight: false,
     accent: AppColors.azureLip,
+  );
+
+  static const _coralReef = RoomThemePalette(
+    theme: BathroomTheme.coralReef,
+    wallTop: Color(0xFFFFF5F7),
+    wallBottom: Color(0xFFFFE4EC),
+    grout: Color(0xFFFBCFE8),
+    chairRail: Color(0xFFFB7185),
+    floorBase: Color(0xFFFFF1F5),
+    floorAlt: Color(0xFFFECDD3),
+    baseboard: Color(0xFFE11D48),
+    windowSkyTop: Color(0xFF38BDF8),
+    windowSkyBottom: Color(0xFFBAE6FD),
+    windowFrame: Color(0xFF0E7490),
+    sunbeamColor: Color(0xFFFFF7ED),
+    matOuter: Color(0xFF14B8A6),
+    matInner: Color(0xFF2DD4BF),
+    porcelainLight: Color(0xFFFFFFFF),
+    porcelainMid: Color(0xFFFCE7F3),
+    porcelainShadow: Color(0xFFF9A8D4),
+    pajamaPrimary: Color(0xFFFB7185),
+    pajamaSecondary: Color(0xFFE11D48),
+    isNight: false,
+    accent: AppColors.coral,
+  );
+
+  static const _inkNoir = RoomThemePalette(
+    theme: BathroomTheme.inkNoir,
+    wallTop: Color(0xFF1E293B),
+    wallBottom: Color(0xFF0F172A),
+    grout: Color(0xFF334155),
+    chairRail: Color(0xFF64748B),
+    floorBase: Color(0xFF111827),
+    floorAlt: Color(0xFF1F2937),
+    baseboard: Color(0xFF94A3B8),
+    windowSkyTop: Color(0xFF312E81),
+    windowSkyBottom: Color(0xFF1E1B4B),
+    windowFrame: Color(0xFFCBD5E1),
+    sunbeamColor: Color(0xFF312E81),
+    matOuter: Color(0xFFFBBF24),
+    matInner: Color(0xFFF59E0B),
+    porcelainLight: Color(0xFFE2E8F0),
+    porcelainMid: Color(0xFFCBD5E1),
+    porcelainShadow: Color(0xFF94A3B8),
+    pajamaPrimary: Color(0xFFE2E8F0),
+    pajamaSecondary: Color(0xFF94A3B8),
+    isNight: true,
+    accent: AppColors.gold,
   );
 }
 

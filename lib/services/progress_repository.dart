@@ -152,6 +152,7 @@ class ProgressRepository {
         graphicsQuality:
             GraphicsQuality.fromId(decoded['graphicsQuality'] as String?),
         uiThemeMode: AppUiThemeMode.fromId(decoded['uiThemeMode'] as String?),
+        localeCode: decoded['localeCode'] as String?,
       );
     } catch (_) {
       return PlayerProgress.initial();
@@ -222,6 +223,7 @@ class ProgressRepository {
       'customStreamColorValue': progress.customStreamColorValue,
       'graphicsQuality': progress.graphicsQuality.id,
       'uiThemeMode': progress.uiThemeMode.id,
+      'localeCode': progress.localeCode,
     });
     await prefs.setString(_keyProgress, payload);
   }
@@ -246,6 +248,7 @@ class ProgressRepository {
       customStreamColorValue: current.customStreamColorValue,
       graphicsQuality: current.graphicsQuality,
       uiThemeMode: current.uiThemeMode,
+      localeCode: current.localeCode,
     );
     await save(reset);
     return reset;

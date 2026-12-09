@@ -1,0 +1,1904 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get accuracy => 'ACCURACY';
+
+  @override
+  String get achBilliardDesc => 'Score bullseye via mirror or bumper bank.';
+
+  @override
+  String get achBilliardTitle => 'Bank Wizard';
+
+  @override
+  String get achBlitzDesc => 'Clear 4+ targets in one 60s Blitz.';
+
+  @override
+  String get achBlitzTitle => 'Blitz Sprinter';
+
+  @override
+  String get achChampionDesc => 'Earn 36+ stars across stages.';
+
+  @override
+  String get achChampionTitle => 'Grand Champion';
+
+  @override
+  String get achComboDesc => 'Hold 25x bullseyes in one streak.';
+
+  @override
+  String get achComboTitle => 'Melody Streak';
+
+  @override
+  String get achDailyDesc => 'Beat any Daily Seed Challenge.';
+
+  @override
+  String get achDailyTitle => 'Daily Regular';
+
+  @override
+  String get achGentlemanDesc =>
+      'Win a closed-lid stage cleanly without hitting the lid.';
+
+  @override
+  String get achGentlemanTitle => 'Lid Gentleman';
+
+  @override
+  String get achSniperDesc => '100% accuracy & 0 floor spill win.';
+
+  @override
+  String get achSniperTitle => 'Sniper Clean';
+
+  @override
+  String get achStealthDesc => 'Clear a Stealth round under 40% noise.';
+
+  @override
+  String get achStealthTitle => 'Silent Ninja';
+
+  @override
+  String get adSpin => 'Ad Spin';
+
+  @override
+  String get allowPortrait => 'Allow Portrait Play';
+
+  @override
+  String get allowPortraitSubtitle =>
+      'Unlock one-handed portrait screen orientation';
+
+  @override
+  String get appTheme => 'App Theme';
+
+  @override
+  String get appTitle => 'Splash!';
+
+  @override
+  String get arcadeModes => 'Arcade Modes';
+
+  @override
+  String get blitz60s => '60s Blitz';
+
+  @override
+  String blitzBadge(int cleared, int sec) {
+    return 'Blitz #$cleared • ${sec}s';
+  }
+
+  @override
+  String get blitzSubtitle => 'Quick target—fill fast before time runs out!';
+
+  @override
+  String blitzTitle(int n, String title) {
+    return 'Blitz #$n • $title';
+  }
+
+  @override
+  String get bonusPrizeWheel => 'Bonus Prize Wheel';
+
+  @override
+  String get bossRush => 'Boss Rush';
+
+  @override
+  String bossRushTitle(int n, String title) {
+    return 'Boss #$n • $title';
+  }
+
+  @override
+  String get brandSplash => 'SPLASH!';
+
+  @override
+  String get bullseye => 'BULLSEYE';
+
+  @override
+  String get burst => 'Burst';
+
+  @override
+  String get burst1Hint => 'Charge & release into the Blue Portal!';
+
+  @override
+  String get burst1Subtitle =>
+      'Hold FLOW to charge a concentrated water burst, release to teleport!';
+
+  @override
+  String burst1Title(int n) {
+    return 'Burst #$n • Portal Shot';
+  }
+
+  @override
+  String get burst2Hint => 'Charge power & release toward the top mirror!';
+
+  @override
+  String get burst2Subtitle =>
+      'Charge a tight burst and ricochet cleanly off the top Mirror!';
+
+  @override
+  String burst2Title(int n) {
+    return 'Burst #$n • Mirror Bank';
+  }
+
+  @override
+  String get burst3Hint => 'Hold FLOW to charge, release near the vortex rim!';
+
+  @override
+  String get burst3Subtitle =>
+      'Charge burst through the Zero-G Vortex to curve behind blocks!';
+
+  @override
+  String burst3Title(int n) {
+    return 'Burst #$n • Vortex Curve';
+  }
+
+  @override
+  String get calloutBankBullseye => 'BANK BULLSEYE!';
+
+  @override
+  String get calloutBankShot => 'BANK SHOT!';
+
+  @override
+  String calloutBubblePop(int count) {
+    return '+$count POP!';
+  }
+
+  @override
+  String get calloutBullseye => 'BULLSEYE 1.5x';
+
+  @override
+  String calloutCoins(int count) {
+    return '+$count COINS!';
+  }
+
+  @override
+  String get calloutExtraTime => '+40% TIME!';
+
+  @override
+  String get calloutKnock => '+2 KNOCK!';
+
+  @override
+  String get calloutLockOpened => 'LOCK OPENED!';
+
+  @override
+  String get calloutMeow => 'MEOW!';
+
+  @override
+  String get calloutReserveTank => '+30% TANK!';
+
+  @override
+  String get calloutSensorStunned => 'SENSOR STUNNED!';
+
+  @override
+  String get calloutShatter => 'SHATTER!';
+
+  @override
+  String get calloutSoapDecoy => 'SOAP DECOY!';
+
+  @override
+  String get calloutSpongeSaturated => 'SATURATED!';
+
+  @override
+  String get calloutSquawk => 'SQUAWK!';
+
+  @override
+  String get calloutSteadyAim => 'STEADY AIM!';
+
+  @override
+  String get calloutStealthSilent => 'SHH... SILENT!';
+
+  @override
+  String get calloutSteamBullseye => 'STEAM OUT 1.5x!';
+
+  @override
+  String get calloutWindFlipped => 'WIND FLIPPED!';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get chapter1 => 'Ch.1 Outdoors';
+
+  @override
+  String get chapter2 => 'Ch.2 Coast & Craft';
+
+  @override
+  String get chapter3 => 'Ch.3 Wild & Extreme';
+
+  @override
+  String get chapter4 => 'Ch.4 Pro Finale';
+
+  @override
+  String get chapter5 => 'Ch.5 Trick & Dual';
+
+  @override
+  String get chapter6 => 'Ch.6 Gadgets & Bosses';
+
+  @override
+  String get chapterAccuracy => 'CHAPTER ACCURACY';
+
+  @override
+  String get charge => 'CHARGE';
+
+  @override
+  String get charging => 'CHARGING!';
+
+  @override
+  String get claimReward => 'Claim Reward';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get coins => 'COINS';
+
+  @override
+  String coinsCount(int count) {
+    return '$count Coins';
+  }
+
+  @override
+  String continueExtraLife(int cost) {
+    return 'Continue (+1 Life • $cost)';
+  }
+
+  @override
+  String get controlsThemeSection => 'CONTROLS & THEME';
+
+  @override
+  String get customizeDyeColor => 'Customize Dye Color';
+
+  @override
+  String get daily => 'Daily';
+
+  @override
+  String get dailyHint =>
+      'Daily seeded run! Snag the coin ring on your way down.';
+
+  @override
+  String dailyStreak(int count) {
+    return 'Daily ${count}d';
+  }
+
+  @override
+  String get dailySubtitle =>
+      'Daily seeded challenge! Clear once today for 2x Coins.';
+
+  @override
+  String dailyTitle(String date, String world) {
+    return 'Daily $date • $world';
+  }
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get duel2p => '2P Duel';
+
+  @override
+  String duelFillLine(int p1, int p2) {
+    return 'P1 $p1% vs P2 $p2%';
+  }
+
+  @override
+  String get duelHint =>
+      'Left vs Right simultaneously—first player to fill 100% wins!';
+
+  @override
+  String get duelSubtitle =>
+      'Both players race at once from Left & Right to fill the Center Fountain!';
+
+  @override
+  String get duelTitle => '2P Fountain Duel';
+
+  @override
+  String get endless => 'Endless';
+
+  @override
+  String endlessBadge(int n, int score) {
+    return '#$n • $score';
+  }
+
+  @override
+  String endlessTitle(int n, String world) {
+    return 'Endless #$n • $world';
+  }
+
+  @override
+  String failClockExpiredBodyBlitz(int count) {
+    return 'You cleared $count Blitz targets before time ran out!';
+  }
+
+  @override
+  String get failClockExpiredBodyGeneric => '60-second Blitz clock ran out!';
+
+  @override
+  String get failClockExpiredTitle => 'Clock Expired!';
+
+  @override
+  String get failFocusLostBody =>
+      'You waited too long without flowing and lost focus.';
+
+  @override
+  String get failFocusLostTitle => 'Focus Lost!';
+
+  @override
+  String get failOopsBody => 'Give it another shot.';
+
+  @override
+  String get failOopsTitle => 'Oops!';
+
+  @override
+  String get failOutOfSteamBody =>
+      'Your tank ran dry before the target reached 100%.';
+
+  @override
+  String get failOutOfSteamTitle => 'Out of Steam!';
+
+  @override
+  String get failTooMuchMessBody =>
+      'Too many stray splashes missed the target!';
+
+  @override
+  String get failTooMuchMessTitle => 'Too Much Mess!';
+
+  @override
+  String get failWokeSleeperBody =>
+      'Loud rim hits & spills woke the sleeping buddy!';
+
+  @override
+  String get failWokeSleeperTitle => 'Shhh—They Woke Up!';
+
+  @override
+  String get floorCleanBonus => 'Floor Squeaky Clean! +5 Coins Bonus!';
+
+  @override
+  String get flow => 'FLOW';
+
+  @override
+  String get flowing => 'FLOWING!';
+
+  @override
+  String get full => 'Full';
+
+  @override
+  String get gamePaused => 'Game Paused';
+
+  @override
+  String get gaugeBasin => 'BASIN';
+
+  @override
+  String get gaugeBath => 'BATH';
+
+  @override
+  String get gaugeBoat => 'BOAT';
+
+  @override
+  String get gaugeBottle => 'BOTTLE';
+
+  @override
+  String get gaugeBowl => 'BOWL';
+
+  @override
+  String get gaugeBucket => 'BUCKET';
+
+  @override
+  String get gaugeBush => 'BUSH';
+
+  @override
+  String get gaugeCrater => 'CRATER';
+
+  @override
+  String get gaugeCup => 'CUP';
+
+  @override
+  String get gaugeDrain => 'DRAIN';
+
+  @override
+  String get gaugeFire => 'FIRE';
+
+  @override
+  String get gaugeFloat => 'FLOAT';
+
+  @override
+  String get gaugeHatch => 'HATCH';
+
+  @override
+  String get gaugeHoop => 'HOOP';
+
+  @override
+  String get gaugeOasis => 'OASIS';
+
+  @override
+  String get gaugePond => 'POND';
+
+  @override
+  String get gaugeSink => 'SINK';
+
+  @override
+  String get gaugeSnow => 'SNOW';
+
+  @override
+  String get gaugeSpring => 'SPRING';
+
+  @override
+  String get gaugeTank => 'TANK';
+
+  @override
+  String get gaugeThrone => 'THRONE';
+
+  @override
+  String get gaugeTrophy => 'TROPHY';
+
+  @override
+  String get gaugeTrough => 'TROUGH';
+
+  @override
+  String get gaugeUrinal => 'URINAL';
+
+  @override
+  String get gfxAuto => 'Auto';
+
+  @override
+  String get gfxHigh => 'High';
+
+  @override
+  String get gfxLow => 'Low';
+
+  @override
+  String get gfxMedium => 'Medium';
+
+  @override
+  String get gotIt => 'Got It';
+
+  @override
+  String get graphicsQuality => 'Graphics Quality';
+
+  @override
+  String get guide => 'Guide';
+
+  @override
+  String get hapticFeedback => 'Haptic Feedback';
+
+  @override
+  String get hapticFeedbackSubtitle =>
+      'Subtle vibrations on rim hits & lid snaps';
+
+  @override
+  String get hatCrownDesc => 'Golden monarch crown anywhere.';
+
+  @override
+  String get hatCrownTitle => 'Royal Crown';
+
+  @override
+  String get hatDefaultDesc => 'Uses each stage’s native headgear.';
+
+  @override
+  String get hatDefaultTitle => 'Stage Outfit';
+
+  @override
+  String get hatDiverDesc => 'Retro brass deep-sea porthole helm.';
+
+  @override
+  String get hatDiverTitle => 'Brass Diver';
+
+  @override
+  String get hatDuckDesc => 'Cheerful sunny yellow bath band.';
+
+  @override
+  String get hatDuckTitle => 'Duck Bandana';
+
+  @override
+  String get hatPropellerDesc => 'Spinning rainbow beanie blade.';
+
+  @override
+  String get hatPropellerTitle => 'Propeller Cap';
+
+  @override
+  String get hatWizardDesc => 'Starry sapphire arcana hat.';
+
+  @override
+  String get hatWizardTitle => 'Wizard Cone';
+
+  @override
+  String get heat => 'Heat';
+
+  @override
+  String get heatCardsTitle => 'Heat Challenge Cards (+30% Coins)';
+
+  @override
+  String heatCount(int count) {
+    return 'Heat ($count)';
+  }
+
+  @override
+  String get heatFogDesc => 'Target fades behind mist; watch ripples!';
+
+  @override
+  String get heatFogTitle => 'Blindfold Fog';
+
+  @override
+  String get heatHeavyDesc => 'Stronger gravity pulls arcs down fast.';
+
+  @override
+  String get heatHeavyTitle => '2x Heavy Drop';
+
+  @override
+  String get heatMicroDesc => 'Shrinks target width by 30%.';
+
+  @override
+  String get heatMicroTitle => 'Micro Target';
+
+  @override
+  String get heatMonsoonDesc => 'Doubles wind drift and frequent shifts.';
+
+  @override
+  String get heatMonsoonTitle => 'Gust Storm';
+
+  @override
+  String get hideReplay => 'Hide Replay';
+
+  @override
+  String hitBreakdown(int bullseye, int normal, int rim, int mess) {
+    return '$bullseye Bullseye • $normal In • $rim Rim • $mess Spill';
+  }
+
+  @override
+  String get holdToStream => 'Hold to stream';
+
+  @override
+  String get howToPlayTitle => 'How to Play Splash!';
+
+  @override
+  String get hud2nd => '2ND';
+
+  @override
+  String get hudMess => 'MESS';
+
+  @override
+  String get hudNoise => 'NOISE';
+
+  @override
+  String get hudTank => 'TANK';
+
+  @override
+  String kitLabel(int n) {
+    return 'Kit $n';
+  }
+
+  @override
+  String kitSave(int n) {
+    return '+ Save $n';
+  }
+
+  @override
+  String get lab => 'Lab';
+
+  @override
+  String get labImportHint => 'Paste SPLASH1:...';
+
+  @override
+  String get labImportTitle => 'Import Lab Code';
+
+  @override
+  String labShareText(String code) {
+    return 'Try my Splash! custom Physics Lab stage:\n$code';
+  }
+
+  @override
+  String get labShareTitle => 'Share Lab Course';
+
+  @override
+  String get labSubtitle => 'Custom course & physics lab';
+
+  @override
+  String labTitle(String world) {
+    return 'Lab • $world';
+  }
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageKiswahili => 'Kiswahili';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get level_10_hint =>
+      'Track the gliding marble fountain across the plaza!';
+
+  @override
+  String get level_10_subtitle =>
+      'Tiptoe high and lead a moving marble fountain basin!';
+
+  @override
+  String get level_10_title => 'Plaza Fountain';
+
+  @override
+  String get level_11_hint =>
+      'You are shivering! Counter the icy headwind & wobble.';
+
+  @override
+  String get level_11_subtitle =>
+      'Shivering in alpine snow! Hit the snow target in icy gusts.';
+
+  @override
+  String get level_11_title => 'Blizzard Meltdown';
+
+  @override
+  String get level_12_hint =>
+      'Bounce off the kitchen Mirror or clear the counter!';
+
+  @override
+  String get level_12_subtitle =>
+      'Bank past hanging pans into the stainless kitchen sink!';
+
+  @override
+  String get level_12_title => 'Kitchen Sink Trick';
+
+  @override
+  String get level_13_hint =>
+      'Wide trough, but both you and the cart are moving!';
+
+  @override
+  String get level_13_subtitle =>
+      'Dizzy crowd energy + rolling trough cart—stay on target!';
+
+  @override
+  String get level_13_title => 'Festival Trough';
+
+  @override
+  String get level_14_hint =>
+      'Low Moon gravity & floating suit! Use gentle force.';
+
+  @override
+  String get level_14_subtitle =>
+      'Floating in lunar gravity! Ultra-floaty stream arcs far.';
+
+  @override
+  String get level_14_title => 'Moon Crater Zero-G';
+
+  @override
+  String get level_15_hint =>
+      'Watch the Conditions pill when storm gusts shift!';
+
+  @override
+  String get level_15_subtitle =>
+      'Shifting alley squalls change wind & pressure every 3.5s!';
+
+  @override
+  String get level_15_title => 'Stormy Alley Drain';
+
+  @override
+  String get level_16_hint => 'Lift the golden lid, clear the velvet curtain!';
+
+  @override
+  String get level_16_subtitle =>
+      'Closed golden lid, royal curtains, moving dais & surges!';
+
+  @override
+  String get level_16_title => 'Royal Throne Hall';
+
+  @override
+  String get level_17_hint =>
+      'Thermal tailwind & steam updrafts carry far—keep a low angle!';
+
+  @override
+  String get level_17_subtitle =>
+      'Geothermal updrafts make your stream float across basalt rocks!';
+
+  @override
+  String get level_17_title => 'Volcano Hot Spring';
+
+  @override
+  String get level_18_hint =>
+      'Small golf cup on the green—watch the gentle headwind!';
+
+  @override
+  String get level_18_subtitle =>
+      'Crouch on the golf green and sink a tight sniper shot in the cup!';
+
+  @override
+  String get level_18_title => 'Fairway Birdie Cup';
+
+  @override
+  String get level_19_hint => 'Track the pink floatie gliding across the pool!';
+
+  @override
+  String get level_19_subtitle =>
+      'Aim into a drifting inflatable ring across the turquoise pool!';
+
+  @override
+  String get level_19_title => 'Flamingo Pool Float';
+
+  @override
+  String get level_1_hint => 'Drag to aim, hold FLOW, hit the gold center!';
+
+  @override
+  String get level_1_subtitle =>
+      'Bright loft, calm air. Hit the gold bullseye for 1.5x fill!';
+
+  @override
+  String get level_1_title => 'Morning Bathroom';
+
+  @override
+  String get level_20_hint =>
+      'Swish directly from above OR bank off the backboard!';
+
+  @override
+  String get level_20_subtitle =>
+      'Bank cleanly off the elevated glass backboard into the net!';
+
+  @override
+  String get level_20_title => 'Streetball Hoop Bank';
+
+  @override
+  String get level_21_hint =>
+      'Time the gallery curtain to top up the fishbowl!';
+
+  @override
+  String get level_21_subtitle =>
+      'Elevated glass fishbowl behind a swaying gallery curtain!';
+
+  @override
+  String get level_21_title => 'Aquarium Fishbowl';
+
+  @override
+  String get level_22_hint =>
+      'Rocking deck + gale-force squalls—watch the wind arrows!';
+
+  @override
+  String get level_22_subtitle =>
+      'Rocking steel sub deck in fierce sea squalls and surging wind!';
+
+  @override
+  String get level_22_title => 'Submarine Hatch';
+
+  @override
+  String get level_23_hint =>
+      'Swaying branch shifts your launch height—stay steady!';
+
+  @override
+  String get level_23_subtitle =>
+      'Aim high from a swaying tree branch into a distant birdbath!';
+
+  @override
+  String get level_23_title => 'Canopy Treehouse';
+
+  @override
+  String get level_24_hint =>
+      'The Grand Championship—sink it cleanly to claim the trophy!';
+
+  @override
+  String get level_24_subtitle =>
+      'Championship trophy cup, moving dais, banners, wind & surges!';
+
+  @override
+  String get level_24_title => 'Grand Stadium Finale';
+
+  @override
+  String get level_25_hint =>
+      'Bounce off bumpers for combo points—or lob high through the coin ring!';
+
+  @override
+  String get level_25_subtitle =>
+      'Ricochet off bouncy brass bumpers & thread the gold coin ring!';
+
+  @override
+  String get level_25_title => 'Pinball Courtyard';
+
+  @override
+  String get level_26_hint =>
+      'Pour onto the spinning brass wheel first—or tap the lid directly!';
+
+  @override
+  String get level_26_subtitle =>
+      'Spin the overhead brass waterwheel to pop the royal latch open!';
+
+  @override
+  String get level_26_title => 'Waterwheel Lock';
+
+  @override
+  String get level_27_hint =>
+      'Dual targets! Split your stream smoothly between the birdbath and bush.';
+
+  @override
+  String get level_27_subtitle =>
+      'Dual-target lawn! Fill both the leafy bush and birdbath 50/50.';
+
+  @override
+  String get level_27_title => 'Twin Flower Basins';
+
+  @override
+  String get level_28_hint =>
+      'Arc high above the strutting cat into the storm drain!';
+
+  @override
+  String get level_28_subtitle =>
+      'A sassy cat patrols the alley—time your arc cleanly overhead!';
+
+  @override
+  String get level_28_title => 'Alley Cat Patrol';
+
+  @override
+  String get level_29_hint =>
+      'Aim high into the overhead mirror to bank a clean swish!';
+
+  @override
+  String get level_29_subtitle =>
+      'Low blocker seals the lane—bank off the high mirror into the hoop!';
+
+  @override
+  String get level_29_title => 'Mirror Swish Studio';
+
+  @override
+  String get level_2_hint =>
+      'Low crouch stance! Lob right into the leafy green bush.';
+
+  @override
+  String get level_2_subtitle =>
+      'Crouch behind the park bench and aim cleanly into the bush!';
+
+  @override
+  String get level_2_title => 'Park Hedge Bush';
+
+  @override
+  String get level_30_hint =>
+      'Dodge the seagull, ride the buoy bounce, and splash the boat!';
+
+  @override
+  String get level_30_subtitle =>
+      'Swooping seagull, pinball buoy & twin coin rings over rough waves!';
+
+  @override
+  String get level_30_title => 'Pier Seagull Finale';
+
+  @override
+  String get level_31_hint =>
+      'Shoot into the Blue Portal to warp directly behind the wall!';
+
+  @override
+  String get level_31_subtitle =>
+      'Shoot forward through the Blue Portal to rain from the Orange Portal behind the vault wall!';
+
+  @override
+  String get level_31_title => 'Portal Vault';
+
+  @override
+  String get level_32_hint =>
+      'Aim through the floor fan plume to lift cleanly into the urinal!';
+
+  @override
+  String get level_32_subtitle =>
+      'Ride the upward floor turbine fan & pop drifting soap bubbles for bonus coins!';
+
+  @override
+  String get level_32_title => 'Turbine & Soap Bubbles';
+
+  @override
+  String get level_33_hint =>
+      'Orbit above the Vortex OR melt through the Ice Cube barrier!';
+
+  @override
+  String get level_33_subtitle =>
+      'Use the Zero-G Purple Vortex to curve around & melt the Ice Barrier!';
+
+  @override
+  String get level_33_title => 'Cryo Gravity Vortex';
+
+  @override
+  String get level_34_hint =>
+      'Hit the Weathervane first to reverse wind—avoid soaking the sponge!';
+
+  @override
+  String get level_34_subtitle =>
+      'Splash the brass weathervane to flip fierce headwinds into tailwinds!';
+
+  @override
+  String get level_34_title => 'Weathervane & Sponge';
+
+  @override
+  String get level_35_hint =>
+      'BOSS: Splash the red Sensor Eye above the toilet to lock the lid open!';
+
+  @override
+  String get level_35_subtitle =>
+      'Auto-sensor slams the lid every 3.5s! Splash its glowing red eye to stun it!';
+
+  @override
+  String get level_35_title => 'BOSS: Sensor-Lid Bot';
+
+  @override
+  String get level_36_hint =>
+      'BOSS: Watch which bowl glows Gold and dodge the foamy decoys!';
+
+  @override
+  String get level_36_subtitle =>
+      'Three rotating bowls! Pour into the shimmering Gold Dish—avoid foaming Soap Bowls!';
+
+  @override
+  String get level_36_title => 'BOSS: Dish Carousel';
+
+  @override
+  String get level_3_hint =>
+      'High pressure! Ease back on power to splash the pond.';
+
+  @override
+  String get level_3_subtitle =>
+      'Land your arc on the lilypad pond across the meadow.';
+
+  @override
+  String get level_3_title => 'Forest Duck Pond';
+
+  @override
+  String get level_4_hint =>
+      'Heavy gravity & rising steam drafts—douse the logs!';
+
+  @override
+  String get level_4_subtitle =>
+      'Extinguish the crackling embers under the starry pines!';
+
+  @override
+  String get level_4_title => 'Douse the Campfire';
+
+  @override
+  String get level_5_hint =>
+      'Narrow mouth! Feather pressure smoothly on FLOW for less splash-back.';
+
+  @override
+  String get level_5_subtitle =>
+      'Tight highway rest stop! Feather gentle pressure into the bottle.';
+
+  @override
+  String get level_5_title => 'Road-Trip Bottle';
+
+  @override
+  String get level_6_hint =>
+      'Sea headwind + rocking boat! Aim slightly farther forward.';
+
+  @override
+  String get level_6_subtitle =>
+      'Balance on the dock, grab the coin ring & fill the drifting boat!';
+
+  @override
+  String get level_6_title => 'Bobbing Rowboat';
+
+  @override
+  String get level_7_hint =>
+      'Elevated on a crate—lob cleanly over the steel beam!';
+
+  @override
+  String get level_7_subtitle =>
+      'Stand tall on a crate and lob over a girder into the bucket!';
+
+  @override
+  String get level_7_title => 'Job-Site Bucket';
+
+  @override
+  String get level_8_hint =>
+      'Elevated wall target! Time the gap past the stall door.';
+
+  @override
+  String get level_8_subtitle =>
+      'High wall-mounted urinal behind a moving stall panel!';
+
+  @override
+  String get level_8_title => 'Wall Urinal Dash';
+
+  @override
+  String get level_9_hint =>
+      'Lob over the boulder OR bank off the sunlit Mirror!';
+
+  @override
+  String get level_9_subtitle =>
+      'Bank off a canyon sandstone mirror into the desert spring!';
+
+  @override
+  String get level_9_title => 'Desert Cactus Oasis';
+
+  @override
+  String get lid => 'LID';
+
+  @override
+  String get life => 'life';
+
+  @override
+  String get liftLid => 'LIFT LID';
+
+  @override
+  String get liveTour => 'Live Tour';
+
+  @override
+  String get lives => 'lives';
+
+  @override
+  String livesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lives left',
+      one: '$count life left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get load => 'Load';
+
+  @override
+  String get luckySpin => 'Lucky Spin';
+
+  @override
+  String get mainMenu => 'Main Menu';
+
+  @override
+  String get masteryBronze => 'Bronze';
+
+  @override
+  String get masteryGold => 'Gold';
+
+  @override
+  String get masteryRookie => 'Rookie';
+
+  @override
+  String get masterySilver => 'Silver';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get modes => 'Modes';
+
+  @override
+  String mopHint(int pct) {
+    return 'Swipe to mop spills ($pct%)  +5';
+  }
+
+  @override
+  String get newRun => 'New Run';
+
+  @override
+  String get nextLevel => 'Next Level';
+
+  @override
+  String get oneThumbAutoFlow => 'One-Thumb Auto-Flow';
+
+  @override
+  String get oneThumbAutoFlowSubtitle =>
+      'Stream automatically while dragging to aim';
+
+  @override
+  String get p1Flow => 'P1 FLOW';
+
+  @override
+  String get p2Flow => 'P2 FLOW';
+
+  @override
+  String get painterBankMirror => 'BANK MIRROR';
+
+  @override
+  String get painterSleepAlert => '!?';
+
+  @override
+  String get painterSleepHey => 'HEY!';
+
+  @override
+  String get painterSleepZzz => 'Zzz';
+
+  @override
+  String get painterTapToLift => 'TAP TO LIFT!';
+
+  @override
+  String get party2p => '2P Party';
+
+  @override
+  String get partyP1Short =>
+      'Player 1 fell short! Player 2, finish cleanly to win!';
+
+  @override
+  String partyP1Wins(String p1, String p2) {
+    return 'Player 1 Wins! ($p1% vs $p2%)';
+  }
+
+  @override
+  String partyP2Wins(String p2, String p1) {
+    return 'Player 2 Wins! ($p2% vs $p1%)';
+  }
+
+  @override
+  String get passPhoneP2 => 'Pass Phone to Player 2!';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get pauseBody => 'Take a breather—the target is waiting.';
+
+  @override
+  String get perfOverlayLocked => 'Perf overlay locked';
+
+  @override
+  String get perfOverlayUnlocked => 'Perf overlay unlocked';
+
+  @override
+  String get petCatDesc => 'Covers eyes on floor spills!';
+
+  @override
+  String get petCatTitle => 'Dorm Cat';
+
+  @override
+  String get petCrabDesc => 'Snappy beach crab waving claws.';
+
+  @override
+  String get petCrabTitle => 'Pier Crab';
+
+  @override
+  String get petDuckDesc => 'Bouncy rubber duck cheering combos.';
+
+  @override
+  String get petDuckTitle => 'Quack Buddy';
+
+  @override
+  String get petFrogDesc => 'Green frog that hops on bullseyes.';
+
+  @override
+  String get petFrogTitle => 'Pond Frog';
+
+  @override
+  String get petNoneDesc => 'Clean stage without a sidekick.';
+
+  @override
+  String get petNoneTitle => 'Solo Mode';
+
+  @override
+  String get pickCustomStreamColor => 'Pick Custom Stream Color';
+
+  @override
+  String get play => 'PLAY';
+
+  @override
+  String get procClosedLid => 'Closed Lid';
+
+  @override
+  String get procHeadwind => 'Headwind';
+
+  @override
+  String get procHeavyDrop => 'Heavy Drop';
+
+  @override
+  String get procHighPressure => 'High Pressure';
+
+  @override
+  String get procLowGravity => 'Low Gravity';
+
+  @override
+  String get procMovingTarget => 'Moving Target';
+
+  @override
+  String get procTailwind => 'Tailwind';
+
+  @override
+  String get procWideScatter => 'Wide Scatter';
+
+  @override
+  String get procWildcard => 'Wildcard round!';
+
+  @override
+  String get quickRetry => 'Quick Retry';
+
+  @override
+  String get realClockSky => 'Real-Clock Sky Sync';
+
+  @override
+  String get realClockSkySubtitle =>
+      'Match window sky lighting to morning/sunset/night hours';
+
+  @override
+  String get reducedMotion => 'Reduced Motion';
+
+  @override
+  String get reducedMotionSubtitle =>
+      'Minimize ambient clouds, fan spin & pulses';
+
+  @override
+  String get rememberLastAim => 'Remember Last Aim';
+
+  @override
+  String get rememberLastAimSubtitle =>
+      'Keep previous angle & force on quick retries';
+
+  @override
+  String get replay => 'Replay';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get resetCampaignBody =>
+      'This clears your unlocked levels, stars, and Endless high scores while keeping your settings.';
+
+  @override
+  String get resetCampaignTitle => 'Reset Campaign & Scores?';
+
+  @override
+  String get resetStats => 'Reset Stats';
+
+  @override
+  String get restart => 'Restart';
+
+  @override
+  String get restartFromLevel1 => 'Restart From Level 1';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get rewardCoins25Body => 'Reward added to your supply bag.';
+
+  @override
+  String get rewardCoins25Title => '+25 Coins';
+
+  @override
+  String get roomThemeAutoDesc => 'Follows each chapter palette.';
+
+  @override
+  String get roomThemeAutoTitle => 'Auto Chapter';
+
+  @override
+  String get roomThemeBlueprintDesc => 'Technical blueprint paper.';
+
+  @override
+  String get roomThemeBlueprintTitle => 'Blueprint';
+
+  @override
+  String get roomThemeCitrusDesc => 'Zesty citrus sorbet pop.';
+
+  @override
+  String get roomThemeCitrusTitle => 'Citrus Sorbet';
+
+  @override
+  String get roomThemeMatchaDesc => 'Garden green court.';
+
+  @override
+  String get roomThemeMatchaTitle => 'Matcha Court';
+
+  @override
+  String get roomThemeMoonDesc => 'Deep midnight glow.';
+
+  @override
+  String get roomThemeMoonTitle => 'Moonlight';
+
+  @override
+  String get roomThemeNordicDesc => 'Scandi wood & soft whites.';
+
+  @override
+  String get roomThemeNordicTitle => 'Nordic Wood';
+
+  @override
+  String get roomThemePastelDesc => 'Retro pastel diner vibe.';
+
+  @override
+  String get roomThemePastelTitle => 'Pastel Arcade';
+
+  @override
+  String get roomThemeSunnyDesc => 'Warm bright loft tiles.';
+
+  @override
+  String get roomThemeSunnyTitle => 'Sunny Loft';
+
+  @override
+  String get roomThemeZenDesc => 'Cool calm spa blues.';
+
+  @override
+  String get roomThemeZenTitle => 'Zen Spa';
+
+  @override
+  String get runOver => 'Run Over!';
+
+  @override
+  String get scratchBonusReady => 'BONUS SCRATCH TICKET READY';
+
+  @override
+  String get scratchComeBack => 'Unlock another ticket or check back tomorrow.';
+
+  @override
+  String get scratchDailyClaimed => 'DAILY TICKET CLAIMED';
+
+  @override
+  String get scratchFreeDaily => 'FREE DAILY BONUS TICKET';
+
+  @override
+  String get scratchNewTicket => 'New Ticket';
+
+  @override
+  String get scratchNextTicket => 'Next ticket awaits!';
+
+  @override
+  String get scratchPrizeCoins20 => '+20 Coins';
+
+  @override
+  String get scratchPrizeCoins35 => '+35 Coins';
+
+  @override
+  String get scratchPrizeExtraTime => '+1 Extra Time & +10 Coins';
+
+  @override
+  String get scratchPrizeJackpot50 => '+50 Coins Jackpot!';
+
+  @override
+  String get scratchPrizeReserveTank => '+1 Reserve Tank & +10 Coins';
+
+  @override
+  String get scratchPrizeSteadyHand => '+1 Steady Hand & +10 Coins';
+
+  @override
+  String get scratchQuickScratch => 'Quick Scratch';
+
+  @override
+  String get scratchRubFoil => 'Rub the metallic foil to reveal your reward.';
+
+  @override
+  String get scratchTicketScratched => 'Ticket Scratched!';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String shareClearedLevel(int level, int pct) {
+    return 'Cleared Lv.$level on Splash! with $pct% accuracy!';
+  }
+
+  @override
+  String shareClearedLevelFallback(int level, int pct) {
+    return 'I cleared Level $level in Splash! with $pct% accuracy!';
+  }
+
+  @override
+  String get sharePostcard => 'Share Postcard';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get slideFlowPressure => 'Slide FLOW for Pressure';
+
+  @override
+  String get slideFlowPressureSubtitle =>
+      'Drag up/down on FLOW pill to adjust water pressure';
+
+  @override
+  String get soundEffects => 'Sound Effects';
+
+  @override
+  String get soundEffectsSubtitle =>
+      'Splashes, porcelain clinks & flush chimes';
+
+  @override
+  String get spin => 'Spin!';
+
+  @override
+  String get spinning => 'Spinning...';
+
+  @override
+  String stageLine(int n, String title) {
+    return 'Stage $n • $title';
+  }
+
+  @override
+  String get stages => 'Stages';
+
+  @override
+  String get startP2Turn => 'Start Player 2 Turn';
+
+  @override
+  String get startStream => 'Start stream';
+
+  @override
+  String get statBlitzBest => '60s Blitz Best';
+
+  @override
+  String statBlitzBestValue(int n) {
+    return '$n Targets';
+  }
+
+  @override
+  String get statBossRush => 'Boss Rush Best';
+
+  @override
+  String statBossRushValue(int n) {
+    return '$n Cleared';
+  }
+
+  @override
+  String get statCoins => 'Coins';
+
+  @override
+  String get statDailyStreak => 'Daily Streak';
+
+  @override
+  String statDailyStreakValue(int n) {
+    return '$n Days';
+  }
+
+  @override
+  String get statEndlessScore => 'Endless Best Score';
+
+  @override
+  String get statEndlessStreak => 'Endless Best Streak';
+
+  @override
+  String statEndlessStreakValue(int n) {
+    return '$n Rounds';
+  }
+
+  @override
+  String get statFlushes => 'Total Clean Flushes';
+
+  @override
+  String get statHighestLevel => 'Highest Level Unlocked';
+
+  @override
+  String statHighestLevelValue(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String get statStars => 'Stars Earned';
+
+  @override
+  String get statStickers => 'Stickers Earned';
+
+  @override
+  String statStickersValue(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String get statsSection => 'STATS';
+
+  @override
+  String get statsSettingsTitle => 'STATS & SETTINGS';
+
+  @override
+  String get stealth => 'Stealth';
+
+  @override
+  String get stealthHint =>
+      'Stealth mode! Center bullseyes stay silent; misses make noise.';
+
+  @override
+  String get stealthSubtitle =>
+      'Shhh! Aim dead-center water. Floor spills & rim hits wake the sleeper!';
+
+  @override
+  String stealthTitle(int n, String title) {
+    return 'Stealth #$n • $title';
+  }
+
+  @override
+  String get stickerEarned => 'Earned';
+
+  @override
+  String stockCount(int current, int max) {
+    return 'Stock: $current/$max';
+  }
+
+  @override
+  String get stopStream => 'Stop stream';
+
+  @override
+  String get streamChampagneDesc => 'Rich warm fizz with sparkle rings.';
+
+  @override
+  String get streamChampagneTitle => 'Champagne';
+
+  @override
+  String get streamClassicDesc => 'Crisp signature golden arc.';
+
+  @override
+  String get streamClassicTitle => 'Golden Classic';
+
+  @override
+  String get streamCustomDesc => 'Pick any custom liquid color.';
+
+  @override
+  String get streamCustomTitle => 'Custom Dye';
+
+  @override
+  String get streamFrostDesc => 'Chilled ice-blue shimmer.';
+
+  @override
+  String get streamFrostTitle => 'Frost Slush';
+
+  @override
+  String get streamRainbowDesc => 'Clean cycling pastel rainbow drops.';
+
+  @override
+  String get streamRainbowTitle => 'Pastel Prism';
+
+  @override
+  String get streamSodaDesc => 'Clear bubbly fizz droplets.';
+
+  @override
+  String get streamSodaTitle => 'Sparkling Soda';
+
+  @override
+  String get streamStardustDesc => 'Cobalt & gold comet sparkles.';
+
+  @override
+  String get streamStardustTitle => 'Azure Stardust';
+
+  @override
+  String get supplyBag => 'Supply Bag';
+
+  @override
+  String get supplyExtraChanceDesc =>
+      'Grants +1 Heart or continues a failed run.';
+
+  @override
+  String get supplyExtraChanceShort => '+1 Life';
+
+  @override
+  String get supplyExtraChanceTitle => 'Extra Chance';
+
+  @override
+  String get supplyExtraTimeDesc => 'Adds +40% Focus immediately mid-round.';
+
+  @override
+  String get supplyExtraTimeShort => '+Time';
+
+  @override
+  String get supplyExtraTimeTitle => 'Extra Time';
+
+  @override
+  String get supplyReserveTankDesc =>
+      'Refills +30% tank capacity mid-round for calibration.';
+
+  @override
+  String get supplyReserveTankShort => '+Tank';
+
+  @override
+  String get supplyReserveTankTitle => 'Reserve Tank';
+
+  @override
+  String get supplySteadyAimDesc =>
+      'Cuts aim wobble & stream spray by 50% for the round.';
+
+  @override
+  String get supplySteadyAimShort => 'Steady';
+
+  @override
+  String get supplySteadyAimTitle => 'Steady Aim';
+
+  @override
+  String get survival => 'Survival';
+
+  @override
+  String get tabScratch => 'Scratch';
+
+  @override
+  String get tabStickers => 'Stickers';
+
+  @override
+  String get tabSupplies => 'Supplies';
+
+  @override
+  String get tabThemes => 'Themes';
+
+  @override
+  String get tabWardrobe => 'Wardrobe';
+
+  @override
+  String get tapFieldAutoAim => 'Tap Field Auto-Aim';
+
+  @override
+  String get tapFieldAutoAimSubtitle =>
+      'Tap playfield to solve arc directly toward finger';
+
+  @override
+  String get tapToToggleFlow => 'Tap-to-Toggle Flow';
+
+  @override
+  String get tapToToggleFlowSubtitle =>
+      'Tap FLOW once to start/stop instead of holding';
+
+  @override
+  String get targetMastery => 'TARGET MASTERY';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get tiltPhoneToAim => 'Tilt Phone to Aim';
+
+  @override
+  String get tiltPhoneToAimSubtitle =>
+      'Use device tilt sensor to steer stream angle';
+
+  @override
+  String get timesUp => 'Time’s Up!';
+
+  @override
+  String get tipAimBody =>
+      'Drag the glowing arrow tip (or drag anywhere on screen) to set angle and stream power. Turn on One-Thumb Auto-Flow in Settings to stream automatically while dragging!';
+
+  @override
+  String get tipAimTitle => 'Aim & Adjust Force';
+
+  @override
+  String get tipBullseyeBody =>
+      'Landing dead-center inside the gold target ring fills the bowl 1.5x faster and builds Streak Combos.';
+
+  @override
+  String get tipBullseyeTitle => 'Hit the Gold Bullseye (1.5x Fill!)';
+
+  @override
+  String get tipLidsBody =>
+      'Tap a closed toilet lid to flip it up first. On trick levels, bounce off angled Bank Mirrors for bonus points!';
+
+  @override
+  String get tipLidsTitle => 'Tap Closed Lids & Bank Mirrors';
+
+  @override
+  String get tipPhysicsBody =>
+      'Watch for Gravity, Pressure, Spray, Air Drafts, Portals, and Physics Props.';
+
+  @override
+  String get tipPhysicsTitle => 'Stage Physics';
+
+  @override
+  String get tourBadgeBody =>
+      'Track lives, score, and active bullseye streaks.';
+
+  @override
+  String get tourBadgeTitle => 'Stage & Combos';
+
+  @override
+  String get tourFlowBody =>
+      'Hold to pour (or drag vertically to adjust pressure!).';
+
+  @override
+  String get tourFlowTitle => 'FLOW Valve';
+
+  @override
+  String get tourMetersBody =>
+      'Monitor fill meter, tank pressure & open quick boosts here.';
+
+  @override
+  String get tourMetersTitle => 'Bowl & Supply Pouch';
+
+  @override
+  String get tourPhysicsBody =>
+      'Watch Gravity (G), Pressure (P), Spread (S) & wind gusts here.';
+
+  @override
+  String get tourPhysicsTitle => 'Physics Readout';
+
+  @override
+  String get trainingSightDots => 'Training Sight Dots';
+
+  @override
+  String get trainingSightDotsSubtitle =>
+      'Show initial 0.22s arc dots from nozzle';
+
+  @override
+  String get tryAgain => 'Try Again';
+
+  @override
+  String useExtraChanceBag(int count) {
+    return 'Use Extra Chance ($count in bag)';
+  }
+
+  @override
+  String versionLabel(String version) {
+    return 'Splash! $version';
+  }
+
+  @override
+  String get virtualThumbstick => 'Virtual Thumbstick';
+
+  @override
+  String get virtualThumbstickSubtitle =>
+      'Show on-screen analog stick for fine aim & force';
+
+  @override
+  String get wardrobeHats => 'HATS';
+
+  @override
+  String get wardrobeLoadoutTitle => 'QUICK LOADOUT KITS (SAVE & SWAP)';
+
+  @override
+  String get wardrobePets => 'SIDEKICK PETS';
+
+  @override
+  String get wardrobeStreams => 'STREAM STYLES';
+
+  @override
+  String get watchAdLife => 'Watch Short Ad -> Free +1 Life';
+
+  @override
+  String get wheelBonusTitle => 'Wheel Bonus!';
+
+  @override
+  String get win2pMatchComplete => '2P Match Complete';
+
+  @override
+  String get winAllStagesMastered => 'All Stages Mastered';
+
+  @override
+  String winBlitzComplete(int n) {
+    return 'Blitz Complete ($n)';
+  }
+
+  @override
+  String get winBossDefeated => 'Boss Defeated';
+
+  @override
+  String get winBurstComplete => 'Burst Complete';
+
+  @override
+  String get winCleanSplash => 'Clean Splash';
+
+  @override
+  String get winDailyCleared => 'Daily Cleared';
+
+  @override
+  String winStageClear(int n) {
+    return 'Stage $n Clear';
+  }
+
+  @override
+  String get winStealthClear => 'Stealth Clear';
+
+  @override
+  String wonPrize(String prize) {
+    return 'Won $prize!';
+  }
+
+  @override
+  String get world01 => 'Sunny Bathroom';
+
+  @override
+  String get world02 => 'City Park';
+
+  @override
+  String get world03 => 'Forest Lake';
+
+  @override
+  String get world04 => 'Pine Camp';
+
+  @override
+  String get world05 => 'Highway Stop';
+
+  @override
+  String get world06 => 'Ocean Pier';
+
+  @override
+  String get world07 => 'Job Site';
+
+  @override
+  String get world08 => 'Subway Tile';
+
+  @override
+  String get world09 => 'Red Desert';
+
+  @override
+  String get world10 => 'Marble Plaza';
+
+  @override
+  String get world11 => 'Snowy Peak';
+
+  @override
+  String get world12 => 'Home Kitchen';
+
+  @override
+  String get world13 => 'Music Fest';
+
+  @override
+  String get world14 => 'Lunar Surface';
+
+  @override
+  String get world15 => 'Rainy Alley';
+
+  @override
+  String get world16 => 'Royal Hall';
+
+  @override
+  String get world17 => 'Volcano Rim';
+
+  @override
+  String get world18 => 'Golf Fairway';
+
+  @override
+  String get world19 => 'Pool Party';
+
+  @override
+  String get world20 => 'Street Court';
+
+  @override
+  String get world21 => 'Sunlit Gallery';
+
+  @override
+  String get world22 => 'Submarine Deck';
+
+  @override
+  String get world23 => 'Canopy Branch';
+
+  @override
+  String get world24 => 'Grand Stadium';
+
+  @override
+  String get world25 => 'Pinball Patio';
+
+  @override
+  String get world26 => 'Millstream Lock';
+
+  @override
+  String get world27 => 'Twin Meadow';
+
+  @override
+  String get world28 => 'Backstreet Cat';
+
+  @override
+  String get world29 => 'Bank Shot Gym';
+
+  @override
+  String get world30 => 'Seagull Pier';
+
+  @override
+  String get world31 => 'Portal Vault';
+
+  @override
+  String get world32 => 'Turbine Wash';
+
+  @override
+  String get world33 => 'Cryo Crater';
+
+  @override
+  String get world34 => 'Gale Sponge';
+
+  @override
+  String get world35 => 'Sensor Bot';
+
+  @override
+  String get world36 => 'Carousel Boss';
+
+  @override
+  String worldFallback(int index) {
+    return 'World #$index';
+  }
+}

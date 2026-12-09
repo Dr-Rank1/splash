@@ -16,6 +16,7 @@ class TargetRenderer {
     required RoomThemePalette palette,
     required double ambientTime,
     required bool reducedMotion,
+    String tapToLiftLabel = 'TAP TO LIFT!',
   }) {
     final tx = engine.currentToiletX;
     final rimY = engine.currentBowlRimY;
@@ -42,6 +43,7 @@ class TargetRenderer {
           ambientTime: ambientTime,
           reducedMotion: reducedMotion,
           isRoyalGold: engine.level.targetKind == TargetKind.goldenThrone,
+          tapToLiftLabel: tapToLiftLabel,
         );
       case TargetKind.bush:
         _paintBush(canvas, engine, tx, rimY, hw, ambientTime);
@@ -562,6 +564,7 @@ class TargetRenderer {
     required double ambientTime,
     required bool reducedMotion,
     required bool isRoyalGold,
+    required String tapToLiftLabel,
   }) {
     final mainColor = isRoyalGold ? AppColors.gold : palette.porcelainLight;
     final midColor = isRoyalGold ? AppColors.goldLip : palette.porcelainMid;
@@ -703,9 +706,9 @@ class TargetRenderer {
       );
       canvas.drawRRect(badgeRect, Paint()..color = AppColors.gold);
       final tp = TextPainter(
-        text: const TextSpan(
-          text: 'TAP TO LIFT!',
-          style: TextStyle(
+        text: TextSpan(
+          text: tapToLiftLabel,
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 12,
             fontWeight: FontWeight.w900,

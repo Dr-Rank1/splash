@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:splash_arcade/l10n/app_localizations.dart';
 import 'package:toastification/toastification.dart';
 
 import 'models/game_models.dart';
@@ -138,6 +140,16 @@ class _SplashAppState extends State<SplashApp> {
       child: MaterialApp(
         title: 'Splash!',
         debugShowCheckedModeBanner: false,
+        locale: _progress.localeCode == null
+            ? null
+            : Locale(_progress.localeCode!),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.buildLight(),
         darkTheme: AppTheme.buildDark(),
         themeMode: _themeMode,

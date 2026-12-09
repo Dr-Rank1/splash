@@ -795,18 +795,42 @@ class SplashBurstParticle {
   final double decay;
 }
 
+enum CalloutId {
+  extraTime,
+  reserveTank,
+  steadyAim,
+  shatter,
+  bubblePop, // uses count
+  windFlipped,
+  spongeSaturated,
+  sensorStunned,
+  coins, // uses count
+  knock,
+  lockOpened,
+  meow,
+  squawk,
+  soapDecoy,
+  bankBullseye,
+  stealthSilent,
+  steamBullseye,
+  bullseye,
+  bankShot,
+}
+
 class FloatingCallout {
   FloatingCallout({
     required this.x,
     required this.y,
-    required this.text,
+    required this.id,
     required this.color,
+    this.count,
     this.life = 1.0,
   });
 
   double x;
   double y;
-  final String text;
+  final CalloutId id;
+  final int? count;
   final Color color;
   double life;
 }
@@ -992,6 +1016,7 @@ class PlayerProgress {
     this.customStreamColorValue = 0xFF38BDF8,
     this.graphicsQuality = GraphicsQuality.auto,
     this.uiThemeMode = AppUiThemeMode.system,
+    this.localeCode,
   });
 
   factory PlayerProgress.initial() {
@@ -1065,6 +1090,9 @@ class PlayerProgress {
   final int customStreamColorValue;
   final GraphicsQuality graphicsQuality;
   final AppUiThemeMode uiThemeMode;
+  final String? localeCode;
+
+  static const _unset = Object();
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -1128,6 +1156,7 @@ class PlayerProgress {
     int? customStreamColorValue,
     GraphicsQuality? graphicsQuality,
     AppUiThemeMode? uiThemeMode,
+    Object? localeCode = _unset,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1176,6 +1205,9 @@ class PlayerProgress {
           customStreamColorValue ?? this.customStreamColorValue,
       graphicsQuality: graphicsQuality ?? this.graphicsQuality,
       uiThemeMode: uiThemeMode ?? this.uiThemeMode,
+      localeCode: identical(localeCode, _unset)
+          ? this.localeCode
+          : localeCode as String?,
     );
   }
 }

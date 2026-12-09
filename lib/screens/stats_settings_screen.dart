@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
@@ -410,7 +411,7 @@ class StatsSettingsScreen extends StatelessWidget {
               children: AppUiThemeMode.values.map((m) {
                 final selected = progress.uiThemeMode == m;
                 return ChoiceChip(
-                  label: Text(m.label),
+                  label: Text(context.l10n.uiThemeLabel(m)),
                   selected: selected,
                   onSelected: (_) {
                     soundService.playUiTap();
@@ -418,6 +419,51 @@ class StatsSettingsScreen extends StatelessWidget {
                   },
                 );
               }).toList(),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              context.l10n.language,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              children: [
+                _LanguageChip(
+                  label: context.l10n.languageSystem,
+                  selected: progress.localeCode == null,
+                  onSelected: () {
+                    soundService.playUiTap();
+                    onProgressChanged(
+                      progress.copyWith(localeCode: null),
+                    );
+                  },
+                ),
+                _LanguageChip(
+                  label: context.l10n.languageEnglish,
+                  selected: progress.localeCode == 'en',
+                  onSelected: () {
+                    soundService.playUiTap();
+                    onProgressChanged(
+                      progress.copyWith(localeCode: 'en'),
+                    );
+                  },
+                ),
+                _LanguageChip(
+                  label: context.l10n.languageKiswahili,
+                  selected: progress.localeCode == 'sw',
+                  onSelected: () {
+                    soundService.playUiTap();
+                    onProgressChanged(
+                      progress.copyWith(localeCode: 'sw'),
+                    );
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             const Text(
@@ -651,6 +697,27 @@ class _ChapterAccuracyChart extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _LanguageChip extends StatelessWidget {
+  const _LanguageChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
     );
   }
 }

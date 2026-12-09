@@ -249,12 +249,22 @@ class PhysicsEngine {
     switch (kind) {
       case SupplyKind.extraTime:
         patience = (patience + 0.40).clamp(0.0, 1.0);
-        _spawnCallout(WorldMetrics.characterX + 12, 230, '+40% TIME!', AppColors.mint);
+        _spawnCallout(
+          WorldMetrics.characterX + 12,
+          230,
+          CalloutId.extraTime,
+          AppColors.mint,
+        );
         pendingEvents.add(EngineEvent.lidFlipped);
         return true;
       case SupplyKind.reserveTank:
         bladder = (bladder + 0.30).clamp(0.0, 1.0);
-        _spawnCallout(WorldMetrics.characterX + 12, 230, '+30% TANK!', AppColors.azure);
+        _spawnCallout(
+          WorldMetrics.characterX + 12,
+          230,
+          CalloutId.reserveTank,
+          AppColors.azure,
+        );
         pendingEvents.add(EngineEvent.lidFlipped);
         return true;
       case SupplyKind.steadyHand:
@@ -264,7 +274,12 @@ class PhysicsEngine {
           spread: (currentPhysics.spread * 0.5).clamp(0.02, 1.0),
           grogginess: (currentPhysics.grogginess * 0.45).clamp(0.0, 1.0),
         );
-        _spawnCallout(WorldMetrics.characterX + 12, 230, 'STEADY AIM!', AppColors.gold);
+        _spawnCallout(
+          WorldMetrics.characterX + 12,
+          230,
+          CalloutId.steadyAim,
+          AppColors.gold,
+        );
         pendingEvents.add(EngineEvent.lidFlipped);
         return true;
       case SupplyKind.extraChance:
@@ -889,7 +904,7 @@ class PhysicsEngine {
               _spawnCallout(
                 rect.center.dx,
                 rect.top - 12,
-                'SHATTER!',
+                CalloutId.shatter,
                 AppColors.azure,
               );
               _spawnBurst(
@@ -920,7 +935,13 @@ class PhysicsEngine {
             bonusPoints += 65;
             pendingEvents.add(EngineEvent.bubblePop);
             _spawnBurst(c.dx, c.dy, 8, const Color(0xFFE0F2FE));
-            _spawnCallout(c.dx, c.dy - 14, '+${sb.coins} POP!', AppColors.azure);
+            _spawnCallout(
+              c.dx,
+              c.dy - 14,
+              CalloutId.bubblePop,
+              AppColors.azure,
+              count: sb.coins,
+            );
           }
         }
       }
@@ -935,7 +956,12 @@ class PhysicsEngine {
           vaneAngle += 1.25;
           if (!draftInverted) {
             draftInverted = true;
-            _spawnCallout(vane.center.dx, vane.center.dy - 24, 'WIND FLIPPED!', AppColors.mint);
+            _spawnCallout(
+              vane.center.dx,
+              vane.center.dy - 24,
+              CalloutId.windFlipped,
+              AppColors.mint,
+            );
           }
           draftInvertTimer = 4.2;
           pendingEvents.add(EngineEvent.fanWhoosh);
@@ -952,7 +978,12 @@ class PhysicsEngine {
           pendingEvents.add(EngineEvent.spongeSquish);
           _spawnBurst(p.x, p.y, 2, AppColors.gold);
           if (spongeHits == sponge.capacity) {
-            _spawnCallout(sponge.rect.center.dx, sponge.rect.top - 14, 'SATURATED!', AppColors.coral);
+            _spawnCallout(
+              sponge.rect.center.dx,
+              sponge.rect.top - 14,
+              CalloutId.spongeSaturated,
+              AppColors.coral,
+            );
           }
           continue;
         }
@@ -971,7 +1002,12 @@ class PhysicsEngine {
             sensorStunTimer = 4.8;
             lidOpen = true;
             pendingEvents.add(EngineEvent.sensorZap);
-            _spawnCallout(sc.dx, sc.dy - 26, 'SENSOR STUNNED!', AppColors.mint);
+            _spawnCallout(
+              sc.dx,
+              sc.dy - 26,
+              CalloutId.sensorStunned,
+              AppColors.mint,
+            );
           } else {
             pendingEvents.add(EngineEvent.rimClink);
           }
@@ -996,8 +1032,9 @@ class PhysicsEngine {
           _spawnCallout(
             ring.center.dx,
             ring.center.dy - 14,
-            '+${ring.coins} COINS!',
+            CalloutId.coins,
             AppColors.goldLip,
+            count: ring.coins,
           );
         }
       }
@@ -1034,7 +1071,7 @@ class PhysicsEngine {
             _spawnCallout(
               hit.propCenter.dx,
               hit.propCenter.dy - 24,
-              '+2 KNOCK!',
+              CalloutId.knock,
               AppColors.goldLip,
             );
           }
@@ -1088,7 +1125,7 @@ class PhysicsEngine {
             _spawnCallout(
               tx,
               rimY - 36,
-              'LOCK OPENED!',
+              CalloutId.lockOpened,
               AppColors.mintLip,
             );
           }
@@ -1115,7 +1152,7 @@ class PhysicsEngine {
             _spawnCallout(
               blockerPos.dx,
               blockerPos.dy - 24,
-              blocker.kind == 'cat' ? 'MEOW!' : 'SQUAWK!',
+              blocker.kind == 'cat' ? CalloutId.meow : CalloutId.squawk,
               AppColors.coral,
             );
           }
@@ -1263,7 +1300,7 @@ class PhysicsEngine {
             _spawnBurst(p.x, rimY + 2.0, 6, const Color(0xFFFFFFFF));
             pendingEvents.add(EngineEvent.bubblePop);
             if (bowlHits % 6 == 0) {
-              _spawnCallout(tx, rimY - 22, 'SOAP DECOY!', AppColors.coral);
+              _spawnCallout(tx, rimY - 22, CalloutId.soapDecoy, AppColors.coral);
             }
             continue;
           }
@@ -1281,18 +1318,14 @@ class PhysicsEngine {
             }
             _spawnBurst(p.x, rimY + 4.0, 5, burstColor);
             if (bullseyeHits == 1 || bullseyeHits % 12 == 0) {
-              _spawnCallout(
-                tx,
-                rimY - 18,
-                p.bounced
-                    ? 'BANK BULLSEYE!'
-                    : stealthMode
-                        ? 'SHH... SILENT!'
-                        : _level.targetKind == TargetKind.campfire
-                            ? 'STEAM OUT 1.5x!'
-                            : 'BULLSEYE 1.5x',
-                AppColors.gold,
-              );
+              final id = p.bounced
+                  ? CalloutId.bankBullseye
+                  : stealthMode
+                      ? CalloutId.stealthSilent
+                      : _level.targetKind == TargetKind.campfire
+                          ? CalloutId.steamBullseye
+                          : CalloutId.bullseye;
+              _spawnCallout(tx, rimY - 18, id, AppColors.gold);
             }
           } else {
             normalHits++;
@@ -1302,7 +1335,7 @@ class PhysicsEngine {
             _spawnBurst(p.x, rimY + 4.0, 4, burstColor);
             _addStealthNoise(0.010 * flowPressure);
             if (p.bounced && bowlHits % 10 == 1) {
-              _spawnCallout(tx, rimY - 16, 'BANK SHOT!', AppColors.azure);
+              _spawnCallout(tx, rimY - 16, CalloutId.bankShot, AppColors.azure);
             }
           }
 
@@ -1572,8 +1605,16 @@ class PhysicsEngine {
     }
   }
 
-  void _spawnCallout(double x, double y, String text, Color color) {
-    callouts.add(FloatingCallout(x: x, y: y, text: text, color: color));
+  void _spawnCallout(
+    double x,
+    double y,
+    CalloutId id,
+    Color color, {
+    int? count,
+  }) {
+    callouts.add(
+      FloatingCallout(x: x, y: y, id: id, color: color, count: count),
+    );
     if (callouts.length > 5) {
       callouts.removeAt(0);
     }

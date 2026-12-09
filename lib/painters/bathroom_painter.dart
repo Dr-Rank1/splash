@@ -74,6 +74,8 @@ class BathroomPainter extends CustomPainter {
     this.rippleShader,
     this.backdropCache,
     this.quality,
+    this.resolveCallout,
+    this.painterLabels,
     Listenable? repaint,
   })  : _repaintListenable = repaint,
         super(repaint: repaint);
@@ -95,7 +97,12 @@ class BathroomPainter extends CustomPainter {
   final ui.FragmentShader? rippleShader;
   final BackdropCache? backdropCache;
   final QualityService? quality;
+  final String Function(CalloutId id, {int? count})? resolveCallout;
+  final Map<String, String>? painterLabels;
   final Listenable? _repaintListenable;
+
+  String _painterLabel(String key, String fallback) =>
+      painterLabels?[key] ?? fallback;
 
   // Reused paints to avoid per-frame allocations in hot paths.
   final Paint _fillPaint = Paint();
@@ -198,6 +205,7 @@ class BathroomPainter extends CustomPainter {
       palette: palette,
       ambientTime: ambientTime,
       reducedMotion: reducedMotion,
+      tapToLiftLabel: _painterLabel('tapToLift', 'TAP TO LIFT!'),
     );
     if (engine.level.isSensorBoss) {
       _paintSensorEye(canvas);
@@ -1043,8 +1051,10 @@ class BathroomPainter extends CustomPainter {
       Paint()..color = const Color(0xFFF5C6A5),
     );
     final label = woke
-        ? 'HEY!'
-        : (engine.noiseLevel > 0.6 ? '!?' : 'Zzz');
+        ? _painterLabel('sleepHey', 'HEY!')
+        : (engine.noiseLevel > 0.6
+            ? _painterLabel('sleepAlert', '!?')
+            : _painterLabel('sleepZzz', 'Zzz'));
     final tp = TextPainter(
       text: TextSpan(
         text: label,
@@ -1137,9 +1147,9 @@ class BathroomPainter extends CustomPainter {
       if (isMirror) {
         final mid = Offset.lerp(a, b, 0.5)!;
         final tp = TextPainter(
-          text: const TextSpan(
-            text: 'BANK MIRROR',
-            style: TextStyle(
+          text: TextSpan(
+            text: _painterLabel('bankMirror', 'BANK MIRROR'),
+            style: const TextStyle(
               color: AppColors.ink,
               fontSize: 10.5,
               fontWeight: FontWeight.w900,
@@ -1395,11 +1405,13 @@ class BathroomPainter extends CustomPainter {
   }
 
   void _paintCallouts(Canvas canvas) {
+    final resolver = resolveCallout;
+    if (resolver == null) return;
     for (final c in engine.callouts) {
       final alpha = c.life.clamp(0.0, 1.0);
       final tp = TextPainter(
         text: TextSpan(
-          text: c.text,
+          text: resolver(c.id, count: c.count),
           style: TextStyle(
             color: c.color.withValues(alpha: alpha),
             fontSize: 13,

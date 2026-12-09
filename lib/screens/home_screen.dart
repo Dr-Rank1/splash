@@ -12,6 +12,7 @@ import 'package:wave/wave.dart';
 
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../painters/bathroom_painter.dart';
 import '../services/ad_service.dart';
@@ -367,6 +368,14 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final palette = RoomThemePalette.resolve(widget.progress.selectedTheme, 1);
+    final l10n = context.l10n;
+    final painterLabels = {
+      'tapToLift': l10n.painterTapToLift,
+      'bankMirror': l10n.painterBankMirror,
+      'sleepZzz': l10n.painterSleepZzz,
+      'sleepAlert': l10n.painterSleepAlert,
+      'sleepHey': l10n.painterSleepHey,
+    };
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -389,6 +398,8 @@ class _HomeScreenState extends State<HomeScreen>
                     Color(widget.progress.customStreamColorValue),
                 streamShader: widget.shaderService?.streamShader,
                 rippleShader: widget.shaderService?.rippleShader,
+                resolveCallout: l10n.callout,
+                painterLabels: painterLabels,
               ),
             ),
           ),

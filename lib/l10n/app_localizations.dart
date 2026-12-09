@@ -1,0 +1,3518 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_sw.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('sw'),
+  ];
+
+  /// No description provided for @accuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCURACY'**
+  String get accuracy;
+
+  /// No description provided for @achBilliardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Score bullseye via mirror or bumper bank.'**
+  String get achBilliardDesc;
+
+  /// No description provided for @achBilliardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Wizard'**
+  String get achBilliardTitle;
+
+  /// No description provided for @achBlitzDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear 4+ targets in one 60s Blitz.'**
+  String get achBlitzDesc;
+
+  /// No description provided for @achBlitzTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blitz Sprinter'**
+  String get achBlitzTitle;
+
+  /// No description provided for @achChampionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn 36+ stars across stages.'**
+  String get achChampionDesc;
+
+  /// No description provided for @achChampionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Champion'**
+  String get achChampionTitle;
+
+  /// No description provided for @achComboDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 25x bullseyes in one streak.'**
+  String get achComboDesc;
+
+  /// No description provided for @achComboTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Melody Streak'**
+  String get achComboTitle;
+
+  /// No description provided for @achDailyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat any Daily Seed Challenge.'**
+  String get achDailyDesc;
+
+  /// No description provided for @achDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Regular'**
+  String get achDailyTitle;
+
+  /// No description provided for @achGentlemanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Win a closed-lid stage cleanly without hitting the lid.'**
+  String get achGentlemanDesc;
+
+  /// No description provided for @achGentlemanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lid Gentleman'**
+  String get achGentlemanTitle;
+
+  /// No description provided for @achSniperDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'100% accuracy & 0 floor spill win.'**
+  String get achSniperDesc;
+
+  /// No description provided for @achSniperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sniper Clean'**
+  String get achSniperTitle;
+
+  /// No description provided for @achStealthDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear a Stealth round under 40% noise.'**
+  String get achStealthDesc;
+
+  /// No description provided for @achStealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent Ninja'**
+  String get achStealthTitle;
+
+  /// No description provided for @adSpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad Spin'**
+  String get adSpin;
+
+  /// No description provided for @allowPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Portrait Play'**
+  String get allowPortrait;
+
+  /// No description provided for @allowPortraitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock one-handed portrait screen orientation'**
+  String get allowPortraitSubtitle;
+
+  /// No description provided for @appTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'App Theme'**
+  String get appTheme;
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Splash!'**
+  String get appTitle;
+
+  /// No description provided for @arcadeModes.
+  ///
+  /// In en, this message translates to:
+  /// **'Arcade Modes'**
+  String get arcadeModes;
+
+  /// No description provided for @blitz60s.
+  ///
+  /// In en, this message translates to:
+  /// **'60s Blitz'**
+  String get blitz60s;
+
+  /// No description provided for @blitzBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Blitz #{cleared} • {sec}s'**
+  String blitzBadge(int cleared, int sec);
+
+  /// No description provided for @blitzSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick target—fill fast before time runs out!'**
+  String get blitzSubtitle;
+
+  /// No description provided for @blitzTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blitz #{n} • {title}'**
+  String blitzTitle(int n, String title);
+
+  /// No description provided for @bonusPrizeWheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus Prize Wheel'**
+  String get bonusPrizeWheel;
+
+  /// No description provided for @bossRush.
+  ///
+  /// In en, this message translates to:
+  /// **'Boss Rush'**
+  String get bossRush;
+
+  /// No description provided for @bossRushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boss #{n} • {title}'**
+  String bossRushTitle(int n, String title);
+
+  /// No description provided for @brandSplash.
+  ///
+  /// In en, this message translates to:
+  /// **'SPLASH!'**
+  String get brandSplash;
+
+  /// No description provided for @bullseye.
+  ///
+  /// In en, this message translates to:
+  /// **'BULLSEYE'**
+  String get bullseye;
+
+  /// No description provided for @burst.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst'**
+  String get burst;
+
+  /// No description provided for @burst1Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge & release into the Blue Portal!'**
+  String get burst1Hint;
+
+  /// No description provided for @burst1Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold FLOW to charge a concentrated water burst, release to teleport!'**
+  String get burst1Subtitle;
+
+  /// No description provided for @burst1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst #{n} • Portal Shot'**
+  String burst1Title(int n);
+
+  /// No description provided for @burst2Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge power & release toward the top mirror!'**
+  String get burst2Hint;
+
+  /// No description provided for @burst2Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge a tight burst and ricochet cleanly off the top Mirror!'**
+  String get burst2Subtitle;
+
+  /// No description provided for @burst2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst #{n} • Mirror Bank'**
+  String burst2Title(int n);
+
+  /// No description provided for @burst3Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold FLOW to charge, release near the vortex rim!'**
+  String get burst3Hint;
+
+  /// No description provided for @burst3Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge burst through the Zero-G Vortex to curve behind blocks!'**
+  String get burst3Subtitle;
+
+  /// No description provided for @burst3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst #{n} • Vortex Curve'**
+  String burst3Title(int n);
+
+  /// No description provided for @calloutBankBullseye.
+  ///
+  /// In en, this message translates to:
+  /// **'BANK BULLSEYE!'**
+  String get calloutBankBullseye;
+
+  /// No description provided for @calloutBankShot.
+  ///
+  /// In en, this message translates to:
+  /// **'BANK SHOT!'**
+  String get calloutBankShot;
+
+  /// No description provided for @calloutBubblePop.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} POP!'**
+  String calloutBubblePop(int count);
+
+  /// No description provided for @calloutBullseye.
+  ///
+  /// In en, this message translates to:
+  /// **'BULLSEYE 1.5x'**
+  String get calloutBullseye;
+
+  /// No description provided for @calloutCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} COINS!'**
+  String calloutCoins(int count);
+
+  /// No description provided for @calloutExtraTime.
+  ///
+  /// In en, this message translates to:
+  /// **'+40% TIME!'**
+  String get calloutExtraTime;
+
+  /// No description provided for @calloutKnock.
+  ///
+  /// In en, this message translates to:
+  /// **'+2 KNOCK!'**
+  String get calloutKnock;
+
+  /// No description provided for @calloutLockOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCK OPENED!'**
+  String get calloutLockOpened;
+
+  /// No description provided for @calloutMeow.
+  ///
+  /// In en, this message translates to:
+  /// **'MEOW!'**
+  String get calloutMeow;
+
+  /// No description provided for @calloutReserveTank.
+  ///
+  /// In en, this message translates to:
+  /// **'+30% TANK!'**
+  String get calloutReserveTank;
+
+  /// No description provided for @calloutSensorStunned.
+  ///
+  /// In en, this message translates to:
+  /// **'SENSOR STUNNED!'**
+  String get calloutSensorStunned;
+
+  /// No description provided for @calloutShatter.
+  ///
+  /// In en, this message translates to:
+  /// **'SHATTER!'**
+  String get calloutShatter;
+
+  /// No description provided for @calloutSoapDecoy.
+  ///
+  /// In en, this message translates to:
+  /// **'SOAP DECOY!'**
+  String get calloutSoapDecoy;
+
+  /// No description provided for @calloutSpongeSaturated.
+  ///
+  /// In en, this message translates to:
+  /// **'SATURATED!'**
+  String get calloutSpongeSaturated;
+
+  /// No description provided for @calloutSquawk.
+  ///
+  /// In en, this message translates to:
+  /// **'SQUAWK!'**
+  String get calloutSquawk;
+
+  /// No description provided for @calloutSteadyAim.
+  ///
+  /// In en, this message translates to:
+  /// **'STEADY AIM!'**
+  String get calloutSteadyAim;
+
+  /// No description provided for @calloutStealthSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'SHH... SILENT!'**
+  String get calloutStealthSilent;
+
+  /// No description provided for @calloutSteamBullseye.
+  ///
+  /// In en, this message translates to:
+  /// **'STEAM OUT 1.5x!'**
+  String get calloutSteamBullseye;
+
+  /// No description provided for @calloutWindFlipped.
+  ///
+  /// In en, this message translates to:
+  /// **'WIND FLIPPED!'**
+  String get calloutWindFlipped;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @chapter1.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.1 Outdoors'**
+  String get chapter1;
+
+  /// No description provided for @chapter2.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.2 Coast & Craft'**
+  String get chapter2;
+
+  /// No description provided for @chapter3.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.3 Wild & Extreme'**
+  String get chapter3;
+
+  /// No description provided for @chapter4.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.4 Pro Finale'**
+  String get chapter4;
+
+  /// No description provided for @chapter5.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.5 Trick & Dual'**
+  String get chapter5;
+
+  /// No description provided for @chapter6.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch.6 Gadgets & Bosses'**
+  String get chapter6;
+
+  /// No description provided for @chapterAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAPTER ACCURACY'**
+  String get chapterAccuracy;
+
+  /// No description provided for @charge.
+  ///
+  /// In en, this message translates to:
+  /// **'CHARGE'**
+  String get charge;
+
+  /// No description provided for @charging.
+  ///
+  /// In en, this message translates to:
+  /// **'CHARGING!'**
+  String get charging;
+
+  /// No description provided for @claimReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim Reward'**
+  String get claimReward;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @coins.
+  ///
+  /// In en, this message translates to:
+  /// **'COINS'**
+  String get coins;
+
+  /// No description provided for @coinsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Coins'**
+  String coinsCount(int count);
+
+  /// No description provided for @continueExtraLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue (+1 Life • {cost})'**
+  String continueExtraLife(int cost);
+
+  /// No description provided for @controlsThemeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTROLS & THEME'**
+  String get controlsThemeSection;
+
+  /// No description provided for @customizeDyeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize Dye Color'**
+  String get customizeDyeColor;
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get daily;
+
+  /// No description provided for @dailyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily seeded run! Snag the coin ring on your way down.'**
+  String get dailyHint;
+
+  /// No description provided for @dailyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily {count}d'**
+  String dailyStreak(int count);
+
+  /// No description provided for @dailySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily seeded challenge! Clear once today for 2x Coins.'**
+  String get dailySubtitle;
+
+  /// No description provided for @dailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily {date} • {world}'**
+  String dailyTitle(String date, String world);
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @duel2p.
+  ///
+  /// In en, this message translates to:
+  /// **'2P Duel'**
+  String get duel2p;
+
+  /// No description provided for @duelFillLine.
+  ///
+  /// In en, this message translates to:
+  /// **'P1 {p1}% vs P2 {p2}%'**
+  String duelFillLine(int p1, int p2);
+
+  /// No description provided for @duelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Left vs Right simultaneously—first player to fill 100% wins!'**
+  String get duelHint;
+
+  /// No description provided for @duelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Both players race at once from Left & Right to fill the Center Fountain!'**
+  String get duelSubtitle;
+
+  /// No description provided for @duelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2P Fountain Duel'**
+  String get duelTitle;
+
+  /// No description provided for @endless.
+  ///
+  /// In en, this message translates to:
+  /// **'Endless'**
+  String get endless;
+
+  /// No description provided for @endlessBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'#{n} • {score}'**
+  String endlessBadge(int n, int score);
+
+  /// No description provided for @endlessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Endless #{n} • {world}'**
+  String endlessTitle(int n, String world);
+
+  /// No description provided for @failClockExpiredBodyBlitz.
+  ///
+  /// In en, this message translates to:
+  /// **'You cleared {count} Blitz targets before time ran out!'**
+  String failClockExpiredBodyBlitz(int count);
+
+  /// No description provided for @failClockExpiredBodyGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'60-second Blitz clock ran out!'**
+  String get failClockExpiredBodyGeneric;
+
+  /// No description provided for @failClockExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock Expired!'**
+  String get failClockExpiredTitle;
+
+  /// No description provided for @failFocusLostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You waited too long without flowing and lost focus.'**
+  String get failFocusLostBody;
+
+  /// No description provided for @failFocusLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus Lost!'**
+  String get failFocusLostTitle;
+
+  /// No description provided for @failOopsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it another shot.'**
+  String get failOopsBody;
+
+  /// No description provided for @failOopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops!'**
+  String get failOopsTitle;
+
+  /// No description provided for @failOutOfSteamBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tank ran dry before the target reached 100%.'**
+  String get failOutOfSteamBody;
+
+  /// No description provided for @failOutOfSteamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Steam!'**
+  String get failOutOfSteamTitle;
+
+  /// No description provided for @failTooMuchMessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many stray splashes missed the target!'**
+  String get failTooMuchMessBody;
+
+  /// No description provided for @failTooMuchMessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Too Much Mess!'**
+  String get failTooMuchMessTitle;
+
+  /// No description provided for @failWokeSleeperBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Loud rim hits & spills woke the sleeping buddy!'**
+  String get failWokeSleeperBody;
+
+  /// No description provided for @failWokeSleeperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shhh—They Woke Up!'**
+  String get failWokeSleeperTitle;
+
+  /// No description provided for @floorCleanBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor Squeaky Clean! +5 Coins Bonus!'**
+  String get floorCleanBonus;
+
+  /// No description provided for @flow.
+  ///
+  /// In en, this message translates to:
+  /// **'FLOW'**
+  String get flow;
+
+  /// No description provided for @flowing.
+  ///
+  /// In en, this message translates to:
+  /// **'FLOWING!'**
+  String get flowing;
+
+  /// No description provided for @full.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get full;
+
+  /// No description provided for @gamePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Game Paused'**
+  String get gamePaused;
+
+  /// No description provided for @gaugeBasin.
+  ///
+  /// In en, this message translates to:
+  /// **'BASIN'**
+  String get gaugeBasin;
+
+  /// No description provided for @gaugeBath.
+  ///
+  /// In en, this message translates to:
+  /// **'BATH'**
+  String get gaugeBath;
+
+  /// No description provided for @gaugeBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'BOAT'**
+  String get gaugeBoat;
+
+  /// No description provided for @gaugeBottle.
+  ///
+  /// In en, this message translates to:
+  /// **'BOTTLE'**
+  String get gaugeBottle;
+
+  /// No description provided for @gaugeBowl.
+  ///
+  /// In en, this message translates to:
+  /// **'BOWL'**
+  String get gaugeBowl;
+
+  /// No description provided for @gaugeBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'BUCKET'**
+  String get gaugeBucket;
+
+  /// No description provided for @gaugeBush.
+  ///
+  /// In en, this message translates to:
+  /// **'BUSH'**
+  String get gaugeBush;
+
+  /// No description provided for @gaugeCrater.
+  ///
+  /// In en, this message translates to:
+  /// **'CRATER'**
+  String get gaugeCrater;
+
+  /// No description provided for @gaugeCup.
+  ///
+  /// In en, this message translates to:
+  /// **'CUP'**
+  String get gaugeCup;
+
+  /// No description provided for @gaugeDrain.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAIN'**
+  String get gaugeDrain;
+
+  /// No description provided for @gaugeFire.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRE'**
+  String get gaugeFire;
+
+  /// No description provided for @gaugeFloat.
+  ///
+  /// In en, this message translates to:
+  /// **'FLOAT'**
+  String get gaugeFloat;
+
+  /// No description provided for @gaugeHatch.
+  ///
+  /// In en, this message translates to:
+  /// **'HATCH'**
+  String get gaugeHatch;
+
+  /// No description provided for @gaugeHoop.
+  ///
+  /// In en, this message translates to:
+  /// **'HOOP'**
+  String get gaugeHoop;
+
+  /// No description provided for @gaugeOasis.
+  ///
+  /// In en, this message translates to:
+  /// **'OASIS'**
+  String get gaugeOasis;
+
+  /// No description provided for @gaugePond.
+  ///
+  /// In en, this message translates to:
+  /// **'POND'**
+  String get gaugePond;
+
+  /// No description provided for @gaugeSink.
+  ///
+  /// In en, this message translates to:
+  /// **'SINK'**
+  String get gaugeSink;
+
+  /// No description provided for @gaugeSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'SNOW'**
+  String get gaugeSnow;
+
+  /// No description provided for @gaugeSpring.
+  ///
+  /// In en, this message translates to:
+  /// **'SPRING'**
+  String get gaugeSpring;
+
+  /// No description provided for @gaugeTank.
+  ///
+  /// In en, this message translates to:
+  /// **'TANK'**
+  String get gaugeTank;
+
+  /// No description provided for @gaugeThrone.
+  ///
+  /// In en, this message translates to:
+  /// **'THRONE'**
+  String get gaugeThrone;
+
+  /// No description provided for @gaugeTrophy.
+  ///
+  /// In en, this message translates to:
+  /// **'TROPHY'**
+  String get gaugeTrophy;
+
+  /// No description provided for @gaugeTrough.
+  ///
+  /// In en, this message translates to:
+  /// **'TROUGH'**
+  String get gaugeTrough;
+
+  /// No description provided for @gaugeUrinal.
+  ///
+  /// In en, this message translates to:
+  /// **'URINAL'**
+  String get gaugeUrinal;
+
+  /// No description provided for @gfxAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get gfxAuto;
+
+  /// No description provided for @gfxHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get gfxHigh;
+
+  /// No description provided for @gfxLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get gfxLow;
+
+  /// No description provided for @gfxMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get gfxMedium;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got It'**
+  String get gotIt;
+
+  /// No description provided for @graphicsQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics Quality'**
+  String get graphicsQuality;
+
+  /// No description provided for @guide.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide'**
+  String get guide;
+
+  /// No description provided for @hapticFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic Feedback'**
+  String get hapticFeedback;
+
+  /// No description provided for @hapticFeedbackSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle vibrations on rim hits & lid snaps'**
+  String get hapticFeedbackSubtitle;
+
+  /// No description provided for @hatCrownDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden monarch crown anywhere.'**
+  String get hatCrownDesc;
+
+  /// No description provided for @hatCrownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal Crown'**
+  String get hatCrownTitle;
+
+  /// No description provided for @hatDefaultDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses each stage’s native headgear.'**
+  String get hatDefaultDesc;
+
+  /// No description provided for @hatDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage Outfit'**
+  String get hatDefaultTitle;
+
+  /// No description provided for @hatDiverDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro brass deep-sea porthole helm.'**
+  String get hatDiverDesc;
+
+  /// No description provided for @hatDiverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brass Diver'**
+  String get hatDiverTitle;
+
+  /// No description provided for @hatDuckDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheerful sunny yellow bath band.'**
+  String get hatDuckDesc;
+
+  /// No description provided for @hatDuckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duck Bandana'**
+  String get hatDuckTitle;
+
+  /// No description provided for @hatPropellerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Spinning rainbow beanie blade.'**
+  String get hatPropellerDesc;
+
+  /// No description provided for @hatPropellerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Propeller Cap'**
+  String get hatPropellerTitle;
+
+  /// No description provided for @hatWizardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Starry sapphire arcana hat.'**
+  String get hatWizardDesc;
+
+  /// No description provided for @hatWizardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wizard Cone'**
+  String get hatWizardTitle;
+
+  /// No description provided for @heat.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat'**
+  String get heat;
+
+  /// No description provided for @heatCardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat Challenge Cards (+30% Coins)'**
+  String get heatCardsTitle;
+
+  /// No description provided for @heatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat ({count})'**
+  String heatCount(int count);
+
+  /// No description provided for @heatFogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Target fades behind mist; watch ripples!'**
+  String get heatFogDesc;
+
+  /// No description provided for @heatFogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blindfold Fog'**
+  String get heatFogTitle;
+
+  /// No description provided for @heatHeavyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger gravity pulls arcs down fast.'**
+  String get heatHeavyDesc;
+
+  /// No description provided for @heatHeavyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2x Heavy Drop'**
+  String get heatHeavyTitle;
+
+  /// No description provided for @heatMicroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrinks target width by 30%.'**
+  String get heatMicroDesc;
+
+  /// No description provided for @heatMicroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Micro Target'**
+  String get heatMicroTitle;
+
+  /// No description provided for @heatMonsoonDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubles wind drift and frequent shifts.'**
+  String get heatMonsoonDesc;
+
+  /// No description provided for @heatMonsoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gust Storm'**
+  String get heatMonsoonTitle;
+
+  /// No description provided for @hideReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Replay'**
+  String get hideReplay;
+
+  /// No description provided for @hitBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{bullseye} Bullseye • {normal} In • {rim} Rim • {mess} Spill'**
+  String hitBreakdown(int bullseye, int normal, int rim, int mess);
+
+  /// No description provided for @holdToStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to stream'**
+  String get holdToStream;
+
+  /// No description provided for @howToPlayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to Play Splash!'**
+  String get howToPlayTitle;
+
+  /// No description provided for @hud2nd.
+  ///
+  /// In en, this message translates to:
+  /// **'2ND'**
+  String get hud2nd;
+
+  /// No description provided for @hudMess.
+  ///
+  /// In en, this message translates to:
+  /// **'MESS'**
+  String get hudMess;
+
+  /// No description provided for @hudNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'NOISE'**
+  String get hudNoise;
+
+  /// No description provided for @hudTank.
+  ///
+  /// In en, this message translates to:
+  /// **'TANK'**
+  String get hudTank;
+
+  /// No description provided for @kitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kit {n}'**
+  String kitLabel(int n);
+
+  /// No description provided for @kitSave.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Save {n}'**
+  String kitSave(int n);
+
+  /// No description provided for @lab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab'**
+  String get lab;
+
+  /// No description provided for @labImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste SPLASH1:...'**
+  String get labImportHint;
+
+  /// No description provided for @labImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Lab Code'**
+  String get labImportTitle;
+
+  /// No description provided for @labShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Try my Splash! custom Physics Lab stage:\n{code}'**
+  String labShareText(String code);
+
+  /// No description provided for @labShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Lab Course'**
+  String get labShareTitle;
+
+  /// No description provided for @labSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom course & physics lab'**
+  String get labSubtitle;
+
+  /// No description provided for @labTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab • {world}'**
+  String labTitle(String world);
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageKiswahili.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiswahili'**
+  String get languageKiswahili;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// No description provided for @level_10_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the gliding marble fountain across the plaza!'**
+  String get level_10_hint;
+
+  /// No description provided for @level_10_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiptoe high and lead a moving marble fountain basin!'**
+  String get level_10_subtitle;
+
+  /// No description provided for @level_10_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Plaza Fountain'**
+  String get level_10_title;
+
+  /// No description provided for @level_11_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are shivering! Counter the icy headwind & wobble.'**
+  String get level_11_hint;
+
+  /// No description provided for @level_11_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shivering in alpine snow! Hit the snow target in icy gusts.'**
+  String get level_11_subtitle;
+
+  /// No description provided for @level_11_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Blizzard Meltdown'**
+  String get level_11_title;
+
+  /// No description provided for @level_12_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce off the kitchen Mirror or clear the counter!'**
+  String get level_12_hint;
+
+  /// No description provided for @level_12_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank past hanging pans into the stainless kitchen sink!'**
+  String get level_12_subtitle;
+
+  /// No description provided for @level_12_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen Sink Trick'**
+  String get level_12_title;
+
+  /// No description provided for @level_13_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide trough, but both you and the cart are moving!'**
+  String get level_13_hint;
+
+  /// No description provided for @level_13_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dizzy crowd energy + rolling trough cart—stay on target!'**
+  String get level_13_subtitle;
+
+  /// No description provided for @level_13_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Festival Trough'**
+  String get level_13_title;
+
+  /// No description provided for @level_14_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Moon gravity & floating suit! Use gentle force.'**
+  String get level_14_hint;
+
+  /// No description provided for @level_14_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Floating in lunar gravity! Ultra-floaty stream arcs far.'**
+  String get level_14_subtitle;
+
+  /// No description provided for @level_14_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Moon Crater Zero-G'**
+  String get level_14_title;
+
+  /// No description provided for @level_15_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the Conditions pill when storm gusts shift!'**
+  String get level_15_hint;
+
+  /// No description provided for @level_15_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifting alley squalls change wind & pressure every 3.5s!'**
+  String get level_15_subtitle;
+
+  /// No description provided for @level_15_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stormy Alley Drain'**
+  String get level_15_title;
+
+  /// No description provided for @level_16_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift the golden lid, clear the velvet curtain!'**
+  String get level_16_hint;
+
+  /// No description provided for @level_16_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed golden lid, royal curtains, moving dais & surges!'**
+  String get level_16_subtitle;
+
+  /// No description provided for @level_16_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal Throne Hall'**
+  String get level_16_title;
+
+  /// No description provided for @level_17_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Thermal tailwind & steam updrafts carry far—keep a low angle!'**
+  String get level_17_hint;
+
+  /// No description provided for @level_17_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Geothermal updrafts make your stream float across basalt rocks!'**
+  String get level_17_subtitle;
+
+  /// No description provided for @level_17_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Volcano Hot Spring'**
+  String get level_17_title;
+
+  /// No description provided for @level_18_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Small golf cup on the green—watch the gentle headwind!'**
+  String get level_18_hint;
+
+  /// No description provided for @level_18_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crouch on the golf green and sink a tight sniper shot in the cup!'**
+  String get level_18_subtitle;
+
+  /// No description provided for @level_18_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairway Birdie Cup'**
+  String get level_18_title;
+
+  /// No description provided for @level_19_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the pink floatie gliding across the pool!'**
+  String get level_19_hint;
+
+  /// No description provided for @level_19_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim into a drifting inflatable ring across the turquoise pool!'**
+  String get level_19_subtitle;
+
+  /// No description provided for @level_19_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Flamingo Pool Float'**
+  String get level_19_title;
+
+  /// No description provided for @level_1_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to aim, hold FLOW, hit the gold center!'**
+  String get level_1_hint;
+
+  /// No description provided for @level_1_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright loft, calm air. Hit the gold bullseye for 1.5x fill!'**
+  String get level_1_subtitle;
+
+  /// No description provided for @level_1_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Bathroom'**
+  String get level_1_title;
+
+  /// No description provided for @level_20_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swish directly from above OR bank off the backboard!'**
+  String get level_20_hint;
+
+  /// No description provided for @level_20_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank cleanly off the elevated glass backboard into the net!'**
+  String get level_20_subtitle;
+
+  /// No description provided for @level_20_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Streetball Hoop Bank'**
+  String get level_20_title;
+
+  /// No description provided for @level_21_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Time the gallery curtain to top up the fishbowl!'**
+  String get level_21_hint;
+
+  /// No description provided for @level_21_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevated glass fishbowl behind a swaying gallery curtain!'**
+  String get level_21_subtitle;
+
+  /// No description provided for @level_21_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Aquarium Fishbowl'**
+  String get level_21_title;
+
+  /// No description provided for @level_22_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocking deck + gale-force squalls—watch the wind arrows!'**
+  String get level_22_hint;
+
+  /// No description provided for @level_22_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocking steel sub deck in fierce sea squalls and surging wind!'**
+  String get level_22_subtitle;
+
+  /// No description provided for @level_22_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Submarine Hatch'**
+  String get level_22_title;
+
+  /// No description provided for @level_23_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swaying branch shifts your launch height—stay steady!'**
+  String get level_23_hint;
+
+  /// No description provided for @level_23_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim high from a swaying tree branch into a distant birdbath!'**
+  String get level_23_subtitle;
+
+  /// No description provided for @level_23_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Canopy Treehouse'**
+  String get level_23_title;
+
+  /// No description provided for @level_24_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'The Grand Championship—sink it cleanly to claim the trophy!'**
+  String get level_24_hint;
+
+  /// No description provided for @level_24_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Championship trophy cup, moving dais, banners, wind & surges!'**
+  String get level_24_subtitle;
+
+  /// No description provided for @level_24_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Stadium Finale'**
+  String get level_24_title;
+
+  /// No description provided for @level_25_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce off bumpers for combo points—or lob high through the coin ring!'**
+  String get level_25_hint;
+
+  /// No description provided for @level_25_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ricochet off bouncy brass bumpers & thread the gold coin ring!'**
+  String get level_25_subtitle;
+
+  /// No description provided for @level_25_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinball Courtyard'**
+  String get level_25_title;
+
+  /// No description provided for @level_26_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pour onto the spinning brass wheel first—or tap the lid directly!'**
+  String get level_26_hint;
+
+  /// No description provided for @level_26_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spin the overhead brass waterwheel to pop the royal latch open!'**
+  String get level_26_subtitle;
+
+  /// No description provided for @level_26_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Waterwheel Lock'**
+  String get level_26_title;
+
+  /// No description provided for @level_27_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dual targets! Split your stream smoothly between the birdbath and bush.'**
+  String get level_27_hint;
+
+  /// No description provided for @level_27_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dual-target lawn! Fill both the leafy bush and birdbath 50/50.'**
+  String get level_27_subtitle;
+
+  /// No description provided for @level_27_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Twin Flower Basins'**
+  String get level_27_title;
+
+  /// No description provided for @level_28_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc high above the strutting cat into the storm drain!'**
+  String get level_28_hint;
+
+  /// No description provided for @level_28_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A sassy cat patrols the alley—time your arc cleanly overhead!'**
+  String get level_28_subtitle;
+
+  /// No description provided for @level_28_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Alley Cat Patrol'**
+  String get level_28_title;
+
+  /// No description provided for @level_29_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim high into the overhead mirror to bank a clean swish!'**
+  String get level_29_hint;
+
+  /// No description provided for @level_29_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low blocker seals the lane—bank off the high mirror into the hoop!'**
+  String get level_29_subtitle;
+
+  /// No description provided for @level_29_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror Swish Studio'**
+  String get level_29_title;
+
+  /// No description provided for @level_2_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Low crouch stance! Lob right into the leafy green bush.'**
+  String get level_2_hint;
+
+  /// No description provided for @level_2_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crouch behind the park bench and aim cleanly into the bush!'**
+  String get level_2_subtitle;
+
+  /// No description provided for @level_2_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Park Hedge Bush'**
+  String get level_2_title;
+
+  /// No description provided for @level_30_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodge the seagull, ride the buoy bounce, and splash the boat!'**
+  String get level_30_hint;
+
+  /// No description provided for @level_30_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swooping seagull, pinball buoy & twin coin rings over rough waves!'**
+  String get level_30_subtitle;
+
+  /// No description provided for @level_30_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pier Seagull Finale'**
+  String get level_30_title;
+
+  /// No description provided for @level_31_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot into the Blue Portal to warp directly behind the wall!'**
+  String get level_31_hint;
+
+  /// No description provided for @level_31_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot forward through the Blue Portal to rain from the Orange Portal behind the vault wall!'**
+  String get level_31_subtitle;
+
+  /// No description provided for @level_31_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal Vault'**
+  String get level_31_title;
+
+  /// No description provided for @level_32_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim through the floor fan plume to lift cleanly into the urinal!'**
+  String get level_32_hint;
+
+  /// No description provided for @level_32_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride the upward floor turbine fan & pop drifting soap bubbles for bonus coins!'**
+  String get level_32_subtitle;
+
+  /// No description provided for @level_32_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Turbine & Soap Bubbles'**
+  String get level_32_title;
+
+  /// No description provided for @level_33_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Orbit above the Vortex OR melt through the Ice Cube barrier!'**
+  String get level_33_hint;
+
+  /// No description provided for @level_33_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Zero-G Purple Vortex to curve around & melt the Ice Barrier!'**
+  String get level_33_subtitle;
+
+  /// No description provided for @level_33_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cryo Gravity Vortex'**
+  String get level_33_title;
+
+  /// No description provided for @level_34_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the Weathervane first to reverse wind—avoid soaking the sponge!'**
+  String get level_34_hint;
+
+  /// No description provided for @level_34_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Splash the brass weathervane to flip fierce headwinds into tailwinds!'**
+  String get level_34_subtitle;
+
+  /// No description provided for @level_34_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Weathervane & Sponge'**
+  String get level_34_title;
+
+  /// No description provided for @level_35_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'BOSS: Splash the red Sensor Eye above the toilet to lock the lid open!'**
+  String get level_35_hint;
+
+  /// No description provided for @level_35_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-sensor slams the lid every 3.5s! Splash its glowing red eye to stun it!'**
+  String get level_35_subtitle;
+
+  /// No description provided for @level_35_title.
+  ///
+  /// In en, this message translates to:
+  /// **'BOSS: Sensor-Lid Bot'**
+  String get level_35_title;
+
+  /// No description provided for @level_36_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'BOSS: Watch which bowl glows Gold and dodge the foamy decoys!'**
+  String get level_36_hint;
+
+  /// No description provided for @level_36_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three rotating bowls! Pour into the shimmering Gold Dish—avoid foaming Soap Bowls!'**
+  String get level_36_subtitle;
+
+  /// No description provided for @level_36_title.
+  ///
+  /// In en, this message translates to:
+  /// **'BOSS: Dish Carousel'**
+  String get level_36_title;
+
+  /// No description provided for @level_3_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'High pressure! Ease back on power to splash the pond.'**
+  String get level_3_hint;
+
+  /// No description provided for @level_3_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Land your arc on the lilypad pond across the meadow.'**
+  String get level_3_subtitle;
+
+  /// No description provided for @level_3_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest Duck Pond'**
+  String get level_3_title;
+
+  /// No description provided for @level_4_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy gravity & rising steam drafts—douse the logs!'**
+  String get level_4_hint;
+
+  /// No description provided for @level_4_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extinguish the crackling embers under the starry pines!'**
+  String get level_4_subtitle;
+
+  /// No description provided for @level_4_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Douse the Campfire'**
+  String get level_4_title;
+
+  /// No description provided for @level_5_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow mouth! Feather pressure smoothly on FLOW for less splash-back.'**
+  String get level_5_hint;
+
+  /// No description provided for @level_5_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight highway rest stop! Feather gentle pressure into the bottle.'**
+  String get level_5_subtitle;
+
+  /// No description provided for @level_5_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Road-Trip Bottle'**
+  String get level_5_title;
+
+  /// No description provided for @level_6_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea headwind + rocking boat! Aim slightly farther forward.'**
+  String get level_6_hint;
+
+  /// No description provided for @level_6_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance on the dock, grab the coin ring & fill the drifting boat!'**
+  String get level_6_subtitle;
+
+  /// No description provided for @level_6_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bobbing Rowboat'**
+  String get level_6_title;
+
+  /// No description provided for @level_7_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevated on a crate—lob cleanly over the steel beam!'**
+  String get level_7_hint;
+
+  /// No description provided for @level_7_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand tall on a crate and lob over a girder into the bucket!'**
+  String get level_7_subtitle;
+
+  /// No description provided for @level_7_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Job-Site Bucket'**
+  String get level_7_title;
+
+  /// No description provided for @level_8_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevated wall target! Time the gap past the stall door.'**
+  String get level_8_hint;
+
+  /// No description provided for @level_8_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High wall-mounted urinal behind a moving stall panel!'**
+  String get level_8_subtitle;
+
+  /// No description provided for @level_8_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wall Urinal Dash'**
+  String get level_8_title;
+
+  /// No description provided for @level_9_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lob over the boulder OR bank off the sunlit Mirror!'**
+  String get level_9_hint;
+
+  /// No description provided for @level_9_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank off a canyon sandstone mirror into the desert spring!'**
+  String get level_9_subtitle;
+
+  /// No description provided for @level_9_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Desert Cactus Oasis'**
+  String get level_9_title;
+
+  /// No description provided for @lid.
+  ///
+  /// In en, this message translates to:
+  /// **'LID'**
+  String get lid;
+
+  /// No description provided for @life.
+  ///
+  /// In en, this message translates to:
+  /// **'life'**
+  String get life;
+
+  /// No description provided for @liftLid.
+  ///
+  /// In en, this message translates to:
+  /// **'LIFT LID'**
+  String get liftLid;
+
+  /// No description provided for @liveTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Tour'**
+  String get liveTour;
+
+  /// No description provided for @lives.
+  ///
+  /// In en, this message translates to:
+  /// **'lives'**
+  String get lives;
+
+  /// No description provided for @livesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} life left} other{{count} lives left}}'**
+  String livesLeft(int count);
+
+  /// No description provided for @load.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get load;
+
+  /// No description provided for @luckySpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky Spin'**
+  String get luckySpin;
+
+  /// No description provided for @mainMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Main Menu'**
+  String get mainMenu;
+
+  /// No description provided for @masteryBronze.
+  ///
+  /// In en, this message translates to:
+  /// **'Bronze'**
+  String get masteryBronze;
+
+  /// No description provided for @masteryGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get masteryGold;
+
+  /// No description provided for @masteryRookie.
+  ///
+  /// In en, this message translates to:
+  /// **'Rookie'**
+  String get masteryRookie;
+
+  /// No description provided for @masterySilver.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get masterySilver;
+
+  /// No description provided for @menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menu;
+
+  /// No description provided for @modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Modes'**
+  String get modes;
+
+  /// No description provided for @mopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to mop spills ({pct}%)  +5'**
+  String mopHint(int pct);
+
+  /// No description provided for @newRun.
+  ///
+  /// In en, this message translates to:
+  /// **'New Run'**
+  String get newRun;
+
+  /// No description provided for @nextLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Level'**
+  String get nextLevel;
+
+  /// No description provided for @oneThumbAutoFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Thumb Auto-Flow'**
+  String get oneThumbAutoFlow;
+
+  /// No description provided for @oneThumbAutoFlowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream automatically while dragging to aim'**
+  String get oneThumbAutoFlowSubtitle;
+
+  /// No description provided for @p1Flow.
+  ///
+  /// In en, this message translates to:
+  /// **'P1 FLOW'**
+  String get p1Flow;
+
+  /// No description provided for @p2Flow.
+  ///
+  /// In en, this message translates to:
+  /// **'P2 FLOW'**
+  String get p2Flow;
+
+  /// No description provided for @painterBankMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'BANK MIRROR'**
+  String get painterBankMirror;
+
+  /// No description provided for @painterSleepAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'!?'**
+  String get painterSleepAlert;
+
+  /// No description provided for @painterSleepHey.
+  ///
+  /// In en, this message translates to:
+  /// **'HEY!'**
+  String get painterSleepHey;
+
+  /// No description provided for @painterSleepZzz.
+  ///
+  /// In en, this message translates to:
+  /// **'Zzz'**
+  String get painterSleepZzz;
+
+  /// No description provided for @painterTapToLift.
+  ///
+  /// In en, this message translates to:
+  /// **'TAP TO LIFT!'**
+  String get painterTapToLift;
+
+  /// No description provided for @party2p.
+  ///
+  /// In en, this message translates to:
+  /// **'2P Party'**
+  String get party2p;
+
+  /// No description provided for @partyP1Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Player 1 fell short! Player 2, finish cleanly to win!'**
+  String get partyP1Short;
+
+  /// No description provided for @partyP1Wins.
+  ///
+  /// In en, this message translates to:
+  /// **'Player 1 Wins! ({p1}% vs {p2}%)'**
+  String partyP1Wins(String p1, String p2);
+
+  /// No description provided for @partyP2Wins.
+  ///
+  /// In en, this message translates to:
+  /// **'Player 2 Wins! ({p2}% vs {p1}%)'**
+  String partyP2Wins(String p2, String p1);
+
+  /// No description provided for @passPhoneP2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass Phone to Player 2!'**
+  String get passPhoneP2;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @pauseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a breather—the target is waiting.'**
+  String get pauseBody;
+
+  /// No description provided for @perfOverlayLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Perf overlay locked'**
+  String get perfOverlayLocked;
+
+  /// No description provided for @perfOverlayUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Perf overlay unlocked'**
+  String get perfOverlayUnlocked;
+
+  /// No description provided for @petCatDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers eyes on floor spills!'**
+  String get petCatDesc;
+
+  /// No description provided for @petCatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dorm Cat'**
+  String get petCatTitle;
+
+  /// No description provided for @petCrabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Snappy beach crab waving claws.'**
+  String get petCrabDesc;
+
+  /// No description provided for @petCrabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pier Crab'**
+  String get petCrabTitle;
+
+  /// No description provided for @petDuckDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bouncy rubber duck cheering combos.'**
+  String get petDuckDesc;
+
+  /// No description provided for @petDuckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quack Buddy'**
+  String get petDuckTitle;
+
+  /// No description provided for @petFrogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Green frog that hops on bullseyes.'**
+  String get petFrogDesc;
+
+  /// No description provided for @petFrogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond Frog'**
+  String get petFrogTitle;
+
+  /// No description provided for @petNoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean stage without a sidekick.'**
+  String get petNoneDesc;
+
+  /// No description provided for @petNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo Mode'**
+  String get petNoneTitle;
+
+  /// No description provided for @pickCustomStreamColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Custom Stream Color'**
+  String get pickCustomStreamColor;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAY'**
+  String get play;
+
+  /// No description provided for @procClosedLid.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed Lid'**
+  String get procClosedLid;
+
+  /// No description provided for @procHeadwind.
+  ///
+  /// In en, this message translates to:
+  /// **'Headwind'**
+  String get procHeadwind;
+
+  /// No description provided for @procHeavyDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy Drop'**
+  String get procHeavyDrop;
+
+  /// No description provided for @procHighPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'High Pressure'**
+  String get procHighPressure;
+
+  /// No description provided for @procLowGravity.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Gravity'**
+  String get procLowGravity;
+
+  /// No description provided for @procMovingTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving Target'**
+  String get procMovingTarget;
+
+  /// No description provided for @procTailwind.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailwind'**
+  String get procTailwind;
+
+  /// No description provided for @procWideScatter.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide Scatter'**
+  String get procWideScatter;
+
+  /// No description provided for @procWildcard.
+  ///
+  /// In en, this message translates to:
+  /// **'Wildcard round!'**
+  String get procWildcard;
+
+  /// No description provided for @quickRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Retry'**
+  String get quickRetry;
+
+  /// No description provided for @realClockSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-Clock Sky Sync'**
+  String get realClockSky;
+
+  /// No description provided for @realClockSkySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match window sky lighting to morning/sunset/night hours'**
+  String get realClockSkySubtitle;
+
+  /// No description provided for @reducedMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced Motion'**
+  String get reducedMotion;
+
+  /// No description provided for @reducedMotionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize ambient clouds, fan spin & pulses'**
+  String get reducedMotionSubtitle;
+
+  /// No description provided for @rememberLastAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember Last Aim'**
+  String get rememberLastAim;
+
+  /// No description provided for @rememberLastAimSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep previous angle & force on quick retries'**
+  String get rememberLastAimSubtitle;
+
+  /// No description provided for @replay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get replay;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @resetCampaignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears your unlocked levels, stars, and Endless high scores while keeping your settings.'**
+  String get resetCampaignBody;
+
+  /// No description provided for @resetCampaignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Campaign & Scores?'**
+  String get resetCampaignTitle;
+
+  /// No description provided for @resetStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Stats'**
+  String get resetStats;
+
+  /// No description provided for @restart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// No description provided for @restartFromLevel1.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart From Level 1'**
+  String get restartFromLevel1;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @rewardCoins25Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward added to your supply bag.'**
+  String get rewardCoins25Body;
+
+  /// No description provided for @rewardCoins25Title.
+  ///
+  /// In en, this message translates to:
+  /// **'+25 Coins'**
+  String get rewardCoins25Title;
+
+  /// No description provided for @roomThemeAutoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows each chapter palette.'**
+  String get roomThemeAutoDesc;
+
+  /// No description provided for @roomThemeAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Chapter'**
+  String get roomThemeAutoTitle;
+
+  /// No description provided for @roomThemeBlueprintDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical blueprint paper.'**
+  String get roomThemeBlueprintDesc;
+
+  /// No description provided for @roomThemeBlueprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blueprint'**
+  String get roomThemeBlueprintTitle;
+
+  /// No description provided for @roomThemeCitrusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Zesty citrus sorbet pop.'**
+  String get roomThemeCitrusDesc;
+
+  /// No description provided for @roomThemeCitrusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Citrus Sorbet'**
+  String get roomThemeCitrusTitle;
+
+  /// No description provided for @roomThemeMatchaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden green court.'**
+  String get roomThemeMatchaDesc;
+
+  /// No description provided for @roomThemeMatchaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Matcha Court'**
+  String get roomThemeMatchaTitle;
+
+  /// No description provided for @roomThemeMoonDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep midnight glow.'**
+  String get roomThemeMoonDesc;
+
+  /// No description provided for @roomThemeMoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonlight'**
+  String get roomThemeMoonTitle;
+
+  /// No description provided for @roomThemeNordicDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scandi wood & soft whites.'**
+  String get roomThemeNordicDesc;
+
+  /// No description provided for @roomThemeNordicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nordic Wood'**
+  String get roomThemeNordicTitle;
+
+  /// No description provided for @roomThemePastelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro pastel diner vibe.'**
+  String get roomThemePastelDesc;
+
+  /// No description provided for @roomThemePastelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pastel Arcade'**
+  String get roomThemePastelTitle;
+
+  /// No description provided for @roomThemeSunnyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm bright loft tiles.'**
+  String get roomThemeSunnyDesc;
+
+  /// No description provided for @roomThemeSunnyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny Loft'**
+  String get roomThemeSunnyTitle;
+
+  /// No description provided for @roomThemeZenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool calm spa blues.'**
+  String get roomThemeZenDesc;
+
+  /// No description provided for @roomThemeZenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zen Spa'**
+  String get roomThemeZenTitle;
+
+  /// No description provided for @runOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Over!'**
+  String get runOver;
+
+  /// No description provided for @scratchBonusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'BONUS SCRATCH TICKET READY'**
+  String get scratchBonusReady;
+
+  /// No description provided for @scratchComeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock another ticket or check back tomorrow.'**
+  String get scratchComeBack;
+
+  /// No description provided for @scratchDailyClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'DAILY TICKET CLAIMED'**
+  String get scratchDailyClaimed;
+
+  /// No description provided for @scratchFreeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'FREE DAILY BONUS TICKET'**
+  String get scratchFreeDaily;
+
+  /// No description provided for @scratchNewTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'New Ticket'**
+  String get scratchNewTicket;
+
+  /// No description provided for @scratchNextTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ticket awaits!'**
+  String get scratchNextTicket;
+
+  /// No description provided for @scratchPrizeCoins20.
+  ///
+  /// In en, this message translates to:
+  /// **'+20 Coins'**
+  String get scratchPrizeCoins20;
+
+  /// No description provided for @scratchPrizeCoins35.
+  ///
+  /// In en, this message translates to:
+  /// **'+35 Coins'**
+  String get scratchPrizeCoins35;
+
+  /// No description provided for @scratchPrizeExtraTime.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 Extra Time & +10 Coins'**
+  String get scratchPrizeExtraTime;
+
+  /// No description provided for @scratchPrizeJackpot50.
+  ///
+  /// In en, this message translates to:
+  /// **'+50 Coins Jackpot!'**
+  String get scratchPrizeJackpot50;
+
+  /// No description provided for @scratchPrizeReserveTank.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 Reserve Tank & +10 Coins'**
+  String get scratchPrizeReserveTank;
+
+  /// No description provided for @scratchPrizeSteadyHand.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 Steady Hand & +10 Coins'**
+  String get scratchPrizeSteadyHand;
+
+  /// No description provided for @scratchQuickScratch.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Scratch'**
+  String get scratchQuickScratch;
+
+  /// No description provided for @scratchRubFoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Rub the metallic foil to reveal your reward.'**
+  String get scratchRubFoil;
+
+  /// No description provided for @scratchTicketScratched.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Scratched!'**
+  String get scratchTicketScratched;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareClearedLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared Lv.{level} on Splash! with {pct}% accuracy!'**
+  String shareClearedLevel(int level, int pct);
+
+  /// No description provided for @shareClearedLevelFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'I cleared Level {level} in Splash! with {pct}% accuracy!'**
+  String shareClearedLevelFallback(int level, int pct);
+
+  /// No description provided for @sharePostcard.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Postcard'**
+  String get sharePostcard;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @slideFlowPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide FLOW for Pressure'**
+  String get slideFlowPressure;
+
+  /// No description provided for @slideFlowPressureSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag up/down on FLOW pill to adjust water pressure'**
+  String get slideFlowPressureSubtitle;
+
+  /// No description provided for @soundEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound Effects'**
+  String get soundEffects;
+
+  /// No description provided for @soundEffectsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Splashes, porcelain clinks & flush chimes'**
+  String get soundEffectsSubtitle;
+
+  /// No description provided for @spin.
+  ///
+  /// In en, this message translates to:
+  /// **'Spin!'**
+  String get spin;
+
+  /// No description provided for @spinning.
+  ///
+  /// In en, this message translates to:
+  /// **'Spinning...'**
+  String get spinning;
+
+  /// No description provided for @stageLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {n} • {title}'**
+  String stageLine(int n, String title);
+
+  /// No description provided for @stages.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages'**
+  String get stages;
+
+  /// No description provided for @startP2Turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Player 2 Turn'**
+  String get startP2Turn;
+
+  /// No description provided for @startStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Start stream'**
+  String get startStream;
+
+  /// No description provided for @statBlitzBest.
+  ///
+  /// In en, this message translates to:
+  /// **'60s Blitz Best'**
+  String get statBlitzBest;
+
+  /// No description provided for @statBlitzBestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Targets'**
+  String statBlitzBestValue(int n);
+
+  /// No description provided for @statBossRush.
+  ///
+  /// In en, this message translates to:
+  /// **'Boss Rush Best'**
+  String get statBossRush;
+
+  /// No description provided for @statBossRushValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Cleared'**
+  String statBossRushValue(int n);
+
+  /// No description provided for @statCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get statCoins;
+
+  /// No description provided for @statDailyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Streak'**
+  String get statDailyStreak;
+
+  /// No description provided for @statDailyStreakValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Days'**
+  String statDailyStreakValue(int n);
+
+  /// No description provided for @statEndlessScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Endless Best Score'**
+  String get statEndlessScore;
+
+  /// No description provided for @statEndlessStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Endless Best Streak'**
+  String get statEndlessStreak;
+
+  /// No description provided for @statEndlessStreakValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Rounds'**
+  String statEndlessStreakValue(int n);
+
+  /// No description provided for @statFlushes.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Clean Flushes'**
+  String get statFlushes;
+
+  /// No description provided for @statHighestLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Level Unlocked'**
+  String get statHighestLevel;
+
+  /// No description provided for @statHighestLevelValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n}'**
+  String statHighestLevelValue(int n);
+
+  /// No description provided for @statStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars Earned'**
+  String get statStars;
+
+  /// No description provided for @statStickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers Earned'**
+  String get statStickers;
+
+  /// No description provided for @statStickersValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned}/{total}'**
+  String statStickersValue(int earned, int total);
+
+  /// No description provided for @statsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'STATS'**
+  String get statsSection;
+
+  /// No description provided for @statsSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'STATS & SETTINGS'**
+  String get statsSettingsTitle;
+
+  /// No description provided for @stealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Stealth'**
+  String get stealth;
+
+  /// No description provided for @stealthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stealth mode! Center bullseyes stay silent; misses make noise.'**
+  String get stealthHint;
+
+  /// No description provided for @stealthSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shhh! Aim dead-center water. Floor spills & rim hits wake the sleeper!'**
+  String get stealthSubtitle;
+
+  /// No description provided for @stealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stealth #{n} • {title}'**
+  String stealthTitle(int n, String title);
+
+  /// No description provided for @stickerEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get stickerEarned;
+
+  /// No description provided for @stockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {current}/{max}'**
+  String stockCount(int current, int max);
+
+  /// No description provided for @stopStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop stream'**
+  String get stopStream;
+
+  /// No description provided for @streamChampagneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich warm fizz with sparkle rings.'**
+  String get streamChampagneDesc;
+
+  /// No description provided for @streamChampagneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Champagne'**
+  String get streamChampagneTitle;
+
+  /// No description provided for @streamClassicDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Crisp signature golden arc.'**
+  String get streamClassicDesc;
+
+  /// No description provided for @streamClassicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Classic'**
+  String get streamClassicTitle;
+
+  /// No description provided for @streamCustomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick any custom liquid color.'**
+  String get streamCustomDesc;
+
+  /// No description provided for @streamCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Dye'**
+  String get streamCustomTitle;
+
+  /// No description provided for @streamFrostDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Chilled ice-blue shimmer.'**
+  String get streamFrostDesc;
+
+  /// No description provided for @streamFrostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frost Slush'**
+  String get streamFrostTitle;
+
+  /// No description provided for @streamRainbowDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean cycling pastel rainbow drops.'**
+  String get streamRainbowDesc;
+
+  /// No description provided for @streamRainbowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pastel Prism'**
+  String get streamRainbowTitle;
+
+  /// No description provided for @streamSodaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear bubbly fizz droplets.'**
+  String get streamSodaDesc;
+
+  /// No description provided for @streamSodaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sparkling Soda'**
+  String get streamSodaTitle;
+
+  /// No description provided for @streamStardustDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cobalt & gold comet sparkles.'**
+  String get streamStardustDesc;
+
+  /// No description provided for @streamStardustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Azure Stardust'**
+  String get streamStardustTitle;
+
+  /// No description provided for @supplyBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply Bag'**
+  String get supplyBag;
+
+  /// No description provided for @supplyExtraChanceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Grants +1 Heart or continues a failed run.'**
+  String get supplyExtraChanceDesc;
+
+  /// No description provided for @supplyExtraChanceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 Life'**
+  String get supplyExtraChanceShort;
+
+  /// No description provided for @supplyExtraChanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Chance'**
+  String get supplyExtraChanceTitle;
+
+  /// No description provided for @supplyExtraTimeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds +40% Focus immediately mid-round.'**
+  String get supplyExtraTimeDesc;
+
+  /// No description provided for @supplyExtraTimeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'+Time'**
+  String get supplyExtraTimeShort;
+
+  /// No description provided for @supplyExtraTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Time'**
+  String get supplyExtraTimeTitle;
+
+  /// No description provided for @supplyReserveTankDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Refills +30% tank capacity mid-round for calibration.'**
+  String get supplyReserveTankDesc;
+
+  /// No description provided for @supplyReserveTankShort.
+  ///
+  /// In en, this message translates to:
+  /// **'+Tank'**
+  String get supplyReserveTankShort;
+
+  /// No description provided for @supplyReserveTankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve Tank'**
+  String get supplyReserveTankTitle;
+
+  /// No description provided for @supplySteadyAimDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cuts aim wobble & stream spray by 50% for the round.'**
+  String get supplySteadyAimDesc;
+
+  /// No description provided for @supplySteadyAimShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get supplySteadyAimShort;
+
+  /// No description provided for @supplySteadyAimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady Aim'**
+  String get supplySteadyAimTitle;
+
+  /// No description provided for @survival.
+  ///
+  /// In en, this message translates to:
+  /// **'Survival'**
+  String get survival;
+
+  /// No description provided for @tabScratch.
+  ///
+  /// In en, this message translates to:
+  /// **'Scratch'**
+  String get tabScratch;
+
+  /// No description provided for @tabStickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get tabStickers;
+
+  /// No description provided for @tabSupplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies'**
+  String get tabSupplies;
+
+  /// No description provided for @tabThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes'**
+  String get tabThemes;
+
+  /// No description provided for @tabWardrobe.
+  ///
+  /// In en, this message translates to:
+  /// **'Wardrobe'**
+  String get tabWardrobe;
+
+  /// No description provided for @tapFieldAutoAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Field Auto-Aim'**
+  String get tapFieldAutoAim;
+
+  /// No description provided for @tapFieldAutoAimSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap playfield to solve arc directly toward finger'**
+  String get tapFieldAutoAimSubtitle;
+
+  /// No description provided for @tapToToggleFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap-to-Toggle Flow'**
+  String get tapToToggleFlow;
+
+  /// No description provided for @tapToToggleFlowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap FLOW once to start/stop instead of holding'**
+  String get tapToToggleFlowSubtitle;
+
+  /// No description provided for @targetMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'TARGET MASTERY'**
+  String get targetMastery;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @tiltPhoneToAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt Phone to Aim'**
+  String get tiltPhoneToAim;
+
+  /// No description provided for @tiltPhoneToAimSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use device tilt sensor to steer stream angle'**
+  String get tiltPhoneToAimSubtitle;
+
+  /// No description provided for @timesUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time’s Up!'**
+  String get timesUp;
+
+  /// No description provided for @tipAimBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the glowing arrow tip (or drag anywhere on screen) to set angle and stream power. Turn on One-Thumb Auto-Flow in Settings to stream automatically while dragging!'**
+  String get tipAimBody;
+
+  /// No description provided for @tipAimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim & Adjust Force'**
+  String get tipAimTitle;
+
+  /// No description provided for @tipBullseyeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Landing dead-center inside the gold target ring fills the bowl 1.5x faster and builds Streak Combos.'**
+  String get tipBullseyeBody;
+
+  /// No description provided for @tipBullseyeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the Gold Bullseye (1.5x Fill!)'**
+  String get tipBullseyeTitle;
+
+  /// No description provided for @tipLidsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a closed toilet lid to flip it up first. On trick levels, bounce off angled Bank Mirrors for bonus points!'**
+  String get tipLidsBody;
+
+  /// No description provided for @tipLidsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Closed Lids & Bank Mirrors'**
+  String get tipLidsTitle;
+
+  /// No description provided for @tipPhysicsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch for Gravity, Pressure, Spray, Air Drafts, Portals, and Physics Props.'**
+  String get tipPhysicsBody;
+
+  /// No description provided for @tipPhysicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage Physics'**
+  String get tipPhysicsTitle;
+
+  /// No description provided for @tourBadgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track lives, score, and active bullseye streaks.'**
+  String get tourBadgeBody;
+
+  /// No description provided for @tourBadgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage & Combos'**
+  String get tourBadgeTitle;
+
+  /// No description provided for @tourFlowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to pour (or drag vertically to adjust pressure!).'**
+  String get tourFlowBody;
+
+  /// No description provided for @tourFlowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FLOW Valve'**
+  String get tourFlowTitle;
+
+  /// No description provided for @tourMetersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor fill meter, tank pressure & open quick boosts here.'**
+  String get tourMetersBody;
+
+  /// No description provided for @tourMetersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bowl & Supply Pouch'**
+  String get tourMetersTitle;
+
+  /// No description provided for @tourPhysicsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Gravity (G), Pressure (P), Spread (S) & wind gusts here.'**
+  String get tourPhysicsBody;
+
+  /// No description provided for @tourPhysicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Physics Readout'**
+  String get tourPhysicsTitle;
+
+  /// No description provided for @trainingSightDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Training Sight Dots'**
+  String get trainingSightDots;
+
+  /// No description provided for @trainingSightDotsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show initial 0.22s arc dots from nozzle'**
+  String get trainingSightDotsSubtitle;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @useExtraChanceBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Extra Chance ({count} in bag)'**
+  String useExtraChanceBag(int count);
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Splash! {version}'**
+  String versionLabel(String version);
+
+  /// No description provided for @virtualThumbstick.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual Thumbstick'**
+  String get virtualThumbstick;
+
+  /// No description provided for @virtualThumbstickSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on-screen analog stick for fine aim & force'**
+  String get virtualThumbstickSubtitle;
+
+  /// No description provided for @wardrobeHats.
+  ///
+  /// In en, this message translates to:
+  /// **'HATS'**
+  String get wardrobeHats;
+
+  /// No description provided for @wardrobeLoadoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QUICK LOADOUT KITS (SAVE & SWAP)'**
+  String get wardrobeLoadoutTitle;
+
+  /// No description provided for @wardrobePets.
+  ///
+  /// In en, this message translates to:
+  /// **'SIDEKICK PETS'**
+  String get wardrobePets;
+
+  /// No description provided for @wardrobeStreams.
+  ///
+  /// In en, this message translates to:
+  /// **'STREAM STYLES'**
+  String get wardrobeStreams;
+
+  /// No description provided for @watchAdLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Short Ad -> Free +1 Life'**
+  String get watchAdLife;
+
+  /// No description provided for @wheelBonusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel Bonus!'**
+  String get wheelBonusTitle;
+
+  /// No description provided for @win2pMatchComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'2P Match Complete'**
+  String get win2pMatchComplete;
+
+  /// No description provided for @winAllStagesMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'All Stages Mastered'**
+  String get winAllStagesMastered;
+
+  /// No description provided for @winBlitzComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Blitz Complete ({n})'**
+  String winBlitzComplete(int n);
+
+  /// No description provided for @winBossDefeated.
+  ///
+  /// In en, this message translates to:
+  /// **'Boss Defeated'**
+  String get winBossDefeated;
+
+  /// No description provided for @winBurstComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst Complete'**
+  String get winBurstComplete;
+
+  /// No description provided for @winCleanSplash.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Splash'**
+  String get winCleanSplash;
+
+  /// No description provided for @winDailyCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Cleared'**
+  String get winDailyCleared;
+
+  /// No description provided for @winStageClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {n} Clear'**
+  String winStageClear(int n);
+
+  /// No description provided for @winStealthClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Stealth Clear'**
+  String get winStealthClear;
+
+  /// No description provided for @wonPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'Won {prize}!'**
+  String wonPrize(String prize);
+
+  /// No description provided for @world01.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny Bathroom'**
+  String get world01;
+
+  /// No description provided for @world02.
+  ///
+  /// In en, this message translates to:
+  /// **'City Park'**
+  String get world02;
+
+  /// No description provided for @world03.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest Lake'**
+  String get world03;
+
+  /// No description provided for @world04.
+  ///
+  /// In en, this message translates to:
+  /// **'Pine Camp'**
+  String get world04;
+
+  /// No description provided for @world05.
+  ///
+  /// In en, this message translates to:
+  /// **'Highway Stop'**
+  String get world05;
+
+  /// No description provided for @world06.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean Pier'**
+  String get world06;
+
+  /// No description provided for @world07.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Site'**
+  String get world07;
+
+  /// No description provided for @world08.
+  ///
+  /// In en, this message translates to:
+  /// **'Subway Tile'**
+  String get world08;
+
+  /// No description provided for @world09.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Desert'**
+  String get world09;
+
+  /// No description provided for @world10.
+  ///
+  /// In en, this message translates to:
+  /// **'Marble Plaza'**
+  String get world10;
+
+  /// No description provided for @world11.
+  ///
+  /// In en, this message translates to:
+  /// **'Snowy Peak'**
+  String get world11;
+
+  /// No description provided for @world12.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Kitchen'**
+  String get world12;
+
+  /// No description provided for @world13.
+  ///
+  /// In en, this message translates to:
+  /// **'Music Fest'**
+  String get world13;
+
+  /// No description provided for @world14.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Surface'**
+  String get world14;
+
+  /// No description provided for @world15.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainy Alley'**
+  String get world15;
+
+  /// No description provided for @world16.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal Hall'**
+  String get world16;
+
+  /// No description provided for @world17.
+  ///
+  /// In en, this message translates to:
+  /// **'Volcano Rim'**
+  String get world17;
+
+  /// No description provided for @world18.
+  ///
+  /// In en, this message translates to:
+  /// **'Golf Fairway'**
+  String get world18;
+
+  /// No description provided for @world19.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool Party'**
+  String get world19;
+
+  /// No description provided for @world20.
+  ///
+  /// In en, this message translates to:
+  /// **'Street Court'**
+  String get world20;
+
+  /// No description provided for @world21.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunlit Gallery'**
+  String get world21;
+
+  /// No description provided for @world22.
+  ///
+  /// In en, this message translates to:
+  /// **'Submarine Deck'**
+  String get world22;
+
+  /// No description provided for @world23.
+  ///
+  /// In en, this message translates to:
+  /// **'Canopy Branch'**
+  String get world23;
+
+  /// No description provided for @world24.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Stadium'**
+  String get world24;
+
+  /// No description provided for @world25.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinball Patio'**
+  String get world25;
+
+  /// No description provided for @world26.
+  ///
+  /// In en, this message translates to:
+  /// **'Millstream Lock'**
+  String get world26;
+
+  /// No description provided for @world27.
+  ///
+  /// In en, this message translates to:
+  /// **'Twin Meadow'**
+  String get world27;
+
+  /// No description provided for @world28.
+  ///
+  /// In en, this message translates to:
+  /// **'Backstreet Cat'**
+  String get world28;
+
+  /// No description provided for @world29.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Shot Gym'**
+  String get world29;
+
+  /// No description provided for @world30.
+  ///
+  /// In en, this message translates to:
+  /// **'Seagull Pier'**
+  String get world30;
+
+  /// No description provided for @world31.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal Vault'**
+  String get world31;
+
+  /// No description provided for @world32.
+  ///
+  /// In en, this message translates to:
+  /// **'Turbine Wash'**
+  String get world32;
+
+  /// No description provided for @world33.
+  ///
+  /// In en, this message translates to:
+  /// **'Cryo Crater'**
+  String get world33;
+
+  /// No description provided for @world34.
+  ///
+  /// In en, this message translates to:
+  /// **'Gale Sponge'**
+  String get world34;
+
+  /// No description provided for @world35.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor Bot'**
+  String get world35;
+
+  /// No description provided for @world36.
+  ///
+  /// In en, this message translates to:
+  /// **'Carousel Boss'**
+  String get world36;
+
+  /// No description provided for @worldFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'World #{index}'**
+  String worldFallback(int index);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'sw'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'sw':
+      return AppLocalizationsSw();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

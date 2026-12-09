@@ -17,6 +17,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../painters/backdrop_cache.dart';
 import '../painters/bathroom_painter.dart';
@@ -1323,6 +1324,14 @@ class _GameScreenState extends State<GameScreen>
       _localProgress.selectedTheme,
       _currentLevel.index,
     );
+    final l10n = context.l10n;
+    final painterLabels = {
+      'tapToLift': l10n.painterTapToLift,
+      'bankMirror': l10n.painterBankMirror,
+      'sleepZzz': l10n.painterSleepZzz,
+      'sleepAlert': l10n.painterSleepAlert,
+      'sleepHey': l10n.painterSleepHey,
+    };
 
     return KeyboardListener(
       focusNode: _focusNode,
@@ -1395,6 +1404,8 @@ class _GameScreenState extends State<GameScreen>
                             : null,
                         backdropCache: _backdropCache,
                         quality: _quality,
+                        resolveCallout: l10n.callout,
+                        painterLabels: painterLabels,
                         repaint: _hud.frameTick,
                       ),
                       size: _canvasSize,

@@ -93,8 +93,8 @@
       }
     }
   },
-  "calloutBankBullseye": "BANK BULLSEYE!",
-  "calloutBankShot": "PIGA BANK!",
+  "calloutBankBullseye": "BENKI BULLSEYE!",
+  "calloutBankShot": "BENKI SHOT!",
   "calloutBubblePop": "+{count} POP!",
   "@calloutBubblePop": {
     "placeholders": {
@@ -103,8 +103,8 @@
       }
     }
   },
-  "calloutBullseye": "BULLSEYE 1.5x",
-  "calloutCoins": "+{count} SARAFU!",
+  "calloutBullseye": "MOJA KATI 1.5x",
+  "calloutCoins": "+{count} COINS!",
   "@calloutCoins": {
     "placeholders": {
       "count": {
@@ -114,17 +114,17 @@
   },
   "calloutExtraTime": "+40% MUDA!",
   "calloutKnock": "+2 KNOCK!",
-  "calloutLockOpened": "KUFA ULIFUNGUKA!",
+  "calloutLockOpened": "KUFULI IMEFUNGULIWA!",
   "calloutMeow": "NYAU!",
   "calloutReserveTank": "+30% TANKI!",
-  "calloutSensorStunned": "SENSOR IMESIMAMA!",
-  "calloutShatter": "VUNJA!",
-  "calloutSoapDecoy": "SAABUNI YA UDANGANYIFU!",
-  "calloutSpongeSaturated": "IMELowa!",
+  "calloutSensorStunned": "SENSORI IMESIMAMA!",
+  "calloutShatter": "VUNJIKA!",
+  "calloutSoapDecoy": "SABUNI BANDIA!",
+  "calloutSpongeSaturated": "IMEJAA MAJI!",
   "calloutSquawk": "KELELE!",
   "calloutSteadyAim": "LENGO THABITI!",
   "calloutStealthSilent": "SHH... KIMYA!",
-  "calloutSteamBullseye": "MVUA IMETOKA 1.5x!",
+  "calloutSteamBullseye": "MVUKE 1.5x!",
   "calloutWindFlipped": "UPEPO UMEGEUKA!",
   "cancel": "Ghairi",
   "chapter1": "Sura 1 Nje",
@@ -515,11 +515,11 @@
   "oneThumbAutoFlowSubtitle": "Mtiririko unaanza moja kwa moja unapolenga kwa kuburuta",
   "p1Flow": "P1 FLOW",
   "p2Flow": "P2 FLOW",
-  "painterBankMirror": "KIOO CHA BANK",
+  "painterBankMirror": "KIOO CHA BENKI",
   "painterSleepAlert": "!?",
-  "painterSleepHey": "HEY!",
+  "painterSleepHey": "EEH!",
   "painterSleepZzz": "Zzz",
-  "painterTapToLift": "GUSA KUINUA!",
+  "painterTapToLift": "GUSA KUPANDISHA!",
   "party2p": "Sherehe 2P",
   "partyP1Short": "Mchezaji 1 hakufika! Mchezaji 2, maliza vizuri ushinde!",
   "partyP1Wins": "Mchezaji 1 Ameshinda! ({p1}% dhidi ya {p2}%)",

@@ -1,0 +1,1887 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Swahili (`sw`).
+class AppLocalizationsSw extends AppLocalizations {
+  AppLocalizationsSw([String locale = 'sw']) : super(locale);
+
+  @override
+  String get accuracy => 'USAHIHI';
+
+  @override
+  String get achBilliardDesc => 'Pata bullseye kwa kioo au bumper ya bank.';
+
+  @override
+  String get achBilliardTitle => 'Mchawi wa Bank';
+
+  @override
+  String get achBlitzDesc => 'Pita malengo 4+ katika Blitz ya 60s.';
+
+  @override
+  String get achBlitzTitle => 'Mkimbiaji wa Blitz';
+
+  @override
+  String get achChampionDesc => 'Pata nyota 36+ kwenye ngazi.';
+
+  @override
+  String get achChampionTitle => 'Bingwa Mkuu';
+
+  @override
+  String get achComboDesc => 'Shikilia bullseye 25 mfululizo.';
+
+  @override
+  String get achComboTitle => 'Mfululizo wa Melodi';
+
+  @override
+  String get achDailyDesc => 'Shinda changamoto yoyote ya Kila Siku.';
+
+  @override
+  String get achDailyTitle => 'Mteja wa Kila Siku';
+
+  @override
+  String get achGentlemanDesc =>
+      'Shinda ngazi ya kifuniko bila kugusa kifuniko.';
+
+  @override
+  String get achGentlemanTitle => 'Bwana wa Kifuniko';
+
+  @override
+  String get achSniperDesc => 'Usahihi 100% bila kumwagika sakafuni.';
+
+  @override
+  String get achSniperTitle => 'Sniper Safi';
+
+  @override
+  String get achStealthDesc => 'Maliza raundi ya Kimya chini ya kelele 40%.';
+
+  @override
+  String get achStealthTitle => 'Ninja Kimya';
+
+  @override
+  String get adSpin => 'Spin ya Tangazo';
+
+  @override
+  String get allowPortrait => 'Ruhusu Portrait';
+
+  @override
+  String get allowPortraitSubtitle =>
+      'Wezesha kucheza kwa mkono mmoja kwa portrait';
+
+  @override
+  String get appTheme => 'Mandhari ya App';
+
+  @override
+  String get appTitle => 'Splash!';
+
+  @override
+  String get arcadeModes => 'Modi za Arcade';
+
+  @override
+  String get blitz60s => 'Blitz 60s';
+
+  @override
+  String blitzBadge(int cleared, int sec) {
+    return 'Blitz #$cleared • ${sec}s';
+  }
+
+  @override
+  String get blitzSubtitle => 'Lengo la haraka—jaza kabla muda haujaisha!';
+
+  @override
+  String blitzTitle(int n, String title) {
+    return 'Blitz #$n • $title';
+  }
+
+  @override
+  String get bonusPrizeWheel => 'Gurudumu la Zawadi';
+
+  @override
+  String get bossRush => 'Mshtuko wa Boss';
+
+  @override
+  String bossRushTitle(int n, String title) {
+    return 'Boss #$n • $title';
+  }
+
+  @override
+  String get brandSplash => 'SPLASH!';
+
+  @override
+  String get bullseye => 'BULLSEYE';
+
+  @override
+  String get burst => 'Mlipuko';
+
+  @override
+  String get burst1Hint => 'Chaji na achia kwenye Blue Portal!';
+
+  @override
+  String get burst1Subtitle =>
+      'Shikilia FLOW kuchaji mlipuko, achia kuteleport!';
+
+  @override
+  String burst1Title(int n) {
+    return 'Mlipuko #$n • Pigo la Portal';
+  }
+
+  @override
+  String get burst2Hint => 'Chaji nguvu na achia kuelekea kioo cha juu!';
+
+  @override
+  String get burst2Subtitle =>
+      'Chaji mlipuko mgumu na ricochet kutoka Mirror ya juu!';
+
+  @override
+  String burst2Title(int n) {
+    return 'Mlipuko #$n • Bank ya Kioo';
+  }
+
+  @override
+  String get burst3Hint =>
+      'Shikilia FLOW kuchaji, achia karibu na ukingo wa vortex!';
+
+  @override
+  String get burst3Subtitle =>
+      'Chaji mlipuko kupitia Vortex ya Zero-G kupinda nyuma ya vizuizi!';
+
+  @override
+  String burst3Title(int n) {
+    return 'Mlipuko #$n • Curve ya Vortex';
+  }
+
+  @override
+  String get calloutBankBullseye => 'BENKI BULLSEYE!';
+
+  @override
+  String get calloutBankShot => 'BENKI SHOT!';
+
+  @override
+  String calloutBubblePop(int count) {
+    return '+$count POP!';
+  }
+
+  @override
+  String get calloutBullseye => 'MOJA KATI 1.5x';
+
+  @override
+  String calloutCoins(int count) {
+    return '+$count COINS!';
+  }
+
+  @override
+  String get calloutExtraTime => '+40% MUDA!';
+
+  @override
+  String get calloutKnock => '+2 KNOCK!';
+
+  @override
+  String get calloutLockOpened => 'KUFULI IMEFUNGULIWA!';
+
+  @override
+  String get calloutMeow => 'NYAU!';
+
+  @override
+  String get calloutReserveTank => '+30% TANKI!';
+
+  @override
+  String get calloutSensorStunned => 'SENSORI IMESIMAMA!';
+
+  @override
+  String get calloutShatter => 'VUNJIKA!';
+
+  @override
+  String get calloutSoapDecoy => 'SABUNI BANDIA!';
+
+  @override
+  String get calloutSpongeSaturated => 'IMEJAA MAJI!';
+
+  @override
+  String get calloutSquawk => 'KELELE!';
+
+  @override
+  String get calloutSteadyAim => 'LENGO THABITI!';
+
+  @override
+  String get calloutStealthSilent => 'SHH... KIMYA!';
+
+  @override
+  String get calloutSteamBullseye => 'MVUKE 1.5x!';
+
+  @override
+  String get calloutWindFlipped => 'UPEPO UMEGEUKA!';
+
+  @override
+  String get cancel => 'Ghairi';
+
+  @override
+  String get chapter1 => 'Sura 1 Nje';
+
+  @override
+  String get chapter2 => 'Sura 2 Pwani na Ufundi';
+
+  @override
+  String get chapter3 => 'Sura 3 Porini na Extreme';
+
+  @override
+  String get chapter4 => 'Sura 4 Fainali ya Pro';
+
+  @override
+  String get chapter5 => 'Sura 5 Trick na Dual';
+
+  @override
+  String get chapter6 => 'Sura 6 Vifaa na Boss';
+
+  @override
+  String get chapterAccuracy => 'USAHIHI WA SURA';
+
+  @override
+  String get charge => 'CHAJI';
+
+  @override
+  String get charging => 'INACHAJI!';
+
+  @override
+  String get claimReward => 'Chukua Zawadi';
+
+  @override
+  String get close => 'Funga';
+
+  @override
+  String get coins => 'SARAFU';
+
+  @override
+  String coinsCount(int count) {
+    return 'Sarafu $count';
+  }
+
+  @override
+  String continueExtraLife(int cost) {
+    return 'Endelea (+1 Hai • $cost)';
+  }
+
+  @override
+  String get controlsThemeSection => 'VIDhibiti NA MANDHARI';
+
+  @override
+  String get customizeDyeColor => 'Badilisha Rangi ya Dye';
+
+  @override
+  String get daily => 'Kila Siku';
+
+  @override
+  String get dailyHint => 'Mbio ya kila siku! Chukua pete ya sarafu njiani.';
+
+  @override
+  String dailyStreak(int count) {
+    return 'Kila Siku ${count}d';
+  }
+
+  @override
+  String get dailySubtitle =>
+      'Changamoto ya leo! Maliza mara moja leo kwa Sarafu 2x.';
+
+  @override
+  String dailyTitle(String date, String world) {
+    return 'Kila Siku $date • $world';
+  }
+
+  @override
+  String get done => 'Maliza';
+
+  @override
+  String get duel2p => 'Pambano 2P';
+
+  @override
+  String duelFillLine(int p1, int p2) {
+    return 'P1 $p1% dhidi ya P2 $p2%';
+  }
+
+  @override
+  String get duelHint =>
+      'Kushoto dhidi ya Kulia—mchezaji wa kwanza kujaza 100% anashinda!';
+
+  @override
+  String get duelSubtitle =>
+      'Wachezaji wawili wanakimbia pamoja kutoka Kushoto na Kulia kujaza Fountain ya Kati!';
+
+  @override
+  String get duelTitle => 'Pambano la Fountain 2P';
+
+  @override
+  String get endless => 'Bila Kikomo';
+
+  @override
+  String endlessBadge(int n, int score) {
+    return '#$n • $score';
+  }
+
+  @override
+  String endlessTitle(int n, String world) {
+    return 'Endless #$n • $world';
+  }
+
+  @override
+  String failClockExpiredBodyBlitz(int count) {
+    return 'Ulipita malengo $count ya Blitz kabla muda haujaisha!';
+  }
+
+  @override
+  String get failClockExpiredBodyGeneric =>
+      'Saa ya Blitz ya sekunde 60 imeisha!';
+
+  @override
+  String get failClockExpiredTitle => 'Muda Umeisha!';
+
+  @override
+  String get failFocusLostBody =>
+      'Umesubiri sana bila kutiririka na umepoteza umakini.';
+
+  @override
+  String get failFocusLostTitle => 'Umekosa Umakini!';
+
+  @override
+  String get failOopsBody => 'Jaribu tena.';
+
+  @override
+  String get failOopsTitle => 'Lo!';
+
+  @override
+  String get failOutOfSteamBody =>
+      'Tanki yako imekauka kabla lengo haijafika 100%.';
+
+  @override
+  String get failOutOfSteamTitle => 'Tanki Imekauka!';
+
+  @override
+  String get failTooMuchMessBody => 'Mlipuko mengi yamekosa lengo!';
+
+  @override
+  String get failTooMuchMessTitle => 'Uchafu Mwingi!';
+
+  @override
+  String get failWokeSleeperBody =>
+      'Kupiga ukingo kwa kelele na kumwagika kuliamsha rafiki aliyelala!';
+
+  @override
+  String get failWokeSleeperTitle => 'Shhh—Wameamka!';
+
+  @override
+  String get floorCleanBonus => 'Sakafu Safi Kabisa! Bonasi Sarafu +5!';
+
+  @override
+  String get flow => 'FLOW';
+
+  @override
+  String get flowing => 'INATIIRIKA!';
+
+  @override
+  String get full => 'Imejaa';
+
+  @override
+  String get gamePaused => 'Mchezo Umesitishwa';
+
+  @override
+  String get gaugeBasin => 'BASIN';
+
+  @override
+  String get gaugeBath => 'BATH';
+
+  @override
+  String get gaugeBoat => 'BOAT';
+
+  @override
+  String get gaugeBottle => 'BOTTLE';
+
+  @override
+  String get gaugeBowl => 'BOWL';
+
+  @override
+  String get gaugeBucket => 'BUCKET';
+
+  @override
+  String get gaugeBush => 'BUSH';
+
+  @override
+  String get gaugeCrater => 'CRATER';
+
+  @override
+  String get gaugeCup => 'CUP';
+
+  @override
+  String get gaugeDrain => 'DRAIN';
+
+  @override
+  String get gaugeFire => 'FIRE';
+
+  @override
+  String get gaugeFloat => 'FLOAT';
+
+  @override
+  String get gaugeHatch => 'HATCH';
+
+  @override
+  String get gaugeHoop => 'HOOP';
+
+  @override
+  String get gaugeOasis => 'OASIS';
+
+  @override
+  String get gaugePond => 'POND';
+
+  @override
+  String get gaugeSink => 'SINK';
+
+  @override
+  String get gaugeSnow => 'SNOW';
+
+  @override
+  String get gaugeSpring => 'SPRING';
+
+  @override
+  String get gaugeTank => 'TANK';
+
+  @override
+  String get gaugeThrone => 'THRONE';
+
+  @override
+  String get gaugeTrophy => 'TROPHY';
+
+  @override
+  String get gaugeTrough => 'TROUGH';
+
+  @override
+  String get gaugeUrinal => 'URINAL';
+
+  @override
+  String get gfxAuto => 'Otomatiki';
+
+  @override
+  String get gfxHigh => 'Juu';
+
+  @override
+  String get gfxLow => 'Chini';
+
+  @override
+  String get gfxMedium => 'Wastani';
+
+  @override
+  String get gotIt => 'Sawa';
+
+  @override
+  String get graphicsQuality => 'Ubora wa Michoro';
+
+  @override
+  String get guide => 'Mwongozo';
+
+  @override
+  String get hapticFeedback => 'Mtikisiko';
+
+  @override
+  String get hapticFeedbackSubtitle =>
+      'Mtikisiko kidogo unapopiga ukingo na kufunga vifuniko';
+
+  @override
+  String get hatCrownDesc => 'Taji la dhahabu popote.';
+
+  @override
+  String get hatCrownTitle => 'Taji la Kifalme';
+
+  @override
+  String get hatDefaultDesc => 'Kofia asili ya kila ngazi.';
+
+  @override
+  String get hatDefaultTitle => 'Mavazi ya Ngazi';
+
+  @override
+  String get hatDiverDesc => 'Helmet ya bahari ya zamani.';
+
+  @override
+  String get hatDiverTitle => 'Diver ya Shaba';
+
+  @override
+  String get hatDuckDesc => 'Taji la njano la kufurahisha.';
+
+  @override
+  String get hatDuckTitle => 'Bandana ya Bata';
+
+  @override
+  String get hatPropellerDesc => 'Uso wa upinde wa rangi unao zunguka.';
+
+  @override
+  String get hatPropellerTitle => 'Kofia ya Propeller';
+
+  @override
+  String get hatWizardDesc => 'Kofia ya arcana ya sapphire.';
+
+  @override
+  String get hatWizardTitle => 'Koni ya Mchawi';
+
+  @override
+  String get heat => 'Heat';
+
+  @override
+  String get heatCardsTitle => 'Kadi za Heat (+30% Sarafu)';
+
+  @override
+  String heatCount(int count) {
+    return 'Heat ($count)';
+  }
+
+  @override
+  String get heatFogDesc => 'Lengo linafichwa na ukungu; angalia mawimbi!';
+
+  @override
+  String get heatFogTitle => 'Ukungu wa Kufunga Macho';
+
+  @override
+  String get heatHeavyDesc => 'Gravity kali inavuta tao chini haraka.';
+
+  @override
+  String get heatHeavyTitle => 'Kushuka 2x nzito';
+
+  @override
+  String get heatMicroDesc => 'Lengo linapungua upana kwa 30%.';
+
+  @override
+  String get heatMicroTitle => 'Lengo Dogo';
+
+  @override
+  String get heatMonsoonDesc =>
+      'Upepo mara mbili na mabadiliko ya mara kwa mara.';
+
+  @override
+  String get heatMonsoonTitle => 'Dhoruba ya Upepo';
+
+  @override
+  String get hideReplay => 'Ficha Rudia';
+
+  @override
+  String hitBreakdown(int bullseye, int normal, int rim, int mess) {
+    return '$bullseye Bullseye • $normal Ndani • $rim Ukingo • $mess Umwagiko';
+  }
+
+  @override
+  String get holdToStream => 'Shikilia kutiririka';
+
+  @override
+  String get howToPlayTitle => 'Jinsi ya Kucheza Splash!';
+
+  @override
+  String get hud2nd => '2';
+
+  @override
+  String get hudMess => 'UCHAFU';
+
+  @override
+  String get hudNoise => 'KELELE';
+
+  @override
+  String get hudTank => 'TANKI';
+
+  @override
+  String kitLabel(int n) {
+    return 'Kit $n';
+  }
+
+  @override
+  String kitSave(int n) {
+    return '+ Hifadhi $n';
+  }
+
+  @override
+  String get lab => 'Maabara';
+
+  @override
+  String get labImportHint => 'Bandika SPLASH1:...';
+
+  @override
+  String get labImportTitle => 'Ingiza Nambari ya Maabara';
+
+  @override
+  String labShareText(String code) {
+    return 'Jaribu ngazi yangu maalum ya Maabara ya Splash!:\n$code';
+  }
+
+  @override
+  String get labShareTitle => 'Shiriki Kozi ya Maabara';
+
+  @override
+  String get labSubtitle => 'Kozi maalum na maabara ya fizikia';
+
+  @override
+  String labTitle(String world) {
+    return 'Maabara • $world';
+  }
+
+  @override
+  String get language => 'Lugha';
+
+  @override
+  String get languageEnglish => 'Kiingereza';
+
+  @override
+  String get languageKiswahili => 'Kiswahili';
+
+  @override
+  String get languageSystem => 'Mfumo';
+
+  @override
+  String get level_10_hint => 'Fuata fountain inayoteleza kwenye plaza!';
+
+  @override
+  String get level_10_subtitle =>
+      'Simama juu kidogo na uongoze basini ya marble inayosogea!';
+
+  @override
+  String get level_10_title => 'Fountain ya Plaza';
+
+  @override
+  String get level_11_hint =>
+      'Unatetemeka! Pinga upepo wa barafu na mtikisiko.';
+
+  @override
+  String get level_11_subtitle =>
+      'Unatetemeka kwenye theluji! Piga lengo la theluji kwa upepo wa barafu.';
+
+  @override
+  String get level_11_title => 'Theluji Inayoyeyuka';
+
+  @override
+  String get level_12_hint => 'Ruka kwenye Mirror ya jikoni au vuka counter!';
+
+  @override
+  String get level_12_subtitle =>
+      'Bank kupita sufuria zinazoning\'inia hadi sink ya chuma!';
+
+  @override
+  String get level_12_title => 'Mbinu ya Sink ya Jikoni';
+
+  @override
+  String get level_13_hint => 'Trough pana, lakini wewe na gari mnasogea!';
+
+  @override
+  String get level_13_subtitle =>
+      'Nguvu ya watu + gari la trough—baki kwenye lengo!';
+
+  @override
+  String get level_13_title => 'Trough ya Tamasha';
+
+  @override
+  String get level_14_hint =>
+      'Gravity ndogo ya Mwezi na suti inayoea! Tumia nguvu kidogo.';
+
+  @override
+  String get level_14_subtitle =>
+      'Unaelea kwenye gravity ya mwezi! Tao zinaelea mbali.';
+
+  @override
+  String get level_14_title => 'Crater ya Mwezi Zero-G';
+
+  @override
+  String get level_15_hint => 'Angalia kidonge cha Conditions upepo ukipita!';
+
+  @override
+  String get level_15_subtitle =>
+      'Dhoruba hubebesha upepo na shinikizo kila sekunde 3.5!';
+
+  @override
+  String get level_15_title => 'Mfereji wa Vichochoro vya Dhoruba';
+
+  @override
+  String get level_16_hint =>
+      'Inua kifuniko cha dhahabu, vuka mapazia ya velvet!';
+
+  @override
+  String get level_16_subtitle =>
+      'Kifuniko cha dhahabu, mapazia, dasi inayosogea na mawimbi!';
+
+  @override
+  String get level_16_title => 'Ukumbi wa Tahti ya Kifalme';
+
+  @override
+  String get level_17_hint =>
+      'Upepo wa mvuke unabeba mbali—weka pembe ya chini!';
+
+  @override
+  String get level_17_subtitle =>
+      'Mvuke wa jiothermal unabeba mtiririko juu ya miamba!';
+
+  @override
+  String get level_17_title => 'Chemchem ya Moto ya Volkano';
+
+  @override
+  String get level_18_hint => 'Kikombe kidogo—angalia upepo wa kichwa!';
+
+  @override
+  String get level_18_subtitle =>
+      'Kaa chini kwenye green ya golf na tupa sniper kwenye kikombe!';
+
+  @override
+  String get level_18_title => 'Kikombe cha Birdie ya Fairway';
+
+  @override
+  String get level_19_hint => 'Fuata floatie ya pink inayoteleza!';
+
+  @override
+  String get level_19_subtitle =>
+      'Lenga pete inayoteleza kwenye bwawa la turquoise!';
+
+  @override
+  String get level_19_title => 'Float ya Flamingo';
+
+  @override
+  String get level_1_hint =>
+      'Buruta kulenga, shikilia FLOW, piga katikati ya dhahabu!';
+
+  @override
+  String get level_1_subtitle =>
+      'Ghorofa angavu, hewa tulivu. Piga bullseye ya dhahabu kwa kujaza 1.5x!';
+
+  @override
+  String get level_1_title => 'Bafu ya Asubuhi';
+
+  @override
+  String get level_20_hint => 'Swish kutoka juu AU bank kwenye backboard!';
+
+  @override
+  String get level_20_subtitle => 'Bank kutoka backboard ya glasi hadi neti!';
+
+  @override
+  String get level_20_title => 'Bank ya Hoop ya Streetball';
+
+  @override
+  String get level_21_hint => 'Pima mapazia ili kujaza fishbowl!';
+
+  @override
+  String get level_21_subtitle =>
+      'Fishbowl ya glasi nyuma ya mapazia yanayotingika!';
+
+  @override
+  String get level_21_title => 'Fishbowl ya Aquarium';
+
+  @override
+  String get level_22_hint =>
+      'Gati inayotingika + dhoruba—angalia mishale ya upepo!';
+
+  @override
+  String get level_22_subtitle =>
+      'Gati ya chuma inayotingika kwenye dhoruba kali!';
+
+  @override
+  String get level_22_title => 'Hatch ya Submarine';
+
+  @override
+  String get level_23_hint =>
+      'Tawi linalotingika hubadilisha urefu—kaa thabiti!';
+
+  @override
+  String get level_23_subtitle =>
+      'Lenga juu kutoka kwenye tawi linalotingika hadi birdbath ya mbali!';
+
+  @override
+  String get level_23_title => 'Treehouse ya Canopy';
+
+  @override
+  String get level_24_hint => 'Kombe la mshindi—tupa vizuri uchukue trophi!';
+
+  @override
+  String get level_24_subtitle =>
+      'Kikombe cha kombe, dasi, bendera, upepo na mawimbi!';
+
+  @override
+  String get level_24_title => 'Fainali ya Uwanja Mkuu';
+
+  @override
+  String get level_25_hint =>
+      'Ruka bumpers kwa combo—au tupa juu kupitia pete!';
+
+  @override
+  String get level_25_subtitle =>
+      'Ricochet kwenye bumpers za shaba na pitia pete ya dhahabu!';
+
+  @override
+  String get level_25_title => 'Ua wa Pinball';
+
+  @override
+  String get level_26_hint =>
+      'Mimina kwenye gurudumu kwanza—au gusa kifuniko moja kwa moja!';
+
+  @override
+  String get level_26_subtitle =>
+      'Zungusha waterwheel ya shaba ufungue kufuli cha kifalme!';
+
+  @override
+  String get level_26_title => 'Kufuli cha Waterwheel';
+
+  @override
+  String get level_27_hint => 'Malengo mawili! Gawanya mtiririko kwa busara.';
+
+  @override
+  String get level_27_subtitle =>
+      'Lengo pacha! Jaza kichaka na birdbath 50/50.';
+
+  @override
+  String get level_27_title => 'Mabeseni Mawili ya Maua';
+
+  @override
+  String get level_28_hint => 'Tao juu ya paka hadi kwenye mfereji wa dhoruba!';
+
+  @override
+  String get level_28_subtitle =>
+      'Paka mjanja anatembea—piga tao juu yake kwa usafi!';
+
+  @override
+  String get level_28_title => 'Doria ya Paka wa Vichochoro';
+
+  @override
+  String get level_29_hint => 'Lenga kioo cha juu kwa swish safi!';
+
+  @override
+  String get level_29_subtitle =>
+      'Kizuizi cha chini—bank kwenye kioo cha juu hadi hoop!';
+
+  @override
+  String get level_29_title => 'Studio ya Mirror Swish';
+
+  @override
+  String get level_2_hint =>
+      'Mtindo wa kukaa chini! Tupa vizuri kwenye kichaka cha kijani.';
+
+  @override
+  String get level_2_subtitle =>
+      'Kaa chini nyuma ya benchi ya bustani na lenga kichakani!';
+
+  @override
+  String get level_2_title => 'Kichaka cha Bwawa';
+
+  @override
+  String get level_30_hint => 'Epuka njiwa, bounce buoy, na piga mashua!';
+
+  @override
+  String get level_30_subtitle =>
+      'Njiwa, buoy ya pinball na pete mbili juu ya mawimbi!';
+
+  @override
+  String get level_30_title => 'Fainali ya Njiwa wa Ufukwe';
+
+  @override
+  String get level_31_hint => 'Piga kwenye Blue Portal ukae nyuma ya ukuta!';
+
+  @override
+  String get level_31_subtitle =>
+      'Piga kupitia Blue Portal mvua kutoka Orange Portal nyuma ya ukuta!';
+
+  @override
+  String get level_31_title => 'Vault ya Portal';
+
+  @override
+  String get level_32_hint => 'Lenga kupitia fan ya sakafu hadi kwenye urinal!';
+
+  @override
+  String get level_32_subtitle =>
+      'Panda turbine ya sakafu na pop bubbles za sabuni kwa sarafu!';
+
+  @override
+  String get level_32_title => 'Turbine na Sabuni';
+
+  @override
+  String get level_33_hint =>
+      'Zunguka juu ya Vortex AU yeyusha kupitia cube ya barafu!';
+
+  @override
+  String get level_33_subtitle =>
+      'Tumia Purple Vortex kuviringa na yeyusha Kizuizi cha Barafu!';
+
+  @override
+  String get level_33_title => 'Vortex ya Cryo Gravity';
+
+  @override
+  String get level_34_hint =>
+      'Piga Weathervane kwanza ubadilishe upepo—epuka kuosha sponge!';
+
+  @override
+  String get level_34_subtitle =>
+      'Piga weathervane ya shaba ugeuze upepo wa kichwa kuwa nyuma!';
+
+  @override
+  String get level_34_title => 'Weathervane na Sponge';
+
+  @override
+  String get level_35_hint =>
+      'BOSS: Piga Sensor Eye juu ya choo kufunga kifuniko wazi!';
+
+  @override
+  String get level_35_subtitle =>
+      'Sensor inafunga kifuniko kila sekunde 3.5! Piga jicho jekundu kumzima!';
+
+  @override
+  String get level_35_title => 'BOSS: Sensor-Lid Bot';
+
+  @override
+  String get level_36_hint =>
+      'BOSS: Angalia bakuli inayong\'aa Dhahabu na epuka decoy za povu!';
+
+  @override
+  String get level_36_subtitle =>
+      'Mabakuli matatu yanayozunguka! Mimina kwenye Gold Dish—epuka Soap Bowls!';
+
+  @override
+  String get level_36_title => 'BOSS: Dish Carousel';
+
+  @override
+  String get level_3_hint => 'Shinikizo kikubwa! Punguza nguvu uipige bwawa.';
+
+  @override
+  String get level_3_subtitle =>
+      'Tupa tao lako kwenye bwawa la lilypad kwingi ya nyasi.';
+
+  @override
+  String get level_3_title => 'Bwawa la Bata';
+
+  @override
+  String get level_4_hint => 'Gravity nzito na mvuke—zima kuni!';
+
+  @override
+  String get level_4_subtitle =>
+      'Zima makaa yanayowaka chini ya misitu ya nyota!';
+
+  @override
+  String get level_4_title => 'Zima Mlilo wa Kambi';
+
+  @override
+  String get level_5_hint =>
+      'Mdomo mdogo! Shinikizo laini kwenye FLOW kupunguza kurudi nyuma.';
+
+  @override
+  String get level_5_subtitle =>
+      'Stendi ndogo ya barabara! Weka shinikizo laini kwenye chupa.';
+
+  @override
+  String get level_5_title => 'Chupa ya Safari';
+
+  @override
+  String get level_6_hint =>
+      'Upepo wa bahari + mashua inayotingika! Lenga mbele kidogo.';
+
+  @override
+  String get level_6_subtitle =>
+      'Simama kwenye uwanja, pitia pete ya sarafu na jaza mashua inayotingika!';
+
+  @override
+  String get level_6_title => 'Mashua Inayotingika';
+
+  @override
+  String get level_7_hint => 'Uko juu kwenye crate—tupa vizuri juu ya chuma!';
+
+  @override
+  String get level_7_subtitle =>
+      'Simama juu kwenye sanduku na tupa juu ya beam hadi ndoo!';
+
+  @override
+  String get level_7_title => 'Ndoo ya Eneo la Kazi';
+
+  @override
+  String get level_8_hint => 'Lengo la ukuta! Pima pengo la mlango.';
+
+  @override
+  String get level_8_subtitle =>
+      'Kikombe cha ukuta juu nyuma ya paneli inayosogea!';
+
+  @override
+  String get level_8_title => 'Dash ya Kikombe cha Ukuta';
+
+  @override
+  String get level_9_hint => 'Tupa juu ya jiwe AU bank kutoka Mirror!';
+
+  @override
+  String get level_9_subtitle =>
+      'Piga kioo cha mchanga na utupe kwenye chemchem ya jangwa!';
+
+  @override
+  String get level_9_title => 'Oasis ya Jangwa';
+
+  @override
+  String get lid => 'KIFUNIKO';
+
+  @override
+  String get life => 'hai';
+
+  @override
+  String get liftLid => 'INUA KIFUNIKO';
+
+  @override
+  String get liveTour => 'Ziara Moja kwa Moja';
+
+  @override
+  String get lives => 'hai';
+
+  @override
+  String livesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hai $count zilizobaki',
+      one: 'hai $count iliyobaki',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get load => 'Pakia';
+
+  @override
+  String get luckySpin => 'Spin ya Bahati';
+
+  @override
+  String get mainMenu => 'Menyu Kuu';
+
+  @override
+  String get masteryBronze => 'Shaba';
+
+  @override
+  String get masteryGold => 'Dhahabu';
+
+  @override
+  String get masteryRookie => 'Mwanzo';
+
+  @override
+  String get masterySilver => 'Fedha';
+
+  @override
+  String get menu => 'Menyu';
+
+  @override
+  String get modes => 'Modi';
+
+  @override
+  String mopHint(int pct) {
+    return 'Telezesha kusafisha ($pct%)  +5';
+  }
+
+  @override
+  String get newRun => 'Mbio Mpya';
+
+  @override
+  String get nextLevel => 'Ngazi Inayofuata';
+
+  @override
+  String get oneThumbAutoFlow => 'Auto-Flow kwa Kidole Kimoja';
+
+  @override
+  String get oneThumbAutoFlowSubtitle =>
+      'Mtiririko unaanza moja kwa moja unapolenga kwa kuburuta';
+
+  @override
+  String get p1Flow => 'P1 FLOW';
+
+  @override
+  String get p2Flow => 'P2 FLOW';
+
+  @override
+  String get painterBankMirror => 'KIOO CHA BENKI';
+
+  @override
+  String get painterSleepAlert => '!?';
+
+  @override
+  String get painterSleepHey => 'EEH!';
+
+  @override
+  String get painterSleepZzz => 'Zzz';
+
+  @override
+  String get painterTapToLift => 'GUSA KUPANDISHA!';
+
+  @override
+  String get party2p => 'Sherehe 2P';
+
+  @override
+  String get partyP1Short =>
+      'Mchezaji 1 hakufika! Mchezaji 2, maliza vizuri ushinde!';
+
+  @override
+  String partyP1Wins(String p1, String p2) {
+    return 'Mchezaji 1 Ameshinda! ($p1% dhidi ya $p2%)';
+  }
+
+  @override
+  String partyP2Wins(String p2, String p1) {
+    return 'Mchezaji 2 Ameshinda! ($p2% dhidi ya $p1%)';
+  }
+
+  @override
+  String get passPhoneP2 => 'Mpe Simu Mchezaji wa 2!';
+
+  @override
+  String get pause => 'Sitisha';
+
+  @override
+  String get pauseBody => 'Pumua kidogo—lengo linakungoja.';
+
+  @override
+  String get perfOverlayLocked => 'Perf overlay imefungwa';
+
+  @override
+  String get perfOverlayUnlocked => 'Perf overlay imefunguliwa';
+
+  @override
+  String get petCatDesc => 'Hufunika macho ukiwa umewaga sakafu!';
+
+  @override
+  String get petCatTitle => 'Paka wa Hosteli';
+
+  @override
+  String get petCrabDesc => 'Kaa wa pwani inapiga makofi.';
+
+  @override
+  String get petCrabTitle => 'Kaa wa Ufukwe';
+
+  @override
+  String get petDuckDesc => 'Bata wa mpira anacheza combo.';
+
+  @override
+  String get petDuckTitle => 'Rafiki wa Quack';
+
+  @override
+  String get petFrogDesc => 'Chura wa kijani anaruka bullseye.';
+
+  @override
+  String get petFrogTitle => 'Chura wa Bwawa';
+
+  @override
+  String get petNoneDesc => 'Ngazi safi bila msaidizi.';
+
+  @override
+  String get petNoneTitle => 'Mtendi Solo';
+
+  @override
+  String get pickCustomStreamColor => 'Chagua Rangi ya Mtiririko';
+
+  @override
+  String get play => 'CHEZA';
+
+  @override
+  String get procClosedLid => 'Kifuniko Kilichofungwa';
+
+  @override
+  String get procHeadwind => 'Upepo wa Mbele';
+
+  @override
+  String get procHeavyDrop => 'Kushuka Nzito';
+
+  @override
+  String get procHighPressure => 'Shinikizo Kikubwa';
+
+  @override
+  String get procLowGravity => 'Gravity Ndogo';
+
+  @override
+  String get procMovingTarget => 'Lengo Linalosogea';
+
+  @override
+  String get procTailwind => 'Upepo wa Nyuma';
+
+  @override
+  String get procWideScatter => 'Mtiririko Mpana';
+
+  @override
+  String get procWildcard => 'Raundi ya wildcard!';
+
+  @override
+  String get quickRetry => 'Jaribu Haraka';
+
+  @override
+  String get realClockSky => 'Anga la Saa Halisi';
+
+  @override
+  String get realClockSkySubtitle =>
+      'Linganisha mwanga wa anga na asubuhi/jioni/usiku';
+
+  @override
+  String get reducedMotion => 'Punguza Mwendo';
+
+  @override
+  String get reducedMotionSubtitle => 'Punguza mawingu, upepo wa fan na mapigo';
+
+  @override
+  String get rememberLastAim => 'Kumbuka Lengo la Mwisho';
+
+  @override
+  String get rememberLastAimSubtitle =>
+      'Weka pembe na nguvu ya awali kwa majaribio ya haraka';
+
+  @override
+  String get replay => 'Cheza Tena';
+
+  @override
+  String get reset => 'Weka Upya';
+
+  @override
+  String get resetCampaignBody =>
+      'Hii inafuta ngazi zilizofunguliwa, nyota, na alama za Endless lakini inaweka mipangilio yako.';
+
+  @override
+  String get resetCampaignTitle => 'Weka Upya Kampeni na Alama?';
+
+  @override
+  String get resetStats => 'Weka Upya Takwimu';
+
+  @override
+  String get restart => 'Anza Upya';
+
+  @override
+  String get restartFromLevel1 => 'Anza Upya Ngazi 1';
+
+  @override
+  String get resume => 'Endelea';
+
+  @override
+  String get rewardCoins25Body =>
+      'Zawadi imeongezwa kwenye mfuko wako wa vifaa.';
+
+  @override
+  String get rewardCoins25Title => '+25 Sarafu';
+
+  @override
+  String get roomThemeAutoDesc => 'Fuata rangi za sura kila ngazi.';
+
+  @override
+  String get roomThemeAutoTitle => 'Sura Otomatiki';
+
+  @override
+  String get roomThemeBlueprintDesc => 'Karatasi ya michoro ya kiufundi.';
+
+  @override
+  String get roomThemeBlueprintTitle => 'Blueprint';
+
+  @override
+  String get roomThemeCitrusDesc => 'Rangisi ya machungwa.';
+
+  @override
+  String get roomThemeCitrusTitle => 'Sorbet ya Citrus';
+
+  @override
+  String get roomThemeMatchaDesc => 'Kijani cha bustani.';
+
+  @override
+  String get roomThemeMatchaTitle => 'Uwanja wa Matcha';
+
+  @override
+  String get roomThemeMoonDesc => 'Mwangaza wa usiku wa manane.';
+
+  @override
+  String get roomThemeMoonTitle => 'Moonlight';
+
+  @override
+  String get roomThemeNordicDesc => 'Mbao za Skandi na nyeupe laini.';
+
+  @override
+  String get roomThemeNordicTitle => 'Mbao za Nordic';
+
+  @override
+  String get roomThemePastelDesc => 'Vibe ya diner ya pastel.';
+
+  @override
+  String get roomThemePastelTitle => 'Arcade ya Pastel';
+
+  @override
+  String get roomThemeSunnyDesc => 'Kaa za loft zenye joto.';
+
+  @override
+  String get roomThemeSunnyTitle => 'Loft ya Jua';
+
+  @override
+  String get roomThemeZenDesc => 'Bluu tulivu za spa.';
+
+  @override
+  String get roomThemeZenTitle => 'Spa ya Amani';
+
+  @override
+  String get runOver => 'Mbio Zimeisha!';
+
+  @override
+  String get scratchBonusReady => 'TIKETI YA KUARUZA IMEWAKA';
+
+  @override
+  String get scratchComeBack => 'Fungua tiketi nyingine au rudi kesho.';
+
+  @override
+  String get scratchDailyClaimed => 'TIKETI YA KILA SIKU IMECHUKULIWA';
+
+  @override
+  String get scratchFreeDaily => 'TIKETI YA BONASI YA KILA SIKU';
+
+  @override
+  String get scratchNewTicket => 'Tiketi Mpya';
+
+  @override
+  String get scratchNextTicket => 'Tiketi inayofuata inasubiri!';
+
+  @override
+  String get scratchPrizeCoins20 => '+20 Sarafu';
+
+  @override
+  String get scratchPrizeCoins35 => '+35 Sarafu';
+
+  @override
+  String get scratchPrizeExtraTime => '+1 Muda Zaidi & Sarafu +10';
+
+  @override
+  String get scratchPrizeJackpot50 => 'Jackpot Sarafu +50!';
+
+  @override
+  String get scratchPrizeReserveTank => '+1 Tanki ya Akiba & Sarafu +10';
+
+  @override
+  String get scratchPrizeSteadyHand => '+1 Mikono Imara & Sarafu +10';
+
+  @override
+  String get scratchQuickScratch => 'Kwaruza Haraka';
+
+  @override
+  String get scratchRubFoil => 'Sugua foil ya chuma kuonyesha zawadi yako.';
+
+  @override
+  String get scratchTicketScratched => 'Tiketi Imekwaruzwa!';
+
+  @override
+  String get settings => 'Mipangilio';
+
+  @override
+  String get share => 'Shiriki';
+
+  @override
+  String shareClearedLevel(int level, int pct) {
+    return 'Nilipita Ngazi $level kwenye Splash! kwa usahihi $pct%!';
+  }
+
+  @override
+  String shareClearedLevelFallback(int level, int pct) {
+    return 'Nilipita Ngazi $level kwenye Splash! kwa usahihi $pct%!';
+  }
+
+  @override
+  String get sharePostcard => 'Shiriki Kadi';
+
+  @override
+  String get skip => 'Ruka';
+
+  @override
+  String get slideFlowPressure => 'Telezesha FLOW kwa Shinikizo';
+
+  @override
+  String get slideFlowPressureSubtitle =>
+      'Buruta juu/chini kwenye FLOW kurekebisha shinikizo';
+
+  @override
+  String get soundEffects => 'Sauti';
+
+  @override
+  String get soundEffectsSubtitle =>
+      'Mlipuko, sauti za porcelain na chimes za flush';
+
+  @override
+  String get spin => 'Zungusha!';
+
+  @override
+  String get spinning => 'Inazunguka...';
+
+  @override
+  String stageLine(int n, String title) {
+    return 'Ngazi $n • $title';
+  }
+
+  @override
+  String get stages => 'Ngazi';
+
+  @override
+  String get startP2Turn => 'Anza Zamu ya Mchezaji 2';
+
+  @override
+  String get startStream => 'Anza mtiririko';
+
+  @override
+  String get statBlitzBest => 'Bora ya Blitz 60s';
+
+  @override
+  String statBlitzBestValue(int n) {
+    return 'Malengo $n';
+  }
+
+  @override
+  String get statBossRush => 'Bora ya Boss Rush';
+
+  @override
+  String statBossRushValue(int n) {
+    return '$n Zimepitwa';
+  }
+
+  @override
+  String get statCoins => 'Sarafu';
+
+  @override
+  String get statDailyStreak => 'Mfululizo wa Kila Siku';
+
+  @override
+  String statDailyStreakValue(int n) {
+    return 'Siku $n';
+  }
+
+  @override
+  String get statEndlessScore => 'Alama Bora ya Endless';
+
+  @override
+  String get statEndlessStreak => 'Mfululizo Bora wa Endless';
+
+  @override
+  String statEndlessStreakValue(int n) {
+    return 'Raundi $n';
+  }
+
+  @override
+  String get statFlushes => 'Flush Safi Jumla';
+
+  @override
+  String get statHighestLevel => 'Ngazi ya Juu Iliyofunguliwa';
+
+  @override
+  String statHighestLevelValue(int n) {
+    return 'Ngazi $n';
+  }
+
+  @override
+  String get statStars => 'Nyota Zilizopatikana';
+
+  @override
+  String get statStickers => 'Stika Zilizopatikana';
+
+  @override
+  String statStickersValue(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String get statsSection => 'TAKWIMU';
+
+  @override
+  String get statsSettingsTitle => 'TAKWIMU NA MIPANGILIO';
+
+  @override
+  String get stealth => 'Kimya';
+
+  @override
+  String get stealthHint =>
+      'Modi ya kimya! Bullseye katikati ni kimya; makosa huleta kelele.';
+
+  @override
+  String get stealthSubtitle =>
+      'Shhh! Lenga katikati. Kumwagika na kupiga ukingo huamsha aliyelala!';
+
+  @override
+  String stealthTitle(int n, String title) {
+    return 'Stealth #$n • $title';
+  }
+
+  @override
+  String get stickerEarned => 'Imepatikana';
+
+  @override
+  String stockCount(int current, int max) {
+    return 'Hifadhi: $current/$max';
+  }
+
+  @override
+  String get stopStream => 'Simamisha mtiririko';
+
+  @override
+  String get streamChampagneDesc => 'Fizz ya joto na pete za cheche.';
+
+  @override
+  String get streamChampagneTitle => 'Champagne';
+
+  @override
+  String get streamClassicDesc => 'Tao la dhahabu lililosaini.';
+
+  @override
+  String get streamClassicTitle => 'Dhahabu Klasiki';
+
+  @override
+  String get streamCustomDesc => 'Chagua rangi yako ya maji.';
+
+  @override
+  String get streamCustomTitle => 'Rangi Maalum';
+
+  @override
+  String get streamFrostDesc => 'Mwangaza wa buluu baridi.';
+
+  @override
+  String get streamFrostTitle => 'Slush ya Barafu';
+
+  @override
+  String get streamRainbowDesc => 'Tone za upinde zenye pastel.';
+
+  @override
+  String get streamRainbowTitle => 'Prism ya Pastel';
+
+  @override
+  String get streamSodaDesc => 'Tone za soda zenye bubbles.';
+
+  @override
+  String get streamSodaTitle => 'Soda Inayopiga';
+
+  @override
+  String get streamStardustDesc => 'Cheche za comet za dhahabu.';
+
+  @override
+  String get streamStardustTitle => 'Stardust ya Azure';
+
+  @override
+  String get supplyBag => 'Mfuko wa Vifaa';
+
+  @override
+  String get supplyExtraChanceDesc =>
+      'Toa Hai +1 au endelea baada ya kushindwa.';
+
+  @override
+  String get supplyExtraChanceShort => '+1 Hai';
+
+  @override
+  String get supplyExtraChanceTitle => 'Nafasi Zaidi';
+
+  @override
+  String get supplyExtraTimeDesc =>
+      'Ongeza Umakini +40% mara moja katikati ya raundi.';
+
+  @override
+  String get supplyExtraTimeShort => '+Muda';
+
+  @override
+  String get supplyExtraTimeTitle => 'Muda Zaidi';
+
+  @override
+  String get supplyReserveTankDesc =>
+      'Jaza upya uwezo wa tanki +30% katikati ya raundi.';
+
+  @override
+  String get supplyReserveTankShort => '+Tanki';
+
+  @override
+  String get supplyReserveTankTitle => 'Tanki ya Akiba';
+
+  @override
+  String get supplySteadyAimDesc =>
+      'Punguza mtikisiko na spray kwa 50% kwa raundi hii.';
+
+  @override
+  String get supplySteadyAimShort => 'Thabiti';
+
+  @override
+  String get supplySteadyAimTitle => 'Lengo Thabiti';
+
+  @override
+  String get survival => 'Kuishi';
+
+  @override
+  String get tabScratch => 'Kwaruza';
+
+  @override
+  String get tabStickers => 'Stika';
+
+  @override
+  String get tabSupplies => 'Vifaa';
+
+  @override
+  String get tabThemes => 'Mandhari';
+
+  @override
+  String get tabWardrobe => 'Gardero';
+
+  @override
+  String get tapFieldAutoAim => 'Gusa Uwanja Auto-Aim';
+
+  @override
+  String get tapFieldAutoAimSubtitle =>
+      'Gusa uwanja ili tao ielekee kidole chako';
+
+  @override
+  String get tapToToggleFlow => 'Gusa Kuwasha/Zima FLOW';
+
+  @override
+  String get tapToToggleFlowSubtitle =>
+      'Gusa FLOW mara moja kuanza/kuacha badala ya kushikilia';
+
+  @override
+  String get targetMastery => 'USTADI WA LENGO';
+
+  @override
+  String get themeDark => 'Giza';
+
+  @override
+  String get themeLight => 'Mwanga';
+
+  @override
+  String get themeSystem => 'Mfumo';
+
+  @override
+  String get tiltPhoneToAim => 'Inua Simu Kulenga';
+
+  @override
+  String get tiltPhoneToAimSubtitle =>
+      'Tumia sensor ya simu kugeuza pembe ya mtiririko';
+
+  @override
+  String get timesUp => 'Muda Umeisha!';
+
+  @override
+  String get tipAimBody =>
+      'Buruta mshale unaoangaza (au buruta mahali popote) kuweka pembe na nguvu ya mtiririko. Washa One-Thumb Auto-Flow kwenye Mipangilio ili mtiririko uanze moja kwa moja unapoburuta!';
+
+  @override
+  String get tipAimTitle => 'Lenga na Rekebisha Nguvu';
+
+  @override
+  String get tipBullseyeBody =>
+      'Kupiga katikati ya pete ya dhahabu kunajaza bakuli haraka mara 1.5 na kuongeza mfululizo wa combo.';
+
+  @override
+  String get tipBullseyeTitle => 'Piga Lengo la Dhahabu (Kujaza 1.5x!)';
+
+  @override
+  String get tipLidsBody =>
+      'Gusa kifuniko kilichofungwa kwanza. Kwenye ngazi za trick, piga kioo cha Bank kwa pointi za bonasi!';
+
+  @override
+  String get tipLidsTitle => 'Gusa Vifuniko na Kioo cha Bank';
+
+  @override
+  String get tipPhysicsBody =>
+      'Angalia Gravity, Pressure, Spray, upepo, Portal, na Props za fizikia.';
+
+  @override
+  String get tipPhysicsTitle => 'Fizikia ya Ngazi';
+
+  @override
+  String get tourBadgeBody => 'Fuata hai, alama, na mfululizo wa bullseye.';
+
+  @override
+  String get tourBadgeTitle => 'Ngazi na Combo';
+
+  @override
+  String get tourFlowBody =>
+      'Shikilia kutoa maji (au buruta wima kurekebisha shinikizo!).';
+
+  @override
+  String get tourFlowTitle => 'Vali ya FLOW';
+
+  @override
+  String get tourMetersBody =>
+      'Fuata kujaza, shinikizo la tanki na fungua vifaa hapa.';
+
+  @override
+  String get tourMetersTitle => 'Bakuli na Mfuko wa Vifaa';
+
+  @override
+  String get tourPhysicsBody =>
+      'Angalia Gravity (G), Pressure (P), Spread (S) na mipigo ya upepo hapa.';
+
+  @override
+  String get tourPhysicsTitle => 'Taarifa za Fizikia';
+
+  @override
+  String get trainingSightDots => 'Nukta za Mafunzo';
+
+  @override
+  String get trainingSightDotsSubtitle =>
+      'Onyesha nukta za tao za sekunde 0.22 kutoka mlango';
+
+  @override
+  String get tryAgain => 'Jaribu Tena';
+
+  @override
+  String useExtraChanceBag(int count) {
+    return 'Tumia Nafasi Zaidi ($count kwenye mfuko)';
+  }
+
+  @override
+  String versionLabel(String version) {
+    return 'Splash! $version';
+  }
+
+  @override
+  String get virtualThumbstick => 'Joystick ya Skrini';
+
+  @override
+  String get virtualThumbstickSubtitle =>
+      'Onyesha joystick kwa lengo sahihi na nguvu';
+
+  @override
+  String get wardrobeHats => 'KOFIA';
+
+  @override
+  String get wardrobeLoadoutTitle => 'VIFAA VYA HARAKA (HIFADHI & BADILISHA)';
+
+  @override
+  String get wardrobePets => 'WASIOZI WA PEMBENI';
+
+  @override
+  String get wardrobeStreams => 'MITIRIRIKO';
+
+  @override
+  String get watchAdLife => 'Tazama Tangazo -> Hai +1 Bure';
+
+  @override
+  String get wheelBonusTitle => 'Bonasi ya Gurudumu!';
+
+  @override
+  String get win2pMatchComplete => 'Mechi ya 2P Imekamilika';
+
+  @override
+  String get winAllStagesMastered => 'Ngazi Zote Zimeshindwa';
+
+  @override
+  String winBlitzComplete(int n) {
+    return 'Blitz Imekamilika ($n)';
+  }
+
+  @override
+  String get winBossDefeated => 'Boss Ameshindwa';
+
+  @override
+  String get winBurstComplete => 'Mlipuko Umekamilika';
+
+  @override
+  String get winCleanSplash => 'Splash Safi';
+
+  @override
+  String get winDailyCleared => 'Kila Siku Imepitwa';
+
+  @override
+  String winStageClear(int n) {
+    return 'Ngazi $n Imepitwa';
+  }
+
+  @override
+  String get winStealthClear => 'Kimya Imepitwa';
+
+  @override
+  String wonPrize(String prize) {
+    return 'Umeshinda $prize!';
+  }
+
+  @override
+  String get world01 => 'Bafu ya Jua';
+
+  @override
+  String get world02 => 'Hifadhi ya Jiji';
+
+  @override
+  String get world03 => 'Ziwa la Msitu';
+
+  @override
+  String get world04 => 'Kambi ya Misonobari';
+
+  @override
+  String get world05 => 'Stendi ya Barabara';
+
+  @override
+  String get world06 => 'Ufukwe wa Bahari';
+
+  @override
+  String get world07 => 'Eneo la Kazi';
+
+  @override
+  String get world08 => 'Tile ya Subway';
+
+  @override
+  String get world09 => 'Jangwa Nyekundu';
+
+  @override
+  String get world10 => 'Uwanja wa Marumaru';
+
+  @override
+  String get world11 => 'Kilele cha Theluji';
+
+  @override
+  String get world12 => 'Jikoni Nyumbani';
+
+  @override
+  String get world13 => 'Tamasha la Muziki';
+
+  @override
+  String get world14 => 'Uso wa Mwezi';
+
+  @override
+  String get world15 => 'Vichochoro vya Mvua';
+
+  @override
+  String get world16 => 'Ukumbi wa Kifalme';
+
+  @override
+  String get world17 => 'Ukingo wa Volkano';
+
+  @override
+  String get world18 => 'Uwanja wa Golf';
+
+  @override
+  String get world19 => 'Sherehe ya Bwawa';
+
+  @override
+  String get world20 => 'Uwanja wa Mitaani';
+
+  @override
+  String get world21 => 'Galeri ya Jua';
+
+  @override
+  String get world22 => 'Samaki wa Submarine';
+
+  @override
+  String get world23 => 'Tawi la Canopy';
+
+  @override
+  String get world24 => 'Uwanja Mkuu';
+
+  @override
+  String get world25 => 'Ua wa Pinball';
+
+  @override
+  String get world26 => 'Kufuli cha Millstream';
+
+  @override
+  String get world27 => 'Meadow Pacha';
+
+  @override
+  String get world28 => 'Paka wa Mtaa';
+
+  @override
+  String get world29 => 'Gym ya Bank Shot';
+
+  @override
+  String get world30 => 'Ufukwe wa Njiwa';
+
+  @override
+  String get world31 => 'Portal Vault';
+
+  @override
+  String get world32 => 'Turbine Wash';
+
+  @override
+  String get world33 => 'Cryo Crater';
+
+  @override
+  String get world34 => 'Gale Sponge';
+
+  @override
+  String get world35 => 'Sensor Bot';
+
+  @override
+  String get world36 => 'Carousel Boss';
+
+  @override
+  String worldFallback(int index) {
+    return 'Ulimwengu #$index';
+  }
+}

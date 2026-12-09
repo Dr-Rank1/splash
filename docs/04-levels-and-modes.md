@@ -2,6 +2,8 @@
 
 Primary source: `lib/data/levels.dart` (`LevelCatalog`).
 
+Also: Level Studio (`SPLASH2`, `lib/studio/`), Challenge-a-Friend (`SPLASHC1`), ghosts / Time Attack — see `docs/06-systems.md` and codec tests.
+
 ## Chapter Structure
 
 48 handcrafted stages, grouped into 8 chapters of 6 (derived from `LevelCatalog` — never hard-code totals):

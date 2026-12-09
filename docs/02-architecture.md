@@ -10,18 +10,20 @@
 4. Construct `ProgressRepository` and `await repo.load()` → `PlayerProgress`
 5. Construct `SoundService` + `MusicService` and init in background (SoLoud; missing assets skipped)
 6. Construct `AdService` and `ShaderService`; init both **without blocking** (`unawaited`)
-7. Optionally read Android app shortcut via MethodChannel `com.drrank1.splash/shortcuts` (`daily` / `endless`)
-8. Launch `SplashApp` with all services injected
+7. Construct `LiveServices.noop()` immediately; `LiveServices.bootstrap()` upgrades Firebase/PGS **after** `runApp` (timeout-safe)
+8. Optionally read Android app shortcut via MethodChannel `com.drrank1.splash/shortcuts` (`daily` / `endless`)
+9. Launch `SplashApp` with all services injected
 
 `SplashApp` is a `StatefulWidget` that:
 
 - Owns the live `PlayerProgress` state
 - Syncs SFX/haptics/volumes into `SoundService` + `MusicService`; pauses music on background
+- Schedules debounced cloud upload on pause / progress changes; session_length telemetry
 - Re-applies orientation when `allowPortrait` changes
 - Persists every progress mutation via `repository.save`
 - Wraps the tree in `ToastificationWrapper` + `MaterialApp` (`AppTheme.buildLight/Dark`, themeMode, locale)
 - Registers `AppLocalizations` + Flutter global localization delegates (`en`, `sw`)
-- Sets `home: HomeScreen(...)`
+- Sets `home: HomeScreen(...)` (or onboarding when needed)
 
 There is **no** global state library (no Riverpod/Bloc). Progress flows down through constructor callbacks (`onProgressChanged`).
 
@@ -42,6 +44,7 @@ There is **no** global state library (no Riverpod/Bloc). Progress flows down thr
    PhysicsEngine    Sound/MusicSvc    ProgressRepository
    (+ RigidPropWorld)  AdService         SharedPreferences
                      ShaderService
+                     LiveServices (Auth/Cloud/PGS/Telemetry/RC/Crash)
 ```
 
 ## Directory Responsibilities

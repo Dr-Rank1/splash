@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:splash_arcade/data/levels.dart';
 import 'package:splash_arcade/l10n/app_localizations.dart';
+import 'package:splash_arcade/live/live_services.dart';
 import 'package:splash_arcade/main.dart';
 import 'package:splash_arcade/models/game_models.dart';
 import 'package:splash_arcade/screens/level_select_screen.dart';
@@ -137,6 +138,7 @@ void main() {
         soundService: SoundService(testMode: true),
         musicService: MusicService(testMode: true),
         adService: AdService(testMode: true),
+        liveServices: LiveServices.noop(),
       ),
     );
     await tester.pump();

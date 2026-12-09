@@ -3703,4 +3703,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get curse_skinny_desc => 'Target −10%';
+
+  @override
+  String get shopCoinsOffersTitle => 'Coins & Offers';
+
+  @override
+  String get shopStarterPack => 'Starter Pack';
+
+  @override
+  String get shopRemoveAds => 'Remove Ads';
+
+  @override
+  String get shopAdsRemoved => 'Ads removed';
+
+  @override
+  String shopCoinPackTitle(int count) {
+    return '$count coins';
+  }
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get restorePurchasesHint =>
+      'Reload Remove Ads / Starter Pack entitlements';
+
+  @override
+  String get purchasesRestored => 'Purchases restored';
+
+  @override
+  String get purchasePending => 'Purchase pending…';
+
+  @override
+  String get umpConsentTitle => 'Ad personalization (UMP)';
+
+  @override
+  String get umpConsentUnknownHint =>
+      'Consent form placeholder — wire Google UMP next';
+
+  @override
+  String umpConsentStatusHint(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get umpConsentSaved => 'Privacy preference saved (placeholder)';
+
+  @override
+  String get acceptChallenge => 'Accept challenge';
+
+  @override
+  String get recentChallenges => 'Recent challenges';
+
+  @override
+  String get raceMyGhost => 'Race my ghost';
+
+  @override
+  String get timeAttack => 'Time Attack';
+
+  @override
+  String get studioVerifyBeforeShare => 'Verify the level once before sharing.';
+
+  @override
+  String studioShareTitle(String emoji, String name) {
+    return 'Share $emoji $name';
+  }
+
+  @override
+  String get studioTestPlay => 'Test play';
+
+  @override
+  String get studioVerify => 'Verify';
+
+  @override
+  String get studioShare => 'Share';
+
+  @override
+  String get studioRename => 'Rename';
+
+  @override
+  String get studioNew => 'New';
+
+  @override
+  String get studioOpen => 'Open';
+
+  @override
+  String get studioSavedToMyLevels => 'Saved to My Levels';
+
+  @override
+  String get studioSaveCopy => 'Save copy';
+
+  @override
+  String get studioPlay => 'Play';
+
+  @override
+  String get studioScene => 'Scene';
+
+  @override
+  String get studioTarget => 'Target';
+
+  @override
+  String get studioPhysics => 'Physics';
+
+  @override
+  String get challengeShort => 'Challenge';
+
+  @override
+  String get designGalleryTitle => 'Design Gallery';
+
+  @override
+  String get designGalleryHint => 'Debug only';
+
+  @override
+  String labCustomCourseTitle(String label) {
+    return 'Lab • $label';
+  }
+
+  @override
+  String get labCustomCourseSubtitle => 'Custom course & physics lab';
+
+  @override
+  String get shopPricesLocalHint =>
+      'Prices in your local currency. Restore anytime.';
+
+  @override
+  String shopOfferTimeLeft(int hours, int minutes) {
+    return '${hours}h ${minutes}m left';
+  }
+
+  @override
+  String shopStarterPackBody(int coins, String price) {
+    return '$coins coins · epic hat · supplies · $price';
+  }
+
+  @override
+  String get shopBuyStarterPack => 'Buy Starter Pack';
+
+  @override
+  String shopRemoveAdsBody(String price) {
+    return 'No interstitials or banners. Rewarded ads stay optional. $price';
+  }
+
+  @override
+  String purchaseFailed(String reason) {
+    return 'Purchase failed: $reason';
+  }
+
+  @override
+  String get noChallengesYet =>
+      'No challenges yet — clear a stage and tap Challenge.';
+
+  @override
+  String bestTimeSec(String time) {
+    return 'Best: ${time}s';
+  }
 }

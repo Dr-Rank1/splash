@@ -252,6 +252,12 @@ Single source for coin rewards, prices, caps, ad frequency, and IAP grants. Chap
 
 Optional Auth, Cloud Save, Play Games leaderboards, Telemetry, Remote Config, Crashlytics. All behind interfaces with no-op defaults — see **`docs/live-services-setup.md`**. App is fully playable with zero Firebase/Play config.
 
+## CI & release
+
+- GitHub Actions: `.github/workflows/ci.yml` — `pub get`, `analyze`, `test`, `build apk --debug`
+- Release AAB / R8 / Data Safety: **`docs/play-store-checklist.md`**
+- Changelog: **`docs/CHANGELOG.md`**
+
 ---
 
 ## Shaders (`ShaderService`)

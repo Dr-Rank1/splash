@@ -1812,5 +1812,99 @@
   "curse_leaky_title": "Leaky Tank",
   "curse_leaky_desc": "Tank −15%",
   "curse_skinny_title": "Skinny Rim",
-  "curse_skinny_desc": "Target −10%"
+  "curse_skinny_desc": "Target −10%",
+  "shopCoinsOffersTitle": "Coins & Offers",
+  "shopStarterPack": "Starter Pack",
+  "shopRemoveAds": "Remove Ads",
+  "shopAdsRemoved": "Ads removed",
+  "shopCoinPackTitle": "{count} coins",
+  "@shopCoinPackTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "restorePurchases": "Restore purchases",
+  "restorePurchasesHint": "Reload Remove Ads / Starter Pack entitlements",
+  "purchasesRestored": "Purchases restored",
+  "purchasePending": "Purchase pending…",
+  "umpConsentTitle": "Ad personalization (UMP)",
+  "umpConsentUnknownHint": "Consent form placeholder — wire Google UMP next",
+  "umpConsentStatusHint": "Status: {status}",
+  "@umpConsentStatusHint": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+  "umpConsentSaved": "Privacy preference saved (placeholder)",
+  "acceptChallenge": "Accept challenge",
+  "recentChallenges": "Recent challenges",
+  "raceMyGhost": "Race my ghost",
+  "timeAttack": "Time Attack",
+  "studioVerifyBeforeShare": "Verify the level once before sharing.",
+  "studioShareTitle": "Share {emoji} {name}",
+  "@studioShareTitle": {
+    "placeholders": {
+      "emoji": { "type": "String" },
+      "name": { "type": "String" }
+    }
+  },
+  "studioTestPlay": "Test play",
+  "studioVerify": "Verify",
+  "studioShare": "Share",
+  "studioRename": "Rename",
+  "studioNew": "New",
+  "studioOpen": "Open",
+  "studioSavedToMyLevels": "Saved to My Levels",
+  "studioSaveCopy": "Save copy",
+  "studioPlay": "Play",
+  "studioScene": "Scene",
+  "studioTarget": "Target",
+  "studioPhysics": "Physics",
+  "challengeShort": "Challenge",
+  "designGalleryTitle": "Design Gallery",
+  "designGalleryHint": "Debug only",
+  "labCustomCourseTitle": "Lab • {label}",
+  "@labCustomCourseTitle": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "labCustomCourseSubtitle": "Custom course & physics lab",
+  "shopPricesLocalHint": "Prices in your local currency. Restore anytime.",
+  "shopOfferTimeLeft": "{hours}h {minutes}m left",
+  "@shopOfferTimeLeft": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "shopStarterPackBody": "{coins} coins · epic hat · supplies · {price}",
+  "@shopStarterPackBody": {
+    "placeholders": {
+      "coins": { "type": "int" },
+      "price": { "type": "String" }
+    }
+  },
+  "shopBuyStarterPack": "Buy Starter Pack",
+  "shopOwned": "Owned",
+  "shopBuy": "Buy",
+  "shopRemoveAdsBody": "No interstitials or banners. Rewarded ads stay optional. {price}",
+  "@shopRemoveAdsBody": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "purchaseFailed": "Purchase failed: {reason}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "noChallengesYet": "No challenges yet — clear a stage and tap Challenge.",
+  "bestTimeSec": "Best: {time}s",
+  "@bestTimeSec": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  }
 }

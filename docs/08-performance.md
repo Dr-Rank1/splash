@@ -68,3 +68,12 @@ flutter test test/engine_regression_test.dart
 ```
 
 If intentional outcome changes are required, update the frozen baselines in that file and document why in the PR / task notes.
+
+## Release size
+
+```bash
+# Obfuscated AAB (see docs/play-store-checklist.md)
+flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
+```
+
+Release builds enable R8 minify + resource shrink (`android/app/proguard-rules.pro` keeps ad/Firebase/billing entry points). Snapshot (2026-12-09 Africa/Nairobi): debug APK **203.5 MB** → release AAB **78.2 MB**. Re-measure after dependency or asset changes; record numbers in `docs/play-store-checklist.md`.

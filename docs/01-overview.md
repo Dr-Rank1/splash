@@ -11,7 +11,8 @@ Tone and presentation:
 - Clean porcelain / sky-azure UI (`AppColors`)
 - Cartoon daylight scenes with optional night themes
 - Soft humor callouts (“BANK BULLSEYE!”, “MEOW!”, “SENSOR STUNNED!”)
-- Monetization via optional Unity rewarded/interstitial ads and a coin shop
+- Monetization via optional rewarded/interstitial ads (Unity or AdMob), IAP (Remove Ads / packs), and a coin shop
+- Optional live services (Firebase cloud save, Play Games leaderboards, analytics) — fully playable offline
 
 Package identity:
 
@@ -34,10 +35,12 @@ Package identity:
 
 ```
 Home
-  ├─ Stages → Level Select (6 chapters × 6 levels) → GameScreen
+  ├─ Stages → Level Select (chapters × stages from LevelCatalog) → GameScreen
   ├─ Endless → procedural escalating rounds
   ├─ Daily → calendar-seeded challenge
-  ├─ Arcade Modes → Survival / Stealth / Blitz / 2P / Boss / Burst
+  ├─ Arcade Modes → Survival / Stealth / Blitz / 2P / Boss / Burst / Gauntlet
+  ├─ Level Studio → author / verify / share SPLASH2 codes
+  ├─ Challenge-a-Friend → SPLASHC1 invites
   ├─ Physics Lab → sandbox with shareable QR courses
   ├─ Supply Shop → coins, boosts, cosmetics, scratch ticket
   └─ Stats & Settings → records, accessibility, controls

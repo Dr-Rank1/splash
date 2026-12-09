@@ -185,7 +185,7 @@ class _StageCardState extends State<StageCard> {
           if (bestTime != null) ...[
             SizedBox(height: t.space2),
             Text(
-              'Best: ${bestTime.toStringAsFixed(1)}s',
+              l10n.bestTimeSec(bestTime.toStringAsFixed(1)),
               style: t.caption.copyWith(color: t.inkSoft),
             ),
             if (medal != null)
@@ -195,23 +195,31 @@ class _StageCardState extends State<StageCard> {
               ),
           ],
           SizedBox(height: t.space1),
-          SwitchListTile.adaptive(
-            key: const ValueKey('stage_race_ghost'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text(l10n.raceMyGhost, style: t.caption),
-            value: _raceGhost,
-            onChanged: canRaceGhost
-                ? (v) => setState(() => _raceGhost = v)
-                : null,
-          ),
-          SwitchListTile.adaptive(
-            key: const ValueKey('stage_time_attack'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text(l10n.timeAttack, style: t.caption),
-            value: _timeAttack,
-            onChanged: (v) => setState(() => _timeAttack = v),
+          // Own Material so ink/splash isn't covered by GlassCard's DecoratedBox.
+          Material(
+            color: Colors.transparent,
+            child: Column(
+              children: [
+                SwitchListTile.adaptive(
+                  key: const ValueKey('stage_race_ghost'),
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(l10n.raceMyGhost, style: t.caption),
+                  value: _raceGhost,
+                  onChanged: canRaceGhost
+                      ? (v) => setState(() => _raceGhost = v)
+                      : null,
+                ),
+                SwitchListTile.adaptive(
+                  key: const ValueKey('stage_time_attack'),
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(l10n.timeAttack, style: t.caption),
+                  value: _timeAttack,
+                  onChanged: (v) => setState(() => _timeAttack = v),
+                ),
+              ],
+            ),
           ),
           SizedBox(height: t.space2),
           SplashButton(

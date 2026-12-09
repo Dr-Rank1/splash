@@ -395,3 +395,12 @@ Strings below need a Kenyan casual game-tone pass. Each row lists the ARB key, E
 - **EN:** Heat Cards
 - **SW (proposed):** Kadi za Heat
 - **Why unsure:** Keeps Heat brand; could be fully Kiswahili (“Kadi za Moto”).
+
+---
+
+## Coverage notes (QA pass)
+
+- `test/l10n_test.dart` asserts en/sw ARB key parity and non-empty values.
+- `test/hardcoded_strings_heuristic_test.dart` bans `Text('…')` literals under `lib/screens` and `lib/widgets` (debug gallery allow-listed).
+- New store / live-services / studio / shop strings added for the release-hardening pass; Kiswahili uses casual game tone but several world nicknames and brand terms (Time Attack, UMP, ghost, Heat) remain loanwords pending native review (rows above).
+- Prefer updating **both** `app_en.arb` and `app_sw.arb` in the same change when adding keys.

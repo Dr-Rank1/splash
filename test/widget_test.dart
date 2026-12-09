@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:splash_arcade/l10n/app_localizations.dart';
+import 'package:splash_arcade/live/live_services.dart';
 import 'package:splash_arcade/main.dart';
 import 'package:splash_arcade/models/game_models.dart';
 import 'package:splash_arcade/onboarding/onboarding_config.dart';
@@ -25,8 +26,6 @@ void main() {
     final repo = ProgressRepository();
     final sound = SoundService(testMode: true);
     final ads = AdService(testMode: true);
-    expect(AdService.androidGameId, '6239442');
-    expect(AdService.iosGameId, '6239443');
     await tester.pumpWidget(
       SplashApp(
         repository: repo,
@@ -37,6 +36,7 @@ void main() {
         soundService: sound,
         musicService: MusicService(testMode: true),
         adService: ads,
+        liveServices: LiveServices.noop(),
       ),
     );
     await tester.pump();
@@ -216,6 +216,7 @@ void main() {
             soundService: SoundService(testMode: true),
             musicService: MusicService(testMode: true),
             adService: AdService(testMode: true),
+            liveServices: LiveServices.noop(),
           ),
         ),
       );

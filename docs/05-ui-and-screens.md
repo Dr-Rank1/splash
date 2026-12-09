@@ -270,6 +270,10 @@ Pause: freezes phase (engine not stepped as playing). Auto-pauses on app backgro
 | Toggle Flow | Latch FLOW instead of hold |
 | Auto-Flow on Aim | Streams while dragging aim |
 | Portrait | Adds portraitUp orientation |
+| Semantics | Interactive chrome (coins pill, shop, mode cards, settings) exposes labels; menus use standard focus traversal |
+| Contrast | Light-theme body `ink` on `canvas` targets ≥ 4.5:1 (audited in `test/responsive_a11y_audit_test.dart`) |
+
+Cloud backup card (Settings + after stage 5) and Leaderboards (when Play Games signed in) live on Home / Data & Privacy.
 
 ---
 

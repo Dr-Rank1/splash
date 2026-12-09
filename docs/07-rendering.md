@@ -1,6 +1,6 @@
 # 07 — Rendering, Themes & Visual FX
 
-Splash! draws almost all gameplay visuals with Flutter `CustomPainter`s layered over a fixed 1000×560 world, then composites Material HUD widgets on top.
+Splash! draws almost all gameplay visuals with Flutter `CustomPainter`s layered over a fixed 1000×560 world, then composites Material HUD widgets on top. Design tokens live in `lib/ui` (`SplashTokens`); release builds tree-shake icon fonts aggressively.
 
 ---
 

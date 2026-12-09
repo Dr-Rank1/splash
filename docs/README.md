@@ -15,6 +15,8 @@ Version documented: **1.1.0+2** (from `pubspec.yaml`).
 | [05-ui-and-screens.md](05-ui-and-screens.md) | Screens, HUD, controls, overlays, shop, settings |
 | [06-systems.md](06-systems.md) | Progress save, cosmetics, achievements, audio, ads, sharing |
 | [live-services-setup.md](live-services-setup.md) | Manual Firebase + Play Games setup (optional; app runs without it) |
+| [CHANGELOG.md](CHANGELOG.md) | Version history for QA / store |
+| [play-store-checklist.md](play-store-checklist.md) | Listing assets, Data Safety, release build command |
 | [audio-needs.md](audio-needs.md) | Music/ambience file list, loudness, loop briefs (assets not shipped yet) |
 | [07-rendering.md](07-rendering.md) | Painters, shaders, themes, characters, targets, VFX |
 | [08-performance.md](08-performance.md) | 60fps budget pass, quality tiers, DevTools profiling |

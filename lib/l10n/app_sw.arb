@@ -1812,5 +1812,99 @@
   "curse_leaky_title": "Tangi Inavuja",
   "curse_leaky_desc": "Tangi −15%",
   "curse_skinny_title": "Rim Nyembamba",
-  "curse_skinny_desc": "Shabaha −10%"
+  "curse_skinny_desc": "Shabaha −10%",
+  "shopCoinsOffersTitle": "Sarafu na Ofa",
+  "shopStarterPack": "Kifurushi cha Kuanza",
+  "shopRemoveAds": "Ondoa Matangazo",
+  "shopAdsRemoved": "Matangazo yameondolewa",
+  "shopCoinPackTitle": "Sarafu {count}",
+  "@shopCoinPackTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "restorePurchases": "Rejesha ununuzi",
+  "restorePurchasesHint": "Pakia tena Remove Ads / Starter Pack",
+  "purchasesRestored": "Ununuzi umerejeshwa",
+  "purchasePending": "Ununuzi unasubiri…",
+  "umpConsentTitle": "Ubinafsishaji wa matangazo (UMP)",
+  "umpConsentUnknownHint": "Fomu ya idhini — unganisha Google UMP baadaye",
+  "umpConsentStatusHint": "Hali: {status}",
+  "@umpConsentStatusHint": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+  "umpConsentSaved": "Mapendeleo ya faragha yamehifadhiwa (placeholder)",
+  "acceptChallenge": "Kubali changamoto",
+  "recentChallenges": "Changamoto za hivi karibuni",
+  "raceMyGhost": "Kimbizana na ghost yangu",
+  "timeAttack": "Time Attack",
+  "studioVerifyBeforeShare": "Thibitisha kiwango mara moja kabla ya kushiriki.",
+  "studioShareTitle": "Shiriki {emoji} {name}",
+  "@studioShareTitle": {
+    "placeholders": {
+      "emoji": { "type": "String" },
+      "name": { "type": "String" }
+    }
+  },
+  "studioTestPlay": "Cheza majaribio",
+  "studioVerify": "Thibitisha",
+  "studioShare": "Shiriki",
+  "studioRename": "Badilisha jina",
+  "studioNew": "Mpya",
+  "studioOpen": "Fungua",
+  "studioSavedToMyLevels": "Imehifadhiwa kwenye Viwango Vyangu",
+  "studioSaveCopy": "Hifadhi nakala",
+  "studioPlay": "Cheza",
+  "studioScene": "Tukio",
+  "studioTarget": "Lengo",
+  "studioPhysics": "Fizikia",
+  "challengeShort": "Changamoto",
+  "designGalleryTitle": "Jumba la Muundo",
+  "designGalleryHint": "Debug pekee",
+  "labCustomCourseTitle": "Lab • {label}",
+  "@labCustomCourseTitle": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "labCustomCourseSubtitle": "Kozi maalum na maabara ya fizikia",
+  "shopPricesLocalHint": "Bei katika sarafu yako. Rejesha ununuzi wakati wowote.",
+  "shopOfferTimeLeft": "Saa {hours} dak {minutes} zimebaki",
+  "@shopOfferTimeLeft": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "shopStarterPackBody": "Sarafu {coins} · kofia epic · vifaa · {price}",
+  "@shopStarterPackBody": {
+    "placeholders": {
+      "coins": { "type": "int" },
+      "price": { "type": "String" }
+    }
+  },
+  "shopBuyStarterPack": "Nunua Kifurushi cha Kuanza",
+  "shopOwned": "Unamiliki",
+  "shopBuy": "Nunua",
+  "shopRemoveAdsBody": "Hakuna interstitial wala banner. Rewarded yanabaki hiari. {price}",
+  "@shopRemoveAdsBody": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "purchaseFailed": "Ununuzi umeshindikana: {reason}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "noChallengesYet": "Hakuna changamoto bado — shinda hatua na gusa Changamoto.",
+  "bestTimeSec": "Bora: {time}s",
+  "@bestTimeSec": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  }
 }

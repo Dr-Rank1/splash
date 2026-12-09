@@ -6685,6 +6685,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target −10%'**
   String get curse_skinny_desc;
+
+  /// No description provided for @shopCoinsOffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins & Offers'**
+  String get shopCoinsOffersTitle;
+
+  /// No description provided for @shopStarterPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter Pack'**
+  String get shopStarterPack;
+
+  /// No description provided for @shopRemoveAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ads'**
+  String get shopRemoveAds;
+
+  /// No description provided for @shopAdsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads removed'**
+  String get shopAdsRemoved;
+
+  /// No description provided for @shopCoinPackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coins'**
+  String shopCoinPackTitle(int count);
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @restorePurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload Remove Ads / Starter Pack entitlements'**
+  String get restorePurchasesHint;
+
+  /// No description provided for @purchasesRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases restored'**
+  String get purchasesRestored;
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase pending…'**
+  String get purchasePending;
+
+  /// No description provided for @umpConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad personalization (UMP)'**
+  String get umpConsentTitle;
+
+  /// No description provided for @umpConsentUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent form placeholder — wire Google UMP next'**
+  String get umpConsentUnknownHint;
+
+  /// No description provided for @umpConsentStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
+  String umpConsentStatusHint(String status);
+
+  /// No description provided for @umpConsentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy preference saved (placeholder)'**
+  String get umpConsentSaved;
+
+  /// No description provided for @acceptChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept challenge'**
+  String get acceptChallenge;
+
+  /// No description provided for @recentChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent challenges'**
+  String get recentChallenges;
+
+  /// No description provided for @raceMyGhost.
+  ///
+  /// In en, this message translates to:
+  /// **'Race my ghost'**
+  String get raceMyGhost;
+
+  /// No description provided for @timeAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Attack'**
+  String get timeAttack;
+
+  /// No description provided for @studioVerifyBeforeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify the level once before sharing.'**
+  String get studioVerifyBeforeShare;
+
+  /// No description provided for @studioShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {emoji} {name}'**
+  String studioShareTitle(String emoji, String name);
+
+  /// No description provided for @studioTestPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Test play'**
+  String get studioTestPlay;
+
+  /// No description provided for @studioVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get studioVerify;
+
+  /// No description provided for @studioShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get studioShare;
+
+  /// No description provided for @studioRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get studioRename;
+
+  /// No description provided for @studioNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get studioNew;
+
+  /// No description provided for @studioOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get studioOpen;
+
+  /// No description provided for @studioSavedToMyLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to My Levels'**
+  String get studioSavedToMyLevels;
+
+  /// No description provided for @studioSaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save copy'**
+  String get studioSaveCopy;
+
+  /// No description provided for @studioPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get studioPlay;
+
+  /// No description provided for @studioScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get studioScene;
+
+  /// No description provided for @studioTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get studioTarget;
+
+  /// No description provided for @studioPhysics.
+  ///
+  /// In en, this message translates to:
+  /// **'Physics'**
+  String get studioPhysics;
+
+  /// No description provided for @challengeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge'**
+  String get challengeShort;
+
+  /// No description provided for @designGalleryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Design Gallery'**
+  String get designGalleryTitle;
+
+  /// No description provided for @designGalleryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug only'**
+  String get designGalleryHint;
+
+  /// No description provided for @labCustomCourseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab • {label}'**
+  String labCustomCourseTitle(String label);
+
+  /// No description provided for @labCustomCourseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom course & physics lab'**
+  String get labCustomCourseSubtitle;
+
+  /// No description provided for @shopPricesLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices in your local currency. Restore anytime.'**
+  String get shopPricesLocalHint;
+
+  /// No description provided for @shopOfferTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m left'**
+  String shopOfferTimeLeft(int hours, int minutes);
+
+  /// No description provided for @shopStarterPackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins} coins · epic hat · supplies · {price}'**
+  String shopStarterPackBody(int coins, String price);
+
+  /// No description provided for @shopBuyStarterPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Starter Pack'**
+  String get shopBuyStarterPack;
+
+  /// No description provided for @shopRemoveAdsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No interstitials or banners. Rewarded ads stay optional. {price}'**
+  String shopRemoveAdsBody(String price);
+
+  /// No description provided for @purchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase failed: {reason}'**
+  String purchaseFailed(String reason);
+
+  /// No description provided for @noChallengesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No challenges yet — clear a stage and tap Challenge.'**
+  String get noChallengesYet;
+
+  /// No description provided for @bestTimeSec.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {time}s'**
+  String bestTimeSec(String time);
 }
 
 class _AppLocalizationsDelegate

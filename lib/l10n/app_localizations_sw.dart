@@ -3666,4 +3666,159 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get curse_skinny_desc => 'Shabaha −10%';
+
+  @override
+  String get shopCoinsOffersTitle => 'Sarafu na Ofa';
+
+  @override
+  String get shopStarterPack => 'Kifurushi cha Kuanza';
+
+  @override
+  String get shopRemoveAds => 'Ondoa Matangazo';
+
+  @override
+  String get shopAdsRemoved => 'Matangazo yameondolewa';
+
+  @override
+  String shopCoinPackTitle(int count) {
+    return 'Sarafu $count';
+  }
+
+  @override
+  String get restorePurchases => 'Rejesha ununuzi';
+
+  @override
+  String get restorePurchasesHint => 'Pakia tena Remove Ads / Starter Pack';
+
+  @override
+  String get purchasesRestored => 'Ununuzi umerejeshwa';
+
+  @override
+  String get purchasePending => 'Ununuzi unasubiri…';
+
+  @override
+  String get umpConsentTitle => 'Ubinafsishaji wa matangazo (UMP)';
+
+  @override
+  String get umpConsentUnknownHint =>
+      'Fomu ya idhini — unganisha Google UMP baadaye';
+
+  @override
+  String umpConsentStatusHint(String status) {
+    return 'Hali: $status';
+  }
+
+  @override
+  String get umpConsentSaved =>
+      'Mapendeleo ya faragha yamehifadhiwa (placeholder)';
+
+  @override
+  String get acceptChallenge => 'Kubali changamoto';
+
+  @override
+  String get recentChallenges => 'Changamoto za hivi karibuni';
+
+  @override
+  String get raceMyGhost => 'Kimbizana na ghost yangu';
+
+  @override
+  String get timeAttack => 'Time Attack';
+
+  @override
+  String get studioVerifyBeforeShare =>
+      'Thibitisha kiwango mara moja kabla ya kushiriki.';
+
+  @override
+  String studioShareTitle(String emoji, String name) {
+    return 'Shiriki $emoji $name';
+  }
+
+  @override
+  String get studioTestPlay => 'Cheza majaribio';
+
+  @override
+  String get studioVerify => 'Thibitisha';
+
+  @override
+  String get studioShare => 'Shiriki';
+
+  @override
+  String get studioRename => 'Badilisha jina';
+
+  @override
+  String get studioNew => 'Mpya';
+
+  @override
+  String get studioOpen => 'Fungua';
+
+  @override
+  String get studioSavedToMyLevels => 'Imehifadhiwa kwenye Viwango Vyangu';
+
+  @override
+  String get studioSaveCopy => 'Hifadhi nakala';
+
+  @override
+  String get studioPlay => 'Cheza';
+
+  @override
+  String get studioScene => 'Tukio';
+
+  @override
+  String get studioTarget => 'Lengo';
+
+  @override
+  String get studioPhysics => 'Fizikia';
+
+  @override
+  String get challengeShort => 'Changamoto';
+
+  @override
+  String get designGalleryTitle => 'Jumba la Muundo';
+
+  @override
+  String get designGalleryHint => 'Debug pekee';
+
+  @override
+  String labCustomCourseTitle(String label) {
+    return 'Lab • $label';
+  }
+
+  @override
+  String get labCustomCourseSubtitle => 'Kozi maalum na maabara ya fizikia';
+
+  @override
+  String get shopPricesLocalHint =>
+      'Bei katika sarafu yako. Rejesha ununuzi wakati wowote.';
+
+  @override
+  String shopOfferTimeLeft(int hours, int minutes) {
+    return 'Saa $hours dak $minutes zimebaki';
+  }
+
+  @override
+  String shopStarterPackBody(int coins, String price) {
+    return 'Sarafu $coins · kofia epic · vifaa · $price';
+  }
+
+  @override
+  String get shopBuyStarterPack => 'Nunua Kifurushi cha Kuanza';
+
+  @override
+  String shopRemoveAdsBody(String price) {
+    return 'Hakuna interstitial wala banner. Rewarded yanabaki hiari. $price';
+  }
+
+  @override
+  String purchaseFailed(String reason) {
+    return 'Ununuzi umeshindikana: $reason';
+  }
+
+  @override
+  String get noChallengesYet =>
+      'Hakuna changamoto bado — shinda hatua na gusa Changamoto.';
+
+  @override
+  String bestTimeSec(String time) {
+    return 'Bora: ${time}s';
+  }
 }

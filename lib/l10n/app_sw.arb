@@ -1149,5 +1149,121 @@
   "shop": "Duka",
   "splitDuel": "Pambano la Pamoja",
   "badgeNew": "MPYA",
-  "badgeLocked": "IMEFUNGWA"
+  "badgeLocked": "IMEFUNGWA",
+  "starProgress": "{earned}/{total}",
+  "@starProgress": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterStarsProgress": "{earned}/{total} nyota",
+  "@chapterStarsProgress": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clearStageToUnlock": "Maliza ngazi {n} ili kufungua",
+  "@clearStageToUnlock": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageCardHintLabel": "Kidokezo",
+  "targetMasteryLabel": "{target} · {rank}",
+  "@targetMasteryLabel": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "starReq1": "Maliza ngazi",
+  "starReq2": "Usahihi ≥ 68% na uchafu ≤ 45%",
+  "starReq3": "Usahihi ≥ 82%, uchafu ≤ 24%, muda ≤ 18s",
+  "bestAccuracyLabel": "Usahihi bora {pct}%",
+  "@bestAccuracyLabel": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "bestScoreLabel": "Umalizi bora {stars}★",
+  "@bestScoreLabel": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "ghostArcAvailable": "Mshale wa kivuli unapatikana",
+  "heatBonusTotal": "+{percent}% sarafu",
+  "@heatBonusTotal": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "heatCardsTray": "Kadi za Heat",
+  "claimChest": "Chukua",
+  "chestClaimed": "Imechukuliwa",
+  "chestRewardCoins": "+{coins} sarafu",
+  "@chestRewardCoins": {
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "chestRewardCoinsSupply": "+{coins} sarafu + {supply}",
+  "@chestRewardCoinsSupply": {
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      },
+      "supply": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterChestMid": "Sanduku la {n}★",
+  "@chapterChestMid": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterChestFull": "Sanduku la {n}★",
+  "@chapterChestFull": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "previousChapter": "Sura iliyotangulia",
+  "nextChapter": "Sura inayofuata",
+  "playStage": "CHEZA",
+  "lockedStage": "Imefungwa",
+  "currentStage": "Ngazi ya sasa",
+  "completedStage": "Imekamilika",
+  "heatFlipOn": "Washa",
+  "heatFlipOff": "Zima"
 }

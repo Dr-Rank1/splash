@@ -4003,6 +4003,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'LOCKED'**
   String get badgeLocked;
+
+  /// No description provided for @starProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned}/{total}'**
+  String starProgress(int earned, int total);
+
+  /// No description provided for @chapterStarsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned}/{total} stars'**
+  String chapterStarsProgress(int earned, int total);
+
+  /// No description provided for @clearStageToUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear stage {n} to unlock'**
+  String clearStageToUnlock(int n);
+
+  /// No description provided for @stageCardHintLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get stageCardHintLabel;
+
+  /// No description provided for @targetMasteryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{target} · {rank}'**
+  String targetMasteryLabel(String target, String rank);
+
+  /// No description provided for @starReq1.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the stage'**
+  String get starReq1;
+
+  /// No description provided for @starReq2.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy ≥ 68% and mess ≤ 45%'**
+  String get starReq2;
+
+  /// No description provided for @starReq3.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy ≥ 82%, mess ≤ 24%, time ≤ 18s'**
+  String get starReq3;
+
+  /// No description provided for @bestAccuracyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Best accuracy {pct}%'**
+  String bestAccuracyLabel(int pct);
+
+  /// No description provided for @bestScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {stars}★ clear'**
+  String bestScoreLabel(int stars);
+
+  /// No description provided for @ghostArcAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost arc available'**
+  String get ghostArcAvailable;
+
+  /// No description provided for @heatBonusTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'+{percent}% coins'**
+  String heatBonusTotal(int percent);
+
+  /// No description provided for @heatCardsTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat Cards'**
+  String get heatCardsTray;
+
+  /// No description provided for @claimChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim'**
+  String get claimChest;
+
+  /// No description provided for @chestClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get chestClaimed;
+
+  /// No description provided for @chestRewardCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'+{coins} coins'**
+  String chestRewardCoins(int coins);
+
+  /// No description provided for @chestRewardCoinsSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'+{coins} coins + {supply}'**
+  String chestRewardCoinsSupply(int coins, String supply);
+
+  /// No description provided for @chapterChestMid.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}★ chest'**
+  String chapterChestMid(int n);
+
+  /// No description provided for @chapterChestFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}★ chest'**
+  String chapterChestFull(int n);
+
+  /// No description provided for @previousChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous chapter'**
+  String get previousChapter;
+
+  /// No description provided for @nextChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next chapter'**
+  String get nextChapter;
+
+  /// No description provided for @playStage.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAY'**
+  String get playStage;
+
+  /// No description provided for @lockedStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get lockedStage;
+
+  /// No description provided for @currentStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Current stage'**
+  String get currentStage;
+
+  /// No description provided for @completedStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedStage;
+
+  /// No description provided for @heatFlipOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get heatFlipOn;
+
+  /// No description provided for @heatFlipOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get heatFlipOff;
 }
 
 class _AppLocalizationsDelegate

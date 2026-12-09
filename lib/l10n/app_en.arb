@@ -1149,5 +1149,121 @@
   "shop": "Shop",
   "splitDuel": "Split Duel",
   "badgeNew": "NEW",
-  "badgeLocked": "LOCKED"
+  "badgeLocked": "LOCKED",
+  "starProgress": "{earned}/{total}",
+  "@starProgress": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterStarsProgress": "{earned}/{total} stars",
+  "@chapterStarsProgress": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clearStageToUnlock": "Clear stage {n} to unlock",
+  "@clearStageToUnlock": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageCardHintLabel": "Hint",
+  "targetMasteryLabel": "{target} · {rank}",
+  "@targetMasteryLabel": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "starReq1": "Clear the stage",
+  "starReq2": "Accuracy ≥ 68% and mess ≤ 45%",
+  "starReq3": "Accuracy ≥ 82%, mess ≤ 24%, time ≤ 18s",
+  "bestAccuracyLabel": "Best accuracy {pct}%",
+  "@bestAccuracyLabel": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "bestScoreLabel": "Best {stars}★ clear",
+  "@bestScoreLabel": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "ghostArcAvailable": "Ghost arc available",
+  "heatBonusTotal": "+{percent}% coins",
+  "@heatBonusTotal": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "heatCardsTray": "Heat Cards",
+  "claimChest": "Claim",
+  "chestClaimed": "Claimed",
+  "chestRewardCoins": "+{coins} coins",
+  "@chestRewardCoins": {
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "chestRewardCoinsSupply": "+{coins} coins + {supply}",
+  "@chestRewardCoinsSupply": {
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      },
+      "supply": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterChestMid": "{n}★ chest",
+  "@chapterChestMid": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterChestFull": "{n}★ chest",
+  "@chapterChestFull": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "previousChapter": "Previous chapter",
+  "nextChapter": "Next chapter",
+  "playStage": "PLAY",
+  "lockedStage": "Locked",
+  "currentStage": "Current stage",
+  "completedStage": "Completed",
+  "heatFlipOn": "On",
+  "heatFlipOff": "Off"
 }

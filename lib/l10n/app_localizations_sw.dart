@@ -2188,4 +2188,107 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get badgeLocked => 'IMEFUNGWA';
+
+  @override
+  String starProgress(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String chapterStarsProgress(int earned, int total) {
+    return '$earned/$total nyota';
+  }
+
+  @override
+  String clearStageToUnlock(int n) {
+    return 'Maliza ngazi $n ili kufungua';
+  }
+
+  @override
+  String get stageCardHintLabel => 'Kidokezo';
+
+  @override
+  String targetMasteryLabel(String target, String rank) {
+    return '$target · $rank';
+  }
+
+  @override
+  String get starReq1 => 'Maliza ngazi';
+
+  @override
+  String get starReq2 => 'Usahihi ≥ 68% na uchafu ≤ 45%';
+
+  @override
+  String get starReq3 => 'Usahihi ≥ 82%, uchafu ≤ 24%, muda ≤ 18s';
+
+  @override
+  String bestAccuracyLabel(int pct) {
+    return 'Usahihi bora $pct%';
+  }
+
+  @override
+  String bestScoreLabel(int stars) {
+    return 'Umalizi bora $stars★';
+  }
+
+  @override
+  String get ghostArcAvailable => 'Mshale wa kivuli unapatikana';
+
+  @override
+  String heatBonusTotal(int percent) {
+    return '+$percent% sarafu';
+  }
+
+  @override
+  String get heatCardsTray => 'Kadi za Heat';
+
+  @override
+  String get claimChest => 'Chukua';
+
+  @override
+  String get chestClaimed => 'Imechukuliwa';
+
+  @override
+  String chestRewardCoins(int coins) {
+    return '+$coins sarafu';
+  }
+
+  @override
+  String chestRewardCoinsSupply(int coins, String supply) {
+    return '+$coins sarafu + $supply';
+  }
+
+  @override
+  String chapterChestMid(int n) {
+    return 'Sanduku la $n★';
+  }
+
+  @override
+  String chapterChestFull(int n) {
+    return 'Sanduku la $n★';
+  }
+
+  @override
+  String get previousChapter => 'Sura iliyotangulia';
+
+  @override
+  String get nextChapter => 'Sura inayofuata';
+
+  @override
+  String get playStage => 'CHEZA';
+
+  @override
+  String get lockedStage => 'Imefungwa';
+
+  @override
+  String get currentStage => 'Ngazi ya sasa';
+
+  @override
+  String get completedStage => 'Imekamilika';
+
+  @override
+  String get heatFlipOn => 'Washa';
+
+  @override
+  String get heatFlipOff => 'Zima';
 }

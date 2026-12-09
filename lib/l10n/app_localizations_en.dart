@@ -2206,4 +2206,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeLocked => 'LOCKED';
+
+  @override
+  String starProgress(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String chapterStarsProgress(int earned, int total) {
+    return '$earned/$total stars';
+  }
+
+  @override
+  String clearStageToUnlock(int n) {
+    return 'Clear stage $n to unlock';
+  }
+
+  @override
+  String get stageCardHintLabel => 'Hint';
+
+  @override
+  String targetMasteryLabel(String target, String rank) {
+    return '$target · $rank';
+  }
+
+  @override
+  String get starReq1 => 'Clear the stage';
+
+  @override
+  String get starReq2 => 'Accuracy ≥ 68% and mess ≤ 45%';
+
+  @override
+  String get starReq3 => 'Accuracy ≥ 82%, mess ≤ 24%, time ≤ 18s';
+
+  @override
+  String bestAccuracyLabel(int pct) {
+    return 'Best accuracy $pct%';
+  }
+
+  @override
+  String bestScoreLabel(int stars) {
+    return 'Best $stars★ clear';
+  }
+
+  @override
+  String get ghostArcAvailable => 'Ghost arc available';
+
+  @override
+  String heatBonusTotal(int percent) {
+    return '+$percent% coins';
+  }
+
+  @override
+  String get heatCardsTray => 'Heat Cards';
+
+  @override
+  String get claimChest => 'Claim';
+
+  @override
+  String get chestClaimed => 'Claimed';
+
+  @override
+  String chestRewardCoins(int coins) {
+    return '+$coins coins';
+  }
+
+  @override
+  String chestRewardCoinsSupply(int coins, String supply) {
+    return '+$coins coins + $supply';
+  }
+
+  @override
+  String chapterChestMid(int n) {
+    return '$n★ chest';
+  }
+
+  @override
+  String chapterChestFull(int n) {
+    return '$n★ chest';
+  }
+
+  @override
+  String get previousChapter => 'Previous chapter';
+
+  @override
+  String get nextChapter => 'Next chapter';
+
+  @override
+  String get playStage => 'PLAY';
+
+  @override
+  String get lockedStage => 'Locked';
+
+  @override
+  String get currentStage => 'Current stage';
+
+  @override
+  String get completedStage => 'Completed';
+
+  @override
+  String get heatFlipOn => 'On';
+
+  @override
+  String get heatFlipOff => 'Off';
 }

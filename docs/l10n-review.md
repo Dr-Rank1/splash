@@ -351,3 +351,47 @@ Strings below need a Kenyan casual game-tone pass. Each row lists the ARB key, E
 - **EN:** Sandbox physics playground
 - **SW (proposed):** Uwanja wa majaribio ya fizikia
 - **Why unsure:** “Sandbox” metaphor vs literal lab wording.
+
+## Chapter map
+
+### `clearStageToUnlock`
+
+- **EN:** Clear stage {n} to unlock
+- **SW (proposed):** Maliza ngazi {n} ili kufungua
+- **Why unsure:** “Clear” as pass vs perfect clear; “ngazi” vs “hatua” for stage.
+
+### `starReq2`
+
+- **EN:** Accuracy ≥ 68% and mess ≤ 45%
+- **SW (proposed):** Usahihi ≥ 68% na uchafu ≤ 45%
+- **Why unsure:** “Uchafu” for spill/mess HUD stat; may need shorter chip text.
+
+### `starReq3`
+
+- **EN:** Accuracy ≥ 82%, mess ≤ 24%, time ≤ 18s
+- **SW (proposed):** Usahihi ≥ 82%, uchafu ≤ 24%, muda ≤ 18s
+- **Why unsure:** Dense requirement line; “s” for seconds vs “sek”.
+
+### `bestScoreLabel`
+
+- **EN:** Best {stars}★ clear
+- **SW (proposed):** Umalizi bora {stars}★
+- **Why unsure:** “Clear” as noun (stage clear) vs “maliza” phrasing.
+
+### `ghostArcAvailable`
+
+- **EN:** Ghost arc available
+- **SW (proposed):** Mshale wa kivuli unapatikana
+- **Why unsure:** “Ghost arc” replay mechanic; loanword “ghost” possible.
+
+### `chapterChestMid` / `chapterChestFull`
+
+- **EN:** {n}★ chest
+- **SW (proposed):** Sanduku la {n}★
+- **Why unsure:** “Chest” reward box vs “pete”/treasure wording used elsewhere.
+
+### `heatCardsTray`
+
+- **EN:** Heat Cards
+- **SW (proposed):** Kadi za Heat
+- **Why unsure:** Keeps Heat brand; could be fully Kiswahili (“Kadi za Moto”).

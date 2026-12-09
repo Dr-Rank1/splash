@@ -2039,4 +2039,147 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get wheelPrizeCoins50 => 'Jackpot Sarafu +50';
+
+  @override
+  String get arcade => 'Arcade';
+
+  @override
+  String get arcadeBlitzRules => 'Jaza malengo mengi unavyoweza kwa sekunde 60';
+
+  @override
+  String get arcadeBossRushRules => 'Ngazi za boss mfululizo bila kusitisha';
+
+  @override
+  String get arcadeBurstRules => 'Mlipuko mmoja uliouchaji—ufanye uhesabu';
+
+  @override
+  String get arcadeHowBlitz =>
+      'Saa ya sekunde 60. Kila kujaza kuanzisha lengo jipya. Fuatilia idadi yako.';
+
+  @override
+  String get arcadeHowBossRush =>
+      'Pambana na boss za vifaa mfululizo. Kauka uendelee kadri uwezavyo.';
+
+  @override
+  String get arcadeHowBurst =>
+      'Chaji mtiririko mmoja wenye nguvu. Vifaa vya puzzle vitaamua pigo.';
+
+  @override
+  String get arcadeHowParty =>
+      'Mchezaji 1 anacheza kwanza. Mpe simu. Mchezaji 2 lazima abebe alama hiyo.';
+
+  @override
+  String get arcadeHowStealth =>
+      'Bullseye zinasalia kimya. Makosa huongeza kelele. Jaza lengo kabla kelele haijafika juu.';
+
+  @override
+  String get arcadeHowSurvival =>
+      'Una hai chache. Ukishindwa ngazi, unapoteza moja. Pita ngazi upande juu.';
+
+  @override
+  String get arcadePartyRules => 'Mpe simu—Mchezaji 2 lazima abebe Mchezaji 1';
+
+  @override
+  String get arcadeStealthRules => 'Kaa kimya au aliyelala ataamka';
+
+  @override
+  String get arcadeSurvivalRules =>
+      'Hai machache—pita ngazi bila tanki kukauka';
+
+  @override
+  String get dailyChest => 'Zawadi ya kila siku';
+
+  @override
+  String get difficultyEasy => 'Rahisi';
+
+  @override
+  String get difficultyHard => 'Ngumu';
+
+  @override
+  String get difficultyMedium => 'Wastani';
+
+  @override
+  String get difficultyParty => 'Sherehe';
+
+  @override
+  String get eventBannerPlaceholder => 'Matukio yanakuja hivi karibuni';
+
+  @override
+  String get homeQuip1 => 'Lenga vizuri. Safisha flush.';
+
+  @override
+  String get homeQuip2 => 'Bullseye nyingine?';
+
+  @override
+  String get homeQuip3 => 'Sakafu ibaki kavu!';
+
+  @override
+  String get homeQuip4 => 'Pete ya dhahabu = utukufu.';
+
+  @override
+  String get homeQuip5 => 'Benki au uangamie.';
+
+  @override
+  String get howItWorks => 'Jinsi inavyofanya kazi';
+
+  @override
+  String get howToPlay => 'Jinsi ya Kucheza';
+
+  @override
+  String get modeArcadeDesc => 'Kuishi, Kimya, Blitz na zaidi';
+
+  @override
+  String modeBestRecord(String value) {
+    return 'Bora $value';
+  }
+
+  @override
+  String modeDailyCountdown(int hours) {
+    return 'Inawekwa upya baada ya saa $hours';
+  }
+
+  @override
+  String get modeDailyDesc => 'Mbio moja kwa siku kwa mbegu ile ile';
+
+  @override
+  String get modeDailyReady => 'Tayari sasa';
+
+  @override
+  String modeDailyStreakChip(int count) {
+    return 'Mfululizo wa siku $count';
+  }
+
+  @override
+  String get modeDuelDesc => 'Shindana na rafiki kwenye simu moja';
+
+  @override
+  String get modeEndlessDesc => 'Unaweza kufika wapi?';
+
+  @override
+  String get modeLabDesc => 'Uwanja wa majaribio ya fizikia';
+
+  @override
+  String get modeStagesDesc => 'Sura za kampeni na nyota';
+
+  @override
+  String get modeStagesTitle => 'Ngazi';
+
+  @override
+  String get physicsLab => 'Maabara ya Fizikia';
+
+  @override
+  String playStageSubtitle(int n, String title) {
+    return 'Ngazi $n · $title';
+  }
+
+  @override
+  String playerStars(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String get shop => 'Duka';
+
+  @override
+  String get splitDuel => 'Pambano la Pamoja';
 }

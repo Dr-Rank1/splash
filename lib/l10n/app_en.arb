@@ -1069,5 +1069,88 @@
   "wheelPrizeCoins50": "+50 Jackpot",
   "wheelPrizeExtraTime": "+1 Extra Time",
   "wheelPrizeReserveTank": "+1 Reserve Tank",
-  "wheelPrizeSteadyHand": "+1 Steady Hand"
+  "wheelPrizeSteadyHand": "+1 Steady Hand",
+  "arcade": "Arcade",
+  "arcadeBlitzRules": "Fill as many targets as you can in 60 seconds",
+  "arcadeBossRushRules": "Chain boss stages back-to-back",
+  "arcadeBurstRules": "One charged shot — make it count",
+  "arcadeHowBlitz": "A 60-second clock. Each fill advances to a new target. Chase your clear count.",
+  "arcadeHowBossRush": "Fight gadget bosses in sequence. Survive as far as you can.",
+  "arcadeHowBurst": "Charge one powerful stream. Puzzle gadgets decide the shot.",
+  "arcadeHowParty": "Player 1 runs first. Pass the phone. Player 2 must beat that score.",
+  "arcadeHowStealth": "Bullseyes stay silent. Misses raise noise. Fill the target before noise maxes out.",
+  "arcadeHowSurvival": "You get a small pool of lives. Fail a stage and lose one. Clear stages to climb.",
+  "arcadePartyRules": "Pass the phone — Player 2 must beat Player 1",
+  "arcadeStealthRules": "Stay quiet or the sleeper wakes",
+  "arcadeSurvivalRules": "Limited lives — clear stages without running dry",
+  "dailyChest": "Daily reward",
+  "difficultyEasy": "Easy",
+  "difficultyHard": "Hard",
+  "difficultyMedium": "Medium",
+  "difficultyParty": "Party",
+  "eventBannerPlaceholder": "Events coming soon",
+  "homeQuip1": "Aim true. Flush clean.",
+  "homeQuip2": "One more bullseye?",
+  "homeQuip3": "Keep the floor dry!",
+  "homeQuip4": "Gold ring = glory.",
+  "homeQuip5": "Bank it or sink it.",
+  "howItWorks": "How it works",
+  "howToPlay": "How to Play",
+  "modeArcadeDesc": "Survival, Stealth, Blitz & more",
+  "modeBestRecord": "Best {value}",
+  "@modeBestRecord": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "modeDailyCountdown": "Resets in {hours}h",
+  "@modeDailyCountdown": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "modeDailyDesc": "One seeded run each day",
+  "modeDailyReady": "Ready now",
+  "modeDailyStreakChip": "{count} day streak",
+  "@modeDailyStreakChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modeDuelDesc": "Race a friend on one device",
+  "modeEndlessDesc": "How far can you go?",
+  "modeLabDesc": "Sandbox physics playground",
+  "modeStagesDesc": "Campaign chapters & stars",
+  "modeStagesTitle": "Stages",
+  "physicsLab": "Physics Lab",
+  "playStageSubtitle": "Stage {n} · {title}",
+  "@playStageSubtitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "playerStars": "{earned}/{total}",
+  "@playerStars": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shop": "Shop",
+  "splitDuel": "Split Duel"
 }

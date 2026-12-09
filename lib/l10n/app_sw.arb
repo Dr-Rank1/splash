@@ -1069,5 +1069,88 @@
   "wheelPrizeCoins50": "Jackpot Sarafu +50",
   "wheelPrizeExtraTime": "Muda wa Ziada +1",
   "wheelPrizeReserveTank": "Tanki ya Akiba +1",
-  "wheelPrizeSteadyHand": "Mkono Thabiti +1"
+  "wheelPrizeSteadyHand": "Mkono Thabiti +1",
+  "arcade": "Arcade",
+  "arcadeBlitzRules": "Jaza malengo mengi unavyoweza kwa sekunde 60",
+  "arcadeBossRushRules": "Ngazi za boss mfululizo bila kusitisha",
+  "arcadeBurstRules": "Mlipuko mmoja uliouchaji—ufanye uhesabu",
+  "arcadeHowBlitz": "Saa ya sekunde 60. Kila kujaza kuanzisha lengo jipya. Fuatilia idadi yako.",
+  "arcadeHowBossRush": "Pambana na boss za vifaa mfululizo. Kauka uendelee kadri uwezavyo.",
+  "arcadeHowBurst": "Chaji mtiririko mmoja wenye nguvu. Vifaa vya puzzle vitaamua pigo.",
+  "arcadeHowParty": "Mchezaji 1 anacheza kwanza. Mpe simu. Mchezaji 2 lazima abebe alama hiyo.",
+  "arcadeHowStealth": "Bullseye zinasalia kimya. Makosa huongeza kelele. Jaza lengo kabla kelele haijafika juu.",
+  "arcadeHowSurvival": "Una hai chache. Ukishindwa ngazi, unapoteza moja. Pita ngazi upande juu.",
+  "arcadePartyRules": "Mpe simu—Mchezaji 2 lazima abebe Mchezaji 1",
+  "arcadeStealthRules": "Kaa kimya au aliyelala ataamka",
+  "arcadeSurvivalRules": "Hai machache—pita ngazi bila tanki kukauka",
+  "dailyChest": "Zawadi ya kila siku",
+  "difficultyEasy": "Rahisi",
+  "difficultyHard": "Ngumu",
+  "difficultyMedium": "Wastani",
+  "difficultyParty": "Sherehe",
+  "eventBannerPlaceholder": "Matukio yanakuja hivi karibuni",
+  "homeQuip1": "Lenga vizuri. Safisha flush.",
+  "homeQuip2": "Bullseye nyingine?",
+  "homeQuip3": "Sakafu ibaki kavu!",
+  "homeQuip4": "Pete ya dhahabu = utukufu.",
+  "homeQuip5": "Benki au uangamie.",
+  "howItWorks": "Jinsi inavyofanya kazi",
+  "howToPlay": "Jinsi ya Kucheza",
+  "modeArcadeDesc": "Kuishi, Kimya, Blitz na zaidi",
+  "modeBestRecord": "Bora {value}",
+  "@modeBestRecord": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "modeDailyCountdown": "Inawekwa upya baada ya saa {hours}",
+  "@modeDailyCountdown": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "modeDailyDesc": "Mbio moja kwa siku kwa mbegu ile ile",
+  "modeDailyReady": "Tayari sasa",
+  "modeDailyStreakChip": "Mfululizo wa siku {count}",
+  "@modeDailyStreakChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modeDuelDesc": "Shindana na rafiki kwenye simu moja",
+  "modeEndlessDesc": "Unaweza kufika wapi?",
+  "modeLabDesc": "Uwanja wa majaribio ya fizikia",
+  "modeStagesDesc": "Sura za kampeni na nyota",
+  "modeStagesTitle": "Ngazi",
+  "physicsLab": "Maabara ya Fizikia",
+  "playStageSubtitle": "Ngazi {n} · {title}",
+  "@playStageSubtitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "playerStars": "{earned}/{total}",
+  "@playerStars": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shop": "Duka",
+  "splitDuel": "Pambano la Pamoja"
 }

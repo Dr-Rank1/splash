@@ -301,3 +301,53 @@ Strings below need a Kenyan casual game-tone pass. Each row lists the ARB key, E
 - **EN:** BOSS: Dish Carousel
 - **SW (proposed):** BOSS: Dish Carousel
 - **Why unsure:** Level flavor text length/tone.
+
+## Home redesign
+
+### `homeQuip1`
+
+- **EN:** Aim true. Flush clean.
+- **SW (proposed):** Lenga vizuri. Safisha flush.
+- **Why unsure:** “Flush” kept as game term; may want fully Kiswahili rhyme.
+
+### `homeQuip5`
+
+- **EN:** Bank it or sink it.
+- **SW (proposed):** Benki au uangamie.
+- **Why unsure:** Basketball idiom; “benki” may read as financial bank without context.
+
+### `modeDailyCountdown`
+
+- **EN:** Resets in {hours}h
+- **SW (proposed):** Inawekwa upya baada ya saa {hours}
+- **Why unsure:** Compact “{hours}h” style vs full “saa N” phrasing for chips.
+
+### `splitDuel`
+
+- **EN:** Split Duel
+- **SW (proposed):** Pambano la Pamoja
+- **Why unsure:** Split-screen vs pass-and-play on one phone.
+
+### `arcadeBurstRules`
+
+- **EN:** One charged shot — make it count
+- **SW (proposed):** Mlipuko mmoja uliouchaji—ufanye uhesabu
+- **Why unsure:** “Charged stream” mechanic wording.
+
+### `arcadeHowBurst`
+
+- **EN:** Charge one powerful stream. Puzzle gadgets decide the shot.
+- **SW (proposed):** Chaji mtiririko mmoja wenye nguvu. Vifaa vya puzzle vitaamua pigo.
+- **Why unsure:** Length and casual tone for modal help.
+
+### `difficultyParty`
+
+- **EN:** Party
+- **SW (proposed):** Sherehe
+- **Why unsure:** Mode name vs difficulty label (“Party” 2P mode).
+
+### `modeLabDesc`
+
+- **EN:** Sandbox physics playground
+- **SW (proposed):** Uwanja wa majaribio ya fizikia
+- **Why unsure:** “Sandbox” metaphor vs literal lab wording.

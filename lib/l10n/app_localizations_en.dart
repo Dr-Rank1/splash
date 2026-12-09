@@ -2056,4 +2056,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wheelPrizeCoins50 => '+50 Jackpot';
+
+  @override
+  String get arcade => 'Arcade';
+
+  @override
+  String get arcadeBlitzRules =>
+      'Fill as many targets as you can in 60 seconds';
+
+  @override
+  String get arcadeBossRushRules => 'Chain boss stages back-to-back';
+
+  @override
+  String get arcadeBurstRules => 'One charged shot — make it count';
+
+  @override
+  String get arcadeHowBlitz =>
+      'A 60-second clock. Each fill advances to a new target. Chase your clear count.';
+
+  @override
+  String get arcadeHowBossRush =>
+      'Fight gadget bosses in sequence. Survive as far as you can.';
+
+  @override
+  String get arcadeHowBurst =>
+      'Charge one powerful stream. Puzzle gadgets decide the shot.';
+
+  @override
+  String get arcadeHowParty =>
+      'Player 1 runs first. Pass the phone. Player 2 must beat that score.';
+
+  @override
+  String get arcadeHowStealth =>
+      'Bullseyes stay silent. Misses raise noise. Fill the target before noise maxes out.';
+
+  @override
+  String get arcadeHowSurvival =>
+      'You get a small pool of lives. Fail a stage and lose one. Clear stages to climb.';
+
+  @override
+  String get arcadePartyRules => 'Pass the phone — Player 2 must beat Player 1';
+
+  @override
+  String get arcadeStealthRules => 'Stay quiet or the sleeper wakes';
+
+  @override
+  String get arcadeSurvivalRules =>
+      'Limited lives — clear stages without running dry';
+
+  @override
+  String get dailyChest => 'Daily reward';
+
+  @override
+  String get difficultyEasy => 'Easy';
+
+  @override
+  String get difficultyHard => 'Hard';
+
+  @override
+  String get difficultyMedium => 'Medium';
+
+  @override
+  String get difficultyParty => 'Party';
+
+  @override
+  String get eventBannerPlaceholder => 'Events coming soon';
+
+  @override
+  String get homeQuip1 => 'Aim true. Flush clean.';
+
+  @override
+  String get homeQuip2 => 'One more bullseye?';
+
+  @override
+  String get homeQuip3 => 'Keep the floor dry!';
+
+  @override
+  String get homeQuip4 => 'Gold ring = glory.';
+
+  @override
+  String get homeQuip5 => 'Bank it or sink it.';
+
+  @override
+  String get howItWorks => 'How it works';
+
+  @override
+  String get howToPlay => 'How to Play';
+
+  @override
+  String get modeArcadeDesc => 'Survival, Stealth, Blitz & more';
+
+  @override
+  String modeBestRecord(String value) {
+    return 'Best $value';
+  }
+
+  @override
+  String modeDailyCountdown(int hours) {
+    return 'Resets in ${hours}h';
+  }
+
+  @override
+  String get modeDailyDesc => 'One seeded run each day';
+
+  @override
+  String get modeDailyReady => 'Ready now';
+
+  @override
+  String modeDailyStreakChip(int count) {
+    return '$count day streak';
+  }
+
+  @override
+  String get modeDuelDesc => 'Race a friend on one device';
+
+  @override
+  String get modeEndlessDesc => 'How far can you go?';
+
+  @override
+  String get modeLabDesc => 'Sandbox physics playground';
+
+  @override
+  String get modeStagesDesc => 'Campaign chapters & stars';
+
+  @override
+  String get modeStagesTitle => 'Stages';
+
+  @override
+  String get physicsLab => 'Physics Lab';
+
+  @override
+  String playStageSubtitle(int n, String title) {
+    return 'Stage $n · $title';
+  }
+
+  @override
+  String playerStars(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String get shop => 'Shop';
+
+  @override
+  String get splitDuel => 'Split Duel';
 }

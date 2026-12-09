@@ -3739,6 +3739,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+50 Jackpot'**
   String get wheelPrizeCoins50;
+
+  /// No description provided for @arcade.
+  ///
+  /// In en, this message translates to:
+  /// **'Arcade'**
+  String get arcade;
+
+  /// No description provided for @arcadeBlitzRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill as many targets as you can in 60 seconds'**
+  String get arcadeBlitzRules;
+
+  /// No description provided for @arcadeBossRushRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Chain boss stages back-to-back'**
+  String get arcadeBossRushRules;
+
+  /// No description provided for @arcadeBurstRules.
+  ///
+  /// In en, this message translates to:
+  /// **'One charged shot — make it count'**
+  String get arcadeBurstRules;
+
+  /// No description provided for @arcadeHowBlitz.
+  ///
+  /// In en, this message translates to:
+  /// **'A 60-second clock. Each fill advances to a new target. Chase your clear count.'**
+  String get arcadeHowBlitz;
+
+  /// No description provided for @arcadeHowBossRush.
+  ///
+  /// In en, this message translates to:
+  /// **'Fight gadget bosses in sequence. Survive as far as you can.'**
+  String get arcadeHowBossRush;
+
+  /// No description provided for @arcadeHowBurst.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge one powerful stream. Puzzle gadgets decide the shot.'**
+  String get arcadeHowBurst;
+
+  /// No description provided for @arcadeHowParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Player 1 runs first. Pass the phone. Player 2 must beat that score.'**
+  String get arcadeHowParty;
+
+  /// No description provided for @arcadeHowStealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bullseyes stay silent. Misses raise noise. Fill the target before noise maxes out.'**
+  String get arcadeHowStealth;
+
+  /// No description provided for @arcadeHowSurvival.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a small pool of lives. Fail a stage and lose one. Clear stages to climb.'**
+  String get arcadeHowSurvival;
+
+  /// No description provided for @arcadePartyRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass the phone — Player 2 must beat Player 1'**
+  String get arcadePartyRules;
+
+  /// No description provided for @arcadeStealthRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay quiet or the sleeper wakes'**
+  String get arcadeStealthRules;
+
+  /// No description provided for @arcadeSurvivalRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited lives — clear stages without running dry'**
+  String get arcadeSurvivalRules;
+
+  /// No description provided for @dailyChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reward'**
+  String get dailyChest;
+
+  /// No description provided for @difficultyEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get difficultyEasy;
+
+  /// No description provided for @difficultyHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get difficultyHard;
+
+  /// No description provided for @difficultyMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get difficultyMedium;
+
+  /// No description provided for @difficultyParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Party'**
+  String get difficultyParty;
+
+  /// No description provided for @eventBannerPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Events coming soon'**
+  String get eventBannerPlaceholder;
+
+  /// No description provided for @homeQuip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim true. Flush clean.'**
+  String get homeQuip1;
+
+  /// No description provided for @homeQuip2.
+  ///
+  /// In en, this message translates to:
+  /// **'One more bullseye?'**
+  String get homeQuip2;
+
+  /// No description provided for @homeQuip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the floor dry!'**
+  String get homeQuip3;
+
+  /// No description provided for @homeQuip4.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold ring = glory.'**
+  String get homeQuip4;
+
+  /// No description provided for @homeQuip5.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank it or sink it.'**
+  String get homeQuip5;
+
+  /// No description provided for @howItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get howItWorks;
+
+  /// No description provided for @howToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to Play'**
+  String get howToPlay;
+
+  /// No description provided for @modeArcadeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Survival, Stealth, Blitz & more'**
+  String get modeArcadeDesc;
+
+  /// No description provided for @modeBestRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {value}'**
+  String modeBestRecord(String value);
+
+  /// No description provided for @modeDailyCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets in {hours}h'**
+  String modeDailyCountdown(int hours);
+
+  /// No description provided for @modeDailyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One seeded run each day'**
+  String get modeDailyDesc;
+
+  /// No description provided for @modeDailyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready now'**
+  String get modeDailyReady;
+
+  /// No description provided for @modeDailyStreakChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} day streak'**
+  String modeDailyStreakChip(int count);
+
+  /// No description provided for @modeDuelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Race a friend on one device'**
+  String get modeDuelDesc;
+
+  /// No description provided for @modeEndlessDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How far can you go?'**
+  String get modeEndlessDesc;
+
+  /// No description provided for @modeLabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sandbox physics playground'**
+  String get modeLabDesc;
+
+  /// No description provided for @modeStagesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign chapters & stars'**
+  String get modeStagesDesc;
+
+  /// No description provided for @modeStagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages'**
+  String get modeStagesTitle;
+
+  /// No description provided for @physicsLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Physics Lab'**
+  String get physicsLab;
+
+  /// No description provided for @playStageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {n} · {title}'**
+  String playStageSubtitle(int n, String title);
+
+  /// No description provided for @playerStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned}/{total}'**
+  String playerStars(int earned, int total);
+
+  /// No description provided for @shop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get shop;
+
+  /// No description provided for @splitDuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Split Duel'**
+  String get splitDuel;
 }
 
 class _AppLocalizationsDelegate

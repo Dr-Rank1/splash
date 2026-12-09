@@ -2,6 +2,12 @@
 
 Primary source: `lib/engine/physics_engine.dart` (+ `rigid_prop_world.dart`).
 
+## Determinism & RNG
+
+Constructor accepts `randomSeed` and/or injectable `Random? rng`. Default seed remains `level.index * 997 + 13`. Perlin sway/wind seeds follow `randomSeed` the same way. Gameplay regression fingerprints live in `test/engine_regression_test.dart`.
+
+Droplets are pooled (`StreamParticle.reset`) and compacted in place; gadget checks keep the documented order with empty-list / bbox early-outs only.
+
 ## Simulation Philosophy
 
 The stream is **not** a continuous fluid solver. It is a **particle ballistic simulation**:

@@ -6,6 +6,8 @@ import '../engine/physics_engine.dart';
 import '../engine/rigid_prop_world.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
+import '../services/quality_service.dart';
+import 'backdrop_cache.dart';
 import 'character_renderer.dart';
 import 'scene_backdrops.dart';
 import 'target_renderer.dart';
@@ -70,7 +72,11 @@ class BathroomPainter extends CustomPainter {
     this.realClockSky = false,
     this.streamShader,
     this.rippleShader,
-  });
+    this.backdropCache,
+    this.quality,
+    Listenable? repaint,
+  })  : _repaintListenable = repaint,
+        super(repaint: repaint);
 
   final PhysicsEngine engine;
   final RoomThemePalette palette;
@@ -87,6 +93,12 @@ class BathroomPainter extends CustomPainter {
   final bool realClockSky;
   final ui.FragmentShader? streamShader;
   final ui.FragmentShader? rippleShader;
+  final BackdropCache? backdropCache;
+  final QualityService? quality;
+  final Listenable? _repaintListenable;
+
+  // Reused paints to avoid per-frame allocations in hot paths.
+  final Paint _fillPaint = Paint();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -94,25 +106,43 @@ class BathroomPainter extends CustomPainter {
     final scale = worldRect.width / WorldMetrics.width;
     final floorScreenY = worldRect.top + WorldMetrics.floorY * scale;
 
-    final edge = SceneBackdropRenderer.edgeColorsFor(
-      engine.level.scene,
-      palette,
-    );
+    final minX = -worldRect.left / scale;
+    final maxX = minX + (worldRect.width + worldRect.left * 2) / scale;
 
-    final fullSkyRect = Rect.fromLTWH(0, 0, size.width, floorScreenY);
-    canvas.drawRect(
-      fullSkyRect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [edge.$1, edge.$2],
-        ).createShader(fullSkyRect),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, floorScreenY, size.width, size.height - floorScreenY),
-      Paint()..color = edge.$3,
-    );
+    final cache = backdropCache;
+    if (cache != null) {
+      cache.paintCached(
+        canvas: canvas,
+        size: size,
+        worldRect: worldRect,
+        scene: engine.level.scene,
+        palette: palette,
+        realClockSky: realClockSky,
+        minX: minX,
+        maxX: maxX,
+        floorScreenY: floorScreenY,
+      );
+    } else {
+      final edge = SceneBackdropRenderer.edgeColorsFor(
+        engine.level.scene,
+        palette,
+      );
+      final fullSkyRect = Rect.fromLTWH(0, 0, size.width, floorScreenY);
+      canvas.drawRect(
+        fullSkyRect,
+        _fillPaint
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [edge.$1, edge.$2],
+          ).createShader(fullSkyRect),
+      );
+      _fillPaint.shader = null;
+      canvas.drawRect(
+        Rect.fromLTWH(0, floorScreenY, size.width, size.height - floorScreenY),
+        _fillPaint..color = edge.$3,
+      );
+    }
 
     final shakeX = (!reducedMotion && cameraShake > 0.05)
         ? math.sin(ambientTime * 62.0) * cameraShake
@@ -125,18 +155,17 @@ class BathroomPainter extends CustomPainter {
     canvas.translate(worldRect.left + shakeX, worldRect.top + shakeY);
     canvas.scale(scale, scale);
 
-    final minX = -worldRect.left / scale;
-    final maxX = minX + (worldRect.width + worldRect.left * 2) / scale;
-
-    SceneBackdropRenderer.paintBackdrop(
-      canvas,
-      scene: engine.level.scene,
-      palette: palette,
-      minX: minX,
-      maxX: maxX,
-      ambientTime: ambientTime,
-      reducedMotion: reducedMotion,
-    );
+    if (cache == null) {
+      SceneBackdropRenderer.paintBackdrop(
+        canvas,
+        scene: engine.level.scene,
+        palette: palette,
+        minX: minX,
+        maxX: maxX,
+        ambientTime: ambientTime,
+        reducedMotion: reducedMotion,
+      );
+    }
     if (realClockSky) {
       _paintRealClockSkyTint(canvas, minX, maxX);
     }
@@ -152,7 +181,10 @@ class BathroomPainter extends CustomPainter {
     _paintCoinRings(canvas);
     _paintPortals(canvas);
     _paintWaterwheel(canvas);
-    _paintGhostArc(canvas);
+    final q = quality;
+    if (q == null || q.allows(Fx.ghostArc)) {
+      _paintGhostArc(canvas);
+    }
     _paintDecals(canvas);
     if (engine.stealthMode) {
       _paintStealthSleeper(canvas);
@@ -186,20 +218,26 @@ class BathroomPainter extends CustomPainter {
       _paintSplitDuelP2Character(canvas);
     }
     _paintAimGizmo(canvas);
-    if (streamShader == null || streamStyle == StreamStyle.rainbowPrism) {
+    final allowShader = streamShader != null &&
+        streamStyle != StreamStyle.rainbowPrism &&
+        (q == null || q.allows(Fx.streamShader));
+    if (!allowShader) {
       _paintStreamAndParticles(canvas);
     }
-    _paintAmbientMotes(canvas);
+    if (q == null || q.effective != GraphicsQuality.low) {
+      _paintAmbientMotes(canvas);
+    }
     _paintBursts(canvas);
     _paintCallouts(canvas);
     if (engine.activeModifiers.contains(ChallengeModifier.foggyMirror) &&
-        !engine.isWon) {
+        !engine.isWon &&
+        (q == null || q.allows(Fx.fog))) {
       _paintFogModifier(canvas);
     }
 
     canvas.restore();
 
-    if (streamShader != null && streamStyle != StreamStyle.rainbowPrism) {
+    if (allowShader) {
       _paintShaderStream(canvas, size, worldRect);
     }
     if (rippleShader != null && engine.ripples.isNotEmpty) {
@@ -339,10 +377,11 @@ class BathroomPainter extends CustomPainter {
       ];
       if (ownerPts.isEmpty) return;
 
-      final step = ownerPts.length <= 28
+      final maxSegs = (quality?.streamShaderSegments() ?? 28).clamp(1, 28);
+      final step = ownerPts.length <= maxSegs
           ? 1
-          : ((ownerPts.length - 1) / 27).ceil().clamp(1, 4);
-      for (var i = 0; i < ownerPts.length && segs.length < 28; i += step) {
+          : ((ownerPts.length - 1) / (maxSegs - 1)).ceil().clamp(1, 4);
+      for (var i = 0; i < ownerPts.length && segs.length < maxSegs; i += step) {
         final cur = ownerPts[i];
         final prevIdx = i - step;
         if (prevIdx >= 0) {
@@ -1381,5 +1420,9 @@ class BathroomPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BathroomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant BathroomPainter oldDelegate) {
+    // When driven by `repaint:` Listenable, skip expensive equality checks.
+    if (_repaintListenable != null) return false;
+    return true;
+  }
 }

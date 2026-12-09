@@ -19,10 +19,14 @@ Future<void> main() async {
   ]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
+  // Keep first frame fast: only progress + orientation before runApp.
   final repo = ProgressRepository();
   final initialProgress = await repo.load();
+
   final soundService = SoundService();
-  await soundService.init();
+  // Lazy / background audio init — first SFX may soft-miss until ready.
+  unawaited(soundService.init());
+
   final adService = AdService();
   unawaited(adService.init());
   final shaderService = ShaderService();
@@ -30,8 +34,7 @@ Future<void> main() async {
 
   String? initialShortcut;
   try {
-    const channel =
-        MethodChannel('com.drrank1.splash/shortcuts');
+    const channel = MethodChannel('com.drrank1.splash/shortcuts');
     initialShortcut = await channel.invokeMethod<String>('getInitialShortcut');
   } catch (_) {
     // Non-Android / test environment

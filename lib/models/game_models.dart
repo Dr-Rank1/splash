@@ -455,6 +455,24 @@ class LoadoutPreset {
   }
 }
 
+/// Player-selectable (or auto) graphics tier for budget devices.
+enum GraphicsQuality {
+  auto('auto', 'Auto'),
+  low('low', 'Low'),
+  medium('medium', 'Medium'),
+  high('high', 'High');
+
+  const GraphicsQuality(this.id, this.label);
+  final String id;
+  final String label;
+
+  static GraphicsQuality fromId(String? id) =>
+      GraphicsQuality.values.firstWhere(
+        (q) => q.id == id,
+        orElse: () => GraphicsQuality.auto,
+      );
+}
+
 /// Consumable gameplay supply boosts purchasable with earned coins.
 enum SupplyKind {
   extraTime(
@@ -706,13 +724,37 @@ class StreamParticle {
   double y;
   double vx;
   double vy;
-  final double radius;
-  final int emissionId;
-  final int seq;
-  final int owner;
+  double radius;
+  int emissionId;
+  int seq;
+  int owner;
   bool bounced = false;
   bool teleported = false;
   bool alive = true;
+
+  /// Reinitialize a pooled particle for a fresh emission.
+  void reset({
+    required double x,
+    required double y,
+    required double vx,
+    required double vy,
+    required double radius,
+    required int emissionId,
+    required int seq,
+    int owner = 1,
+  }) {
+    this.x = x;
+    this.y = y;
+    this.vx = vx;
+    this.vy = vy;
+    this.radius = radius;
+    this.emissionId = emissionId;
+    this.seq = seq;
+    this.owner = owner;
+    bounced = false;
+    teleported = false;
+    alive = true;
+  }
 }
 
 class SplashBurstParticle {
@@ -932,6 +974,7 @@ class PlayerProgress {
     this.joystickAim = false,
     this.dailyScratchDate,
     this.customStreamColorValue = 0xFF38BDF8,
+    this.graphicsQuality = GraphicsQuality.auto,
   });
 
   factory PlayerProgress.initial() {
@@ -1003,6 +1046,7 @@ class PlayerProgress {
   final bool joystickAim;
   final String? dailyScratchDate;
   final int customStreamColorValue;
+  final GraphicsQuality graphicsQuality;
 
   int get totalStars =>
       starsByLevel.values.fold<int>(0, (sum, value) => sum + value);
@@ -1064,6 +1108,7 @@ class PlayerProgress {
     bool? joystickAim,
     String? dailyScratchDate,
     int? customStreamColorValue,
+    GraphicsQuality? graphicsQuality,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1110,6 +1155,7 @@ class PlayerProgress {
       dailyScratchDate: dailyScratchDate ?? this.dailyScratchDate,
       customStreamColorValue:
           customStreamColorValue ?? this.customStreamColorValue,
+      graphicsQuality: graphicsQuality ?? this.graphicsQuality,
     );
   }
 }

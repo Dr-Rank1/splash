@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flex_color_picker/flex_color_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -17,13 +18,17 @@ import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
 import '../models/game_models.dart';
+import '../painters/backdrop_cache.dart';
 import '../painters/bathroom_painter.dart';
 import '../services/ad_service.dart';
+import '../services/quality_service.dart';
 import '../services/shader_service.dart';
 import '../services/share_service.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/flow_controls.dart';
+import '../widgets/game_hud_bus.dart';
+import '../widgets/perf_overlay.dart';
 import '../widgets/result_overlay.dart';
 import '../widgets/status_bars.dart';
 import '../widgets/telemetry_hud.dart';
@@ -63,11 +68,14 @@ class _GameScreenState extends State<GameScreen>
 
   late Ticker _ticker;
   Duration? _lastTick;
-  double _ambientTime = 0.0;
 
   late LevelConfig _currentLevel;
   late PhysicsEngine _engine;
   late PlayerProgress _localProgress;
+  late final GameHudBus _hud;
+  late final BackdropCache _backdropCache;
+  late final QualityService _quality;
+  final ValueNotifier<int> _particleCount = ValueNotifier(0);
 
   GamePhase _phase = GamePhase.playing;
   int _lives = _maxLives;
@@ -87,7 +95,6 @@ class _GameScreenState extends State<GameScreen>
   LevelResult? _lastResult;
 
   double _surgeBannerSec = 0.0;
-  double _cameraShake = 0.0;
   bool _pouchOpen = false;
   StreamSubscription<AccelerometerEvent>? _accelSub;
   double _tiltBaseline = 0.0;
@@ -107,7 +114,6 @@ class _GameScreenState extends State<GameScreen>
   final List<PhysicsPropSpec> _sandboxProps = [];
   bool _sandboxSightOn = true;
 
-  bool _draggingAim = false;
   bool _directKnobDrag = false;
   Offset? _dragLastScreen;
   Size _canvasSize = const Size(800, 450);
@@ -148,7 +154,11 @@ class _GameScreenState extends State<GameScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _localProgress = widget.progress;
+    _hud = GameHudBus();
+    _backdropCache = BackdropCache();
+    _quality = QualityService(preference: _localProgress.graphicsQuality);
     _lives = widget.mode == GameMode.bossRush ? 5 : _maxLives;
+    _hud.setLives(_lives);
     _currentLevel = _buildLevel(widget.initialLevelIndex);
     _engine = PhysicsEngine(
       level: _currentLevel,
@@ -160,6 +170,8 @@ class _GameScreenState extends State<GameScreen>
           ? _localProgress.activeModifiers
           : const {},
     );
+    _applyQualityCaps();
+    _quality.beginRoundSample();
     _restoreLastAimIfSaved(_currentLevel.index);
     _ticker = createTicker(_onTick)..start();
     _initTiltControlIfEnabled();
@@ -329,13 +341,50 @@ class _GameScreenState extends State<GameScreen>
         ShowcaseView.getNamed('game_tour').unregister();
       } catch (_) {}
     }
+    _quality.endRoundSample();
+    _quality.dispose();
     _engine.dispose();
+    _backdropCache.dispose();
+    _hud.dispose();
+    _particleCount.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
     _gamepadSub?.cancel();
     _ticker.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _applyQualityCaps() {
+    _engine.burstCap = _quality.burstCap();
+    _engine.rippleCap = _quality.rippleCap();
+    _engine.decalCap = _quality.decalCap();
+  }
+
+  void _syncHudNotifiers() {
+    _hud.syncFromEngine(
+      bowlFillValue: _engine.bowlFill,
+      secondaryFillValue: _engine.secondaryFill,
+      bladderValue: _engine.bladder,
+      messRatioValue: _engine.messRatio,
+      patienceValue: _engine.patience,
+      stealthNoiseValue: _engine.noiseLevel,
+      comboValue: _engine.comboStreak,
+      angleValue: _engine.aimAngleDeg,
+      forceValue: _engine.aimForce,
+      flowing: _engine.isFlowing,
+      lid: _engine.lidOpen,
+      surgeBannerSec: _surgeBannerSec,
+      p1Fill: widget.mode == GameMode.splitDuel ? _engine.p1DuelFill : null,
+      p2Fill: widget.mode == GameMode.splitDuel ? _engine.p2DuelFill : null,
+    );
+    _hud.setLives(_lives);
+    _hud.setEndlessScore(_endlessScore);
+    if (widget.mode == GameMode.blitz) {
+      _hud.setBlitz(remaining: _blitzRemainingSec, cleared: _blitzCleared);
+    }
+    final pc = _engine.particles.length;
+    if (_particleCount.value != pc) _particleCount.value = pc;
   }
 
   LevelConfig _buildLevel(int index) {
@@ -385,15 +434,17 @@ class _GameScreenState extends State<GameScreen>
     final dt = (elapsed - prev).inMicroseconds / 1000000.0;
     if (dt <= 0) return;
 
-    _ambientTime += dt;
+    _hud.ambientTime += dt;
     if (_surgeBannerSec > 0) {
       _surgeBannerSec = math.max(0.0, _surgeBannerSec - dt);
     }
-    if (_cameraShake > 0.01) {
-      _cameraShake *= math.exp(-dt * 14.0);
+    if (_hud.cameraShake > 0.01) {
+      _hud.cameraShake *= math.exp(-dt * 14.0);
     } else {
-      _cameraShake = 0.0;
+      _hud.cameraShake = 0.0;
     }
+
+    var needsTreeRebuild = false;
 
     if (_phase == GamePhase.playing) {
       if (_pendingWinFinish) {
@@ -402,8 +453,11 @@ class _GameScreenState extends State<GameScreen>
         if (_winSlowMoRemaining <= 0) {
           _pendingWinFinish = false;
           _finalizeWin();
+          needsTreeRebuild = true;
         }
-        if (mounted) setState(() {});
+        _syncHudNotifiers();
+        _hud.bumpFrame();
+        if (needsTreeRebuild && mounted) setState(() {});
         return;
       }
 
@@ -449,12 +503,12 @@ class _GameScreenState extends State<GameScreen>
         );
         if (evt == EngineEvent.physicsShifted) {
           _surgeBannerSec = 1.6;
-          _cameraShake = 4.0;
+          _hud.cameraShake = 4.0;
         } else if (evt == EngineEvent.rimClink || evt == EngineEvent.bumperHit) {
-          _cameraShake = math.max(_cameraShake, 1.8);
+          _hud.cameraShake = math.max(_hud.cameraShake, 1.8);
         } else if (evt == EngineEvent.attemptFailed ||
             evt == EngineEvent.sleeperWoke) {
-          _cameraShake = 5.5;
+          _hud.cameraShake = 5.5;
         }
       }
       _engine.pendingEvents.clear();
@@ -462,8 +516,12 @@ class _GameScreenState extends State<GameScreen>
       if (_engine.isWon && _phase == GamePhase.playing) {
         if (widget.mode == GameMode.blitz) {
           _advanceBlitzRound();
+          _quality.beginRoundSample();
+          _applyQualityCaps();
+          needsTreeRebuild = true;
         } else if (_localProgress.reducedMotion) {
           _finalizeWin();
+          needsTreeRebuild = true;
         } else {
           _pendingWinFinish = true;
           _winSlowMoRemaining = 0.42;
@@ -471,10 +529,13 @@ class _GameScreenState extends State<GameScreen>
       } else if (_engine.failReason != FailReason.none &&
           _phase == GamePhase.playing) {
         _handleAttemptFail();
+        needsTreeRebuild = true;
       }
     }
 
-    if (mounted) {
+    _syncHudNotifiers();
+    _hud.bumpFrame();
+    if (needsTreeRebuild && mounted) {
       setState(() {});
     }
   }
@@ -768,6 +829,7 @@ class _GameScreenState extends State<GameScreen>
       return;
     }
     _lives--;
+    _hud.setLives(_lives);
     if (_lives <= 0) {
       _phase = GamePhase.gameOver;
     } else {
@@ -910,7 +972,7 @@ class _GameScreenState extends State<GameScreen>
     final knob = WorldViewport.arrowKnobWorld(_engine);
     final distToKnob = (worldPos - knob).distance;
 
-    _draggingAim = true;
+    _hud.isDraggingAim = true;
     _dragLastScreen = details.localPosition;
     _directKnobDrag = distToKnob < 68.0 ||
         (worldPos - _engine.nozzleOrigin).distance < 115.0;
@@ -933,7 +995,7 @@ class _GameScreenState extends State<GameScreen>
       setState(() {});
       return;
     }
-    if (!_draggingAim) return;
+    if (!_hud.isDraggingAim) return;
     if (_directKnobDrag) {
       final worldPos =
           WorldViewport.toWorld(details.localPosition, _canvasSize);
@@ -950,7 +1012,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _onPanEnd(DragEndDetails details) {
-    _draggingAim = false;
+    _hud.isDraggingAim = false;
     _draggingP2Aim = false;
     _directKnobDrag = false;
     _dragLastScreen = null;
@@ -1310,63 +1372,72 @@ class _GameScreenState extends State<GameScreen>
                   onPanUpdate: _onPanUpdate,
                   onPanEnd: _onPanEnd,
                   onTapUp: _onTapUp,
-                  child: CustomPaint(
-                    painter: BathroomPainter(
-                      engine: _engine,
-                      palette: palette,
-                      ambientTime: _ambientTime,
-                      showTrajectoryHint: showSight,
-                      reducedMotion: _localProgress.reducedMotion,
-                      isDraggingAim: _draggingAim,
-                      cameraShake: _cameraShake,
-                      equippedHat: _localProgress.equippedHat,
-                      equippedPet: _localProgress.equippedPet,
-                      streamStyle: _localProgress.equippedStream,
-                      customStreamColor:
-                          Color(_localProgress.customStreamColorValue),
-                      realClockSky: _localProgress.realClockSky,
-                      streamShader: widget.shaderService?.streamShader,
-                      rippleShader: widget.shaderService?.rippleShader,
-                      ghostArc: widget.mode == GameMode.campaignSingle
-                          ? _localProgress.bestArcByLevel[_currentLevel.index]
-                          : null,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: BathroomPainter(
+                        engine: _engine,
+                        palette: palette,
+                        ambientTime: _hud.ambientTime,
+                        showTrajectoryHint: showSight,
+                        reducedMotion: _localProgress.reducedMotion,
+                        isDraggingAim: _hud.isDraggingAim,
+                        cameraShake: _hud.cameraShake,
+                        equippedHat: _localProgress.equippedHat,
+                        equippedPet: _localProgress.equippedPet,
+                        streamStyle: _localProgress.equippedStream,
+                        customStreamColor:
+                            Color(_localProgress.customStreamColorValue),
+                        realClockSky: _localProgress.realClockSky,
+                        streamShader: widget.shaderService?.streamShader,
+                        rippleShader: widget.shaderService?.rippleShader,
+                        ghostArc: widget.mode == GameMode.campaignSingle
+                            ? _localProgress.bestArcByLevel[_currentLevel.index]
+                            : null,
+                        backdropCache: _backdropCache,
+                        quality: _quality,
+                        repaint: _hud.frameTick,
+                      ),
+                      size: _canvasSize,
                     ),
-                    size: _canvasSize,
                   ),
                 ),
 
                 if (!_localProgress.reducedMotion &&
+                    _quality.allows(Fx.weather) &&
                     (_currentLevel.scene == LevelScene.snow ||
                         _currentLevel.scene == LevelScene.alley ||
                         _currentLevel.scene == LevelScene.volcano))
                   IgnorePointer(
-                    child: Newton(
-                      key: ValueKey(_currentLevel.scene),
-                      activeEffects: [
-                        RainEffect(
-                          particleConfiguration: ParticleConfiguration(
-                            shape: CircleShape(),
-                            size: _currentLevel.scene == LevelScene.alley
-                                ? const Size(3, 9)
-                                : const Size(6, 6),
-                            color: SingleParticleColor(
-                              color: _currentLevel.scene == LevelScene.snow
-                                  ? Colors.white.withValues(alpha: 0.78)
-                                  : _currentLevel.scene == LevelScene.volcano
-                                      ? const Color(0xFFF97316).withValues(alpha: 0.65)
-                                      : AppColors.azure.withValues(alpha: 0.45),
+                    child: RepaintBoundary(
+                      child: Newton(
+                        key: ValueKey(_currentLevel.scene),
+                        activeEffects: [
+                          RainEffect(
+                            particleConfiguration: ParticleConfiguration(
+                              shape: CircleShape(),
+                              size: _currentLevel.scene == LevelScene.alley
+                                  ? const Size(3, 9)
+                                  : const Size(6, 6),
+                              color: SingleParticleColor(
+                                color: _currentLevel.scene == LevelScene.snow
+                                    ? Colors.white.withValues(alpha: 0.78)
+                                    : _currentLevel.scene == LevelScene.volcano
+                                        ? const Color(0xFFF97316)
+                                            .withValues(alpha: 0.65)
+                                        : AppColors.azure.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            effectConfiguration: const EffectConfiguration(
+                              emitDuration: 95,
+                              particlesPerEmit: 1,
+                              minDuration: 1900,
+                              maxDuration: 3400,
+                              minFadeOutThreshold: 0.75,
+                              maxFadeOutThreshold: 0.95,
                             ),
                           ),
-                          effectConfiguration: const EffectConfiguration(
-                            emitDuration: 95,
-                            particlesPerEmit: 1,
-                            minDuration: 1900,
-                            maxDuration: 3400,
-                            minFadeOutThreshold: 0.75,
-                            maxFadeOutThreshold: 0.95,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
 
@@ -1384,45 +1455,67 @@ class _GameScreenState extends State<GameScreen>
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _wrapTour(
-                            _tourTelemetryKey,
-                            'Physics Readout',
-                            'Watch Gravity (G), Pressure (P), Spread (S) & wind gusts here.',
-                            TelemetryHud(
-                              physics: _engine.currentPhysics,
-                              surgeFlash: _surgeBannerSec > 0,
-                              compact: compact,
+                          RepaintBoundary(
+                            child: ListenableBuilder(
+                              listenable: Listenable.merge([
+                                _hud.surgeFlash,
+                              ]),
+                              builder: (context, _) => _wrapTour(
+                                _tourTelemetryKey,
+                                'Physics Readout',
+                                'Watch Gravity (G), Pressure (P), Spread (S) & wind gusts here.',
+                                TelemetryHud(
+                                  physics: _engine.currentPhysics,
+                                  surgeFlash: _hud.surgeFlash.value > 0,
+                                  compact: compact,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Center(
-                              child: _wrapTour(
-                                _tourBadgeKey,
-                                'Stage & Combos',
-                                'Track lives, score, and active bullseye streaks.',
-                                TopCenterBadge(
-                                  level: _currentLevel,
-                                  lives: _lives,
-                                  maxLives: _maxLives,
-                                  mode: widget.mode,
-                                  endlessScore: _endlessScore,
-                                  comboStreak: _engine.comboStreak,
-                                  blitzRemainingSec:
-                                      widget.mode == GameMode.blitz
-                                          ? _blitzRemainingSec
-                                          : null,
-                                  blitzCleared: _blitzCleared,
-                                  partyTurnLabel:
-                                      widget.mode == GameMode.partyPass
-                                          ? 'P$_partyTurn'
-                                          : null,
-                                  p1DuelFill: widget.mode == GameMode.splitDuel
-                                      ? _engine.p1DuelFill
-                                      : null,
-                                  p2DuelFill: widget.mode == GameMode.splitDuel
-                                      ? _engine.p2DuelFill
-                                      : null,
+                              child: RepaintBoundary(
+                                child: ListenableBuilder(
+                                  listenable: Listenable.merge([
+                                    _hud.lives,
+                                    _hud.combo,
+                                    _hud.endlessScore,
+                                    _hud.blitzRemaining,
+                                    _hud.blitzCleared,
+                                    _hud.p1DuelFill,
+                                    _hud.p2DuelFill,
+                                  ]),
+                                  builder: (context, _) => _wrapTour(
+                                    _tourBadgeKey,
+                                    'Stage & Combos',
+                                    'Track lives, score, and active bullseye streaks.',
+                                    TopCenterBadge(
+                                      level: _currentLevel,
+                                      lives: _hud.lives.value,
+                                      maxLives: _maxLives,
+                                      mode: widget.mode,
+                                      endlessScore: _hud.endlessScore.value,
+                                      comboStreak: _hud.combo.value,
+                                      blitzRemainingSec:
+                                          widget.mode == GameMode.blitz
+                                              ? _hud.blitzRemaining.value
+                                              : null,
+                                      blitzCleared: _hud.blitzCleared.value,
+                                      partyTurnLabel:
+                                          widget.mode == GameMode.partyPass
+                                              ? 'P$_partyTurn'
+                                              : null,
+                                      p1DuelFill:
+                                          widget.mode == GameMode.splitDuel
+                                              ? _hud.p1DuelFill.value
+                                              : null,
+                                      p2DuelFill:
+                                          widget.mode == GameMode.splitDuel
+                                              ? _hud.p2DuelFill.value
+                                              : null,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1446,25 +1539,35 @@ class _GameScreenState extends State<GameScreen>
                               onBack: () => Navigator.of(context).pop(),
                             )
                           else
-                            PatienceAndPauseHud(
-                              patience: _engine.patience,
-                              isFlowing: _engine.isFlowing,
-                              lidOpen: _engine.lidOpen,
-                              onFlipLid: (_currentLevel.hasLiftableLid &&
-                                      (_currentLevel.startsWithLidClosed ||
-                                          !_engine.lidOpen))
-                                  ? () {
-                                      _engine.toggleLid();
-                                      setState(() {});
-                                    }
-                                  : null,
-                              onQuickRestart: _retryAttempt,
-                              onPause: () {
-                                widget.soundService.playUiTap();
-                                setState(() {
-                                  _phase = GamePhase.paused;
-                                });
-                              },
+                            RepaintBoundary(
+                              child: ListenableBuilder(
+                                listenable: Listenable.merge([
+                                  _hud.patience,
+                                  _hud.isFlowing,
+                                  _hud.lidOpen,
+                                ]),
+                                builder: (context, _) => PatienceAndPauseHud(
+                                  patience: _hud.patience.value,
+                                  isFlowing: _hud.isFlowing.value,
+                                  lidOpen: _hud.lidOpen.value,
+                                  onFlipLid: (_currentLevel.hasLiftableLid &&
+                                          (_currentLevel.startsWithLidClosed ||
+                                              !_hud.lidOpen.value))
+                                      ? () {
+                                          _engine.toggleLid();
+                                          _syncHudNotifiers();
+                                          _hud.bumpFrame();
+                                        }
+                                      : null,
+                                  onQuickRestart: _retryAttempt,
+                                  onPause: () {
+                                    widget.soundService.playUiTap();
+                                    setState(() {
+                                      _phase = GamePhase.paused;
+                                    });
+                                  },
+                                ),
+                              ),
                             ),
                         ],
                       ),
@@ -1589,44 +1692,64 @@ class _GameScreenState extends State<GameScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          _wrapTour(
-                            _tourMetersKey,
-                            'Bowl & Supply Pouch',
-                            'Monitor fill meter, tank pressure & open quick boosts here.',
-                            BottomMetersHud(
-                              bowlFill: _engine.bowlFill,
-                              bladder: _engine.bladder,
-                              messRatio: _engine.messRatio,
-                              angleDeg: _engine.aimAngleDeg,
-                              force: _engine.aimForce,
-                              targetLabel: _currentLevel.targetKind.gaugeLabel,
-                              secondaryFill: _currentLevel.hasDualTarget
-                                  ? _engine.secondaryFill
-                                  : null,
-                              stealthNoise: _engine.stealthMode
-                                  ? _engine.noiseLevel
-                                  : null,
-                              supplies: widget.mode == GameMode.sandbox
-                                  ? const {}
-                                  : _localProgress.supplies,
-                              pouchOpen: _pouchOpen,
-                              onTogglePouch: () =>
-                                  setState(() => _pouchOpen = !_pouchOpen),
-                              onUseSupply: _useSupply,
+                          RepaintBoundary(
+                            child: ListenableBuilder(
+                              listenable: Listenable.merge([
+                                _hud.bowlFill,
+                                _hud.bladder,
+                                _hud.messRatio,
+                                _hud.angleDeg,
+                                _hud.force,
+                                _hud.secondaryFill,
+                                _hud.stealthNoise,
+                              ]),
+                              builder: (context, _) => _wrapTour(
+                                _tourMetersKey,
+                                'Bowl & Supply Pouch',
+                                'Monitor fill meter, tank pressure & open quick boosts here.',
+                                BottomMetersHud(
+                                  bowlFill: _hud.bowlFill.value,
+                                  bladder: _hud.bladder.value,
+                                  messRatio: _hud.messRatio.value,
+                                  angleDeg: _hud.angleDeg.value,
+                                  force: _hud.force.value,
+                                  targetLabel:
+                                      _currentLevel.targetKind.gaugeLabel,
+                                  secondaryFill: _currentLevel.hasDualTarget
+                                      ? _hud.secondaryFill.value
+                                      : null,
+                                  stealthNoise: _engine.stealthMode
+                                      ? _hud.stealthNoise.value
+                                      : null,
+                                  supplies: widget.mode == GameMode.sandbox
+                                      ? const {}
+                                      : _localProgress.supplies,
+                                  pouchOpen: _pouchOpen,
+                                  onTogglePouch: () =>
+                                      setState(() => _pouchOpen = !_pouchOpen),
+                                  onUseSupply: _useSupply,
+                                ),
+                              ),
                             ),
                           ),
                           if (widget.mode == GameMode.splitDuel) ...[
-                            FlowButton(
-                              isFlowing: _engine.isFlowing,
-                              toggleMode: false,
-                              autoFlowOnAim: false,
-                              pressureFlowEnabled: false,
-                              customLabel: 'P1 FLOW',
-                              customColor: AppColors.azure,
-                              onFlowChanged: (active) {
-                                if (_phase != GamePhase.playing) return;
-                                setState(() => _engine.isFlowing = active);
-                              },
+                            RepaintBoundary(
+                              child: ListenableBuilder(
+                                listenable: _hud.isFlowing,
+                                builder: (context, _) => FlowButton(
+                                  isFlowing: _hud.isFlowing.value,
+                                  toggleMode: false,
+                                  autoFlowOnAim: false,
+                                  pressureFlowEnabled: false,
+                                  customLabel: 'P1 FLOW',
+                                  customColor: AppColors.azure,
+                                  onFlowChanged: (active) {
+                                    if (_phase != GamePhase.playing) return;
+                                    _engine.isFlowing = active;
+                                    _syncHudNotifiers();
+                                  },
+                                ),
+                              ),
                             ),
                             FlowButton(
                               isFlowing: _engine.p2Flowing,
@@ -1641,40 +1764,50 @@ class _GameScreenState extends State<GameScreen>
                               },
                             ),
                           ] else
-                            _wrapTour(
-                              _tourFlowKey,
-                              'FLOW Valve',
-                              'Hold to pour (or drag vertically to adjust pressure!).',
-                              FlowButton(
-                                isFlowing: _engine.isFlowing,
-                                toggleMode: _localProgress.toggleFlowMode,
-                                autoFlowOnAim: _localProgress.autoFlowOnAim,
-                                flowPressure: _engine.flowPressure,
-                                pressureFlowEnabled:
-                                    _localProgress.pressureFlowEnabled,
-                                burstMode: _engine.burstMode,
-                                burstCharge: _engine.burstCharge,
-                                isChargingBurst: _engine.isChargingBurst,
-                                onBurstRelease: () {
-                                  if (_phase != GamePhase.playing) return;
-                                  setState(() => _engine.fireChargedBurst());
-                                },
-                                onPressureChanged: (p) {
-                                  if (_phase != GamePhase.playing) return;
-                                  setState(() => _engine.setAim(pressure: p));
-                                },
-                                urgentPulse: _engine.patience < 0.34 &&
-                                    widget.mode != GameMode.sandbox,
-                                onFlowChanged: (active) {
-                                  if (_phase != GamePhase.playing) return;
-                                  setState(() {
-                                    if (_engine.burstMode) {
-                                      _engine.isChargingBurst = active;
-                                    } else {
-                                      _engine.isFlowing = active;
-                                    }
-                                  });
-                                },
+                            RepaintBoundary(
+                              child: ListenableBuilder(
+                                listenable: Listenable.merge([
+                                  _hud.isFlowing,
+                                  _hud.patience,
+                                  _hud.frameTick,
+                                ]),
+                                builder: (context, _) => _wrapTour(
+                                  _tourFlowKey,
+                                  'FLOW Valve',
+                                  'Hold to pour (or drag vertically to adjust pressure!).',
+                                  FlowButton(
+                                    isFlowing: _hud.isFlowing.value,
+                                    toggleMode: _localProgress.toggleFlowMode,
+                                    autoFlowOnAim: _localProgress.autoFlowOnAim,
+                                    flowPressure: _engine.flowPressure,
+                                    pressureFlowEnabled:
+                                        _localProgress.pressureFlowEnabled,
+                                    burstMode: _engine.burstMode,
+                                    burstCharge: _engine.burstCharge,
+                                    isChargingBurst: _engine.isChargingBurst,
+                                    onBurstRelease: () {
+                                      if (_phase != GamePhase.playing) return;
+                                      _engine.fireChargedBurst();
+                                      _syncHudNotifiers();
+                                      _hud.bumpFrame();
+                                    },
+                                    onPressureChanged: (p) {
+                                      if (_phase != GamePhase.playing) return;
+                                      _engine.setAim(pressure: p);
+                                    },
+                                    urgentPulse: _hud.patience.value < 0.34 &&
+                                        widget.mode != GameMode.sandbox,
+                                    onFlowChanged: (active) {
+                                      if (_phase != GamePhase.playing) return;
+                                      if (_engine.burstMode) {
+                                        _engine.isChargingBurst = active;
+                                      } else {
+                                        _engine.isFlowing = active;
+                                      }
+                                      _syncHudNotifiers();
+                                    },
+                                  ),
+                                ),
                               ),
                             ),
                         ],
@@ -1682,6 +1815,9 @@ class _GameScreenState extends State<GameScreen>
                     ),
                   ),
                 ),
+
+                if (kDebugMode || PerfDebugGate.enabled)
+                  PerfOverlay(particleCountListenable: _particleCount),
 
                 if (_phase != GamePhase.playing)
                   GameOverlayModal(

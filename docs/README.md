@@ -15,6 +15,7 @@ Version documented: **1.1.0+2** (from `pubspec.yaml`).
 | [05-ui-and-screens.md](05-ui-and-screens.md) | Screens, HUD, controls, overlays, shop, settings |
 | [06-systems.md](06-systems.md) | Progress save, cosmetics, achievements, audio, ads, sharing |
 | [07-rendering.md](07-rendering.md) | Painters, shaders, themes, characters, targets, VFX |
+| [08-performance.md](08-performance.md) | 60fps budget pass, quality tiers, DevTools profiling |
 
 ## Quick Mental Model
 

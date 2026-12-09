@@ -32,12 +32,14 @@ class PhysicsEngine {
   PhysicsEngine({
     required LevelConfig level,
     int? randomSeed,
+    math.Random? rng,
     this.stealthMode = false,
     this.splitDuelMode = false,
     this.burstMode = false,
     this.activeModifiers = const {},
   })  : _level = level,
-        _rng = math.Random(randomSeed ?? (level.index * 997 + 13)),
+        _rng = rng ??
+            math.Random(randomSeed ?? (level.index * 997 + 13)),
         _swayNoise = PerlinFractalNoise(
           seed: (randomSeed ?? (level.index * 997 + 13)),
           frequency: 0.9,
@@ -196,6 +198,7 @@ class PhysicsEngine {
   FailReason failReason = FailReason.none;
 
   final List<StreamParticle> particles = [];
+  final List<StreamParticle> _particlePool = [];
   final List<SplashBurstParticle> bursts = [];
   final List<FloatingCallout> callouts = [];
   final List<PuddleDecal> decals = [];
@@ -203,6 +206,11 @@ class PhysicsEngine {
   final List<EngineEvent> pendingEvents = [];
   final List<ReplayFrame> replayFrames = [];
   final List<List<double>> bestShotArc = [];
+
+  /// Soft caps for VFX lists; QualityService may tighten these from outside.
+  int burstCap = 90;
+  int rippleCap = 10;
+  int decalCap = 48;
 
   double get _primaryQuota =>
       _level.hasDualTarget ? _level.targetBowlDrops * 0.5 : _level.targetBowlDrops.toDouble();
@@ -539,6 +547,9 @@ class PhysicsEngine {
     wheelHits = 0;
     isWon = false;
     failReason = FailReason.none;
+    for (final p in particles) {
+      _recycleParticle(p);
+    }
     particles.clear();
     bursts.clear();
     callouts.clear();
@@ -548,6 +559,62 @@ class PhysicsEngine {
     replayFrames.clear();
     bestShotArc.clear();
     _initLevelProps(newLevel);
+  }
+
+  StreamParticle _acquireParticle({
+    required double x,
+    required double y,
+    required double vx,
+    required double vy,
+    required double radius,
+    required int emissionId,
+    required int seq,
+    int owner = 1,
+  }) {
+    if (_particlePool.isNotEmpty) {
+      final p = _particlePool.removeLast();
+      p.reset(
+        x: x,
+        y: y,
+        vx: vx,
+        vy: vy,
+        radius: radius,
+        emissionId: emissionId,
+        seq: seq,
+        owner: owner,
+      );
+      return p;
+    }
+    return StreamParticle(
+      x: x,
+      y: y,
+      vx: vx,
+      vy: vy,
+      radius: radius,
+      emissionId: emissionId,
+      seq: seq,
+      owner: owner,
+    );
+  }
+
+  void _recycleParticle(StreamParticle p) {
+    if (_particlePool.length < 256) {
+      _particlePool.add(p);
+    }
+  }
+
+  void _compactDeadParticles() {
+    var write = 0;
+    for (var i = 0; i < particles.length; i++) {
+      final p = particles[i];
+      if (p.alive) {
+        if (write != i) particles[write] = p;
+        write++;
+      } else {
+        _recycleParticle(p);
+      }
+    }
+    particles.length = write;
   }
 
   void step(double dt) {
@@ -679,7 +746,7 @@ class PhysicsEngine {
       if (_spongeDripAccumulator >= 1.0) {
         _spongeDripAccumulator -= 1.0;
         particles.add(
-          StreamParticle(
+          _acquireParticle(
             x: sponge.rect.left + _rng.nextDouble() * sponge.rect.width,
             y: sponge.rect.bottom + 4.0,
             vx: 0.0,
@@ -742,29 +809,33 @@ class PhysicsEngine {
       p.vy += (g - steamLift) * dt;
 
       // Air Vents (localized fan force)
-      for (final vent in _level.airVents) {
-        final dx = p.x - vent.center.dx;
-        final dy = p.y - vent.center.dy;
-        if (dx * dx + dy * dy <= vent.radius * vent.radius) {
-          p.vx += vent.forceX * dt;
-          p.vy += vent.forceY * dt;
-          if (fanSfxCooldown <= 0) {
-            fanSfxCooldown = 0.35;
-            pendingEvents.add(EngineEvent.fanWhoosh);
+      if (_level.airVents.isNotEmpty) {
+        for (final vent in _level.airVents) {
+          final dx = p.x - vent.center.dx;
+          final dy = p.y - vent.center.dy;
+          if (dx * dx + dy * dy <= vent.radius * vent.radius) {
+            p.vx += vent.forceX * dt;
+            p.vy += vent.forceY * dt;
+            if (fanSfxCooldown <= 0) {
+              fanSfxCooldown = 0.35;
+              pendingEvents.add(EngineEvent.fanWhoosh);
+            }
           }
         }
       }
 
       // Gravity Orbs (slingshot orbital attraction)
-      for (final orb in _level.gravityOrbs) {
-        final dx = orb.center.dx - p.x;
-        final dy = orb.center.dy - p.y;
-        final distSq = dx * dx + dy * dy;
-        if (distSq <= orb.radius * orb.radius && distSq > 140.0) {
-          final dist = math.sqrt(distSq);
-          final pull = orb.strength * (1.0 - dist / orb.radius) * 2.2;
-          p.vx += (dx / dist) * pull * dt;
-          p.vy += (dy / dist) * pull * dt;
+      if (_level.gravityOrbs.isNotEmpty) {
+        for (final orb in _level.gravityOrbs) {
+          final dx = orb.center.dx - p.x;
+          final dy = orb.center.dy - p.y;
+          final distSq = dx * dx + dy * dy;
+          if (distSq <= orb.radius * orb.radius && distSq > 140.0) {
+            final dist = math.sqrt(distSq);
+            final pull = orb.strength * (1.0 - dist / orb.radius) * 2.2;
+            p.vx += (dx / dist) * pull * dt;
+            p.vy += (dy / dist) * pull * dt;
+          }
         }
       }
 
@@ -772,12 +843,12 @@ class PhysicsEngine {
       p.y += p.vy * dt;
 
       // Linked Portals (entry -> exit warp preserving velocity speed)
-      if (!p.teleported) {
+      if (!p.teleported && _level.portals.isNotEmpty) {
         for (final portal in _level.portals) {
           final dx = p.x - portal.entry.dx;
           final dy = p.y - portal.entry.dy;
-          if (dx * dx + dy * dy <=
-              (portal.radius + p.radius) * (portal.radius + p.radius)) {
+          final hitR = portal.radius + p.radius;
+          if (dx * dx + dy * dy <= hitR * hitR) {
             final spd = math.sqrt(p.vx * p.vx + p.vy * p.vy).clamp(160.0, 1200.0);
             final rad = portal.exitAngleDeg * math.pi / 180.0;
             p.x = portal.exit.dx;
@@ -797,39 +868,60 @@ class PhysicsEngine {
 
       // Breakable Ice Blocks
       var absorbedByIce = false;
-      for (var iIdx = 0; iIdx < _level.iceBlocks.length; iIdx++) {
-        final hp = iceBlockHp[iIdx] ?? 0;
-        if (hp <= 0) continue;
-        final rect = _level.iceBlocks[iIdx].rect;
-        if (rect.contains(Offset(p.x, p.y))) {
-          p.alive = false;
-          absorbedByIce = true;
-          iceBlockHp[iIdx] = hp - 1;
-          pendingEvents.add(EngineEvent.iceCrack);
-          _spawnBurst(p.x, p.y, 4, const Color(0xFFBAE6FD));
-          if (hp - 1 <= 0) {
-            _spawnCallout(rect.center.dx, rect.top - 12, 'SHATTER!', AppColors.azure);
-            _spawnBurst(rect.center.dx, rect.center.dy, 12, const Color(0xFFFFFFFF));
+      if (_level.iceBlocks.isNotEmpty) {
+        for (var iIdx = 0; iIdx < _level.iceBlocks.length; iIdx++) {
+          final hp = iceBlockHp[iIdx] ?? 0;
+          if (hp <= 0) continue;
+          final rect = _level.iceBlocks[iIdx].rect;
+          if (p.x < rect.left ||
+              p.x > rect.right ||
+              p.y < rect.top ||
+              p.y > rect.bottom) {
+            continue;
           }
-          break;
+          if (rect.contains(Offset(p.x, p.y))) {
+            p.alive = false;
+            absorbedByIce = true;
+            iceBlockHp[iIdx] = hp - 1;
+            pendingEvents.add(EngineEvent.iceCrack);
+            _spawnBurst(p.x, p.y, 4, const Color(0xFFBAE6FD));
+            if (hp - 1 <= 0) {
+              _spawnCallout(
+                rect.center.dx,
+                rect.top - 12,
+                'SHATTER!',
+                AppColors.azure,
+              );
+              _spawnBurst(
+                rect.center.dx,
+                rect.center.dy,
+                12,
+                const Color(0xFFFFFFFF),
+              );
+            }
+            break;
+          }
         }
       }
       if (absorbedByIce) continue;
 
       // Drifting Soap Bubbles (+Coins!)
-      for (var sbIdx = 0; sbIdx < _level.soapBubbles.length; sbIdx++) {
-        if (poppedBubbles.contains(sbIdx)) continue;
-        final sb = _level.soapBubbles[sbIdx];
-        final c = currentBubbleCenter(sbIdx);
-        final dx = p.x - c.dx;
-        final dy = p.y - c.dy;
-        if (dx * dx + dy * dy <= (sb.radius + 6.0) * (sb.radius + 6.0)) {
-          poppedBubbles.add(sbIdx);
-          collectedBonusCoins += sb.coins;
-          bonusPoints += 65;
-          pendingEvents.add(EngineEvent.bubblePop);
-          _spawnBurst(c.dx, c.dy, 8, const Color(0xFFE0F2FE));
-          _spawnCallout(c.dx, c.dy - 14, '+${sb.coins} POP!', AppColors.azure);
+      if (_level.soapBubbles.isNotEmpty) {
+        for (var sbIdx = 0; sbIdx < _level.soapBubbles.length; sbIdx++) {
+          if (poppedBubbles.contains(sbIdx)) continue;
+          final sb = _level.soapBubbles[sbIdx];
+          final c = currentBubbleCenter(sbIdx);
+          final dx = p.x - c.dx;
+          final dy = p.y - c.dy;
+          final hitR = sb.radius + 6.0;
+          if (dx * dx + dy * dy <= hitR * hitR) {
+            poppedBubbles.add(sbIdx);
+            collectedBonusCoins += sb.coins;
+            bonusPoints += 65;
+            pendingEvents.add(EngineEvent.bubblePop);
+            _spawnBurst(c.dx, c.dy, 8, const Color(0xFFE0F2FE));
+            _spawnCallout(c.dx, c.dy - 14, '+${sb.coins} POP!', AppColors.azure);
+          }
         }
       }
 
@@ -888,12 +980,14 @@ class PhysicsEngine {
       }
 
       // Coin rings mid-air
+      if (_level.coinRings.isNotEmpty) {
       for (var rIdx = 0; rIdx < _level.coinRings.length; rIdx++) {
         if (collectedCoinRings.contains(rIdx)) continue;
         final ring = _level.coinRings[rIdx];
         final dx = p.x - ring.center.dx;
         final dy = p.y - ring.center.dy;
-        if (dx * dx + dy * dy <= (ring.radius + 6.0) * (ring.radius + 6.0)) {
+        final hitR = ring.radius + 6.0;
+        if (dx * dx + dy * dy <= hitR * hitR) {
           collectedCoinRings.add(rIdx);
           collectedBonusCoins += ring.coins;
           bonusPoints += 120;
@@ -906,6 +1000,7 @@ class PhysicsEngine {
             AppColors.goldLip,
           );
         }
+      }
       }
 
       // Box2D Rigid Props (forge2d: knockable cups, rubber ducks, beach balls & seesaws)
@@ -947,6 +1042,7 @@ class PhysicsEngine {
       }
 
       // Pinball BumpCircles
+      if (_level.bumpers.isNotEmpty) {
       for (var bIdx = 0; bIdx < _level.bumpers.length; bIdx++) {
         final b = _level.bumpers[bIdx];
         final dx = p.x - b.center.dx;
@@ -972,6 +1068,7 @@ class PhysicsEngine {
             _addStealthNoise(0.045);
           }
         }
+      }
       }
 
       // Waterwheel spin mechanic
@@ -1026,13 +1123,22 @@ class PhysicsEngine {
         }
       }
 
-      for (final item in deflectors) {
-        final s = item.$1;
-        if (_collideSegment(p, prevX, prevY, item.$2, item.$3, s.restitution)) {
-          p.bounced = true;
-          pendingEvents.add(EngineEvent.rimClink);
-          _spawnBurst(p.x, p.y, 3, AppColors.waterCyan);
-          _addStealthNoise(0.04);
+      if (deflectors.isNotEmpty) {
+        for (final item in deflectors) {
+          final s = item.$1;
+          if (_collideSegment(
+            p,
+            prevX,
+            prevY,
+            item.$2,
+            item.$3,
+            s.restitution,
+          )) {
+            p.bounced = true;
+            pendingEvents.add(EngineEvent.rimClink);
+            _spawnBurst(p.x, p.y, 3, AppColors.waterCyan);
+            _addStealthNoise(0.04);
+          }
         }
       }
 
@@ -1207,7 +1313,9 @@ class PhysicsEngine {
           ripples.add(
             WaterRipple(xOffset: p.x - tx, isBullseye: isBullseye),
           );
-          if (ripples.length > 10) ripples.removeAt(0);
+          while (ripples.length > rippleCap) {
+            ripples.removeAt(0);
+          }
 
           if (_checkDualOrSingleWin(wasBank: p.bounced)) return;
           continue;
@@ -1265,7 +1373,7 @@ class PhysicsEngine {
       }
     }
 
-    particles.removeWhere((p) => !p.alive);
+    _compactDeadParticles();
 
     if (bladder <= 0.0 && particles.isEmpty && !isWon) {
       _fail(FailReason.bladderEmpty);
@@ -1306,12 +1414,13 @@ class PhysicsEngine {
     final speed = muzzleSpeed * speedMultiplier * speedJitter.clamp(0.7, 1.35);
 
     particles.add(
-      StreamParticle(
+      _acquireParticle(
         x: origin.dx,
         y: origin.dy,
         vx: math.cos(angleRad) * speed,
         vy: -math.sin(angleRad) * speed,
-        radius: (tightSpread ? 4.4 : 3.5) + (1.0 - currentPhysics.spread * 0.35) * 1.4,
+        radius: (tightSpread ? 4.4 : 3.5) +
+            (1.0 - currentPhysics.spread * 0.35) * 1.4,
         emissionId: _emissionId,
         seq: _seqInEmission++,
         owner: 1,
@@ -1326,7 +1435,7 @@ class PhysicsEngine {
     final angleRad = (180.0 - p2AngleDeg) * math.pi / 180.0;
     final speed = (285.0 + p2Force * 575.0) * currentPhysics.thrust;
     particles.add(
-      StreamParticle(
+      _acquireParticle(
         x: origin.dx,
         y: origin.dy,
         vx: math.cos(angleRad) * speed,
@@ -1400,7 +1509,7 @@ class PhysicsEngine {
     _spawnBurst(x, y, 4, color);
     pendingEvents.add(EngineEvent.floorSplat);
     _addStealthNoise(isWall ? 0.08 * flowPressure : 0.068 * flowPressure);
-    if (decals.length < 48) {
+    if (decals.length < decalCap) {
       decals.add(
         PuddleDecal(
           x: x,
@@ -1458,8 +1567,8 @@ class PhysicsEngine {
         ),
       );
     }
-    if (bursts.length > 90) {
-      bursts.removeRange(0, bursts.length - 90);
+    if (bursts.length > burstCap) {
+      bursts.removeRange(0, bursts.length - burstCap);
     }
   }
 

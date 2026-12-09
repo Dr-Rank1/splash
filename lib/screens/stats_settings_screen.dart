@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/game_models.dart';
 import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/perf_overlay.dart';
 import '../widgets/tactile_ui.dart';
 
 /// Bright white Trophy Case, Theme Picker, and Control Preferences screen.
@@ -391,12 +392,104 @@ class StatsSettingsScreen extends StatelessWidget {
                 onProgressChanged(progress.copyWith(allowPortrait: v));
               },
             ),
+            const SizedBox(height: 8),
+            const Text(
+              'Graphics Quality',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              children: GraphicsQuality.values.map((q) {
+                final selected = progress.graphicsQuality == q;
+                return ChoiceChip(
+                  label: Text(q.label),
+                  selected: selected,
+                  onSelected: (_) {
+                    soundService.playUiTap();
+                    onProgressChanged(progress.copyWith(graphicsQuality: q));
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+            _VersionTapRow(soundService: soundService),
           ],
         ),
       ),
     );
   }
 }
+
+/// App version row; five taps toggles [PerfDebugGate] for the FPS overlay.
+class _VersionTapRow extends StatefulWidget {
+  const _VersionTapRow({required this.soundService});
+  final SoundService soundService;
+
+  @override
+  State<_VersionTapRow> createState() => _VersionTapRowState();
+}
+
+class _VersionTapRowState extends State<_VersionTapRow> {
+  int _taps = 0;
+  DateTime? _lastTap;
+
+  static const String versionLabel = 'Splash! 1.1.0+2';
+
+  void _onTap() {
+    final now = DateTime.now();
+    if (_lastTap == null || now.difference(_lastTap!) > const Duration(seconds: 2)) {
+      _taps = 0;
+    }
+    _lastTap = now;
+    _taps++;
+    if (_taps >= 5) {
+      _taps = 0;
+      widget.soundService.playUiTap();
+      // Broadcast via inherited-less toast; GameScreen also listens kDebugMode.
+      // Store a session hint on the static so GameScreen can pick it up.
+      PerfDebugGate.enabled = !PerfDebugGate.enabled;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            PerfDebugGate.enabled
+                ? 'Perf overlay unlocked'
+                : 'Perf overlay locked',
+          ),
+          duration: const Duration(seconds: 1),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: versionLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            versionLabel,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.inkMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 class _ChapterAccuracyChart extends StatelessWidget {
   const _ChapterAccuracyChart({required this.bestAccuracyByLevel});

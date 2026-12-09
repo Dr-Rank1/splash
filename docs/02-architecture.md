@@ -66,7 +66,7 @@ There is **no** global state library (no Riverpod/Bloc). Progress flows down thr
 `GameScreen` creates a `Ticker` in `initState` and every frame:
 
 1. Compute `dt` from ticker elapsed deltas.
-2. Decay UI-only timers (surge banner, camera shake).
+2. Decay UI-only timers (surge banner, camera shake on `GameHudBus`).
 3. If phase is `playing`:
    - Apply keyboard / joystick / gamepad aim deltas
    - Call `_engine.step(dt)` (or slowed step during win slow-mo)
@@ -74,7 +74,10 @@ There is **no** global state library (no Riverpod/Bloc). Progress flows down thr
    - Drain `pendingEvents` into sound + shake
    - Detect win → blitz advance **or** 0.42s slow-mo → `_finalizeWin()`
    - Detect fail → `_handleAttemptFail()` (lives)
-4. `setState` to repaint HUD + `BathroomPainter`
+4. Sync quantized HUD `ValueNotifier`s and bump `frameTick` so **only** the painter / changed meters rebuild — **not** a full `GameScreen` `setState` every frame.
+5. `setState` only on phase / overlay / structural UI changes.
+
+See also [08-performance.md](08-performance.md).
 
 Lifecycle:
 

@@ -361,7 +361,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               ),
             ),
             SizedBox(height: t.space2),
-            if (widget.adService != null) widget.adService!.buildBannerAd(),
+            if (widget.adService != null)
+              widget.adService!.buildBannerAd(progress: widget.progress),
           ],
         ),
       ),

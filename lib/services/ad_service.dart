@@ -1,178 +1,156 @@
-import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 
-/// Non-intrusive Unity Ads manager for Splash!
-/// - Android Game ID: 6239442
-/// - iOS Game ID: 6239443
+import '../ads/ad_policy.dart';
+import '../ads/ad_provider.dart';
+import '../ads/admob_ad_provider.dart';
+import '../ads/unity_ad_provider.dart';
+import '../models/game_models.dart';
+
+/// Facade over [AdProvider] with [AdPolicy] gating and preload-after-show.
+///
+/// Select backend with `--dart-define=AD_PROVIDER=unity|admob` (default unity).
+/// Remote Config can flip this later. All ads no-op when [testMode] is true.
 class AdService {
-  AdService({this.testMode = false});
+  AdService({
+    this.testMode = false,
+    AdProvider? provider,
+    String? providerId,
+  }) : _provider = provider ??
+            (testMode
+                ? NoopAdProvider()
+                : _createProvider(providerId ?? _providerFromDefine()));
 
   final bool testMode;
+  final AdProvider _provider;
 
-  static const String androidGameId = '6239442';
-  static const String iosGameId = '6239443';
+  static const String noAdMessage = 'No ad available, try again soon';
 
-  static const String androidRewardedPlacement = 'Rewarded_Android';
-  static const String iosRewardedPlacement = 'Rewarded_iOS';
-  static const String androidInterstitialPlacement = 'Interstitial_Android';
-  static const String iosInterstitialPlacement = 'Interstitial_iOS';
-  static const String androidBannerPlacement = 'Banner_Android';
-  static const String iosBannerPlacement = 'Banner_iOS';
+  static String _providerFromDefine() =>
+      const String.fromEnvironment('AD_PROVIDER', defaultValue: 'unity');
 
-  bool _initialized = false;
-  bool _rewardedReady = false;
-  bool _interstitialReady = false;
-  int _transitionsSinceAd = 0;
-
-  bool get _isMobileSupported =>
-      !testMode &&
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-
-  String get _gameId =>
-      defaultTargetPlatform == TargetPlatform.iOS ? iosGameId : androidGameId;
-
-  String get _rewardedId => defaultTargetPlatform == TargetPlatform.iOS
-      ? iosRewardedPlacement
-      : androidRewardedPlacement;
-
-  String get _interstitialId => defaultTargetPlatform == TargetPlatform.iOS
-      ? iosInterstitialPlacement
-      : androidInterstitialPlacement;
-
-  String get _bannerId => defaultTargetPlatform == TargetPlatform.iOS
-      ? iosBannerPlacement
-      : androidBannerPlacement;
-
-  Future<void> init() async {
-    if (!_isMobileSupported || _initialized) return;
-    try {
-      await UnityAds.init(
-        gameId: _gameId,
-        testMode: !kReleaseMode,
-        onComplete: () {
-          _initialized = true;
-          _preloadRewarded();
-          _preloadInterstitial();
-        },
-        onFailed: (_, _) {
-          _initialized = false;
-        },
-      );
-    } catch (_) {
-      // Safe fallback in unsupported test or emulator runtimes
+  static AdProvider _createProvider(String id) {
+    switch (id.toLowerCase()) {
+      case 'admob':
+        return AdMobAdProvider();
+      case 'unity':
+      default:
+        return UnityAdProvider();
     }
   }
 
-  void _preloadRewarded() {
-    if (!_isMobileSupported || !_initialized) return;
-    unawaited(
-      UnityAds.load(
-        placementId: _rewardedId,
-        onComplete: (_) => _rewardedReady = true,
-        onFailed: (_, _, _) => _rewardedReady = false,
-      ),
+  Future<void> init() => _provider.initialize();
+
+  AdPolicyContext policyContext(PlayerProgress progress, {int? nowMs}) {
+    final now = DateTime.now();
+    final today = '${now.year}-${now.month}-${now.day}';
+    return AdPolicyContext(
+      removeAds: progress.removeAds,
+      testMode: testMode,
+      sessionIndex: progress.adSessionIndex,
+      highestUnlockedLevel: progress.highestUnlockedLevel,
+      totalFlushes: progress.totalFlushes,
+      lastInterstitialAtMs: progress.lastInterstitialAtMs,
+      interstitialAdsToday: progress.interstitialAdsToday,
+      interstitialDayKey: progress.interstitialDayKey,
+      freeCoinsAdsToday: progress.freeCoinsAdsToday,
+      freeCoinsDayKey: progress.freeCoinsDayKey,
+      lastFreeCoinsAtMs: progress.lastFreeCoinsAtMs,
+      nowMs: nowMs ?? now.millisecondsSinceEpoch,
+      todayKey: today,
     );
   }
 
-  void _preloadInterstitial() {
-    if (!_isMobileSupported || !_initialized) return;
-    unawaited(
-      UnityAds.load(
-        placementId: _interstitialId,
-        onComplete: (_) => _interstitialReady = true,
-        onFailed: (_, _, _) => _interstitialReady = false,
-      ),
-    );
+  /// Optional rewarded (2× coins, revive, hint, scratch). Remove Ads does not block.
+  Future<bool> showRewardedAd({PlayerProgress? progress}) async {
+    if (testMode) return false;
+    final ctx = progress != null ? policyContext(progress) : null;
+    if (ctx != null && !AdPolicy.allowOptionalRewarded(ctx)) return false;
+    final ok = await _provider.showRewarded();
+    return ok;
   }
 
-  /// Shows an optional rewarded video ad and returns true only when completed.
-  Future<bool> showRewardedAd() async {
-    if (!_isMobileSupported || !_initialized) return false;
-    if (!_rewardedReady) {
-      final loaded = Completer<bool>();
-      try {
-        await UnityAds.load(
-          placementId: _rewardedId,
-          onComplete: (_) {
-            _rewardedReady = true;
-            if (!loaded.isCompleted) loaded.complete(true);
-          },
-          onFailed: (_, _, _) {
-            if (!loaded.isCompleted) loaded.complete(false);
-          },
-        );
-        final ok = await loaded.future.timeout(
-          const Duration(seconds: 5),
-          onTimeout: () => false,
-        );
-        if (!ok) return false;
-      } catch (_) {
-        return false;
-      }
+  /// Free Coins placement with daily cap + cooldown.
+  Future<AdRewardedResult> showFreeCoinsAd(PlayerProgress progress) async {
+    final ctx = policyContext(progress);
+    final block = AdPolicy.blockFreeCoins(ctx);
+    if (block != null) {
+      return AdRewardedResult.blocked(block);
     }
+    final ok = await _provider.showRewarded();
+    if (!ok) return const AdRewardedResult.unavailable();
+    return const AdRewardedResult.earned();
+  }
 
-    final completer = Completer<bool>();
-    _rewardedReady = false;
-    try {
-      await UnityAds.showVideoAd(
-        placementId: _rewardedId,
-        onComplete: (_) {
-          if (!completer.isCompleted) completer.complete(true);
-          _preloadRewarded();
-        },
-        onSkipped: (_) {
-          if (!completer.isCompleted) completer.complete(false);
-          _preloadRewarded();
-        },
-        onFailed: (_, _, _) {
-          if (!completer.isCompleted) completer.complete(false);
-          _preloadRewarded();
-        },
-      );
-    } catch (_) {
-      if (!completer.isCompleted) completer.complete(false);
-      _preloadRewarded();
+  /// Interstitial only after a WIN, subject to [AdPolicy].
+  Future<AdInterstitialResult> maybeShowInterstitialAfterWin(
+    PlayerProgress progress,
+  ) async {
+    final ctx = policyContext(progress);
+    final block = AdPolicy.blockInterstitial(ctx, isWinResult: true);
+    if (block != null) {
+      return AdInterstitialResult.blocked(block);
     }
-    return completer.future.timeout(
-      const Duration(seconds: 60),
-      onTimeout: () => false,
-    );
+    final shown = await _provider.showInterstitial();
+    if (!shown) return const AdInterstitialResult.unavailable();
+    return const AdInterstitialResult.shown();
   }
 
-  /// Gently shows an interstitial once every 3 level advances, never interrupting mid-play.
-  Future<void> maybeShowInterstitialOnTransition() async {
-    if (!_isMobileSupported || !_initialized) return;
-    _transitionsSinceAd++;
-    if (_transitionsSinceAd < 3 || !_interstitialReady) return;
-    _transitionsSinceAd = 0;
-    _interstitialReady = false;
-    try {
-      await UnityAds.showVideoAd(
-        placementId: _interstitialId,
-        onComplete: (_) => _preloadInterstitial(),
-        onSkipped: (_) => _preloadInterstitial(),
-        onFailed: (_, _, _) => _preloadInterstitial(),
-      );
-    } catch (_) {
-      _preloadInterstitial();
+  /// Legacy name — only fires when treated as a win transition by callers.
+  @Deprecated('Use maybeShowInterstitialAfterWin')
+  Future<void> maybeShowInterstitialOnTransition({
+    PlayerProgress? progress,
+  }) async {
+    if (progress == null || testMode) return;
+    await maybeShowInterstitialAfterWin(progress);
+  }
+
+  Widget buildBannerAd({PlayerProgress? progress}) {
+    if (testMode) return const SizedBox.shrink();
+    if (progress?.removeAds == true) return const SizedBox.shrink();
+    return _provider.buildBanner();
+  }
+
+  void dispose() => _provider.dispose();
+}
+
+class AdRewardedResult {
+  const AdRewardedResult._({
+    this.earned = false,
+    this.unavailable = false,
+    this.block,
+  });
+  const AdRewardedResult.earned() : this._(earned: true);
+  const AdRewardedResult.unavailable() : this._(unavailable: true);
+  const AdRewardedResult.blocked(RewardedBlock block) : this._(block: block);
+
+  final bool earned;
+  final bool unavailable;
+  final RewardedBlock? block;
+
+  String? get userMessage {
+    if (earned) return null;
+    if (block == RewardedBlock.dailyCap) {
+      return 'Daily free-coin ad limit reached. Come back tomorrow!';
     }
+    if (block == RewardedBlock.cooldown) {
+      return 'Free coins cooling down — try again in a few minutes.';
+    }
+    return AdService.noAdMessage;
   }
+}
 
-  /// Non-obstructive lobby/campaign banner. Returns empty box in tests or desktop.
-  Widget buildBannerAd() {
-    if (!_isMobileSupported || !_initialized) return const SizedBox.shrink();
-    return SafeArea(
-      top: false,
-      child: Center(
-        child: UnityBannerAd(
-          placementId: _bannerId,
-          size: BannerSize.standard,
-        ),
-      ),
-    );
-  }
+class AdInterstitialResult {
+  const AdInterstitialResult._({
+    this.shown = false,
+    this.unavailable = false,
+    this.block,
+  });
+  const AdInterstitialResult.shown() : this._(shown: true);
+  const AdInterstitialResult.unavailable() : this._(unavailable: true);
+  const AdInterstitialResult.blocked(InterstitialBlock block)
+      : this._(block: block);
+
+  final bool shown;
+  final bool unavailable;
+  final InterstitialBlock? block;
 }

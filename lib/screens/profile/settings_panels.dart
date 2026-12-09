@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../iap/iap_service.dart';
 import '../../models/game_models.dart';
 import '../../services/sound_service.dart';
 import 'profile_rail.dart';
@@ -62,6 +63,13 @@ class SettingsCategoryPanel extends StatelessWidget {
           onChanged: _tap,
           onResetStats: onResetStats,
           soundService: soundService,
+          onRestorePurchases: () async {
+            final iap = IapService();
+            await iap.init();
+            final next = await iap.restore(progress);
+            iap.dispose();
+            onProgressChanged(next);
+          },
         ),
       ProfileRailTab.about => AboutSettingsPanel(soundService: soundService),
     };

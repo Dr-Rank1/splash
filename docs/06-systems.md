@@ -224,23 +224,26 @@ Built on **flutter_soloud** (C++ mixer):
 
 ---
 
-## Ads (`AdService`)
+## Ads (`AdService` + `AdPolicy`)
 
-Unity Ads (`unity_ads_plugin`):
+Provider interface (`AdProvider`) with **Unity** (default) and **AdMob** backends. Select via `--dart-define=AD_PROVIDER=unity|admob` (Remote Config later). Unit/app IDs live in gitignored `lib/config/ad_ids.dart` (copy from `ad_ids.example.dart`); debug uses platform test IDs. Never commit real IDs.
 
-| Platform | Game ID |
-|----------|---------|
-| Android | 6239442 |
-| iOS | 6239443 |
+**AdPolicy** (pure Dart):
 
-Placements: Rewarded, Interstitial, Banner (platform-suffixed).
+- Interstitials only after a **WIN** result; never mid-play or after fail
+- Never in first session or stages 1–5; need ≥3 clears and ≥120 s since last ad; daily cap
+- Skipped entirely for Remove Ads buyers
+- Rewarded stays optional for payers (2× coins, revive, hint, scratch, free coins)
+- Free Coins: 5/day, 3-minute cooldown
+- Preload after each show; graceful “No ad available…”; all ads off in `testMode`
 
-Behaviors:
+## IAP (`IapService`)
 
-- Rewarded → shop coins / scratch unlock / continue
-- Interstitial paced by transition counter (non-intrusive)
-- Banner helper for optional surfaces
-- Fully no-ops on web, desktop, or `testMode`
+`in_app_purchase` with product IDs in `lib/config/iap_products.dart` (placeholders). Products: Remove Ads, Starter Pack (48 h offer after stage 6), 3 coin packs. Prices from the store; restore on Settings and Shop; entitlements in `PlayerProgress` (`removeAds`, `starterPackPurchased`, …). Fake store for unit tests; no-ops safely in `testMode`.
+
+## Economy (`lib/data/economy_config.dart`)
+
+Single source for coin rewards, prices, caps, ad frequency, and IAP grants. Chapter-chest helpers in `lib/config/economy_config.dart` re-export those values. Remote Config overrides come later.
 
 ---
 

@@ -25,12 +25,14 @@ class DataPrivacySettingsPanel extends StatelessWidget {
     required this.onChanged,
     required this.onResetStats,
     required this.soundService,
+    this.onRestorePurchases,
   });
 
   final PlayerProgress progress;
   final ValueChanged<PlayerProgress> onChanged;
   final Future<void> Function() onResetStats;
   final SoundService soundService;
+  final Future<void> Function()? onRestorePurchases;
 
   Future<void> _export(BuildContext context) async {
     final l10n = context.l10n;
@@ -190,6 +192,33 @@ class DataPrivacySettingsPanel extends StatelessWidget {
           value: progress.analyticsConsent,
           onChanged: (v) => onChanged(progress.copyWith(analyticsConsent: v)),
         ),
+        SettingTile.action(
+          title: 'Ad personalization (UMP)',
+          subtitle: progress.umpConsentStatus == 'unknown'
+              ? 'Consent form placeholder — wire Google UMP next'
+              : 'Status: ${progress.umpConsentStatus}',
+          onTap: () {
+            // Placeholder for UMP consent form. Marks as obtained locally.
+            soundService.playUiTap();
+            onChanged(progress.copyWith(umpConsentStatus: 'obtained'));
+            SplashToast.show(
+              context,
+              title: 'Privacy preference saved (placeholder)',
+            );
+          },
+        ),
+        if (onRestorePurchases != null)
+          SettingTile.action(
+            title: 'Restore purchases',
+            subtitle: 'Reload Remove Ads / Starter Pack entitlements',
+            onTap: () async {
+              soundService.playUiTap();
+              await onRestorePurchases!();
+              if (context.mounted) {
+                SplashToast.show(context, title: 'Purchases restored');
+              }
+            },
+          ),
         SettingTile.action(
           title: l10n.privacyPolicy,
           subtitle: l10n.privacyPolicyHint,

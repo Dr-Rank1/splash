@@ -1288,6 +1288,17 @@ class PlayerProgress {
     this.timeAttackMedalByLevel = const {},
     this.challengeHistoryJson = const [],
     this.studioLevelsJson = const [],
+    this.removeAds = false,
+    this.starterPackPurchased = false,
+    this.starterPackOfferedAtMs,
+    this.adSessionIndex = 0,
+    this.lastInterstitialAtMs = 0,
+    this.interstitialAdsToday = 0,
+    this.interstitialDayKey,
+    this.freeCoinsAdsToday = 0,
+    this.freeCoinsDayKey,
+    this.lastFreeCoinsAtMs = 0,
+    this.umpConsentStatus = 'unknown',
   });
 
   factory PlayerProgress.initial() {
@@ -1476,6 +1487,25 @@ class PlayerProgress {
   /// Level Studio "My Levels" slots (≤30 maps from `StudioLevel.toJson`).
   final List<Map<String, dynamic>> studioLevelsJson;
 
+  /// Remove Ads IAP entitlement (interstitials/banners off; rewarded stays optional).
+  final bool removeAds;
+
+  final bool starterPackPurchased;
+  final int? starterPackOfferedAtMs;
+
+  /// Increments once per cold start after the first; 0 = first session.
+  final int adSessionIndex;
+
+  final int lastInterstitialAtMs;
+  final int interstitialAdsToday;
+  final String? interstitialDayKey;
+  final int freeCoinsAdsToday;
+  final String? freeCoinsDayKey;
+  final int lastFreeCoinsAtMs;
+
+  /// UMP / privacy consent placeholder: unknown | required | obtained | notRequired.
+  final String umpConsentStatus;
+
   static const _unset = Object();
   static const int dailyHistoryCap = 56;
   static const int displayNameMaxLen = 16;
@@ -1626,6 +1656,17 @@ class PlayerProgress {
     Map<int, int>? timeAttackMedalByLevel,
     List<Map<String, dynamic>>? challengeHistoryJson,
     List<Map<String, dynamic>>? studioLevelsJson,
+    bool? removeAds,
+    bool? starterPackPurchased,
+    Object? starterPackOfferedAtMs = _unset,
+    int? adSessionIndex,
+    int? lastInterstitialAtMs,
+    int? interstitialAdsToday,
+    Object? interstitialDayKey = _unset,
+    int? freeCoinsAdsToday,
+    Object? freeCoinsDayKey = _unset,
+    int? lastFreeCoinsAtMs,
+    String? umpConsentStatus,
   }) {
     return PlayerProgress(
       highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
@@ -1740,6 +1781,23 @@ class PlayerProgress {
       challengeHistoryJson:
           challengeHistoryJson ?? this.challengeHistoryJson,
       studioLevelsJson: studioLevelsJson ?? this.studioLevelsJson,
+      removeAds: removeAds ?? this.removeAds,
+      starterPackPurchased: starterPackPurchased ?? this.starterPackPurchased,
+      starterPackOfferedAtMs: identical(starterPackOfferedAtMs, _unset)
+          ? this.starterPackOfferedAtMs
+          : starterPackOfferedAtMs as int?,
+      adSessionIndex: adSessionIndex ?? this.adSessionIndex,
+      lastInterstitialAtMs: lastInterstitialAtMs ?? this.lastInterstitialAtMs,
+      interstitialAdsToday: interstitialAdsToday ?? this.interstitialAdsToday,
+      interstitialDayKey: identical(interstitialDayKey, _unset)
+          ? this.interstitialDayKey
+          : interstitialDayKey as String?,
+      freeCoinsAdsToday: freeCoinsAdsToday ?? this.freeCoinsAdsToday,
+      freeCoinsDayKey: identical(freeCoinsDayKey, _unset)
+          ? this.freeCoinsDayKey
+          : freeCoinsDayKey as String?,
+      lastFreeCoinsAtMs: lastFreeCoinsAtMs ?? this.lastFreeCoinsAtMs,
+      umpConsentStatus: umpConsentStatus ?? this.umpConsentStatus,
     );
   }
 }

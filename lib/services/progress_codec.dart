@@ -132,6 +132,17 @@ class ProgressCodec {
       },
       'challengeHistoryJson': progress.challengeHistoryJson,
       'studioLevelsJson': progress.studioLevelsJson,
+      'removeAds': progress.removeAds,
+      'starterPackPurchased': progress.starterPackPurchased,
+      'starterPackOfferedAtMs': progress.starterPackOfferedAtMs,
+      'adSessionIndex': progress.adSessionIndex,
+      'lastInterstitialAtMs': progress.lastInterstitialAtMs,
+      'interstitialAdsToday': progress.interstitialAdsToday,
+      'interstitialDayKey': progress.interstitialDayKey,
+      'freeCoinsAdsToday': progress.freeCoinsAdsToday,
+      'freeCoinsDayKey': progress.freeCoinsDayKey,
+      'lastFreeCoinsAtMs': progress.lastFreeCoinsAtMs,
+      'umpConsentStatus': progress.umpConsentStatus,
     };
   }
 
@@ -416,6 +427,24 @@ class ProgressCodec {
       },
       challengeHistoryJson: _missionMaps(decoded['challengeHistoryJson']),
       studioLevelsJson: _missionMaps(decoded['studioLevelsJson']).take(30).toList(),
+      removeAds: (decoded['removeAds'] as bool?) ?? false,
+      starterPackPurchased: (decoded['starterPackPurchased'] as bool?) ?? false,
+      starterPackOfferedAtMs: (decoded['starterPackOfferedAtMs'] as num?)?.toInt(),
+      adSessionIndex:
+          ((decoded['adSessionIndex'] as num?)?.toInt() ?? 0).clamp(0, 999999),
+      lastInterstitialAtMs:
+          ((decoded['lastInterstitialAtMs'] as num?)?.toInt() ?? 0)
+              .clamp(0, 4102444800000),
+      interstitialAdsToday:
+          ((decoded['interstitialAdsToday'] as num?)?.toInt() ?? 0).clamp(0, 99),
+      interstitialDayKey: decoded['interstitialDayKey'] as String?,
+      freeCoinsAdsToday:
+          ((decoded['freeCoinsAdsToday'] as num?)?.toInt() ?? 0).clamp(0, 99),
+      freeCoinsDayKey: decoded['freeCoinsDayKey'] as String?,
+      lastFreeCoinsAtMs:
+          ((decoded['lastFreeCoinsAtMs'] as num?)?.toInt() ?? 0)
+              .clamp(0, 4102444800000),
+      umpConsentStatus: (decoded['umpConsentStatus'] as String?) ?? 'unknown',
     );
   }
 
@@ -560,6 +589,12 @@ class ProgressCodec {
         ...incoming.studioLevelsJson,
         ...current.studioLevelsJson,
       ].take(30).toList(),
+      removeAds: current.removeAds || incoming.removeAds,
+      starterPackPurchased:
+          current.starterPackPurchased || incoming.starterPackPurchased,
+      starterPackOfferedAtMs:
+          current.starterPackOfferedAtMs ?? incoming.starterPackOfferedAtMs,
+      adSessionIndex: math.max(current.adSessionIndex, incoming.adSessionIndex),
     );
   }
 
@@ -608,6 +643,9 @@ class ProgressCodec {
       notificationsEnabled: current.notificationsEnabled,
       notificationHour: current.notificationHour,
       notificationMinute: current.notificationMinute,
+      removeAds: current.removeAds,
+      starterPackPurchased: current.starterPackPurchased,
+      umpConsentStatus: current.umpConsentStatus,
     );
   }
 }

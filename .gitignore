@@ -49,5 +49,8 @@ app.*.map.json
 *.aab
 *.apk
 
+# Real ad unit IDs (copy from lib/config/ad_ids.example.dart)
+lib/config/ad_ids.dart
+
 # Widget Preview related
 .widget_preview/

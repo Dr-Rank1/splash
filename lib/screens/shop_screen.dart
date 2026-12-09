@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../data/cosmetic_catalog.dart';
 import '../data/economy_config.dart';
+import '../iap/iap_entitlements.dart';
+import '../iap/iap_service.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
@@ -12,6 +14,7 @@ import '../services/sound_service.dart';
 import '../ui/ui.dart';
 import 'shop/cosmetic_preview.dart';
 import 'shop/scratch_dialog.dart';
+import 'shop/shop_coins_tab.dart';
 import 'shop/shop_tabs.dart';
 
 /// Full-screen Shop with left rail tabs and live cosmetic preview.
@@ -22,17 +25,19 @@ class ShopScreen extends StatefulWidget {
     required this.onProgressChanged,
     required this.soundService,
     this.adService,
+    this.iapService,
     this.initialTab = ShopRailTab.featured,
-    this.showIapTab = false,
+    this.showIapTab = true,
   });
 
   final PlayerProgress progress;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final SoundService soundService;
   final AdService? adService;
+  final IapService? iapService;
   final ShopRailTab initialTab;
 
-  /// Hidden until a later IAP prompt enables it.
+  /// Coins / IAP tab (on by default).
   final bool showIapTab;
 
   @override
@@ -48,12 +53,27 @@ class _ShopScreenState extends State<ShopScreen> {
   late DateTime _rollover;
   Timer? _tick;
   Duration _countdown = Duration.zero;
+  late final IapService _iap;
 
   @override
   void initState() {
     super.initState();
     _progress = widget.progress;
     _tab = widget.initialTab;
+    _iap = widget.iapService ?? IapService(testMode: widget.adService?.testMode ?? false);
+    unawaited(_iap.init().then((_) {
+      if (mounted) setState(() {});
+    }));
+    // Stamp starter-pack offer window after stage 6.
+    if (_progress.highestUnlockedLevel >=
+            EconomyConfig.starterPackOfferAfterStage &&
+        _progress.starterPackOfferedAtMs == null &&
+        !_progress.starterPackPurchased) {
+      _progress = _progress.copyWith(
+        starterPackOfferedAtMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      widget.onProgressChanged(_progress);
+    }
     _refreshFeatured();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _updateCountdown());
   }
@@ -69,7 +89,26 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    if (widget.iapService == null) _iap.dispose();
     super.dispose();
+  }
+
+  Future<void> _buyIap(String productId) async {
+    final next = await _iap.buy(_progress, productId);
+    if (!mounted) return;
+    if (_iap.phase == IapPurchasePhase.purchased) {
+      widget.soundService.handleEngineEvent(EngineEvent.coinPickup);
+      _commit(next);
+    } else {
+      setState(() {});
+    }
+  }
+
+  Future<void> _restoreIap() async {
+    final next = await _iap.restore(_progress);
+    if (!mounted) return;
+    _commit(next);
+    SplashToast.show(context, title: 'Purchases restored');
   }
 
   void _refreshFeatured() {
@@ -130,11 +169,26 @@ class _ShopScreenState extends State<ShopScreen> {
   Future<void> _rewardedCoins() async {
     final ad = widget.adService;
     if (ad == null) return;
-    final ok = await ad.showRewardedAd();
-    if (!ok || !mounted) return;
+    final result = await ad.showFreeCoinsAd(_progress);
+    if (!mounted) return;
+    if (!result.earned) {
+      SplashToast.show(
+        context,
+        title: result.userMessage ?? AdService.noAdMessage,
+      );
+      return;
+    }
+    final now = DateTime.now();
+    final today = '${now.year}-${now.month}-${now.day}';
+    final count = _progress.freeCoinsDayKey == today
+        ? _progress.freeCoinsAdsToday
+        : 0;
     widget.soundService.handleEngineEvent(EngineEvent.coinPickup);
     _commit(_progress.copyWith(
       coins: _progress.coins + EconomyConfig.rewardedAdCoins,
+      freeCoinsAdsToday: count + 1,
+      freeCoinsDayKey: today,
+      lastFreeCoinsAtMs: now.millisecondsSinceEpoch,
     ));
   }
 
@@ -205,7 +259,12 @@ class _ShopScreenState extends State<ShopScreen> {
           onSubTab: (s) => setState(() => _cosmeticSub = s),
           onSelect: _select,
         ),
-      ShopRailTab.coins => Center(child: Text(l10n.shopCoinsSoon)),
+      ShopRailTab.coins => ShopCoinsTab(
+          progress: _progress,
+          iap: _iap,
+          onBuy: _buyIap,
+          onRestore: _restoreIap,
+        ),
       ShopRailTab.free => ShopFreeTab(
           hasFreeScratch: _progress.dailyScratchDate != _todayKey(),
           onRewardedCoins:

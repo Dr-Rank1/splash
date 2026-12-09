@@ -140,4 +140,48 @@ class EconomyConfig {
   // --- Side quests ---
   static const int sideQuestCoins = 12;
   static const int sideQuestsPerStage = 3;
+
+  // --- Hint ---
+  static const int hintCoinCost = 15;
+
+  // --- Chapter chests (also mirrored for map UI) ---
+  static const int chapterChestMidStars = 9;
+  static const int chapterChestFullStars = 18;
+  static const int chapterChestMidCoins = 40;
+  static const int chapterChestFullCoins = 80;
+  static const int heatCoinBonusPercent = 30;
+
+  // --- Ads frequency / caps ---
+  /// Stages 1–5 never show interstitials (highestUnlocked ≤ this).
+  static const int adInterstitialMinStage = 5;
+
+  /// Minimum lifetime clears before first interstitial.
+  static const int adInterstitialMinClears = 3;
+
+  /// Seconds between interstitials.
+  static const int adInterstitialCooldownSec = 120;
+
+  /// Max interstitials per calendar day.
+  static const int adInterstitialDailyCap = 8;
+
+  /// Free Coins rewarded ads per day.
+  static const int adFreeCoinsDailyCap = 5;
+
+  /// Seconds between Free Coins rewarded ads.
+  static const int adFreeCoinsCooldownSec = 180;
+
+  // --- IAP coin packs (soft currency grants) ---
+  static const int iapCoinsSmall = 200;
+  static const int iapCoinsMedium = 600;
+  static const int iapCoinsLarge = 1500;
+
+  /// Starter pack contents.
+  static const int starterPackCoins = 150;
+  static const String starterPackHatId = 'crown';
+  static const int starterPackSupplyCount = 2;
+  static const String starterPackSupplyId = 'extra_time';
+
+  /// Offer window after clearing stage 6 (ms).
+  static const int starterPackOfferAfterStage = 6;
+  static const int starterPackOfferWindowMs = 48 * 60 * 60 * 1000;
 }

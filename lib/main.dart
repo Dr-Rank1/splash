@@ -118,6 +118,10 @@ class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       widget.musicService.pauseAll();
+      // End of first session → allow interstitials on later visits.
+      if (_progress.adSessionIndex == 0) {
+        _updateProgress(_progress.copyWith(adSessionIndex: 1));
+      }
     } else if (state == AppLifecycleState.resumed) {
       widget.musicService.resumeAll();
     }

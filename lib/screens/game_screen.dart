@@ -16,6 +16,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../aim/assist_profile.dart';
 import '../aim/slingshot_math.dart';
+import '../data/economy_config.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../challenge/challenge_codec.dart';
@@ -1630,11 +1631,21 @@ class _GameScreenState extends State<GameScreen>
     if (decision == null) return;
 
     if (useAd) {
-      final ok = await widget.adService?.showRewardedAd() ?? false;
-      if (!ok || !mounted) return;
+      final ok = await widget.adService?.showRewardedAd(
+            progress: _localProgress,
+          ) ??
+          false;
+      if (!ok || !mounted) {
+        if (mounted) {
+          SplashToast.show(context, title: AdService.noAdMessage);
+        }
+        return;
+      }
     } else {
-      if (_localProgress.coins < 15) return;
-      final updated = _localProgress.copyWith(coins: _localProgress.coins - 15);
+      if (_localProgress.coins < EconomyConfig.hintCoinCost) return;
+      final updated = _localProgress.copyWith(
+        coins: _localProgress.coins - EconomyConfig.hintCoinCost,
+      );
       _localProgress = updated;
       widget.onProgressChanged(updated);
     }
@@ -1987,9 +1998,28 @@ class _GameScreenState extends State<GameScreen>
     setState(() {});
   }
 
+  Future<void> _maybeInterstitialAfterWin() async {
+    final ads = widget.adService;
+    if (ads == null) return;
+    final result = await ads.maybeShowInterstitialAfterWin(_localProgress);
+    if (!result.shown || !mounted) return;
+    final now = DateTime.now();
+    final today = '${now.year}-${now.month}-${now.day}';
+    final count = _localProgress.interstitialDayKey == today
+        ? _localProgress.interstitialAdsToday
+        : 0;
+    final updated = _localProgress.copyWith(
+      lastInterstitialAtMs: now.millisecondsSinceEpoch,
+      interstitialAdsToday: count + 1,
+      interstitialDayKey: today,
+    );
+    _localProgress = updated;
+    widget.onProgressChanged(updated);
+  }
+
   void _advanceNextLevel() {
     widget.soundService.playUiTap();
-    unawaited(widget.adService?.maybeShowInterstitialOnTransition());
+    unawaited(_maybeInterstitialAfterWin());
     _pendingWinFinish = false;
     _suppliesUsedThisRound = false;
     _xpBefore = 0;
@@ -3374,16 +3404,33 @@ class _GameScreenState extends State<GameScreen>
                     },
                     onUnlockBonusWheelAd: widget.adService != null
                         ? () async {
-                            final ok = await widget.adService!.showRewardedAd();
-                            return ok && mounted;
+                            final ok = await widget.adService!.showRewardedAd(
+                              progress: _localProgress,
+                            );
+                            if (!context.mounted) return false;
+                            if (!ok) {
+                              SplashToast.show(
+                                context,
+                                title: AdService.noAdMessage,
+                              );
+                              return false;
+                            }
+                            return true;
                           }
                         : null,
                     onDoubleCoinsAd: widget.adService != null &&
                             _lastResult != null &&
                             _lastResult!.coinsEarned > 0
                         ? () async {
-                            final ok = await widget.adService!.showRewardedAd();
-                            if (!ok || !mounted || _lastResult == null) {
+                            final ok = await widget.adService!.showRewardedAd(
+                              progress: _localProgress,
+                            );
+                            if (!context.mounted) return false;
+                            if (!ok || _lastResult == null) {
+                              SplashToast.show(
+                                context,
+                                title: AdService.noAdMessage,
+                              );
                               return false;
                             }
                             final bonus = _lastResult!.coinsEarned;
@@ -3428,8 +3475,17 @@ class _GameScreenState extends State<GameScreen>
                     onUseExtraChance: _useExtraChanceContinue,
                     onWatchAdContinue: widget.adService != null
                         ? () async {
-                            final ok = await widget.adService!.showRewardedAd();
-                            if (!ok || !mounted) return;
+                            final ok = await widget.adService!.showRewardedAd(
+                              progress: _localProgress,
+                            );
+                            if (!context.mounted) return;
+                            if (!ok) {
+                              SplashToast.show(
+                                context,
+                                title: AdService.noAdMessage,
+                              );
+                              return;
+                            }
                             setState(() {
                               _lives = 1;
                               _engine.resetForLevel(_currentLevel);

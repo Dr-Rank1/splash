@@ -19,6 +19,8 @@ import '../aim/slingshot_math.dart';
 import '../data/level_code.dart';
 import '../data/levels.dart';
 import '../engine/physics_engine.dart';
+import '../feel/character_mood.dart';
+import '../feel/game_feel.dart';
 import '../hud/hud_logic.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_ext.dart';
@@ -28,6 +30,7 @@ import '../onboarding/coach_mark_layer.dart';
 import '../painters/backdrop_cache.dart';
 import '../painters/bathroom_painter.dart';
 import '../services/ad_service.dart';
+import '../services/music_service.dart';
 import '../services/quality_service.dart';
 import '../services/shader_service.dart';
 import '../services/share_service.dart';
@@ -42,6 +45,7 @@ import '../widgets/hud/pause_lid_controls.dart';
 import '../widgets/hud/stage_strip.dart';
 import '../widgets/hud/supply_pouch_tray.dart';
 import '../widgets/hud/top_right_hud.dart';
+import '../widgets/juice/combo_announcer.dart';
 import '../widgets/perf_overlay.dart';
 import '../widgets/result_overlay.dart';
 
@@ -53,6 +57,7 @@ class GameScreen extends StatefulWidget {
     required this.initialLevelIndex,
     required this.progress,
     required this.soundService,
+    this.musicService,
     required this.onProgressChanged,
     this.adService,
     this.shaderService,
@@ -67,6 +72,7 @@ class GameScreen extends StatefulWidget {
   final int initialLevelIndex;
   final PlayerProgress progress;
   final SoundService soundService;
+  final MusicService? musicService;
   final AdService? adService;
   final ShaderService? shaderService;
   final ValueChanged<PlayerProgress> onProgressChanged;
@@ -109,6 +115,9 @@ class _GameScreenState extends State<GameScreen>
   int _blitzCoinsEarned = 0;
   double _winSlowMoRemaining = 0.0;
   bool _pendingWinFinish = false;
+  final GameFeelController _feel = GameFeelController();
+  double _moodJoySec = 0.0;
+  double _moodOopsSec = 0.0;
 
   // 2-Player Party state
   int _partyTurn = 1;
@@ -276,7 +285,7 @@ class _GameScreenState extends State<GameScreen>
     _ticker = createTicker(_onTick)..start();
     _initTiltControlIfEnabled();
     _initGamepadSupport();
-    widget.soundService.setRoomAcoustics(_currentLevel.scene);
+    _syncLevelAudio();
     if (widget.startTour &&
         !widget.tutorialMode &&
         !widget.soundService.testMode) {
@@ -432,14 +441,17 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if ((state == AppLifecycleState.paused ||
-            state == AppLifecycleState.inactive) &&
-        _phase == GamePhase.playing &&
-        widget.mode != GameMode.sandbox) {
-      setState(() {
-        _engine.isFlowing = false;
-        _phase = GamePhase.paused;
-      });
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      widget.musicService?.pauseAll();
+      if (_phase == GamePhase.playing && widget.mode != GameMode.sandbox) {
+        setState(() {
+          _engine.isFlowing = false;
+          _phase = GamePhase.paused;
+        });
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      widget.musicService?.resumeAll();
     }
   }
 
@@ -453,6 +465,7 @@ class _GameScreenState extends State<GameScreen>
     }());
     widget.soundService.stopStreamFlow();
     widget.soundService.setRoomAcoustics(null);
+    widget.musicService?.playMenu();
     if (_tourRegistered) {
       try {
         ShowcaseView.getNamed('game_tour').unregister();
@@ -668,22 +681,30 @@ class _GameScreenState extends State<GameScreen>
     final dt = (elapsed - prev).inMicroseconds / 1000000.0;
     if (dt <= 0) return;
 
+    final reduced = _localProgress.reducedMotion;
+    final juiceOk = _quality.effective != GraphicsQuality.low;
+
     _hud.ambientTime += dt;
     if (_surgeBannerSec > 0) {
       _surgeBannerSec = math.max(0.0, _surgeBannerSec - dt);
     }
-    if (_hud.cameraShake > 0.01) {
-      _hud.cameraShake *= math.exp(-dt * 14.0);
-    } else {
-      _hud.cameraShake = 0.0;
+    if (_moodJoySec > 0) {
+      _moodJoySec = math.max(0.0, _moodJoySec - dt);
     }
+    if (_moodOopsSec > 0) {
+      _moodOopsSec = math.max(0.0, _moodOopsSec - dt);
+    }
+    _feel.tick(dt, reducedMotion: reduced);
+    _hud.cameraShake = _feel.shake;
+    widget.musicService?.tick(dt);
 
     var needsTreeRebuild = false;
 
     if (_phase == GamePhase.playing) {
       if (_pendingWinFinish) {
         _winSlowMoRemaining -= dt;
-        _engine.step(dt * 0.35);
+        final slowDt = reduced ? dt : dt * 0.35;
+        _engine.step(slowDt);
         if (_winSlowMoRemaining <= 0) {
           _pendingWinFinish = false;
           _finalizeWin();
@@ -733,12 +754,25 @@ class _GameScreenState extends State<GameScreen>
           pressure: _engine.flowPressure + _gamepadPressureAxis * 0.9 * dt,
         );
       }
-      _engine.step(dt);
+      final simDt = _feel.scaleDt(dt, reducedMotion: reduced);
+      _engine.step(simDt);
+      final streaming =
+          _engine.isFlowing && _engine.bladder > 0.0 && !_engine.isWon;
       widget.soundService.updateStreamFlow(
-        _engine.isFlowing && _engine.bladder > 0.0 && !_engine.isWon,
+        streaming,
         pressure: _engine.flowPressure,
         combo: _engine.comboStreak,
       );
+      widget.musicService?.updateGameplayCues(
+        combo: _engine.comboStreak,
+        blitzRemainingSec:
+            widget.mode == GameMode.blitz ? _blitzRemainingSec : null,
+        streamActive: streaming,
+      );
+      _feel.observeCombo(_engine.comboStreak, reducedMotion: reduced);
+      if (_feel.takeComboBreakTsk()) {
+        widget.soundService.playComboBreakTsk();
+      }
 
       if (widget.tutorialMode && _coach.isActive) {
         final aimDelta =
@@ -767,17 +801,44 @@ class _GameScreenState extends State<GameScreen>
             _coach.onEvent(CoachMarkEvent.levelWon);
           }
         }
-        if (evt == EngineEvent.physicsShifted) {
+        if (evt == EngineEvent.bullseyeHit) {
+          _moodJoySec = 0.55;
+          _feel.triggerHitStop(
+            bullseye: true,
+            reducedMotion: reduced,
+            qualityAllows: true,
+          );
+          _feel.triggerPunch(
+            reducedMotion: reduced,
+            qualityAllows: juiceOk,
+          );
+          _feel.triggerShake(2.4, reducedMotion: reduced);
+        } else if (evt == EngineEvent.lidFlipped) {
+          _feel.triggerHitStop(
+            bullseye: false,
+            reducedMotion: reduced,
+            qualityAllows: true,
+          );
+          _feel.triggerShake(2.0, reducedMotion: reduced);
+        } else if (evt == EngineEvent.splashIn) {
+          _feel.triggerShake(1.1, reducedMotion: reduced);
+        } else if (evt == EngineEvent.floorSplat) {
+          _moodOopsSec = 0.7;
+        } else if (evt == EngineEvent.physicsShifted) {
           _surgeBannerSec = 1.6;
-          _hud.cameraShake = 4.0;
+          _feel.triggerShake(4.0, reducedMotion: reduced);
         } else if (evt == EngineEvent.rimClink || evt == EngineEvent.bumperHit) {
-          _hud.cameraShake = math.max(_hud.cameraShake, 1.8);
+          _feel.triggerShake(1.8, reducedMotion: reduced);
         } else if (evt == EngineEvent.attemptFailed ||
             evt == EngineEvent.sleeperWoke) {
-          _hud.cameraShake = 5.5;
+          _feel.triggerFailJuice(reducedMotion: reduced);
+        } else if (evt == EngineEvent.levelWon) {
+          _feel.triggerWinJuice(reducedMotion: reduced);
+          widget.musicService?.playStinger(win: true);
         }
       }
       _engine.pendingEvents.clear();
+      _hud.cameraShake = _feel.shake;
 
       if (_engine.isWon && _phase == GamePhase.playing) {
         if (widget.mode == GameMode.blitz) {
@@ -785,15 +846,21 @@ class _GameScreenState extends State<GameScreen>
           _quality.beginRoundSample();
           _applyQualityCaps();
           needsTreeRebuild = true;
-        } else if (_localProgress.reducedMotion) {
+        } else if (reduced) {
+          _feel.triggerWinJuice(reducedMotion: true);
+          widget.musicService?.playStinger(win: true);
           _finalizeWin();
           needsTreeRebuild = true;
         } else {
           _pendingWinFinish = true;
           _winSlowMoRemaining = 0.42;
+          _feel.triggerWinJuice(reducedMotion: false);
+          widget.musicService?.playStinger(win: true);
         }
       } else if (_engine.failReason != FailReason.none &&
           _phase == GamePhase.playing) {
+        _feel.triggerFailJuice(reducedMotion: reduced);
+        widget.musicService?.playStinger(win: false);
         _handleAttemptFail();
         needsTreeRebuild = true;
       }
@@ -804,6 +871,72 @@ class _GameScreenState extends State<GameScreen>
     if (needsTreeRebuild && mounted) {
       setState(() {});
     }
+  }
+
+  CharacterMood get _characterMood => deriveCharacterMood(
+        isWon: _engine.isWon || _phase == GamePhase.won,
+        isFlowing: _engine.isFlowing,
+        tankRatio: _engine.bladder.clamp(0.0, 1.0),
+        patienceRatio: _engine.patience.clamp(0.0, 1.0),
+        recentSpill: _moodOopsSec > 0,
+        recentBullseye: _moodJoySec > 0,
+      );
+
+  String? _comboAnnouncerLabel(AppLocalizations l10n) {
+    return switch (_feel.announcerKey) {
+      'comboOnFire' => l10n.comboOnFire,
+      'comboHeatingUp' => l10n.comboHeatingUp,
+      'comboBlazing' => l10n.comboBlazing,
+      'comboLegendary' => l10n.comboLegendary,
+      _ => null,
+    };
+  }
+
+  void _syncLevelAudio() {
+    widget.soundService.setRoomAcoustics(_currentLevel.scene);
+    widget.musicService?.playForLevel(
+      levelIndex: _currentLevel.index,
+      scene: _currentLevel.scene,
+      isBoss: _currentLevel.isSensorBoss ||
+          _currentLevel.isCarouselBoss ||
+          widget.mode == GameMode.bossRush,
+    );
+  }
+
+  Widget _wrapFailDesaturate(Widget child) {
+    final amount = _feel.failDesaturate;
+    if (amount <= 0.02) return child;
+    final sat = (1.0 - amount * 0.85).clamp(0.0, 1.0);
+    return ColorFiltered(
+      colorFilter: ColorFilter.matrix(_desaturateMatrix(sat)),
+      child: child,
+    );
+  }
+
+  static List<double> _desaturateMatrix(double sat) {
+    final inv = 1.0 - sat;
+    return <double>[
+      0.2126 * inv + sat,
+      0.7152 * inv,
+      0.0722 * inv,
+      0,
+      0,
+      0.2126 * inv,
+      0.7152 * inv + sat,
+      0.0722 * inv,
+      0,
+      0,
+      0.2126 * inv,
+      0.7152 * inv,
+      0.0722 * inv + sat,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ];
   }
 
   void _advanceBlitzRound() {
@@ -1378,7 +1511,7 @@ class _GameScreenState extends State<GameScreen>
     }
     _engine.resetForLevel(_currentLevel);
     _restoreLastAimIfSaved(_currentLevel.index);
-    widget.soundService.setRoomAcoustics(_currentLevel.scene);
+    _syncLevelAudio();
     _lastResult = null;
     _surgeBannerSec = 0.0;
     _refreshGadgetTip();
@@ -1419,7 +1552,7 @@ class _GameScreenState extends State<GameScreen>
     }
     _engine.resetForLevel(_currentLevel);
     _restoreLastAimIfSaved(_currentLevel.index);
-    widget.soundService.setRoomAcoustics(_currentLevel.scene);
+    _syncLevelAudio();
     _lastResult = null;
     _surgeBannerSec = 0.0;
     _failsOnCurrentStage = 0;
@@ -1911,43 +2044,64 @@ class _GameScreenState extends State<GameScreen>
                   onPanEnd: _onPanEnd,
                   onTapUp: _onTapUp,
                   child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: BathroomPainter(
-                        engine: _engine,
-                        palette: palette,
-                        ambientTime: _hud.ambientTime,
-                        showTrajectoryHint: showSight ||
-                            _localProgress.assistMode ||
-                            _hud.isDraggingAim,
-                        reducedMotion: _localProgress.reducedMotion,
-                        isDraggingAim: _hud.isDraggingAim,
-                        cameraShake: _hud.cameraShake,
-                        equippedHat: _localProgress.equippedHat,
-                        equippedPet: _localProgress.equippedPet,
-                        streamStyle: _localProgress.equippedStream,
-                        customStreamColor:
-                            Color(_localProgress.customStreamColorValue),
-                        realClockSky: _localProgress.realClockSky,
-                        streamShader: widget.shaderService?.streamShader,
-                        rippleShader: widget.shaderService?.rippleShader,
-                        ghostArc: widget.mode == GameMode.campaignSingle
-                            ? _localProgress.bestArcByLevel[_currentLevel.index]
-                            : null,
-                        hintArc: _hintArc,
-                        slingshotPullPoint: _slingshotPull,
-                        streamPalette: ColorModePalette.forMode(
-                          _localProgress.colorMode,
+                    child: _wrapFailDesaturate(
+                      CustomPaint(
+                        painter: BathroomPainter(
+                          engine: _engine,
+                          palette: palette,
+                          ambientTime: _hud.ambientTime,
+                          showTrajectoryHint: showSight ||
+                              _localProgress.assistMode ||
+                              _hud.isDraggingAim,
+                          reducedMotion: _localProgress.reducedMotion,
+                          isDraggingAim: _hud.isDraggingAim,
+                          cameraShake: _hud.cameraShake,
+                          cameraPunch: _feel.cameraPunch,
+                          winPushIn: _feel.winPushIn,
+                          streamBoost: _feel.streamBoost,
+                          characterMood: _characterMood,
+                          equippedHat: _localProgress.equippedHat,
+                          equippedPet: _localProgress.equippedPet,
+                          streamStyle: _localProgress.equippedStream,
+                          customStreamColor:
+                              Color(_localProgress.customStreamColorValue),
+                          realClockSky: _localProgress.realClockSky,
+                          streamShader: widget.shaderService?.streamShader,
+                          rippleShader: widget.shaderService?.rippleShader,
+                          ghostArc: widget.mode == GameMode.campaignSingle
+                              ? _localProgress
+                                  .bestArcByLevel[_currentLevel.index]
+                              : null,
+                          hintArc: _hintArc,
+                          slingshotPullPoint: _slingshotPull,
+                          streamPalette: ColorModePalette.forMode(
+                            _localProgress.colorMode,
+                          ),
+                          backdropCache: _backdropCache,
+                          quality: _quality,
+                          resolveCallout: l10n.callout,
+                          painterLabels: painterLabels,
+                          repaint: _hud.frameTick,
                         ),
-                        backdropCache: _backdropCache,
-                        quality: _quality,
-                        resolveCallout: l10n.callout,
-                        painterLabels: painterLabels,
-                        repaint: _hud.frameTick,
+                        size: _canvasSize,
                       ),
-                      size: _canvasSize,
                     ),
                   ),
                 ),
+
+                if (_quality.effective != GraphicsQuality.low)
+                  ComboEdgeGlow(intensity: _feel.comboGlow),
+                WinScreenFlash(intensity: _feel.winFlash),
+                if (_feel.announcerSec > 0)
+                  Center(
+                    child: ComboAnnouncerBanner(
+                      label: _comboAnnouncerLabel(l10n) ?? '',
+                      progress: (_feel.announcerSec /
+                              (_localProgress.reducedMotion ? 0.6 : 1.35))
+                          .clamp(0.0, 1.0),
+                      reducedMotion: _localProgress.reducedMotion,
+                    ),
+                  ),
 
                 if (!_localProgress.reducedMotion &&
                     _quality.allows(Fx.weather) &&

@@ -5515,6 +5515,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replay tutorial'**
   String get replayTutorial;
+
+  /// No description provided for @comboOnFire.
+  ///
+  /// In en, this message translates to:
+  /// **'ON FIRE!'**
+  String get comboOnFire;
+
+  /// No description provided for @comboHeatingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'HEATING UP!'**
+  String get comboHeatingUp;
+
+  /// No description provided for @comboBlazing.
+  ///
+  /// In en, this message translates to:
+  /// **'BLAZING!'**
+  String get comboBlazing;
+
+  /// No description provided for @comboLegendary.
+  ///
+  /// In en, this message translates to:
+  /// **'LEGENDARY!'**
+  String get comboLegendary;
 }
 
 class _AppLocalizationsDelegate

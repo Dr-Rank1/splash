@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/physics_engine.dart';
 import '../engine/rigid_prop_world.dart';
+import '../feel/character_mood.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 import '../services/quality_service.dart';
@@ -64,6 +65,10 @@ class BathroomPainter extends CustomPainter {
     required this.reducedMotion,
     this.isDraggingAim = false,
     this.cameraShake = 0.0,
+    this.cameraPunch = 1.0,
+    this.winPushIn = 0.0,
+    this.streamBoost = 0.0,
+    this.characterMood = CharacterMood.calm,
     this.equippedHat = CharacterHat.stageDefault,
     this.equippedPet = CompanionPet.none,
     this.streamStyle = StreamStyle.classic,
@@ -90,6 +95,10 @@ class BathroomPainter extends CustomPainter {
   final bool reducedMotion;
   final bool isDraggingAim;
   final double cameraShake;
+  final double cameraPunch;
+  final double winPushIn;
+  final double streamBoost;
+  final CharacterMood characterMood;
   final CharacterHat equippedHat;
   final CompanionPet equippedPet;
   final StreamStyle streamStyle;
@@ -163,15 +172,36 @@ class BathroomPainter extends CustomPainter {
       );
     }
 
-    final shakeX = (!reducedMotion && cameraShake > 0.05)
-        ? math.sin(ambientTime * 62.0) * cameraShake
+    final shakeAmt = (!reducedMotion && cameraShake > 0.05) ? cameraShake : 0.0;
+    // Soft falloff envelope so peaks don't feel harsh.
+    final shakeEnv = shakeAmt <= 0
+        ? 0.0
+        : shakeAmt * (0.55 + 0.45 * math.sin(ambientTime * 9.0).abs());
+    final shakeX = shakeEnv > 0.05
+        ? math.sin(ambientTime * 58.0) * shakeEnv
         : 0.0;
-    final shakeY = (!reducedMotion && cameraShake > 0.05)
-        ? math.cos(ambientTime * 48.0) * cameraShake * 0.7
+    final shakeY = shakeEnv > 0.05
+        ? math.cos(ambientTime * 46.0) * shakeEnv * 0.72
         : 0.0;
 
+    final punch = reducedMotion ? 1.0 : cameraPunch.clamp(0.96, 1.06);
+    final push = reducedMotion ? 0.0 : winPushIn.clamp(0.0, 1.0);
+    final punchScale = punch * (1.0 + push * 0.045);
+    final cx = worldRect.center.dx;
+    final cy = worldRect.center.dy;
+    // Ease camera toward the bowl during win slow-mo.
+    final targetScreenX =
+        worldRect.left + engine.currentToiletX * scale;
+    final targetScreenY =
+        worldRect.top + engine.currentBowlRimY * scale;
+    final pushX = (targetScreenX - cx) * push * 0.18;
+    final pushY = (targetScreenY - cy) * push * 0.14;
+
     canvas.save();
-    canvas.translate(worldRect.left + shakeX, worldRect.top + shakeY);
+    canvas.translate(cx + shakeX + pushX, cy + shakeY + pushY);
+    canvas.scale(punchScale, punchScale);
+    canvas.translate(-cx, -cy);
+    canvas.translate(worldRect.left, worldRect.top);
     canvas.scale(scale, scale);
 
     if (cache == null) {
@@ -233,6 +263,7 @@ class BathroomPainter extends CustomPainter {
       reducedMotion: reducedMotion,
       equippedHat: equippedHat,
       equippedPet: equippedPet,
+      mood: characterMood,
     );
     if (engine.splitDuelMode) {
       _paintSplitDuelP2Character(canvas);
@@ -1430,9 +1461,19 @@ class BathroomPainter extends CustomPainter {
 
   (Color edge, Color core) _streamColors(int seq) {
     final remapped = streamPalette;
+    late final (Color, Color) base;
     if (remapped != null && streamStyle == StreamStyle.classic) {
-      return (remapped.streamEdge, remapped.streamCore);
+      base = (remapped.streamEdge, remapped.streamCore);
+    } else {
+      base = _streamColorsRaw(seq);
     }
+    if (streamBoost <= 0.01) return base;
+    final hotEdge = Color.lerp(base.$1, const Color(0xFFFFB020), streamBoost)!;
+    final hotCore = Color.lerp(base.$2, const Color(0xFFFFF7D6), streamBoost)!;
+    return (hotEdge, hotCore);
+  }
+
+  (Color edge, Color core) _streamColorsRaw(int seq) {
     return switch (streamStyle) {
       StreamStyle.classic => (AppColors.streamEdge, AppColors.streamCore),
       StreamStyle.sparklingSoda => (const Color(0xFF0EA5E9), const Color(0xFFE0F2FE)),

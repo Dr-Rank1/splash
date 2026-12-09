@@ -8,7 +8,7 @@
 2. Lock orientation to **landscapeLeft / landscapeRight**
 3. Enable **immersive sticky** system UI
 4. Construct `ProgressRepository` and `await repo.load()` → `PlayerProgress`
-5. Construct `SoundService` and `await soundService.init()` (SoLoud + preload SFX)
+5. Construct `SoundService` + `MusicService` and init in background (SoLoud; missing assets skipped)
 6. Construct `AdService` and `ShaderService`; init both **without blocking** (`unawaited`)
 7. Optionally read Android app shortcut via MethodChannel `com.drrank1.splash/shortcuts` (`daily` / `endless`)
 8. Launch `SplashApp` with all services injected
@@ -16,7 +16,7 @@
 `SplashApp` is a `StatefulWidget` that:
 
 - Owns the live `PlayerProgress` state
-- Syncs SFX/haptics flags into `SoundService`
+- Syncs SFX/haptics/volumes into `SoundService` + `MusicService`; pauses music on background
 - Re-applies orientation when `allowPortrait` changes
 - Persists every progress mutation via `repository.save`
 - Wraps the tree in `ToastificationWrapper` + `MaterialApp` (`AppTheme.buildLight/Dark`, themeMode, locale)
@@ -39,7 +39,7 @@ There is **no** global state library (no Riverpod/Bloc). Progress flows down thr
                            │
            ┌───────────────┼────────────────┐
            ▼               ▼                ▼
-   PhysicsEngine    SoundService      ProgressRepository
+   PhysicsEngine    Sound/MusicSvc    ProgressRepository
    (+ RigidPropWorld)  AdService         SharedPreferences
                      ShaderService
 ```
@@ -150,7 +150,8 @@ Owned by `SplashApp`; mutated by screens via `onProgressChanged`. Reset keeps co
 | Service | Sync / async | Failure handling |
 |---------|--------------|------------------|
 | `ProgressRepository` | async load/save | Corrupt JSON → `PlayerProgress.initial()` |
-| `SoundService` | async init; sync play | Missing assets skipped; `testMode` silences |
+| `SoundService` / `MusicService` | async init; sync play | Missing assets skipped; `testMode` silences |
+| `GameFeelController` | per-frame in GameScreen | Hit-stop/punch/shake; respects reducedMotion |
 | `AdService` | async Unity init | No-op on web/desktop/`testMode` |
 | `ShaderService` | async shader compile | Painters fall back to Canvas paths |
 | `ShareService` | async share sheet | Thin wrapper around `share_plus` |

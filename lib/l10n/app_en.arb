@@ -1546,6 +1546,10 @@
   "onboardingA11yHaptics": "Haptics",
   "onboardingA11yHapticsHint": "Feel soft taps when you score",
   "onboardingContinue": "Continue",
-  "replayTutorial": "Replay tutorial"
+  "replayTutorial": "Replay tutorial",
+  "comboOnFire": "ON FIRE!",
+  "comboHeatingUp": "HEATING UP!",
+  "comboBlazing": "BLAZING!",
+  "comboLegendary": "LEGENDARY!"
 
 }

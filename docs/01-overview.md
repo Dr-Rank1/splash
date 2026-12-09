@@ -47,7 +47,7 @@ During a round (`GameScreen` + `PhysicsEngine`):
 
 1. Tick runs at display refresh via Flutter `Ticker`.
 2. Engine substeps physics at ≤ 1/120 s.
-3. Engine emits `EngineEvent`s → `SoundService` + camera shake / banners.
+3. Engine emits `EngineEvent`s → `SoundService` / `MusicService` + `GameFeelController` (hit-stop, punch, shake, combo juice) / banners.
 4. Win → brief slow-mo → `LevelResult` → coin/star/achievement updates → result overlay.
 5. Fail → lose a life (heart); out of lives → game over / continue options.
 

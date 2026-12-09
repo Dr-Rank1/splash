@@ -6,6 +6,7 @@ import '../data/levels.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
+import '../services/music_service.dart';
 import '../services/shader_service.dart';
 import '../services/sound_service.dart';
 import '../ui/components/splash_bottom_sheet.dart';
@@ -23,6 +24,7 @@ class LevelSelectScreen extends StatefulWidget {
     super.key,
     required this.progress,
     required this.soundService,
+    this.musicService,
     required this.onProgressChanged,
     this.adService,
     this.shaderService,
@@ -30,6 +32,7 @@ class LevelSelectScreen extends StatefulWidget {
 
   final PlayerProgress progress;
   final SoundService soundService;
+  final MusicService? musicService;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final AdService? adService;
   final ShaderService? shaderService;
@@ -166,6 +169,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           initialLevelIndex: level.index,
           progress: widget.progress,
           soundService: widget.soundService,
+          musicService: widget.musicService,
           adService: widget.adService,
           shaderService: widget.shaderService,
           onProgressChanged: widget.onProgressChanged,

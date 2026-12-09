@@ -60,7 +60,7 @@ Progression, cosmetics, audio, ads, sharing, and achievements.
 - `joinedAtMs` — stamped on first save
 - `dailyHistory` — compact capped list of daily date keys (max 56) for the Profile heat-map
 - `analyticsConsent` — stored now; analytics wiring later
-- `masterVolume` / `musicVolume` / `sfxVolume` / `ambienceVolume` (0–1; music/ambience wired in the audio prompt)
+- `masterVolume` / `musicVolume` / `sfxVolume` / `ambienceVolume` (0–1; wired to `SoundService` + `MusicService`)
 - `onboardingVersion` — completed onboarding script version (`0` = not finished; missing key on load ⇒ treat as current for legacy saves)
 - `onboardingStep` — resume index within the script (`OnboardingConfig` phase constants)
 
@@ -177,20 +177,35 @@ Lifetime hits per `TargetKind` name:
 
 ---
 
-## Audio & Haptics (`SoundService`)
+## Audio & Haptics
+
+### `SoundService` (SFX)
 
 Built on **flutter_soloud** (C++ mixer):
 
-1. Preloads ~30 wav assets from `assets/sfx/`
+1. Preloads ~30 wav assets from `assets/sfx/` (missing files skipped)
 2. Continuous flow loop (`quiet_shh.wav`) pitch/volume follows pressure + combo
-3. One-shots throttled per key to avoid spam
-4. Combo chimes `chime_0`…`chime_5` escalate with streak
+3. One-shots throttled per key to avoid spam; volumes = Master × SFX
+4. Combo chimes `chime_0`…`chime_5` escalate with streak; soft `combo_break_tsk` on break
 5. Target-specific hit sounds (bush, fire, bottle, net…)
 6. Room DSP via SoLoud filters:
    - **Freeverb** in tiled/indoor scenes
    - **Biquad lowpass** underwater (aquarium/sub)
    - **Echo** on cosmic/harsh scenes (moon, alley, volcano, stadium)
-7. Haptics via `vibration` package (amplitude when available)
+7. Haptics via `vibration` package, scaled by `hapticIntensity` (light tick throttled on hits, medium bullseye, heavy win/fail)
+
+### `MusicService` (music + ambience)
+
+- Menu / per-chapter / boss loops + intensity layer (`assets/music/*.ogg`)
+- Per-scene ambience (`assets/ambience/<LevelScene>.ogg`) at low volume, ducked while streaming
+- Crossfades, stinger ducking, pause on app background
+- Missing oggs skipped silently — see [audio-needs.md](audio-needs.md)
+
+### Game feel (`lib/feel/`)
+
+- `GameFeelController` — hit-stop (dt scale in GameScreen only), camera punch spring, shake falloff, combo glow/announcer, win flash/push-in, fail desaturate
+- `CharacterMood` — calm / focused / panic / joy / oops / relief drawn in `CharacterRenderer`
+- `reducedMotion` disables hit-stop, punch, and shake
 
 `testMode` disables real audio for widget tests.
 

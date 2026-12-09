@@ -97,6 +97,8 @@ flutter:
   assets:
     - assets/sfx/
     - assets/icon/
+    - assets/music/
+    - assets/ambience/
 
   shaders:
     - shaders/liquid_stream.frag

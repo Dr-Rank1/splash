@@ -3021,4 +3021,16 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get replayTutorial => 'Rudia mafunzo';
+
+  @override
+  String get comboOnFire => 'MOTO!';
+
+  @override
+  String get comboHeatingUp => 'INAJOTO!';
+
+  @override
+  String get comboBlazing => 'INAWAKA!';
+
+  @override
+  String get comboLegendary => 'HADITHI!';
 }

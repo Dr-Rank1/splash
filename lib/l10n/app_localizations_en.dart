@@ -3045,4 +3045,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replayTutorial => 'Replay tutorial';
+
+  @override
+  String get comboOnFire => 'ON FIRE!';
+
+  @override
+  String get comboHeatingUp => 'HEATING UP!';
+
+  @override
+  String get comboBlazing => 'BLAZING!';
+
+  @override
+  String get comboLegendary => 'LEGENDARY!';
 }

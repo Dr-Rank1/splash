@@ -1546,6 +1546,10 @@
   "onboardingA11yHaptics": "Mitetemo",
   "onboardingA11yHapticsHint": "Hisia tap laini unapopata alama",
   "onboardingContinue": "Endelea",
-  "replayTutorial": "Rudia mafunzo"
+  "replayTutorial": "Rudia mafunzo",
+  "comboOnFire": "MOTO!",
+  "comboHeatingUp": "INAJOTO!",
+  "comboBlazing": "INAWAKA!",
+  "comboLegendary": "HADITHI!"
 
 }

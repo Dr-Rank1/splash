@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../engine/physics_engine.dart';
+import '../feel/character_mood.dart';
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -18,6 +19,7 @@ class CharacterRenderer {
     required bool reducedMotion,
     CharacterHat equippedHat = CharacterHat.stageDefault,
     CompanionPet equippedPet = CompanionPet.none,
+    CharacterMood mood = CharacterMood.calm,
   }) {
     final foot = engine.characterFootPosition;
     final stance = engine.level.stance;
@@ -60,16 +62,31 @@ class CharacterRenderer {
       );
     }
 
-    final leanDeg = (engine.effectiveAngleDeg - 28.0) * 0.22;
+    final moodLean = switch (mood) {
+      CharacterMood.panic => 4.0,
+      CharacterMood.joy || CharacterMood.relief => -2.5,
+      CharacterMood.oops => 3.0,
+      CharacterMood.focused => 1.2,
+      CharacterMood.calm => 0.0,
+    };
+    final leanDeg = (engine.effectiveAngleDeg - 28.0) * 0.22 + moodLean;
     final leanRad = leanDeg * math.pi / 180.0;
-    final urgentHop =
-        (!reducedMotion && engine.patience < 0.34 && !engine.isFlowing)
-            ? math.sin(ambientTime * 16.0).abs() * 5.0
-            : 0.0;
-    final victoryBounce = (!reducedMotion && engine.isWon)
-        ? math.sin(ambientTime * 10.0).abs() * 14.0
+    final urgentHop = (!reducedMotion &&
+            (mood == CharacterMood.panic ||
+                (engine.patience < 0.34 && !engine.isFlowing)))
+        ? math.sin(ambientTime * 16.0).abs() * 5.0
         : 0.0;
-    final breathe = reducedMotion ? 0.0 : math.sin(ambientTime * 2.4) * 1.8;
+    final victoryBounce = (!reducedMotion &&
+            (mood == CharacterMood.relief ||
+                mood == CharacterMood.joy ||
+                engine.isWon))
+        ? math.sin(ambientTime * 10.0).abs() *
+            (mood == CharacterMood.joy ? 8.0 : 14.0)
+        : 0.0;
+    final breathe = reducedMotion
+        ? 0.0
+        : math.sin(ambientTime * (mood == CharacterMood.focused ? 3.2 : 2.4)) *
+            (mood == CharacterMood.focused ? 1.2 : 1.8);
 
     final baseX = foot.dx;
     final footY = foot.dy - urgentHop - victoryBounce;
@@ -229,6 +246,7 @@ class CharacterRenderer {
         engine: engine,
         ambientTime: ambientTime,
         reducedMotion: reducedMotion,
+        mood: mood,
       );
     }
 
@@ -306,6 +324,7 @@ class CharacterRenderer {
     required PhysicsEngine engine,
     required double ambientTime,
     required bool reducedMotion,
+    CharacterMood mood = CharacterMood.calm,
   }) {
     // Hair
     canvas.drawPath(
@@ -405,9 +424,25 @@ class CharacterRenderer {
       }
     }
 
-    // Face
+    // Face — mood drives brows / mouth; eyes track the target.
     final eyeCenter = Offset(headCenter.dx + 11, headCenter.dy - 2);
-    if (engine.isWon) {
+    final effectiveMood = engine.isWon
+        ? CharacterMood.relief
+        : (engine.failReason != FailReason.none
+            ? CharacterMood.oops
+            : mood);
+
+    final target = Offset(engine.currentToiletX, engine.currentBowlRimY);
+    final look = Offset(
+      (target.dx - headCenter.dx).clamp(-18.0, 18.0) / 18.0,
+      (target.dy - headCenter.dy).clamp(-24.0, 24.0) / 24.0,
+    );
+    final pupilOff = Offset(look.dx * 2.2, look.dy * 1.6);
+
+    _paintBrows(canvas, eyeCenter, effectiveMood);
+
+    if (effectiveMood == CharacterMood.relief ||
+        effectiveMood == CharacterMood.joy) {
       canvas.drawArc(
         Rect.fromCenter(center: eyeCenter, width: 11, height: 8),
         math.pi,
@@ -421,8 +456,8 @@ class CharacterRenderer {
       canvas.drawArc(
         Rect.fromCenter(
           center: Offset(headCenter.dx + 10, headCenter.dy + 10),
-          width: 14,
-          height: 10,
+          width: effectiveMood == CharacterMood.joy ? 16 : 14,
+          height: effectiveMood == CharacterMood.joy ? 12 : 10,
         ),
         0,
         math.pi,
@@ -432,18 +467,31 @@ class CharacterRenderer {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.6,
       );
-    } else if (engine.failReason != FailReason.none) {
+    } else if (effectiveMood == CharacterMood.oops) {
       canvas.drawCircle(eyeCenter, 5.0, Paint()..color = Colors.white);
-      canvas.drawCircle(eyeCenter, 2.2, Paint()..color = const Color(0xFF1F1930));
+      canvas.drawCircle(
+        eyeCenter + pupilOff,
+        2.2,
+        Paint()..color = const Color(0xFF1F1930),
+      );
+      // Soft "O" mouth — spill oops, not punishing.
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(headCenter.dx + 8, headCenter.dy + 10),
+          width: 9,
+          height: 8,
+        ),
+        Paint()..color = const Color(0xFF8C3B3B).withValues(alpha: 0.55),
+      );
       canvas.drawCircle(
         Offset(headCenter.dx + 6, headCenter.dy + 8),
         5.5,
-        Paint()..color = AppColors.coral.withValues(alpha: 0.45),
+        Paint()..color = AppColors.coral.withValues(alpha: 0.35),
       );
     } else {
-      // Natural periodic blink every ~3.2s
       final blinkCycle = ambientTime % 3.2;
       final isBlinking = !reducedMotion && blinkCycle > 3.06;
+      final eyeR = effectiveMood == CharacterMood.panic ? 5.4 : 4.5;
       if (isBlinking) {
         canvas.drawLine(
           eyeCenter - const Offset(4, 0),
@@ -454,24 +502,27 @@ class CharacterRenderer {
             ..strokeCap = StrokeCap.round,
         );
       } else {
-        canvas.drawCircle(eyeCenter, 4.5, Paint()..color = Colors.white);
+        canvas.drawCircle(eyeCenter, eyeR, Paint()..color = Colors.white);
         canvas.drawCircle(
-          eyeCenter + const Offset(1.5, 0),
-          2.1,
+          eyeCenter + pupilOff + const Offset(0.4, 0),
+          effectiveMood == CharacterMood.focused ? 2.4 : 2.1,
           Paint()..color = const Color(0xFF1F1930),
         );
       }
       if (outfit == CharacterOutfit.festival) {
-        // Cool festival shades!
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-            Rect.fromCenter(center: eyeCenter + const Offset(2, 0), width: 18, height: 10),
+            Rect.fromCenter(
+              center: eyeCenter + const Offset(2, 0),
+              width: 18,
+              height: 10,
+            ),
             const Radius.circular(3),
           ),
           Paint()..color = const Color(0xFF0F172A),
         );
       }
-      if (engine.patience < 0.34) {
+      if (effectiveMood == CharacterMood.panic || engine.patience < 0.34) {
         canvas.drawOval(
           Rect.fromCenter(
             center: Offset(headCenter.dx - 11, headCenter.dy - 8),
@@ -481,6 +532,49 @@ class CharacterRenderer {
           Paint()..color = AppColors.waterCyan,
         );
       }
+      // Small mouth hint for focused / calm.
+      if (effectiveMood == CharacterMood.focused) {
+        canvas.drawLine(
+          Offset(headCenter.dx + 4, headCenter.dy + 11),
+          Offset(headCenter.dx + 14, headCenter.dy + 11),
+          Paint()
+            ..color = const Color(0xFF8C3B3B)
+            ..strokeWidth = 2.0
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+    }
+  }
+
+  static void _paintBrows(Canvas canvas, Offset eyeCenter, CharacterMood mood) {
+    final paint = Paint()
+      ..color = const Color(0xFF1F1930)
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final left = eyeCenter + const Offset(-7, -7);
+    final right = eyeCenter + const Offset(6, -7);
+    switch (mood) {
+      case CharacterMood.panic:
+        canvas.drawLine(left + const Offset(-2, 2), left + const Offset(5, -2), paint);
+        canvas.drawLine(right + const Offset(-4, -2), right + const Offset(4, 2), paint);
+      case CharacterMood.focused:
+        canvas.drawLine(left + const Offset(-1, 1), left + const Offset(6, 0), paint);
+        canvas.drawLine(right + const Offset(-5, 0), right + const Offset(3, 1), paint);
+      case CharacterMood.oops:
+        canvas.drawLine(left + const Offset(-2, -1), left + const Offset(5, 2), paint);
+        canvas.drawLine(right + const Offset(-4, 2), right + const Offset(4, -1), paint);
+      case CharacterMood.joy:
+      case CharacterMood.relief:
+        canvas.drawArc(
+          Rect.fromCenter(center: left + const Offset(2, 1), width: 10, height: 6),
+          math.pi * 1.1,
+          math.pi * 0.7,
+          false,
+          paint,
+        );
+      case CharacterMood.calm:
+        break;
     }
   }
 

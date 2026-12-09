@@ -8,6 +8,7 @@ import '../engine/physics_engine.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
+import '../services/music_service.dart';
 import '../services/shader_service.dart';
 import '../services/sound_service.dart';
 import '../ui/components/splash_button.dart';
@@ -33,6 +34,7 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.progress,
     required this.soundService,
+    this.musicService,
     required this.onProgressChanged,
     required this.onResetStats,
     this.adService,
@@ -44,6 +46,7 @@ class HomeScreen extends StatefulWidget {
 
   final PlayerProgress progress;
   final SoundService soundService;
+  final MusicService? musicService;
   final AdService? adService;
   final ShaderService? shaderService;
   final ValueChanged<PlayerProgress> onProgressChanged;
@@ -75,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen>
     _previewEngine = PhysicsEngine(level: previewLevel);
     _previewEngine.setAim(angleDeg: 32, force: 0.49);
     _ticker = createTicker(_onTick)..start();
+    widget.musicService?.playMenu();
     _bindParallax();
     if (widget.initialShortcut != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -137,6 +141,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (prev == null) return;
     final dt = (elapsed - prev).inMicroseconds / 1000000.0;
     _ambientTime += dt;
+    widget.musicService?.tick(dt);
     if (!widget.progress.reducedMotion && mounted) {
       setState(() {});
     }
@@ -161,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen>
       initialLevelIndex: initialLevel,
       progress: widget.progress,
       soundService: widget.soundService,
+      musicService: widget.musicService,
       adService: widget.adService,
       shaderService: widget.shaderService,
       onProgressChanged: widget.onProgressChanged,
@@ -184,6 +190,7 @@ class _HomeScreenState extends State<HomeScreen>
         LevelSelectScreen(
           progress: widget.progress,
           soundService: widget.soundService,
+          musicService: widget.musicService,
           adService: widget.adService,
           shaderService: widget.shaderService,
           onProgressChanged: widget.onProgressChanged,

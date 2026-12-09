@@ -15,6 +15,9 @@ class SoundService {
   final bool testMode;
   bool sfxEnabled = true;
   bool hapticsEnabled = true;
+  double masterVolume = 1.0;
+  double sfxVolume = 1.0;
+  HapticIntensity hapticIntensity = HapticIntensity.normal;
 
   final Map<String, AudioSource> _sources = {};
   final Map<String, DateTime> _lastPlayed = {};
@@ -23,6 +26,7 @@ class SoundService {
   bool _initialized = false;
   bool _hasVibrator = false;
   bool _hasAmplitude = false;
+  DateTime? _lastLightHaptic;
 
   static const List<String> _preloadKeys = [
     'assets/sfx/ui_tap.wav',
@@ -52,6 +56,7 @@ class SoundService {
     'assets/sfx/swish_net.wav',
     'assets/sfx/quip_relief.wav',
     'assets/sfx/quip_woah.wav',
+    'assets/sfx/combo_break_tsk.wav',
     'assets/sfx/chime_0.wav',
     'assets/sfx/chime_1.wav',
     'assets/sfx/chime_2.wav',
@@ -59,6 +64,24 @@ class SoundService {
     'assets/sfx/chime_4.wav',
     'assets/sfx/chime_5.wav',
   ];
+
+  void applyVolumes({
+    required double master,
+    required double sfx,
+  }) {
+    masterVolume = master.clamp(0.0, 1.0);
+    sfxVolume = sfx.clamp(0.0, 1.0);
+    _applyStreamVolume();
+  }
+
+  double get _sfxBus => masterVolume * sfxVolume;
+
+  double get _hapticScale => switch (hapticIntensity) {
+        HapticIntensity.off => 0.0,
+        HapticIntensity.low => 0.45,
+        HapticIntensity.normal => 1.0,
+        HapticIntensity.strong => 1.35,
+      };
 
   Future<void> init() async {
     if (testMode || _initialized) return;
@@ -100,18 +123,28 @@ class SoundService {
           !SoLoud.instance.getIsValidVoiceHandle(_streamHandle!)) {
         _streamHandle = SoLoud.instance.play(
           source,
-          volume: 0.12,
+          volume: 0.12 * _sfxBus,
           looping: true,
         );
       }
       final pitch = (0.78 + pressure * 0.34 + (combo.clamp(0, 15) * 0.015))
           .clamp(0.70, 1.55);
-      final vol = (0.08 + pressure * 0.11).clamp(0.05, 0.24);
+      final vol = (0.08 + pressure * 0.11).clamp(0.05, 0.24) * _sfxBus;
       SoLoud.instance.setRelativePlaySpeed(_streamHandle!, pitch);
       SoLoud.instance.setVolume(_streamHandle!, vol);
     } catch (_) {
       _streamHandle = null;
     }
+  }
+
+  void _applyStreamVolume() {
+    final handle = _streamHandle;
+    if (handle == null || !_initialized) return;
+    try {
+      if (SoLoud.instance.getIsValidVoiceHandle(handle)) {
+        SoLoud.instance.setVolume(handle, 0.14 * _sfxBus);
+      }
+    } catch (_) {}
   }
 
   void stopStreamFlow() {
@@ -204,7 +237,7 @@ class SoundService {
         } else {
           _playTargetHit(targetKind, isBullseye: true);
         }
-        _hapticLight();
+        _hapticMedium();
       case EngineEvent.rimClink:
         _playThrottled(
           'assets/sfx/rim_clink.wav',
@@ -228,8 +261,8 @@ class SoundService {
         _hapticMedium();
       case EngineEvent.levelWon:
         stopStreamFlow();
-        _playThrottled('assets/sfx/flush_win.wav', minGapMs: 300, volume: 0.85);
-        _hapticWinPattern();
+        _playThrottled('assets/sfx/flush_win.wav', minGapMs: 300, volume: 0.92);
+        _hapticHeavy();
       case EngineEvent.attemptFailed:
         stopStreamFlow();
         _playThrottled('assets/sfx/fail_buzz.wav', minGapMs: 300, volume: 0.75);
@@ -322,42 +355,48 @@ class SoundService {
   }
 
   void _hapticDoubleSnap() {
-    if (testMode || !hapticsEnabled) return;
+    if (!_hapticsLive) return;
     if (_hasVibrator) {
       unawaited(
         Vibration.vibrate(
           pattern: const [0, 22, 42, 28],
-          intensities: _hasAmplitude ? const [0, 140, 0, 220] : const [],
+          intensities: _hasAmplitude
+              ? [0, _scaledAmp(140), 0, _scaledAmp(220)]
+              : const [],
         ),
       );
       return;
     }
     HapticFeedback.mediumImpact();
     Future.delayed(const Duration(milliseconds: 55), () {
-      if (hapticsEnabled && !testMode) {
+      if (_hapticsLive) {
         HapticFeedback.lightImpact();
       }
     });
   }
 
-  void _hapticWinPattern() {
-    if (testMode || !hapticsEnabled) return;
-    if (_hasVibrator) {
-      unawaited(
-        Vibration.vibrate(
-          pattern: const [0, 25, 35, 35, 40, 55],
-          intensities: _hasAmplitude ? const [0, 140, 0, 195, 0, 255] : const [],
-        ),
-      );
-      return;
-    }
-    _hapticDoubleSnap();
-  }
-
   void playUiTap() {
     _playThrottled('assets/sfx/ui_tap.wav', minGapMs: 40, volume: 0.5, jitterPitch: true);
-    if (hapticsEnabled && !testMode) {
+    if (_hapticsLive) {
       HapticFeedback.selectionClick();
+    }
+  }
+
+  /// Soft non-punishing combo-break cue.
+  void playComboBreakTsk() {
+    _playThrottled(
+      'assets/sfx/combo_break_tsk.wav',
+      minGapMs: 220,
+      volume: 0.28,
+      pitch: 0.92,
+    );
+    if (_sources['assets/sfx/combo_break_tsk.wav'] == null) {
+      _playThrottled(
+        'assets/sfx/quiet_shh.wav',
+        minGapMs: 220,
+        volume: 0.16,
+        pitch: 1.35,
+      );
     }
   }
 
@@ -379,7 +418,8 @@ class SoundService {
     final source = _sources[assetKey];
     if (source == null) return;
     try {
-      final handle = SoLoud.instance.play(source, volume: volume);
+      final handle =
+          SoLoud.instance.play(source, volume: volume * _sfxBus);
       final effectivePitch =
           jitterPitch ? pitch * (0.93 + _rng.nextDouble() * 0.14) : pitch;
       if ((effectivePitch - 1.0).abs() > 0.01) {
@@ -390,23 +430,56 @@ class SoundService {
     }
   }
 
+  bool get _hapticsLive =>
+      !testMode && hapticsEnabled && hapticIntensity.enabled;
+
+  int _scaledAmp(int base) =>
+      (base * _hapticScale).round().clamp(1, 255);
+
+  int _scaledMs(int base) =>
+      (base * _hapticScale).round().clamp(8, 160);
+
   void _hapticLight() {
-    if (testMode || !hapticsEnabled) return;
+    if (!_hapticsLive) return;
+    final now = DateTime.now();
+    if (_lastLightHaptic != null &&
+        now.difference(_lastLightHaptic!).inMilliseconds < 55) {
+      return;
+    }
+    _lastLightHaptic = now;
+    if (_hasVibrator && _hapticScale < 0.9) {
+      unawaited(
+        Vibration.vibrate(
+          duration: _scaledMs(18),
+          amplitude: _hasAmplitude ? _scaledAmp(90) : -1,
+        ),
+      );
+      return;
+    }
     HapticFeedback.lightImpact();
   }
 
   void _hapticMedium() {
-    if (testMode || !hapticsEnabled) return;
+    if (!_hapticsLive) return;
+    if (_hasVibrator) {
+      unawaited(
+        Vibration.vibrate(
+          duration: _scaledMs(36),
+          amplitude: _hasAmplitude ? _scaledAmp(160) : -1,
+        ),
+      );
+      return;
+    }
     HapticFeedback.mediumImpact();
   }
 
   void _hapticHeavy() {
-    if (testMode || !hapticsEnabled) return;
+    if (!_hapticsLive) return;
     if (_hasVibrator) {
       unawaited(
         Vibration.vibrate(
-          duration: 90,
-          amplitude: _hasAmplitude ? 230 : -1,
+          duration: _scaledMs(90),
+          amplitude: _hasAmplitude ? _scaledAmp(230) : -1,
         ),
       );
       return;

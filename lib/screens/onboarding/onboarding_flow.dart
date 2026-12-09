@@ -4,6 +4,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../models/game_models.dart';
 import '../../onboarding/onboarding_config.dart';
 import '../../services/ad_service.dart';
+import '../../services/music_service.dart';
 import '../../services/shader_service.dart';
 import '../../services/sound_service.dart';
 import '../../ui/ui.dart';
@@ -20,6 +21,7 @@ class OnboardingFlow extends StatefulWidget {
     required this.progress,
     required this.onProgressChanged,
     required this.soundService,
+    this.musicService,
     required this.onFinished,
     this.adService,
     this.shaderService,
@@ -28,6 +30,7 @@ class OnboardingFlow extends StatefulWidget {
   final PlayerProgress progress;
   final ValueChanged<PlayerProgress> onProgressChanged;
   final SoundService soundService;
+  final MusicService? musicService;
   final VoidCallback onFinished;
   final AdService? adService;
   final ShaderService? shaderService;
@@ -94,6 +97,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           initialLevelIndex: 1,
           progress: _progress,
           soundService: widget.soundService,
+          musicService: widget.musicService,
           adService: widget.adService,
           shaderService: widget.shaderService,
           onProgressChanged: (p) {

@@ -6,6 +6,7 @@ import 'package:splash_arcade/models/game_models.dart';
 import 'package:splash_arcade/onboarding/onboarding_config.dart';
 import 'package:splash_arcade/screens/game_screen.dart';
 import 'package:splash_arcade/services/ad_service.dart';
+import 'package:splash_arcade/services/music_service.dart';
 import 'package:splash_arcade/services/progress_repository.dart';
 import 'package:splash_arcade/services/sound_service.dart';
 import 'package:splash_arcade/theme/app_theme.dart';
@@ -34,6 +35,7 @@ void main() {
           onboardingVersion: OnboardingConfig.currentVersion,
         ),
         soundService: sound,
+        musicService: MusicService(testMode: true),
         adService: ads,
       ),
     );
@@ -212,6 +214,7 @@ void main() {
               onboardingVersion: OnboardingConfig.currentVersion,
             ),
             soundService: SoundService(testMode: true),
+            musicService: MusicService(testMode: true),
             adService: AdService(testMode: true),
           ),
         ),

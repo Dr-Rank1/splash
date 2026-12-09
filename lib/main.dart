@@ -10,6 +10,7 @@ import 'onboarding/onboarding_config.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding/onboarding_flow.dart';
 import 'services/ad_service.dart';
+import 'services/music_service.dart';
 import 'services/progress_repository.dart';
 import 'services/shader_service.dart';
 import 'services/sound_service.dart';
@@ -28,8 +29,17 @@ Future<void> main() async {
   final initialProgress = await repo.load();
 
   final soundService = SoundService();
+  final musicService = MusicService();
   // Lazy / background audio init — first SFX may soft-miss until ready.
   unawaited(soundService.init());
+  unawaited(musicService.init().then((_) {
+    musicService.applyVolumes(
+      master: initialProgress.masterVolume,
+      music: initialProgress.musicVolume,
+      ambience: initialProgress.ambienceVolume,
+    );
+    musicService.playMenu();
+  }));
 
   final adService = AdService();
   unawaited(adService.init());
@@ -49,6 +59,7 @@ Future<void> main() async {
       repository: repo,
       initialProgress: initialProgress,
       soundService: soundService,
+      musicService: musicService,
       adService: adService,
       shaderService: shaderService,
       initialShortcut: initialShortcut,
@@ -62,6 +73,7 @@ class SplashApp extends StatefulWidget {
     required this.repository,
     required this.initialProgress,
     required this.soundService,
+    required this.musicService,
     this.adService,
     this.shaderService,
     this.initialShortcut,
@@ -70,6 +82,7 @@ class SplashApp extends StatefulWidget {
   final ProgressRepository repository;
   final PlayerProgress initialProgress;
   final SoundService soundService;
+  final MusicService musicService;
   final AdService? adService;
   final ShaderService? shaderService;
   final String? initialShortcut;
@@ -78,7 +91,7 @@ class SplashApp extends StatefulWidget {
   State<SplashApp> createState() => _SplashAppState();
 }
 
-class _SplashAppState extends State<SplashApp> {
+class _SplashAppState extends State<SplashApp> with WidgetsBindingObserver {
   late PlayerProgress _progress;
   bool _pulsePlay = false;
 
@@ -88,9 +101,26 @@ class _SplashAppState extends State<SplashApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _progress = widget.initialProgress;
     _syncSoundSettings();
     _syncOrientations();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      widget.musicService.pauseAll();
+    } else if (state == AppLifecycleState.resumed) {
+      widget.musicService.resumeAll();
+    }
   }
 
   void _syncOrientations() {
@@ -111,6 +141,16 @@ class _SplashAppState extends State<SplashApp> {
   void _syncSoundSettings() {
     widget.soundService.sfxEnabled = _progress.sfxEnabled;
     widget.soundService.hapticsEnabled = _progress.hapticsEnabled;
+    widget.soundService.hapticIntensity = _progress.hapticIntensity;
+    widget.soundService.applyVolumes(
+      master: _progress.masterVolume,
+      sfx: _progress.sfxVolume,
+    );
+    widget.musicService.applyVolumes(
+      master: _progress.masterVolume,
+      music: _progress.musicVolume,
+      ambience: _progress.ambienceVolume,
+    );
   }
 
   void _updateProgress(PlayerProgress next) {
@@ -164,6 +204,7 @@ class _SplashAppState extends State<SplashApp> {
                 progress: _progress,
                 onProgressChanged: _updateProgress,
                 soundService: widget.soundService,
+                musicService: widget.musicService,
                 adService: widget.adService,
                 shaderService: widget.shaderService,
                 onFinished: () {
@@ -173,6 +214,7 @@ class _SplashAppState extends State<SplashApp> {
             : HomeScreen(
                 progress: _progress,
                 soundService: widget.soundService,
+                musicService: widget.musicService,
                 adService: widget.adService,
                 shaderService: widget.shaderService,
                 onProgressChanged: _updateProgress,
